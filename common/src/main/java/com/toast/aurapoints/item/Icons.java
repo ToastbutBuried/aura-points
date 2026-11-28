@@ -88,11 +88,30 @@ public final class Icons {
 		return n < 0 ? ItemStack.EMPTY : stack(n + 1);
 	}
 
+	/**
+	 * The ability's icon in a server menu (Aura Book, Balance Tome): BOOK_BASE + its HUD number. The client shows a
+	 * plain book, or with the client option "Book & Tome icons: REWORKED" the HUD icon (models/item/ability_icon.json,
+	 * item property aurapoints:reworked). EMPTY if it has none.
+	 */
+	public static ItemStack bookAbility(Ability ability) {
+		int n = ORDER.indexOf(ability);
+		return n < 0 ? ItemStack.EMPTY : stack(BOOK_BASE + n + 1);
+	}
+
+	/** The books' ability icons: BOOK_BASE + the HUD's custom_model_data. */
+	public static final int BOOK_BASE = 2000;
+
+	/** The model property: 1 = draw the reworked icons in menus, 0 = vanilla items (the default). */
+	public static final net.minecraft.resources.ResourceLocation REWORKED = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("aurapoints", "reworked");
+
 	public static boolean hasIcon(Ability ability) {
 		return ORDER.contains(ability);
 	}
 
-	/** A Tome section icon by name ("fire", "rifts" ...); the gear for an unknown name. */
+	/**
+	 * A section icon by name ("fire", "rifts" ...; the gear for an unknown name). The client draws a vanilla item for it
+	 * (blaze powder for fire ...), or the drawn icon with "Book & Tome icons: REWORKED".
+	 */
 	public static ItemStack tome(String name) {
 		int n = TOME.indexOf(name);
 		return stack(TOME_BASE + (n < 0 ? TOME.indexOf("general") : n));

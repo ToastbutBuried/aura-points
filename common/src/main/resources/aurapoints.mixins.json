@@ -29,7 +29,8 @@
     "ClientPacketListenerMixin",
     "BlockDisplayRendererMixin",
     "GuiCrosshairMixin",
-    "GameRendererInvoker"
+    "GameRendererInvoker",
+    "ItemPropertiesInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

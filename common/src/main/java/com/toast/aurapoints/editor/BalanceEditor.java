@@ -465,7 +465,7 @@ public final class BalanceEditor {
 	/** A group's icon: the ability's own HUD icon where it is one, a system icon, or the section's. */
 	private static ItemStack groupIcon(String section, String group, List<Entry> entries) {
 		for (Entry e : entries) {
-			if (e.isSwitch() && com.toast.aurapoints.item.Icons.hasIcon(e.ability())) return com.toast.aurapoints.item.Icons.ability(e.ability());
+			if (e.isSwitch() && com.toast.aurapoints.item.Icons.hasIcon(e.ability())) return com.toast.aurapoints.item.Icons.bookAbility(e.ability());
 		}
 		String own = GROUP_ICONS.get(group);
 		if (own != null) return com.toast.aurapoints.item.Icons.tome(own);

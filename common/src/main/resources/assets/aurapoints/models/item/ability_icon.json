@@ -302,11 +302,25 @@
    "predicate": {
     "custom_model_data": 1001
    },
+   "model": "minecraft:item/blaze_powder"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1001,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/fire"
   },
   {
    "predicate": {
     "custom_model_data": 1002
+   },
+   "model": "minecraft:item/heart_of_the_sea"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1002,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/water"
   },
@@ -314,11 +328,25 @@
    "predicate": {
     "custom_model_data": 1003
    },
+   "model": "minecraft:item/redstone"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1003,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/blood"
   },
   {
    "predicate": {
     "custom_model_data": 1004
+   },
+   "model": "minecraft:item/echo_shard"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1004,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/shadow"
   },
@@ -326,11 +354,25 @@
    "predicate": {
     "custom_model_data": 1005
    },
+   "model": "minecraft:item/feather"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1005,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/wind"
   },
   {
    "predicate": {
     "custom_model_data": 1006
+   },
+   "model": "minecraft:item/lightning_rod"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1006,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/thunder"
   },
@@ -338,11 +380,25 @@
    "predicate": {
     "custom_model_data": 1007
    },
+   "model": "minecraft:item/blue_ice"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1007,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/frost"
   },
   {
    "predicate": {
     "custom_model_data": 1008
+   },
+   "model": "minecraft:item/oak_sapling"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1008,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/verdant"
   },
@@ -350,11 +406,25 @@
    "predicate": {
     "custom_model_data": 1009
    },
+   "model": "minecraft:item/mossy_cobblestone"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1009,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/earth"
   },
   {
    "predicate": {
     "custom_model_data": 1010
+   },
+   "model": "minecraft:item/glowstone_dust"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1010,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/light"
   },
@@ -362,11 +432,25 @@
    "predicate": {
     "custom_model_data": 1011
    },
+   "model": "minecraft:item/sculk_sensor"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1011,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/resonance"
   },
   {
    "predicate": {
     "custom_model_data": 1012
+   },
+   "model": "minecraft:item/amethyst_shard"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1012,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/mage"
   },
@@ -374,11 +458,25 @@
    "predicate": {
     "custom_model_data": 1013
    },
+   "model": "minecraft:item/crying_obsidian"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1013,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/void"
   },
   {
    "predicate": {
     "custom_model_data": 1014
+   },
+   "model": "minecraft:item/nether_star"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1014,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/general"
   },
@@ -386,11 +484,25 @@
    "predicate": {
     "custom_model_data": 1015
    },
+   "model": "minecraft:item/iron_sword"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1015,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/handhelds"
   },
   {
    "predicate": {
     "custom_model_data": 1016
+   },
+   "model": "minecraft:item/dragon_breath"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1016,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/ultimates"
   },
@@ -398,11 +510,25 @@
    "predicate": {
     "custom_model_data": 1017
    },
+   "model": "minecraft:item/brewing_stand"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1017,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/reactions"
   },
   {
    "predicate": {
     "custom_model_data": 1018
+   },
+   "model": "minecraft:item/fire_charge"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1018,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/combos"
   },
@@ -410,11 +536,25 @@
    "predicate": {
     "custom_model_data": 1019
    },
+   "model": "minecraft:item/target"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1019,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/arena"
   },
   {
    "predicate": {
     "custom_model_data": 1020
+   },
+   "model": "minecraft:item/water_bucket"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1020,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/weather"
   },
@@ -422,11 +562,25 @@
    "predicate": {
     "custom_model_data": 1021
    },
+   "model": "minecraft:item/glow_ink_sac"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1021,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/touched"
   },
   {
    "predicate": {
     "custom_model_data": 1022
+   },
+   "model": "minecraft:item/clock"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1022,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/weekly"
   },
@@ -434,11 +588,25 @@
    "predicate": {
     "custom_model_data": 1023
    },
+   "model": "minecraft:item/chain"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1023,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/chains"
   },
   {
    "predicate": {
     "custom_model_data": 1024
+   },
+   "model": "minecraft:item/spyglass"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1024,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/search"
   },
@@ -446,11 +614,25 @@
    "predicate": {
     "custom_model_data": 1025
    },
+   "model": "minecraft:item/ender_eye"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1025,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/rifts"
   },
   {
    "predicate": {
     "custom_model_data": 1026
+   },
+   "model": "minecraft:item/lodestone"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1026,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/shrines"
   },
@@ -458,11 +640,25 @@
    "predicate": {
     "custom_model_data": 1027
    },
+   "model": "minecraft:item/amethyst_cluster"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1027,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/relics"
   },
   {
    "predicate": {
     "custom_model_data": 1028
+   },
+   "model": "minecraft:item/experience_bottle"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1028,
+    "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/tome_icon/mastery"
   },
@@ -470,13 +666,664 @@
    "predicate": {
     "custom_model_data": 1029
    },
+   "model": "minecraft:item/armor_stand"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1029,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/loadouts"
   },
   {
    "predicate": {
     "custom_model_data": 1030
    },
+   "model": "minecraft:item/recovery_compass"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1030,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/tome_icon/branches"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2001
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2001,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/eclipse"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2002
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2002,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/tidal_ascension"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2003
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2003,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/phoenix"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2004
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2004,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/tempest"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2005
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2005,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/permafrost"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2006
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2006,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/overgrowth"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2007
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2007,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/judgement"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2008
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2008,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/tectonic_rift"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2009
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2009,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/pillar_lift"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2010
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2010,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/boulder_toss"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2011
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2011,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/quake"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2012
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2012,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/sunburst"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2013
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2013,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/radiant_pulse"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2014
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2014,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/solar_flash"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2015
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2015,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/prism_beam"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2016
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2016,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/blood_moon"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2017
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2017,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/hemorrhage"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2018
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2018,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/blood_tether"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2019
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2019,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/crimson_sacrifice"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2020
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2020,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/singularity"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2021
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2021,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/void_pull"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2022
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2022,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/rift_step"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2023
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2023,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/null_orb"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2024
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2024,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/shockwave"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2025
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2025,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/healing_tide"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2026
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2026,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/abyssal_bubble"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2027
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2027,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/vanish"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2028
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2028,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/dash"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2029
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2029,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/fireball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2030
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2030,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/heat_wave"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2031
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2031,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/fire_bending"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2032
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2032,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/double_jump"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2033
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2033,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/super_wind_charge"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2034
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2034,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/ice_spike"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2035
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2035,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/vine_hook"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2036
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2036,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/entanglement"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2037
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2037,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/verdant_viper"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2038
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2038,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/ice_shell"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2039
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2039,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/thunderbolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2040
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2040,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/chidori"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2041
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2041,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/sonic_blossom"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2042
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2042,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/listening_tree"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2043
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2043,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/abyssal_grasp"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2044
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2044,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/wind_dash"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2045
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2045,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/arcane_bolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2046
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2046,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/arcane_barrier"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2047
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2047,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/arcane_orb"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2048
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2048,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/last_prism"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2049
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2049,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/arcane_ray"
   }
  ]
 }

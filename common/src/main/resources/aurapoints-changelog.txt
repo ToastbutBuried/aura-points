@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.71.2
+- The Aura Book and the Balance Tome show vanilla items as icons again. The drawn icons (lighter now, in vanilla style) and the abilities' own icons are a client option: Effects & animations > Reworked menu icons.
+
 == 5.71.1
 - Mjölnir Unleash flies straight from enemy to enemy instead of curving round them. /aura cooldowns off now also frees Unleash, the Summon and the Mjölnir flight.
 

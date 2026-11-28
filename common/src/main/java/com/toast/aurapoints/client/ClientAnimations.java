@@ -22,6 +22,9 @@ public final class ClientAnimations {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(BENDING, 1000, BendingAnimation::new);
 		// the client settings get the NeoForge config screen (Mods > Aura Points > Config)
 		event.enqueueWork(() -> com.toast.aurapoints.shim.ClientPlatform.get().registerConfigScreen());
+		// menu icons (5.71.2): vanilla items, or the mod's drawn ones with the client option reworkedIcons
+		event.enqueueWork(() -> com.toast.aurapoints.mixin.ItemPropertiesInvoker.aurapoints$register(com.toast.aurapoints.AuraPoints.ABILITY_ICON.get(),
+				com.toast.aurapoints.item.Icons.REWORKED, (stack, level, entity, seed) -> com.toast.aurapoints.config.AuraClientConfig.REWORKED_ICONS.get() ? 1f : 0f));
 	}
 
 	/** The effect materials (client/EffectModels), loaded next to the block and item models. */

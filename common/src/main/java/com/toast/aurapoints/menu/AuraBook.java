@@ -523,7 +523,7 @@ public final class AuraBook {
 		/** The ability's own HUD icon (a book if it has none), grey when it's switched off. */
 		private static ItemStack abilityStack(AuraAbilities.Ability a, boolean off) {
 			if (off) return new ItemStack(Items.GRAY_DYE);
-			ItemStack icon = com.toast.aurapoints.item.Icons.ability(a);
+			ItemStack icon = com.toast.aurapoints.item.Icons.bookAbility(a);
 			return icon.isEmpty() ? new ItemStack(Items.BOOK) : icon;
 		}
 

@@ -130,6 +130,8 @@
   "aurapoints.configuration.effects.tooltip": "Ability animations, particles, trails, the shadow dragon's look and how much your computer has to draw.",
   "aurapoints.configuration.heldShake": "Arms tremble on charge",
   "aurapoints.configuration.heldShake.tooltip": "Arms tremble while holding a charge (Fire Bending, Ice Spike, a bubble...). Off: they hold still.",
+  "aurapoints.configuration.reworkedIcons": "Reworked menu icons",
+  "aurapoints.configuration.reworkedIcons.tooltip": "Aura Book and Balance Tome: the mod's own drawn icons (a flame for Fire, a drop for Water, the abilities' HUD icons) instead of vanilla items.",
   "aurapoints.configuration.killBellVolume": "Kill bell volume",
   "aurapoints.configuration.killBellVolume.tooltip": "Volume of the bell on a kill (needs Hit sounds on), on top of the volume above.",
   "aurapoints.configuration.accessibility": "Accessibility",

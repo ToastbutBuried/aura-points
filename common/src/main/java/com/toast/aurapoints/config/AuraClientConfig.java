@@ -48,7 +48,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<EffectLevel> EFFECT_LEVEL;
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY;
-	public static final ModConfigSpec.BooleanValue HELD_SHAKE;
+	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS;
 
 	// sound
 	public static final ModConfigSpec.DoubleValue ABILITY_VOLUME, KILL_BELL_VOLUME;
@@ -292,6 +292,9 @@ public final class AuraClientConfig {
 				.comment("See your own idle animations' hands in first person.")
 				.translation("aurapoints.configuration.idleFirstPerson")
 				.define("idleFirstPerson", true);
+		REWORKED_ICONS = b.comment("Aura Book and Balance Tome: show the mod's own drawn icons (a flame for Fire, a drop for Water, the abilities' HUD icons) instead of vanilla items.")
+				.translation("aurapoints.configuration.reworkedIcons")
+				.define("reworkedIcons", false);
 		HELD_SHAKE = b.comment("Arms tremble while holding a charge (Fire Bending, Ice Spike, the Mage orb...). Off: they hold still.")
 				.translation("aurapoints.configuration.heldShake")
 				.define("heldShake", true);
