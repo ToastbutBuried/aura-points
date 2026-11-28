@@ -341,6 +341,13 @@ public final class Mjolnir {
 		int steerTicks;
 		/** steered against a block (the slam plays once per contact) */
 		boolean pressed;
+		/** summoned (5.71): ticks it shakes in place, tearing loose, before it flies; and it slows into the hand */
+		int windup;
+		boolean summoned;
+		/** unleashed (5.71): it hunts on its own - the enemy it's after, how many it has hit */
+		boolean hunting;
+		LivingEntity prey;
+		int huntHits;
 
 		Flight(UUID owner, ItemStack stack, int slot, Display.ItemDisplay display, boolean charged, Vec3 pos, Vec3 dir, double speed) {
 			this.owner = owner;
@@ -388,16 +395,7 @@ public final class Mjolnir {
 		player.getInventory().setItem(slot, ItemStack.EMPTY);
 
 		Vec3 from = Thunderbolt.hand(player, false);
-		Display.ItemDisplay d = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
-		d.setPos(from.x, from.y, from.z);
-		((ItemDisplayAccessor) d).aurapoints$setItemStack(stack.copy());
-		((ItemDisplayAccessor) d).aurapoints$setItemTransform(ItemDisplayContext.FIXED);
-		DisplayAccessor acc = (DisplayAccessor) d;
-		acc.aurapoints$setPosRotInterpolationDuration(1);
-		acc.aurapoints$setViewRange(4.0f);
-		d.addTag(TAG);
-		LIVE.add(d.getUUID());
-		level.addFreshEntity(d);
+		Display.ItemDisplay d = spawnDisplay(level, from, stack);
 
 		double speed = spun ? AuraConfig.MJOLNIR_THROW_SPEED * AuraConfig.MJOLNIR_SPUN_THROW_BOOST : AuraConfig.MJOLNIR_THROW_SPEED;
 		Flight f = new Flight(player.getUUID(), stack, slot, d, charged, from, player.getLookAngle().normalize(), speed);
@@ -413,12 +411,177 @@ public final class Mjolnir {
 		return true;
 	}
 
+	/** The hammer in the air: an item display tagged as a live flight (a tagged one that isn't live is a crash leftover). */
+	private static Display.ItemDisplay spawnDisplay(ServerLevel level, Vec3 at, ItemStack stack) {
+		Display.ItemDisplay d = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+		d.setPos(at.x, at.y, at.z);
+		((ItemDisplayAccessor) d).aurapoints$setItemStack(stack.copy());
+		((ItemDisplayAccessor) d).aurapoints$setItemTransform(ItemDisplayContext.FIXED);
+		DisplayAccessor acc = (DisplayAccessor) d;
+		acc.aurapoints$setPosRotInterpolationDuration(1);
+		acc.aurapoints$setViewRange(4.0f);
+		d.addTag(TAG);
+		LIVE.add(d.getUUID());
+		level.addFreshEntity(d);
+		return d;
+	}
+
+	/**
+	 * Summoned (MjolnirSummon): it flies from {@code from} to the owner's hand through walls, after {@code windup} ticks of
+	 * tearing loose; {@code eager} = it's close, a quick hop up into the hand.
+	 */
+	static void flyHome(ServerPlayer owner, ItemStack stack, Vec3 from, int windup, boolean eager) {
+		ServerLevel level = owner.serverLevel();
+		Flight old = FLYING.remove(owner.getUUID());
+		if (old != null) abort(old, owner);
+		Display.ItemDisplay d = spawnDisplay(level, from, stack);
+		Vec3 to = Thunderbolt.hand(owner, false).subtract(from);
+		Flight f = new Flight(owner.getUUID(), stack, owner.getInventory().selected, d, false, from,
+				to.lengthSqr() < 1.0e-4 ? new Vec3(0, 1, 0) : to.normalize(), eager ? 0.5 : 0.4);
+		f.back = true;
+		f.summoned = true;
+		f.windup = windup;
+		FLYING.put(owner.getUUID(), f);
+		turn(f);
+	}
+
+	/** Summon while it's in the air (thrown, steered or unleashed): it lets go of everything and comes home. False if none is out. */
+	static boolean recall(ServerPlayer owner) {
+		Flight f = FLYING.get(owner.getUUID());
+		if (f == null) return false;
+		if (!f.back || f.hunting || f.steering) {
+			f.hunting = false;
+			f.steering = false;
+			f.back = true;
+			f.speed = Math.max(f.speed, 0.4);
+			owner.displayClientMessage(Component.literal("Mjölnir, come back!").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC), true);
+		}
+		return true;
+	}
+
+	/** owner -> tick the next Unleash is allowed */
+	private static final Map<UUID, Long> UNLEASH_READY = new HashMap<>();
+
+	/**
+	 * Unleash (sneak + Summon, or the Mjölnir Unleash key): let it go - it hunts the enemies it can see within
+	 * MJOLNIR_UNLEASH_RADIUS, one hit each, then flies home. False if it can't go now.
+	 */
+	public static boolean unleash(ServerPlayer player) {
+		if (!AuraConfig.MJOLNIR_UNLEASH_ENABLED || !AuraCommand.isWorthy(player) || !holding(player) || FLYING.containsKey(player.getUUID())
+				|| IceSpike.isFrozen(player) || Stun.isBusy(player)) return false;
+		if (player.getServer() == null || com.toast.aurapoints.data.AuraState.get(player.getServer()).getOrCreate(player.getUUID()).aura != AuraType.THUNDER) return false;
+		long now = player.getServer().getTickCount();
+		Long ready = UNLEASH_READY.get(player.getUUID());
+		if (ready != null && now < ready) {
+			player.displayClientMessage(Component.literal(String.format("Unleash ready in %.1fs", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
+			return false;
+		}
+		ServerLevel level = player.serverLevel();
+		Vec3 from = Thunderbolt.hand(player, false);
+		if (nextPrey(player, level, from, java.util.Set.of()) == null) {
+			player.displayClientMessage(Component.literal("No enemy in sight for it to hunt.").withStyle(ChatFormatting.GRAY), true);
+			return false;
+		}
+		UNLEASH_READY.put(player.getUUID(), now + Math.max(0, AuraConfig.MJOLNIR_UNLEASH_COOLDOWN_TICKS));
+		if (SPINNING.containsKey(player.getUUID())) release(player);
+		boolean charged = isCharged(player, now);
+		if (charged) {
+			CHARGED.remove(player.getUUID());
+			STREAK.remove(player.getUUID());
+		}
+		int slot = player.getInventory().selected;
+		ItemStack stack = player.getMainHandItem().copy();
+		player.getInventory().setItem(slot, ItemStack.EMPTY);
+		Display.ItemDisplay d = spawnDisplay(level, from, stack);
+		Flight f = new Flight(player.getUUID(), stack, slot, d, charged, from, player.getLookAngle().normalize(), AuraConfig.MJOLNIR_UNLEASH_SPEED);
+		f.hunting = true;
+		FLYING.put(player.getUUID(), f);
+		turn(f);
+		NetworkHandler.sendGesture(player, BendingAnimPacket.GESTURE_THUNDERBOLT, 0);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), AuraSounds.TRIDENT_RIPTIDE_3.value(), SoundSource.PLAYERS, 1.0f, 0.8f);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), AuraSounds.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.7f, 1.4f);
+		player.displayClientMessage(Component.literal("Go!").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), true);
+		return true;
+	}
+
+	/**
+	 * What an unleashed hammer may hunt: an enemy by the shared rule (party, arena side, own pets spared) that is a hostile
+	 * mob, hurt you in the last 10 s, or (PvP on) a player. Never villagers, iron golems or anyone's tamed pet.
+	 */
+	static boolean isPrey(ServerPlayer owner, LivingEntity e) {
+		if (!Handhelds.enemy(owner, e)) return false;
+		if (e instanceof net.minecraft.world.entity.npc.AbstractVillager || e instanceof net.minecraft.world.entity.animal.IronGolem) return false;
+		if (e instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerUUID() != null) return false;
+		if (e instanceof ServerPlayer) return owner.getServer() != null && owner.getServer().isPvpAllowed();
+		if (e instanceof net.minecraft.world.entity.monster.Enemy) return true;
+		boolean hurtMe = owner.getLastHurtByMob() == e && owner.tickCount - owner.getLastHurtByMobTimestamp() < 200;
+		boolean onMe = e instanceof net.minecraft.world.entity.Mob m && m.getTarget() == owner;
+		return hurtMe || onMe;
+	}
+
+	/** DEV: may an unleashed hammer of {@code owner} hunt {@code e}? */
+	public static boolean devIsPrey(ServerPlayer owner, LivingEntity e) {
+		return isPrey(owner, e);
+	}
+
+	/** The nearest prey within the radius the hammer can see from {@code from}, not hit yet. */
+	static LivingEntity nextPrey(ServerPlayer owner, ServerLevel level, Vec3 from, java.util.Set<LivingEntity> done) {
+		double r = Math.max(1, AuraConfig.MJOLNIR_UNLEASH_RADIUS);
+		LivingEntity best = null;
+		double bestD = Double.MAX_VALUE;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(owner.position(), owner.position()).inflate(r),
+				e -> !done.contains(e) && isPrey(owner, e) && e.distanceToSqr(owner) <= r * r)) {
+			Vec3 c = AuraFx.chest(e);
+			if (level.clip(new ClipContext(from, c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner)).getType() != HitResult.Type.MISS) continue;
+			double d = c.distanceToSqr(from);
+			if (d < bestD) {
+				bestD = d;
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	/** One hunting tick: curve into the prey, hit it once, pick the next; none left, time up or enough hit: home. */
+	private static Vec3 hunt(ServerLevel level, Flight f, ServerPlayer owner, Vec3 from) {
+		if (f.prey == null || !f.prey.isAlive() || f.prey.isRemoved() || f.hit.containsKey(f.prey)) f.prey = nextPrey(owner, level, from, f.hit.keySet());
+		if (f.prey == null || f.huntHits >= Math.max(1, AuraConfig.MJOLNIR_UNLEASH_MAX_TARGETS) || f.age > Math.max(20, AuraConfig.MJOLNIR_UNLEASH_TICKS)) {
+			f.hunting = false;
+			f.back = true;
+			f.speed = 0.4;
+			owner.displayClientMessage(Component.literal("Mjölnir: " + f.huntHits + " hit - coming home").withStyle(ChatFormatting.AQUA), true);
+			return freeStep(level, f, owner, from);
+		}
+		Vec3 aim = AuraFx.chest(f.prey);
+		Vec3 to = aim.subtract(from);
+		double dist = to.length();
+		Vec3 want = dist < 1.0e-3 ? f.dir : to.scale(1 / dist);
+		Vec3 d = dist < 2.5 ? want : f.dir.lerp(want, 0.35);
+		f.dir = d.lengthSqr() < 1.0e-4 ? want : d.normalize();
+		f.speed = AuraConfig.MJOLNIR_UNLEASH_SPEED;
+		Vec3 next = from.add(f.dir.scale(Math.min(f.speed, dist + 0.5)));
+		LivingEntity target = firstAlong(level, owner, from, next, f);
+		if (target != null && isPrey(owner, target)) {
+			impact(f, owner, target, AuraConfig.MJOLNIR_UNLEASH_DAMAGE);
+			f.huntHits++;
+			// bounce off and up before it turns on the next one
+			f.dir = f.dir.scale(-0.6).add(0, 0.8, 0).normalize();
+			owner.displayClientMessage(Component.literal("Mjölnir: " + f.huntHits + " hit").withStyle(ChatFormatting.AQUA), true);
+		}
+		if (f.age % 5 == 0) {
+			Vec3 hand = Thunderbolt.hand(owner, false);
+			if (hand.distanceToSqr(next) < 24 * 24) Thunderbolt.bolt(level, hand, next, 0.15f, 0, 1);
+		}
+		return next;
+	}
+
 	/**
 	 * Where the head points in the item's own model: the mace texture runs from the butt (bottom left) to the
 	 * head (top right). The display renderer's half turn and the item model's "fixed" half turn cancel out, so
-	 * this is also the direction in the display's transformation space.
+	 * this is also the direction in the display's transformation space. (Checked against the GeckoLib hammer in a
+	 * client, 5.71: a resting hammer turned with it stands head-down.)
 	 */
-	private static final Vector3f HEAD = new Vector3f(9.5f, 10.5f, 0f).normalize();
+	static final Vector3f HEAD = new Vector3f(9.5f, 10.5f, 0f).normalize();
 
 	/** Head first along the flight - a hammer flies straight, it doesn't tumble (and on the way back it points at you). */
 	private static void turn(Flight f) {
@@ -449,7 +612,17 @@ public final class Mjolnir {
 	private static boolean fly(Flight f, ServerPlayer owner) {
 		ServerLevel level = (ServerLevel) f.display.level();
 		Vec3 from = f.pos;
-		Vec3 next = f.steering && keepSteering(f, owner) ? steer(level, f, owner, from) : freeStep(level, f, owner, from);
+		if (f.windup > 0) {
+			// summoned: it shakes and crackles where it lay, tearing loose
+			f.windup--;
+			Vec3 j = from.add((level.random.nextDouble() - 0.5) * 0.12, (level.random.nextDouble() - 0.5) * 0.08, (level.random.nextDouble() - 0.5) * 0.12);
+			f.display.setPos(j.x, j.y, j.z);
+			Thunderbolt.send(level, ParticleTypes.ELECTRIC_SPARK, from.x, from.y, from.z, 3, 0.15, 0.15, 0.15, 0.08);
+			if (f.windup % 4 == 0) AuraFx.burst(level, from.x, from.y - 0.4, from.z, ParticleTypes.CRIT, 4, 0.2, 0.1);
+			return false;
+		}
+		Vec3 next = f.hunting ? hunt(level, f, owner, from)
+				: f.steering && keepSteering(f, owner) ? steer(level, f, owner, from) : freeStep(level, f, owner, from);
 		if (next == null) return true; // caught
 
 		f.pos = next;
@@ -473,7 +646,10 @@ public final class Mjolnir {
 		if (f.back) {
 			Vec3 hand = Thunderbolt.hand(owner, false);
 			Vec3 to = hand.subtract(from);
-			f.speed = Math.min(AuraConfig.MJOLNIR_THROW_SPEED * 1.6, f.speed + 0.12);
+			double cap = f.summoned ? AuraConfig.MJOLNIR_SUMMON_SPEED : AuraConfig.MJOLNIR_THROW_SPEED * 1.6;
+			f.speed = Math.min(cap, f.speed + (f.summoned ? 0.18 : 0.12));
+			// summoned: it eases off over the last few blocks and settles into the hand
+			if (f.summoned && to.length() < 3.0) f.speed = Math.max(0.35, Math.min(f.speed, to.length() * 0.45));
 			if (to.length() <= f.speed + 0.6) {
 				catchIt(f, owner);
 				return null;
@@ -617,6 +793,10 @@ public final class Mjolnir {
 
 	/** The hammer hits someone (thrown out, or steered into them). */
 	private static void impact(Flight f, ServerPlayer owner, LivingEntity target) {
+		impact(f, owner, target, AuraConfig.MJOLNIR_THROW_DAMAGE);
+	}
+
+	private static void impact(Flight f, ServerPlayer owner, LivingEntity target, float damage) {
 		ServerLevel level = (ServerLevel) f.display.level();
 		f.hit.put(target, f.age);
 		Vec3 c = AuraFx.chest(target);
@@ -625,7 +805,7 @@ public final class Mjolnir {
 			f.charged = false; // one thunder per charge, even when steered on into more
 			strike(owner, target); // the thunder (its damage, splash and paralysis)
 		} else {
-			Thunderbolt.zap(owner, target, AuraConfig.MJOLNIR_THROW_DAMAGE);
+			Thunderbolt.zap(owner, target, damage);
 			Thunderbolt.impact(level, c, 0.8f);
 			target.setDeltaMovement(target.getDeltaMovement().add(f.dir.x * AuraConfig.MJOLNIR_KNOCKBACK, 0.3, f.dir.z * AuraConfig.MJOLNIR_KNOCKBACK));
 			target.hurtMarked = true;
@@ -641,6 +821,7 @@ public final class Mjolnir {
 		Thunderbolt.send(level, ParticleTypes.ELECTRIC_SPARK, h.x, h.y, h.z, 12, 0.2, 0.2, 0.2, 0.15);
 		level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), AuraSounds.TRIDENT_RETURN.value(), SoundSource.PLAYERS, 1.2f, 0.7f);
 		level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), AuraSounds.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0f, 0.8f);
+		if (f.summoned) level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), AuraSounds.ANVIL_LAND.value(), SoundSource.PLAYERS, 0.35f, 1.6f);
 		owner.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
 	}
 
@@ -649,16 +830,17 @@ public final class Mjolnir {
 		removeDisplay(f);
 		if (owner != null && owner.isAlive()) {
 			giveBack(owner, f.stack, f.slot);
+		} else if (owner != null) {
+			// died while it was out: its owner keeps it (back on respawn)
+			MjolnirSummon.keep(owner.getUUID(), f.stack);
 		} else {
-			ServerLevel level = (ServerLevel) f.display.level();
-			net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level, f.pos.x, f.pos.y, f.pos.z, f.stack);
-			item.setUnlimitedLifetime();
-			level.addFreshEntity(item);
+			// the owner is gone: it comes down and rests where it was
+			MjolnirSummon.rest((ServerLevel) f.display.level(), BlockPos.containing(f.pos), f.stack);
 		}
 		return true;
 	}
 
-	private static void giveBack(ServerPlayer owner, ItemStack stack, int slot) {
+	static void giveBack(ServerPlayer owner, ItemStack stack, int slot) {
 		var inv = owner.getInventory();
 		if (inv.getItem(slot).isEmpty()) inv.setItem(slot, stack);
 		else if (inv.getSelected().isEmpty()) inv.setItem(inv.selected, stack);

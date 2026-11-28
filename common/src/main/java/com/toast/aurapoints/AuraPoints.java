@@ -356,6 +356,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Thunderbolt.tickAll(server);
 			com.toast.aurapoints.ability.Chidori.tickAll(server);
 			com.toast.aurapoints.ability.Mjolnir.tickAll(server);
+			com.toast.aurapoints.ability.MjolnirSummon.tickAll(server);
 			com.toast.aurapoints.ability.Handhelds.tickAll(server);
 			com.toast.aurapoints.ability.Resonance.tickAll(server);
 			com.toast.aurapoints.ability.Rooted.tick(server);
@@ -760,7 +761,11 @@ public class AuraPoints {
 		/** The shadow dragon's body (item displays holding its segments) is drawn from further away. */
 		@SubscribeEvent
 		public static void onDisplayJoins(com.toast.aurapoints.shim.neoforge.event.entity.EntityJoinLevelEvent event) {
-			if (!event.getLevel().isClientSide()) com.toast.aurapoints.ability.DragonSegments.onJoin(event.getEntity());
+			if (!event.getLevel().isClientSide()) {
+				com.toast.aurapoints.ability.DragonSegments.onJoin(event.getEntity());
+				// Mjölnir (5.71): a resting hammer loads, or a dropped one starts to fall
+				com.toast.aurapoints.ability.MjolnirSummon.onJoin(event.getEntity());
+			}
 		}
 
 		/** Steering a Verdant Viper: no knockback, no healing, no eating or drinking. */
@@ -787,6 +792,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Thunderbolt.clearAll(event.getServer());
 			com.toast.aurapoints.ability.Chidori.clearAll();
 			com.toast.aurapoints.ability.Mjolnir.clearAll(event.getServer());
+			com.toast.aurapoints.ability.MjolnirSummon.clearAll();
 			com.toast.aurapoints.ability.IceSpike.clearAll();
 			com.toast.aurapoints.ability.Handhelds.clearAll();
 			com.toast.aurapoints.ability.Resonance.clearAll();
@@ -846,7 +852,11 @@ public class AuraPoints {
 		/** Accessories drop with the rest of the inventory. */
 		@SubscribeEvent
 		public static void onDrops(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingDropsEvent event) {
-			if (event.getEntity() instanceof ServerPlayer player) AccessorySlots.onDrops(player, event.getDrops());
+			if (event.getEntity() instanceof ServerPlayer player) {
+				AccessorySlots.onDrops(player, event.getDrops());
+				// its owner keeps Mjölnir through a death
+				com.toast.aurapoints.ability.MjolnirSummon.onDrops(player, event.getDrops());
+			}
 		}
 
 		/** Respawned: nothing from the old life holds on (a stun, wind-up, freeze or root the client still believes in). */
@@ -863,6 +873,7 @@ public class AuraPoints {
 			// dying also breaks the Ice Shell: the new life gets a whole one
 			com.toast.aurapoints.ability.IceShell.onDeath(player);
 			com.toast.aurapoints.ability.Mage.onRespawn(player);
+			com.toast.aurapoints.ability.MjolnirSummon.onRespawn(player);
 		}
 
 		@SubscribeEvent
@@ -908,6 +919,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Thunderbolt.onLogout(player);
 				com.toast.aurapoints.ability.Chidori.onLogout(player);
 				com.toast.aurapoints.ability.Mjolnir.onLogout(player);
+				com.toast.aurapoints.ability.MjolnirSummon.onLogout(player);
 				com.toast.aurapoints.ability.Handhelds.onLogout(player);
 				com.toast.aurapoints.ability.Resonance.onLogout(player);
 				com.toast.aurapoints.ability.Rooted.unlock(player);

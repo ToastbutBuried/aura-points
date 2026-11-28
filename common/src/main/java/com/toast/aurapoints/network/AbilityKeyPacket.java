@@ -32,6 +32,9 @@ public record AbilityKeyPacket(int key, boolean down) implements CustomPacketPay
 	/** The "Summon" key (5.44.0, ability/Summons): sets the aura_key_summon score for datapacks (ability/Summons). Added last so older indexes stay. */
 	public static final int SUMMON = com.toast.aurapoints.ability.AuraType.KEY_SLOTS + 6;
 
+	/** The "Mjölnir Unleash" key (5.71.0): lets the hammer hunt on its own (also sneak + Summon). After SUMMON so older indexes stay. */
+	public static final int MJOLNIR_UNLEASH = com.toast.aurapoints.ability.AuraType.KEY_SLOTS + 7;
+
 	public static final Type<AbilityKeyPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "ability_key"));
 

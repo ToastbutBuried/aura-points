@@ -48,6 +48,7 @@ final class DevTest {
 		UtilDevTest.register(dispatcher);
 		AltarDevTest.register(dispatcher);
 		TomeDevTest.register(dispatcher);
+		MjolnirSummonDevTest.register(dispatcher);
 		// balance editor write path: set a value + a switch through AuraBalance.apply, check, then put both back
 		dispatcher.register(Commands.literal("auradev").then(Commands.literal("balance").executes(ctx -> {
 			var e = com.toast.aurapoints.config.AuraBalance.entry("FIREBALL_DAMAGE");

@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.71.0
+- Mjölnir answers its call: on Thunder, the Summon key calls your hammer to your hand from anywhere - it tears loose and flies in through walls, comes in from the horizon when it's far, or drops out of a lightning bolt from another dimension. Drop it to set it down head-first in the ground: only you can lift it again. You keep it when you die, and an old copy of it crumbles.
+- Sneak + Summon (or the new Mjölnir Unleash key) lets it go: it hunts every enemy in sight once, then comes home.
+
 == 5.70.0
 - Aura Book: your aura's page shows each ability's own icon, its real cooldown at your Mastery and branch (your branch's changes in its colour), Mage mana costs, your Ultimate with how to awaken it, and your aura's weapon. New pages: Rifts & Trials, The World (shrines, storms, relics) and Team combos.
 - "What's new" can show only what changed for your aura; Settings has a "HUD & client options" button; the tutorial covers branches, the Ultimate and rifts; Earn Aura lists rifts and stunts.

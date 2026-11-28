@@ -62,7 +62,10 @@ public class MjolnirItem extends Item implements software.bernie.geckolib.animat
 
 	@Override
 	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-		if (level.isClientSide || !selected || !(entity instanceof ServerPlayer player) || AuraCommand.isWorthy(player)) return;
+		if (level.isClientSide || !(entity instanceof ServerPlayer player)) return;
+		// the bond (5.71): bonds an unbonded one, kills an old copy, jolts and sheds an unworthy holder
+		com.toast.aurapoints.ability.MjolnirSummon.inventoryTick(stack, player, slot);
+		if (stack.isEmpty() || !selected || AuraCommand.isWorthy(player)) return;
 		// not worthy: it barely moves
 		player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3, false, false, true));
 		player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 2, false, false, true));
@@ -79,6 +82,11 @@ public class MjolnirItem extends Item implements software.bernie.geckolib.animat
 		tooltip.add(Component.translatable("item.aurapoints.mjolnir.tip_steer", Component.keybind("key.aurapoints.mjolnirswing")).withStyle(ChatFormatting.GRAY));
 		tooltip.add(Component.literal("Spinning, then HOLD left-click: fly where you point - let go to land.").withStyle(ChatFormatting.GRAY));
 		tooltip.add(Component.literal("Charged: " + AuraConfig.MJOLNIR_STREAK_HITS + " full hits in a row - the last one calls down thunder.").withStyle(ChatFormatting.GRAY));
+		if (AuraConfig.MJOLNIR_SUMMON_ENABLED) {
+			tooltip.add(Component.translatable("item.aurapoints.mjolnir.tip_summon", Component.keybind("key.aurapoints.summon")).withStyle(ChatFormatting.AQUA));
+			tooltip.add(Component.translatable("item.aurapoints.mjolnir.tip_unleash", Component.keybind("key.aurapoints.summon"), Component.keybind("key.aurapoints.mjolnirunleash")).withStyle(ChatFormatting.AQUA));
+			tooltip.add(Component.translatable("item.aurapoints.mjolnir.tip_rest").withStyle(ChatFormatting.DARK_AQUA));
+		}
 		super.appendHoverText(stack, context, tooltip, type);
 	}
 }

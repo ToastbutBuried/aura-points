@@ -463,6 +463,12 @@ public final class NetworkHandler {
 			// the Summon key: hands off to the aura's datapack summon
 			if (packet.key() == AbilityKeyPacket.SUMMON) {
 				com.toast.aurapoints.ability.Summons.press(player, packet.down());
+				// Thunder with a bonded Mjölnir: the key calls it (sneak: lets it go); the score above is set either way
+				if (packet.down() && !com.toast.aurapoints.ability.IceSpike.isFrozen(player)) com.toast.aurapoints.ability.MjolnirSummon.onSummonKey(player);
+				return;
+			}
+			if (packet.key() == AbilityKeyPacket.MJOLNIR_UNLEASH) {
+				if (packet.down()) com.toast.aurapoints.ability.Mjolnir.unleash(player);
 				return;
 			}
 			if (packet.key() == AbilityKeyPacket.MJOLNIR_ATTACK_HELD) {

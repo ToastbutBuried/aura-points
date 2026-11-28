@@ -1262,7 +1262,8 @@ public final class AuraCommand {
 	/** /aura mjolnir <targets>: the hammer for other players (it only works for the worthy). */
 	private static int giveMjolnirTo(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> targets) {
 		for (ServerPlayer p : targets) {
-			net.minecraft.world.item.ItemStack hammer = new net.minecraft.world.item.ItemStack(com.toast.aurapoints.AuraPoints.MJOLNIR_ITEM.get());
+			// bound to them: a new hammer, every older copy of theirs crumbles (ability/MjolnirSummon)
+			net.minecraft.world.item.ItemStack hammer = com.toast.aurapoints.ability.MjolnirSummon.bindNew(p, new net.minecraft.world.item.ItemStack(com.toast.aurapoints.AuraPoints.MJOLNIR_ITEM.get()));
 			if (!p.getInventory().add(hammer)) p.drop(hammer, false);
 			p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), AuraSounds.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 1.0f, 1.2f);
 			if (!isWorthy(p)) ctx.getSource().sendSuccess(() -> Component.literal(p.getGameProfile().getName() + " isn't worthy yet: /aura worthy add " + p.getGameProfile().getName()).withStyle(ChatFormatting.GRAY), false);
@@ -1328,7 +1329,7 @@ public final class AuraCommand {
 	private static int giveMjolnir(CommandContext<CommandSourceStack> ctx) {
 		ServerPlayer player = ctx.getSource().getPlayer();
 		if (player == null) return 0;
-		net.minecraft.world.item.ItemStack hammer = new net.minecraft.world.item.ItemStack(com.toast.aurapoints.AuraPoints.MJOLNIR_ITEM.get());
+		net.minecraft.world.item.ItemStack hammer = com.toast.aurapoints.ability.MjolnirSummon.bindNew(player, new net.minecraft.world.item.ItemStack(com.toast.aurapoints.AuraPoints.MJOLNIR_ITEM.get()));
 		if (!player.getInventory().add(hammer)) player.drop(hammer, false);
 		player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), AuraSounds.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 1.0f, 1.2f);
 		ctx.getSource().sendSuccess(() -> Component.literal("Mjölnir answers your call.").withStyle(ChatFormatting.AQUA), false);

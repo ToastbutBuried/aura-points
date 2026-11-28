@@ -36,6 +36,10 @@ public final class ClientKeyHandler {
 	public static final KeyMapping SUMMON = com.toast.aurapoints.shim.ClientPlatform.get().inGameKey(
 			"key.aurapoints.summon", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.aurapoints");
 	private static boolean summonWasDown = false;
+	/** Mjölnir Unleash (5.71.0, AbilityKeyPacket.MJOLNIR_UNLEASH): unbound at first; sneak + Summon does the same. */
+	public static final KeyMapping UNLEASH = com.toast.aurapoints.shim.ClientPlatform.get().inGameKey(
+			"key.aurapoints.mjolnirunleash", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.aurapoints");
+	private static boolean unleashWasDown = false;
 	private static boolean jumpWasDown = false;
 	/** Left mouse as last reported to the server (only while Mjölnir is held: it keeps the hammer flight going). */
 	private static boolean attackWasDown = false;
@@ -56,6 +60,7 @@ public final class ClientKeyHandler {
 			event.register(key);
 		}
 		event.register(SUMMON);
+		event.register(UNLEASH);
 	}
 
 	@SubscribeEvent
@@ -76,6 +81,12 @@ public final class ClientKeyHandler {
 		if (summon != summonWasDown) {
 			summonWasDown = summon;
 			if (client.player != null) PacketDistributor.sendToServer(new AbilityKeyPacket(AbilityKeyPacket.SUMMON, summon));
+		}
+
+		boolean unleash = inGame && com.toast.aurapoints.shim.ClientPlatform.get().isKeyDown(UNLEASH);
+		if (unleash != unleashWasDown) {
+			unleashWasDown = unleash;
+			if (client.player != null) PacketDistributor.sendToServer(new AbilityKeyPacket(AbilityKeyPacket.MJOLNIR_UNLEASH, unleash));
 		}
 
 		// Mjölnir flight: the server wants to know how long left mouse stays down (and that it was let go)

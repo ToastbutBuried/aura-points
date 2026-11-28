@@ -128,6 +128,17 @@ public class AuraPlayerData {
 	public double mageXp = 0;
 	public boolean mageWandGiven = false;
 
+	/**
+	 * Mjölnir's bond (5.71.0, ability/MjolnirSummon): the hammer bound to this player (null = none), its generation (a
+	 * copy with an older one is dead), and where it was last seen: kind (0 unknown, 1 resting, 2 in an inventory, 3 in
+	 * the air), dimension id and block position.
+	 */
+	public java.util.UUID mjolnirId = null;
+	public int mjolnirGen = 0;
+	public int mjolnirKind = 0;
+	public String mjolnirDim = "";
+	public long mjolnirPos = 0;
+
 	public CompoundTag writeNbt() {
 		CompoundTag nbt = new CompoundTag();
 		if (aura != null) nbt.putString("aura", aura.name());
@@ -153,6 +164,15 @@ public class AuraPlayerData {
 		if (mageLevel > 1) nbt.putInt("mageLevel", mageLevel);
 		if (mageXp > 0) nbt.putDouble("mageXp", mageXp);
 		if (mageWandGiven) nbt.putBoolean("mageWandGiven", true);
+		if (mjolnirId != null) {
+			CompoundTag mj = new CompoundTag();
+			mj.putUUID("id", mjolnirId);
+			mj.putInt("gen", mjolnirGen);
+			mj.putInt("kind", mjolnirKind);
+			mj.putString("dim", mjolnirDim);
+			mj.putLong("pos", mjolnirPos);
+			nbt.put("mjolnir", mj);
+		}
 		if (!arenaReturnDim.isEmpty()) {
 			CompoundTag back = new CompoundTag();
 			back.putString("dim", arenaReturnDim);
@@ -259,6 +279,14 @@ public class AuraPlayerData {
 		data.mageLevel = Math.max(1, nbt.getInt("mageLevel"));
 		data.mageXp = nbt.getDouble("mageXp");
 		data.mageWandGiven = nbt.getBoolean("mageWandGiven");
+		if (nbt.contains("mjolnir")) {
+			CompoundTag mj = nbt.getCompound("mjolnir");
+			if (mj.hasUUID("id")) data.mjolnirId = mj.getUUID("id");
+			data.mjolnirGen = mj.getInt("gen");
+			data.mjolnirKind = mj.getInt("kind");
+			data.mjolnirDim = mj.getString("dim");
+			data.mjolnirPos = mj.getLong("pos");
+		}
 		data.shopSpent = nbt.getInt("shopSpent");
 		data.shopMigrated = nbt.getBoolean("shopMigrated");
 		data.changelogSeen = nbt.getString("changelogSeen");

@@ -1284,6 +1284,33 @@ public final class AuraConfig {
 	public static float MJOLNIR_FLIGHT_DAMAGE = 6.0f;
 	public static int MJOLNIR_FLIGHT_COOLDOWN_TICKS = 40;
 
+	/**
+	 * Mjölnir Summon (5.71.0, Thunder only): the Summon key calls your bonded hammer from wherever it is - flying in
+	 * through walls when it's loaded nearby, from APPEAR_DIST blocks off when it's far or its chunk isn't loaded, out of
+	 * a lightning bolt from another dimension (CROSS_DIM). RANGE 0 = no limit. Every summon raises the bond's
+	 * generation: an older copy crumbles the moment it ticks. Dropping it (Q) sets it down as a resting hammer only its
+	 * owner can lift; an unworthy holder is jolted and it drops itself after UNWORTHY_DROP_TICKS.
+	 */
+	public static boolean MJOLNIR_SUMMON_ENABLED = true;
+	public static int MJOLNIR_SUMMON_COOLDOWN_TICKS = 60;
+	public static double MJOLNIR_SUMMON_SPEED = 2.2;
+	public static int MJOLNIR_SUMMON_APPEAR_DIST = 48;
+	public static boolean MJOLNIR_SUMMON_CROSS_DIM = true;
+	public static int MJOLNIR_SUMMON_RANGE = 0;
+	public static int MJOLNIR_UNWORTHY_DROP_TICKS = 200;
+	/**
+	 * Unleash (sneak + Summon, or the Mjölnir Unleash key): let it go - it hunts the enemies within RADIUS it can see,
+	 * one hit each (DAMAGE; a charged hammer brings the thunder on the first), up to MAX_TARGETS, for at most TICKS, then
+	 * flies home. Enemies: hostile mobs, whoever hurt you lately, and players when PvP is on (never your party).
+	 */
+	public static boolean MJOLNIR_UNLEASH_ENABLED = true;
+	public static float MJOLNIR_UNLEASH_DAMAGE = 6.0f;
+	public static double MJOLNIR_UNLEASH_SPEED = 1.8;
+	public static double MJOLNIR_UNLEASH_RADIUS = 24;
+	public static int MJOLNIR_UNLEASH_MAX_TARGETS = 12;
+	public static int MJOLNIR_UNLEASH_TICKS = 160;
+	public static int MJOLNIR_UNLEASH_COOLDOWN_TICKS = 400;
+
 	/** Static Charge (passive): every HITS-th charged melee hit deals DAMAGE, arcs on to ARC_TARGETS more and Charges them. */
 	public static int STATIC_CHARGE_HITS = 4;
 	public static float STATIC_CHARGE_DAMAGE = 2.0f;
