@@ -27,7 +27,10 @@ public final class DamageNumbers {
 	}
 
 	private static final List<Num> NUMBERS = new ArrayList<>();
-	private static final long LIFE_MILLIS = 1000;
+	/** How long a number floats: the client option damageNumberTime. */
+	private static long life() {
+		return Math.round(AuraClientConfig.DAMAGE_NUMBER_TIME.get() * 1000);
+	}
 	private static final int PVE_RGB = 0xFFC93C, PVP_RGB = 0xFF5555, KILL_RGB = 0xFFFFFF;
 
 	/** From the Fx packet: value = tenths of a health point, text = "entity id;flags". */
@@ -51,7 +54,7 @@ public final class DamageNumbers {
 		float spread = (e.getRandom().nextFloat() - 0.5f) * e.getBbWidth();
 		Vec3 pos = new Vec3(e.getX() + spread, e.getY() + e.getBbHeight() + 0.25, e.getZ() + spread);
 		int rgb = kill ? KILL_RGB : player ? PVP_RGB : PVE_RGB;
-		float scale = kill ? 0.04f : ability ? 0.034f : 0.027f;
+		float scale = (kill ? 0.04f : ability ? 0.034f : 0.027f) * (float) (double) AuraClientConfig.DAMAGE_NUMBER_SIZE.get();
 		NUMBERS.add(new Num(pos, s, rgb, scale, System.currentTimeMillis(), 0.9f + e.getRandom().nextFloat() * 0.4f));
 		while (NUMBERS.size() > 40) NUMBERS.remove(0);
 	}
@@ -65,13 +68,14 @@ public final class DamageNumbers {
 			return;
 		}
 		long now = System.currentTimeMillis();
-		NUMBERS.removeIf(n -> now - n.born > LIFE_MILLIS);
+		long life = life();
+		NUMBERS.removeIf(n -> now - n.born > life);
 		Vec3 cam = event.getCamera().getPosition();
 		var pose = event.getPoseStack();
 		var buffers = mc.renderBuffers().bufferSource();
 		Font font = mc.font;
 		for (Num n : NUMBERS) {
-			float t = (now - n.born) / (float) LIFE_MILLIS;
+			float t = (now - n.born) / (float) life;
 			float rise = (1f - (1f - t) * (1f - t)) * n.drift;
 			float alpha = t < 0.6f ? 1f : (1f - t) / 0.4f;
 			int argb = (Math.max(4, (int) (alpha * 255)) << 24) | n.rgb;

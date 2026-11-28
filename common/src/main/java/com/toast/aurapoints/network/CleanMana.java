@@ -61,21 +61,11 @@ final class CleanMana {
 		Font font = mc.font;
 		float s = (float) (double) AuraClientConfig.MANA_SCALE.get();
 		boolean upright = place != AuraClientConfig.ManaBarPlace.HOTBAR;
-		int bw = upright ? 4 : 81, bh = upright ? 56 : 3;
+		int[] size = com.toast.aurapoints.client.HudLayout.manaSize();
+		int bw = size[0], bh = size[1];
 		int gw = g.guiWidth(), gh = g.guiHeight();
-		float x, y;
-		if (place == AuraClientConfig.ManaBarPlace.LEFT) {
-			x = 9;
-			y = gh / 2f - bh * s / 2f + 20;
-		} else if (place == AuraClientConfig.ManaBarPlace.RIGHT) {
-			x = gw - 9 - bw * s;
-			y = gh / 2f - bh * s / 2f + 20;
-		} else {
-			x = gw / 2f - bw * s / 2f;
-			y = gh - 60 - bh * s;
-		}
-		x = Mth.clamp(x + AuraClientConfig.MANA_OFFSET_X.get(), 2, gw - 2 - bw * s);
-		y = Mth.clamp(y + AuraClientConfig.MANA_OFFSET_Y.get(), 12 * s, gh - 12 * s - bh * s);
+		float[] at = com.toast.aurapoints.client.HudLayout.mana(gw, gh);
+		float x = at[0], y = at[1];
 		if (deny > 0 && !calm) x += Mth.sin((now - denied) / 12f) * 1.6f * deny;
 
 		g.pose().pushPose();

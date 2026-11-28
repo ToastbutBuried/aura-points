@@ -67,4 +67,9 @@ public final class FabricClientPlatform implements ClientPlatform {
 	public void registerConfigScreen() {
 		// Mod Menu finds it through the "modmenu" entry point (AuraModMenu)
 	}
+
+	@Override
+	public net.minecraft.client.gui.screens.Screen configScreen(net.minecraft.client.gui.screens.Screen parent) {
+		return new ConfigScreen(parent);
+	}
 }

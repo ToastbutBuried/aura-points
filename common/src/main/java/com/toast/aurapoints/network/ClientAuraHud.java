@@ -160,7 +160,8 @@ public final class ClientAuraHud {
 			FRAME_FX.clear();
 		}
 		float slide = calm() ? 1f : Mth.clamp((now - slideSince) / (float) SLIDE_MILLIS, 0f, 1f);
-		float alpha = (float) (double) AuraClientConfig.HUD_OPACITY.get() * Math.min(1f, slide * 1.6f);
+		float alpha = (float) (double) AuraClientConfig.HUD_OPACITY.get() * Math.min(1f, slide * 1.6f) * idleFade(mc, aura, now);
+		if (alpha <= 0.01f) return;
 		boolean fromTop = AuraClientConfig.HUD_ANCHOR.get().name().startsWith("TOP");
 		// ease out with a little overshoot, from just off the nearest edge
 		float back = 1f - easeOutBack(slide);
@@ -228,6 +229,35 @@ public final class ClientAuraHud {
 		} finally {
 			RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 		}
+	}
+
+	/** When something last went on on the panel (a cooldown, a charge, mana short, a key held), for fadeWhenIdle. */
+	private static long lastBusy = 0;
+
+	/**
+	 * 1 while anything happens, then after fadeWhenIdle seconds of nothing the panel fades out over 0.6 s; it is back
+	 * at once when a key goes down or anything starts. Always 1 with the option at 0 and while /aurahud is open.
+	 */
+	private static float idleFade(Minecraft mc, AuraType aura, long now) {
+		int secs = AuraClientConfig.HUD_FADE_IDLE.get();
+		if (secs <= 0 || mc.screen instanceof com.toast.aurapoints.client.HudEditorScreen || busy(aura, now)) {
+			lastBusy = now;
+			return 1f;
+		}
+		return Mth.clamp(1f - (now - lastBusy - secs * 1000L) / 600f, 0f, 1f);
+	}
+
+	private static boolean busy(AuraType aura, long now) {
+		if (ClientAuraState.fireBending) return true;
+		if (ClientAuraState.mana >= 0 && !ClientAuraState.manaInfinite && ClientAuraState.mana < ClientAuraState.manaMax) return true;
+		for (int i = 0; i < AuraType.KEY_SLOTS; i++) if (ClientKeyHandler.KEYS[i].isDown()) return true;
+		for (Ability a : shownAbilities(aura)) {
+			long[] cd = ClientAuraState.cooldown(a, null);
+			if (cd != null && now < cd[1]) return true;
+			long[] fl = ClientAuraState.cooldown(a, com.toast.aurapoints.ability.AuraAbilities.Slot.FLIGHT);
+			if (fl != null && now < fl[1]) return true;
+		}
+		return false;
 	}
 
 	private static float easeOutBack(float t) {
@@ -334,22 +364,10 @@ public final class ClientAuraHud {
 		float s = (float) (double) AuraClientConfig.MANA_SCALE.get();
 		String have = ClientAuraState.manaInfinite ? "∞" : String.valueOf((int) Math.floor(target)), of = ClientAuraState.manaInfinite ? "free" : "/" + max;
 		boolean upright = place != AuraClientConfig.ManaBarPlace.HOTBAR;
-		int bw = upright ? 5 : 81, bh = upright ? 52 : 4;
-		int gw = g.guiWidth(), gh = g.guiHeight();
-		float x, y;
-		if (place == AuraClientConfig.ManaBarPlace.LEFT) {
-			x = 8;
-			y = gh / 2f - bh * s / 2f + 20;
-		} else if (place == AuraClientConfig.ManaBarPlace.RIGHT) {
-			x = gw - 8 - bw * s;
-			y = gh / 2f - bh * s / 2f + 20;
-		} else {
-			// above the hearts and armor, over the middle of the hotbar
-			x = gw / 2f - bw * s / 2f;
-			y = gh - 60 - bh * s;
-		}
-		x = Mth.clamp(x + AuraClientConfig.MANA_OFFSET_X.get(), 2, gw - 2 - bw * s);
-		y = Mth.clamp(y + AuraClientConfig.MANA_OFFSET_Y.get(), 12 * s, gh - 12 * s - bh * s);
+		int[] size = HudLayout.manaSize();
+		int bw = size[0], bh = size[1];
+		float[] at = HudLayout.mana(g.guiWidth(), g.guiHeight());
+		float x = at[0], y = at[1];
 		g.pose().pushPose();
 		g.pose().translate(x, y, 0);
 		g.pose().scale(s, s, 1);

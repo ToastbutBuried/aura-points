@@ -56,4 +56,9 @@ final class NeoClientPlatform implements ClientPlatform {
 	public void registerConfigScreen() {
 		container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 	}
+
+	@Override
+	public net.minecraft.client.gui.screens.Screen configScreen(net.minecraft.client.gui.screens.Screen parent) {
+		return new ConfigurationScreen(container, parent);
+	}
 }

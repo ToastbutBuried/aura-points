@@ -717,7 +717,8 @@ public final class StormFx {
 		float s = shown;
 		if (mc.options.hideGui) return;
 		int w = g.guiWidth(), h = g.guiHeight();
-		if (flash > 0.01f) g.fill(StatusOverlays.FX, 0, 0, w, h, HudColors.argb(0.55f * flash, 0xF2F5FF));
+		float flashA = flash * com.toast.aurapoints.config.AuraClientConfig.flash();
+		if (flashA > 0.01f) g.fill(StatusOverlays.FX, 0, 0, w, h, HudColors.argb(0.55f * flashA, 0xF2F5FF));
 		if (s <= 0 || current == null) return;
 		float lvl = level();
 		boolean calm = AuraClientConfig.calm();

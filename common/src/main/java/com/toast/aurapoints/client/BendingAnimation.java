@@ -380,7 +380,7 @@ public class BendingAnimation implements IAnimation {
 				// Mage's Arcane Orb: the wand raised a little above the aim, crystal up, the orb forming over it; the left
 				// palm open beneath, feeding it, both trembling more as it grows
 				float secs = (System.currentTimeMillis() - heldSince) / 1000f;
-				float tremble = Math.min(0.04f, 0.01f + 0.01f * secs) * Mth.sin(time * 2.4f + side);
+				float tremble = heldShake() * Math.min(0.04f, 0.01f + 0.01f * secs) * Mth.sin(time * 2.4f + side);
 				if (right) {
 					x = aimX - 0.7f + tremble;
 					y = headYaw - 0.05f;
@@ -405,7 +405,7 @@ public class BendingAnimation implements IAnimation {
 			} else if (held == BendingAnimPacket.BOULDER_HOLD) {
 				// Boulder Toss: both arms straight up under the rock, straining a little with its weight
 				float secs = (System.currentTimeMillis() - heldSince) / 1000f;
-				float strain = Math.min(0.05f, 0.015f + 0.012f * secs) * Mth.sin(time * 1.7f + side);
+				float strain = heldShake() * Math.min(0.05f, 0.015f + 0.012f * secs) * Mth.sin(time * 1.7f + side);
 				x = -2.95f + strain;
 				y = 0;
 				z = side * 0.32f;
@@ -419,7 +419,7 @@ public class BendingAnimation implements IAnimation {
 			} else if (held == BendingAnimPacket.ICE_AIM) {
 				// Ice Spike: the right hand drawn back over the shoulder like a javelin, the left pointing at the aim
 				float secs = (System.currentTimeMillis() - heldSince) / 1000f;
-				float tremble = Math.min(0.05f, 0.02f * secs) * Mth.sin(time * 2.1f);
+				float tremble = heldShake() * Math.min(0.05f, 0.02f * secs) * Mth.sin(time * 2.1f);
 				if (right) {
 					x = -2.75f + tremble;
 					y = 0.25f;
@@ -510,7 +510,7 @@ public class BendingAnimation implements IAnimation {
 		} else {
 			float s = Mth.lerp(tickDelta, sideO, side);
 			// both arms reach for the flame in front, with a faint tremble while it charges
-			float tremble = 0.035f * Mth.sin(time * 1.7f);
+			float tremble = heldShake() * 0.035f * Mth.sin(time * 1.7f);
 			if (right) {
 				x = Mth.lerp(s, aimX + tremble, HOLD_X);
 				y = Mth.lerp(s, headYaw - REACH_IN, HOLD_Y);
@@ -775,5 +775,10 @@ public class BendingAnimation implements IAnimation {
 	@Override
 	public FirstPersonConfiguration getFirstPersonConfiguration(float tickDelta) {
 		return new FirstPersonConfiguration(true, true, false, false);
+	}
+
+	/** 1 = arms tremble while holding a charge, 0 = they hold still (client option heldShake). */
+	private static float heldShake() {
+		return com.toast.aurapoints.config.AuraClientConfig.HELD_SHAKE.get() ? 1f : 0f;
 	}
 }

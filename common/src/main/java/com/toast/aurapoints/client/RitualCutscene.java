@@ -298,7 +298,7 @@ public final class RitualCutscene {
 			// the flash of the reveal
 			float since = now - AltarRitual.REVEAL;
 			if (since >= 0 && since < 18) {
-				int alpha = (int) (255 * (1f - since / 18f) * (AuraClientConfig.calm() ? 0.45f : 1f));
+				int alpha = (int) (255 * (1f - since / 18f) * AuraClientConfig.flash());
 				g.fill(0, 0, w, h, alpha << 24 | 0xFFFFFF);
 			}
 			// the title

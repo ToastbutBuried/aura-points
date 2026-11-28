@@ -57,4 +57,7 @@ public interface ClientPlatform {
 
 	/** The mod list's config button for the client settings (NeoForge's own screen; Fabric: Mod Menu, if installed). */
 	void registerConfigScreen();
+
+	/** The mod's full client settings screen (NeoForge's config screen, our own on Fabric), back to {@code parent} when done. */
+	net.minecraft.client.gui.screens.Screen configScreen(net.minecraft.client.gui.screens.Screen parent);
 }

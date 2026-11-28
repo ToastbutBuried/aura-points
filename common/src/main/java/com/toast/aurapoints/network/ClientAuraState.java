@@ -50,8 +50,27 @@ public final class ClientAuraState {
 	/** Cooldowns are off on the server: spells are free (the bar shows infinity). */
 	public static volatile boolean manaInfinite = false;
 
+	/** /aurahud's live preview (5.68): the real mana while the bar shows a made-up one (NaN = no preview running). */
+	private static volatile float previewRealMana = Float.NaN;
+
+	public static void beginManaPreview() {
+		if (Float.isNaN(previewRealMana)) previewRealMana = mana;
+	}
+
+	public static void previewMana(float value) {
+		if (!Float.isNaN(previewRealMana)) mana = value;
+	}
+
+	public static void endManaPreview() {
+		if (Float.isNaN(previewRealMana)) return;
+		mana = previewRealMana;
+		previewRealMana = Float.NaN;
+	}
+
 	public static void setMana(float value, int max, int level, float xp, float turn, String costs) {
-		mana = value;
+		// during the preview a real update waits in previewRealMana and comes back when it ends
+		if (Float.isNaN(previewRealMana)) mana = value;
+		else previewRealMana = value;
 		manaMax = Math.max(1, max);
 		manaLevel = Math.max(1, level);
 		manaXp = Math.max(0f, Math.min(1f, xp));
@@ -389,6 +408,16 @@ public final class ClientAuraState {
 		map(slot).remove(ability);
 	}
 
+	/** /aurahud's live preview: a made-up main cooldown, only where none runs (a real one is never covered). */
+	public static synchronized void previewCooldown(AuraAbilities.Ability ability, long[] cd) {
+		COOLDOWNS.putIfAbsent(ability, cd);
+	}
+
+	/** Ends the preview: drops its made-up cooldowns (by identity, so a real one that came in since stays). */
+	public static synchronized void clearPreviewCooldowns(java.util.Collection<long[]> ours) {
+		COOLDOWNS.values().removeIf(cd -> ours.stream().anyMatch(o -> o == cd));
+	}
+
 	/** {start, end} millis, or null if the ability isn't cooling down (slot null = the main cooldown). */
 	public static synchronized long[] cooldown(AuraAbilities.Ability ability, AuraAbilities.Slot slot) {
 		return map(slot).get(ability);
@@ -422,6 +451,7 @@ public final class ClientAuraState {
 		setFireBending(false, 0, 0.5f);
 		clearBendStates();
 		bloodBar = 0;
+		previewRealMana = Float.NaN;
 		mana = -1;
 		manaTurn = 1f;
 		bubble = null;

@@ -84,4 +84,38 @@ public final class HudLayout {
 			case CROSSHAIR -> new int[]{guiW / 2 + 24, guiH / 2 - h / 2};
 		};
 	}
+
+	// ---- the Mage mana bar (5.68: one place for both HUD styles and the editor) ----
+
+	public static float manaScale() {
+		return (float) (double) AuraClientConfig.MANA_SCALE.get();
+	}
+
+	/** The mana bar's well {width, height} (unscaled) in the current HUD style and place. */
+	public static int[] manaSize() {
+		boolean upright = AuraClientConfig.MANA_BAR.get() != AuraClientConfig.ManaBarPlace.HOTBAR, clean = AuraClientConfig.clean();
+		return upright ? new int[]{clean ? 4 : 5, clean ? 56 : 52} : new int[]{81, clean ? 3 : 4};
+	}
+
+	/** Top-left of the mana bar's well without the offset: at a screen edge a little below the middle, or above the hearts. */
+	public static float[] manaBase(int guiW, int guiH) {
+		int[] size = manaSize();
+		float s = manaScale();
+		int margin = AuraClientConfig.clean() ? 9 : 8;
+		return switch (AuraClientConfig.MANA_BAR.get()) {
+			case LEFT -> new float[]{margin, guiH / 2f - size[1] * s / 2f + 20};
+			case RIGHT -> new float[]{guiW - margin - size[0] * s, guiH / 2f - size[1] * s / 2f + 20};
+			default -> new float[]{guiW / 2f - size[0] * s / 2f, guiH - 60 - size[1] * s};
+		};
+	}
+
+	/** Top-left of the mana bar's well with the offset, kept on screen (room for its number above and below). */
+	public static float[] mana(int guiW, int guiH) {
+		int[] size = manaSize();
+		float s = manaScale();
+		float[] base = manaBase(guiW, guiH);
+		float x = Math.max(2, Math.min(guiW - 2 - size[0] * s, base[0] + AuraClientConfig.MANA_OFFSET_X.get()));
+		float y = Math.max(12 * s, Math.min(guiH - 12 * s - size[1] * s, base[1] + AuraClientConfig.MANA_OFFSET_Y.get()));
+		return new float[]{x, y};
+	}
 }

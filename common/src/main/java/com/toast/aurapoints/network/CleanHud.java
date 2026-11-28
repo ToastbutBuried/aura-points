@@ -241,7 +241,8 @@ final class CleanHud {
 	/** After the panels: the Ultimate's flare along the bottom and left screen edges. */
 	static void flare(GuiGraphics g, long now) {
 		if (calm() || now - flareAt >= FLARE_MILLIS) return;
-		float k = 1f - (now - flareAt) / (float) FLARE_MILLIS;
+		float k = (1f - (now - flareAt) / (float) FLARE_MILLIS) * (float) (double) AuraClientConfig.FLASH_INTENSITY.get();
+		if (k <= 0.01f) return;
 		int w = g.guiWidth(), h = g.guiHeight();
 		g.fillGradient(0, h - 26, w, h, HudColors.argb(0f, GOLD), HudColors.argb(0.45f * k, GOLD));
 		for (int x = 0; x < 18; x++) g.fill(x, 0, x + 1, h, HudColors.argb(0.4f * k * (1 - x / 18f), GOLD));

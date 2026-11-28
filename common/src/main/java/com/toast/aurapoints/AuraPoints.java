@@ -245,6 +245,9 @@ public class AuraPoints {
 	/** Called once by the loader layer, before registration (NeoForge: the mod constructor; Fabric: onInitialize). */
 	public static void init(IEventBus modEventBus) {
 		// per-player client settings (config/aurapoints-client.toml); only loaded on clients
+		// 5.68.0 moved options into new sections: an old file is read first, its values are put back on the first client tick
+		if (com.toast.aurapoints.shim.Platform.get().isClient())
+			com.toast.aurapoints.config.ClientConfigMigration.stash(com.toast.aurapoints.shim.Platform.get().configDir().resolve("aurapoints-client.toml"));
 		com.toast.aurapoints.shim.Platform.get().registerClientConfig(com.toast.aurapoints.config.AuraClientConfig.SPEC, "aurapoints-client.toml");
 		ITEMS.register(modEventBus);
 		BLOCKS.register(modEventBus);

@@ -37,6 +37,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<ManaBarPlace> MANA_BAR;
 	public static final ModConfigSpec.IntValue MANA_OFFSET_X, MANA_OFFSET_Y;
 	public static final ModConfigSpec.DoubleValue MANA_SCALE;
+	public static final ModConfigSpec.IntValue HUD_FADE_IDLE;
 
 	// feedback
 	public static final ModConfigSpec.BooleanValue HIT_CONFIRM, DAMAGE_NUMBERS, STUNT_POPUPS, POINTS_TOAST, ROLL_REEL, STATUS_OVERLAYS, KEYBIND_WARNING;
@@ -46,10 +47,11 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<Shimmer> AURA_SHIMMER;
 	public static final ModConfigSpec.EnumValue<EffectLevel> EFFECT_LEVEL;
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
-	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY;
+	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY;
+	public static final ModConfigSpec.BooleanValue HELD_SHAKE;
 
 	// sound
-	public static final ModConfigSpec.DoubleValue ABILITY_VOLUME;
+	public static final ModConfigSpec.DoubleValue ABILITY_VOLUME, KILL_BELL_VOLUME;
 	public static final ModConfigSpec.BooleanValue READY_CHIME, SLOT_CHIMES, NOT_READY_SOUND, CHARGE_HUMS, ALMOST_READY_TICK, HIT_SOUND, RIFT_MUSIC;
 
 	/** Which ability animations (arm poses and gestures) this client shows. */
@@ -157,54 +159,7 @@ public final class AuraClientConfig {
 
 	static {
 		ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-		SHADER_SAFE_WIND_CHARGES = b
-				.comment("Draw wind charges in a way shader packs can handle. Turn this on if wind charges",
-						"(Air Bending, Super Wind Charge, thrown ones) look black with your shaders.",
-						"They lose the scrolling wind texture but still spin.")
-				.translation("aurapoints.configuration.shaderSafeWindCharges")
-				.define("shaderSafeWindCharges", false);
-		ANIMATIONS = b
-				.comment("Ability animations (arm poses and gestures):",
-						"ALL - everything, your own arms in first person too;",
-						"NO_FIRST_PERSON - other players and yourself in third person, your normal hand in first person;",
-						"OFF - no ability animations at all.")
-				.translation("aurapoints.configuration.animations")
-				.defineEnum("animations", AnimationMode.ALL);
-		FULL_BODY = b
-				.comment("Ability animations move the whole body too (leaning, twisting, stances), not just the arms.")
-				.translation("aurapoints.configuration.fullBodyAnimations")
-				.define("fullBodyAnimations", true);
-		SHOW_IDLE_ANIMATIONS = b
-				.comment("Players who stand still for a while do little idle animations for their aura (a Fire player doodling with flame, ...).",
-						"Off: you never see anyone's idles.")
-				.translation("aurapoints.configuration.idleAnimations")
-				.define("idleAnimations", true);
-		IDLE_FIRST_PERSON = b
-				.comment("See your own idle animations' hands in first person.")
-				.translation("aurapoints.configuration.idleFirstPerson")
-				.define("idleFirstPerson", true);
-		AURA_TRAILS = b
-				.comment("A soft trail in their aura's style behind sprinting players.")
-				.translation("aurapoints.configuration.auraTrails")
-				.define("auraTrails", true);
-		OWN_TRAIL = b
-				.comment("Your own sprint trail too.")
-				.translation("aurapoints.configuration.ownTrail")
-				.define("ownTrail", true);
-		AURA_NAMETAGS = b
-				.comment("Show each player's aura (like \"❄ Frost ❄\") above their name.")
-				.translation("aurapoints.configuration.auraNametags")
-				.define("auraNametags", true);
-		FIRST_PERSON_EXTRAS = b
-				.comment("Show your own aura's body extras over your shoulders in first person.")
-				.translation("aurapoints.configuration.firstPersonExtras")
-				.define("firstPersonExtras", true);
-		STORM_WALLS = b
-				.comment("Draw the tall wall of a storm seen from outside it. Turn off if it clashes with a render mod.")
-				.translation("aurapoints.configuration.stormWalls")
-				.define("stormWalls", true);
-
-		b.comment("The ability panel, charge bar and crosshair marks. /aurahud opens a screen to drag them around.")
+		b.comment("The ability panel and the crosshair marks. /aurahud opens a screen to drag them around, try presets and watch a live preview.")
 				.translation("aurapoints.configuration.hud").push("hud");
 		HUD_STYLE = b.comment("How the ability HUD looks: CLEAN (floating icons, living mana bar, chain glow, charge ring) or LEGACY (the Legacy HUD: framed panel with the aura's name).")
 				.translation("aurapoints.configuration.hudStyle")
@@ -228,6 +183,10 @@ public final class AuraClientConfig {
 		HUD_OPACITY = b.comment("How see-through the panel is (1.0 = solid).")
 				.translation("aurapoints.configuration.hudOpacity")
 				.defineInRange("opacity", 1.0, 0.2, 1.0);
+		HUD_FADE_IDLE = b.comment("Fade the ability panel out after this many seconds with nothing cooling down, charging or short of mana (0 = always shown).",
+						"It comes back the moment anything happens.")
+				.translation("aurapoints.configuration.hudFadeIdle")
+				.defineInRange("fadeWhenIdle", 0, 0, 60);
 		HUD_LABEL = b.comment("Show the aura's name above the panel.")
 				.translation("aurapoints.configuration.hudLabel")
 				.define("label", true);
@@ -243,24 +202,13 @@ public final class AuraClientConfig {
 		HUD_COLOR = b.comment("Panel color as #RRGGBB, or empty for your aura's color.")
 				.translation("aurapoints.configuration.hudColor")
 				.define("color", "", o -> o instanceof String s && (s.isEmpty() || s.matches("#?[0-9a-fA-F]{6}")));
-		PALETTE = b.comment("Colorblind-friendly colors for the HUD: OFF, RED_GREEN, BLUE_YELLOW or HIGH_CONTRAST.")
-				.translation("aurapoints.configuration.palette")
-				.defineEnum("palette", Palette.OFF);
 		CROSSHAIR_PIPS = b.comment("Tiny cooldown dots around the crosshair, one per ability.")
 				.translation("aurapoints.configuration.crosshairPips")
 				.define("crosshairPips", true);
-		CHARGE_BAR = b.comment("Where the charge bar (Fire Bending, Air Bending, Chidori...) goes: LEFT, RIGHT or CROSSHAIR.")
-				.translation("aurapoints.configuration.chargeBar")
-				.defineEnum("chargeBar", BarPlace.LEFT);
-		CHARGE_OFFSET_X = b.comment("Moves the charge bar right (negative: left), in GUI pixels.")
-				.translation("aurapoints.configuration.chargeOffsetX")
-				.defineInRange("chargeOffsetX", 0, -4000, 4000);
-		CHARGE_OFFSET_Y = b.comment("Moves the charge bar down (negative: up), in GUI pixels.")
-				.translation("aurapoints.configuration.chargeOffsetY")
-				.defineInRange("chargeOffsetY", 0, -4000, 4000);
-		CHARGE_SCALE = b.comment("Size of the charge bar (1.0 = normal).")
-				.translation("aurapoints.configuration.chargeScale")
-				.defineInRange("chargeScale", 1.0, 0.5, 2.0);
+		b.pop();
+
+		b.comment("The Mage mana bar and the charge bar (Fire Bending, Air Bending, Chidori...). Both can be dragged in /aurahud.")
+				.translation("aurapoints.configuration.bars").push("bars");
 		MANA_BAR = b.comment("Mage: where the mana bar goes: LEFT or RIGHT screen edge, HOTBAR (above the hearts), or OFF.")
 				.translation("aurapoints.configuration.manaBar")
 				.defineEnum("manaBar", ManaBarPlace.LEFT);
@@ -273,15 +221,34 @@ public final class AuraClientConfig {
 		MANA_SCALE = b.comment("Size of the mana bar (1.0 = normal).")
 				.translation("aurapoints.configuration.manaScale")
 				.defineInRange("manaScale", 1.0, 0.5, 2.0);
+		CHARGE_BAR = b.comment("Where the charge bar (Fire Bending, Air Bending, Chidori...) goes: LEFT, RIGHT or CROSSHAIR.")
+				.translation("aurapoints.configuration.chargeBar")
+				.defineEnum("chargeBar", BarPlace.LEFT);
+		CHARGE_OFFSET_X = b.comment("Moves the charge bar right (negative: left), in GUI pixels.")
+				.translation("aurapoints.configuration.chargeOffsetX")
+				.defineInRange("chargeOffsetX", 0, -4000, 4000);
+		CHARGE_OFFSET_Y = b.comment("Moves the charge bar down (negative: up), in GUI pixels.")
+				.translation("aurapoints.configuration.chargeOffsetY")
+				.defineInRange("chargeOffsetY", 0, -4000, 4000);
+		CHARGE_SCALE = b.comment("Size of the charge bar (1.0 = normal).")
+				.translation("aurapoints.configuration.chargeScale")
+				.defineInRange("chargeScale", 1.0, 0.5, 2.0);
 		b.pop();
 
-		b.comment("Screen feedback.").translation("aurapoints.configuration.feedback").push("feedback");
+		b.comment("What you see when you hit, kill, earn or pull off a stunt, and how announcements appear.")
+				.translation("aurapoints.configuration.combat").push("combat");
 		HIT_CONFIRM = b.comment("A mark on the crosshair when one of your abilities hits (bigger on a kill).")
 				.translation("aurapoints.configuration.hitConfirm")
 				.define("hitConfirm", true);
 		DAMAGE_NUMBERS = b.comment("Floating damage numbers over what you hit: one colour for players, another for everything else.")
 				.translation("aurapoints.configuration.damageNumbers")
 				.define("damageNumbers", true);
+		DAMAGE_NUMBER_SIZE = b.comment("Size of the floating damage numbers (1.0 = normal).")
+				.translation("aurapoints.configuration.damageNumberSize")
+				.defineInRange("damageNumberSize", 1.0, 0.5, 2.0);
+		DAMAGE_NUMBER_TIME = b.comment("How long each damage number floats, in seconds.")
+				.translation("aurapoints.configuration.damageNumberTime")
+				.defineInRange("damageNumberTime", 1.0, 0.5, 3.0);
 		STUNT_POPUPS = b.comment("Show a stunt's name on screen when you pull one off.")
 				.translation("aurapoints.configuration.stuntPopups")
 				.define("stuntPopups", true);
@@ -291,36 +258,80 @@ public final class AuraClientConfig {
 		ROLL_REEL = b.comment("The spinning reel on screen while /aura roll picks your aura.")
 				.translation("aurapoints.configuration.rollReel")
 				.define("rollReel", true);
-		STATUS_OVERLAYS = b.comment("Screen edges show it when you're frozen, entangled, stunned, in a bubble or healed by Lifesteal.")
-				.translation("aurapoints.configuration.statusOverlays")
-				.define("statusOverlays", true);
-		OVERLAY_STRENGTH = b.comment("How strong those screen edges are.")
-				.translation("aurapoints.configuration.overlayStrength")
-				.defineInRange("overlayStrength", 1.0, 0.1, 1.0);
-		CAMERA_SHAKE = b.comment("Camera shake on your own big hits (Shockwave, Inferno Slam, landings...). 0 = none.",
-						"The Abyssal Bubble's shake is part of how it works and stays.")
-				.translation("aurapoints.configuration.cameraShake")
-				.defineInRange("cameraShake", 1.0, 0.0, 2.0);
-		FOV_KICK = b.comment("A quick zoom punch on dashes and big hits.")
-				.translation("aurapoints.configuration.fovKick")
-				.define("fovKick", true);
-		REDUCED_MOTION = b.comment("Turns off camera shake, zoom punches and the moving and flashing HUD extras in one go.")
-				.translation("aurapoints.configuration.reducedMotion")
-				.define("reducedMotion", false);
-		AURA_SHIMMER = b.comment("A faint glow of particles around players in their aura's color, stronger right after they cast:",
-						"OFF, OTHERS (other players), or ALL (you too, in third person).")
-				.translation("aurapoints.configuration.auraShimmer")
-				.defineEnum("auraShimmer", Shimmer.OTHERS);
+		TITLE_SIZE = b.comment("Size of the mod's titles (1.0 = the same share of the screen on every GUI scale). They never get wider than the screen.")
+				.translation("aurapoints.configuration.titleSize")
+				.defineInRange("titleSize", 1.0, 0.25, 4.0);
+		ARENA_MESSAGES = b.comment("How arena announcements (countdowns, round won, wave cleared, knocked out...) appear:",
+						"TITLE (short, in the middle of the screen) or CHAT (a chat line; countdowns go to the action bar).")
+				.translation("aurapoints.configuration.arenaMessages")
+				.defineEnum("arenaMessages", ArenaMessages.TITLE);
+		KEYBIND_WARNING = b.comment("A hint in chat when one of the mod's keys you need (your aura's ability keys, the Ultimate once awakened, the Item keys for datapack items) is unbound or shares its key with something else.")
+				.translation("aurapoints.configuration.keybindWarning")
+				.define("keybindWarning", true);
+		b.pop();
+
+		b.comment("Ability animations, particles, trails and how much your computer has to draw.")
+				.translation("aurapoints.configuration.effects").push("effects");
+		ANIMATIONS = b
+				.comment("Ability animations (arm poses and gestures):",
+						"ALL - everything, your own arms in first person too;",
+						"NO_FIRST_PERSON - other players and yourself in third person, your normal hand in first person;",
+						"OFF - no ability animations at all.")
+				.translation("aurapoints.configuration.animations")
+				.defineEnum("animations", AnimationMode.ALL);
+		FULL_BODY = b
+				.comment("Ability animations move the whole body too (leaning, twisting, stances), not just the arms.")
+				.translation("aurapoints.configuration.fullBodyAnimations")
+				.define("fullBodyAnimations", true);
+		SHOW_IDLE_ANIMATIONS = b
+				.comment("Players who stand still for a while do little idle animations for their aura (a Fire player doodling with flame, ...).",
+						"Off: you never see anyone's idles.")
+				.translation("aurapoints.configuration.idleAnimations")
+				.define("idleAnimations", true);
+		IDLE_FIRST_PERSON = b
+				.comment("See your own idle animations' hands in first person.")
+				.translation("aurapoints.configuration.idleFirstPerson")
+				.define("idleFirstPerson", true);
+		HELD_SHAKE = b.comment("Arms tremble while holding a charge (Fire Bending, Ice Spike, the Mage orb...). Off: they hold still.")
+				.translation("aurapoints.configuration.heldShake")
+				.define("heldShake", true);
 		EFFECT_LEVEL = b.comment("Visual effects for weaker computers: FULL, REDUCED (about half of the particles the server sends, half the shimmer)",
 						"or MINIMAL (a sixth of them, no shimmer, no sprint trails). Only changes what you see; vanilla particles the server sends are thinned too.")
 				.translation("aurapoints.configuration.effectLevel")
 				.defineEnum("effectLevel", EffectLevel.FULL);
+		AURA_SHIMMER = b.comment("A faint glow of particles around players in their aura's color, stronger right after they cast:",
+						"OFF, OTHERS (other players), or ALL (you too, in third person).")
+				.translation("aurapoints.configuration.auraShimmer")
+				.defineEnum("auraShimmer", Shimmer.OTHERS);
 		SHIMMER_DENSITY = b.comment("How many shimmer particles (1.0 = normal).")
 				.translation("aurapoints.configuration.shimmerDensity")
 				.defineInRange("shimmerDensity", 1.0, 0.1, 2.0);
-		KEYBIND_WARNING = b.comment("A hint in chat when one of the mod's keys you need (your aura's ability keys, the Ultimate once awakened, the Item keys for datapack items) is unbound or shares its key with something else.")
-				.translation("aurapoints.configuration.keybindWarning")
-				.define("keybindWarning", true);
+		AURA_TRAILS = b
+				.comment("A soft trail in their aura's style behind sprinting players.")
+				.translation("aurapoints.configuration.auraTrails")
+				.define("auraTrails", true);
+		OWN_TRAIL = b
+				.comment("Your own sprint trail too.")
+				.translation("aurapoints.configuration.ownTrail")
+				.define("ownTrail", true);
+		AURA_NAMETAGS = b
+				.comment("Show each player's aura (like \"❄ Frost ❄\") above their name.")
+				.translation("aurapoints.configuration.auraNametags")
+				.define("auraNametags", true);
+		FIRST_PERSON_EXTRAS = b
+				.comment("Show your own aura's body extras over your shoulders in first person.")
+				.translation("aurapoints.configuration.firstPersonExtras")
+				.define("firstPersonExtras", true);
+		STORM_WALLS = b
+				.comment("Draw the tall wall of a storm seen from outside it. Turn off if it clashes with a render mod.")
+				.translation("aurapoints.configuration.stormWalls")
+				.define("stormWalls", true);
+		SHADER_SAFE_WIND_CHARGES = b
+				.comment("Draw wind charges in a way shader packs can handle. Turn this on if wind charges",
+						"(Air Bending, Super Wind Charge, thrown ones) look black with your shaders.",
+						"They lose the scrolling wind texture but still spin.")
+				.translation("aurapoints.configuration.shaderSafeWindCharges")
+				.define("shaderSafeWindCharges", false);
 		DRAGON_TRANSPARENCY = b.comment("How see-through the shadow dragon's head is while YOU ride it, so you can see past it (0 = solid, 0.9 = almost invisible).",
 						"Only the rider sees this, everyone else sees it solid. In first person the mane and nose horn are always hidden on top of this.")
 				.translation("aurapoints.configuration.dragonTransparency")
@@ -333,16 +344,10 @@ public final class AuraClientConfig {
 						"The clean way to a clear view with a shader pack that cannot show transparency. Third person is unchanged.")
 				.translation("aurapoints.configuration.dragonHideFirstPerson")
 				.define("dragonHideFirstPerson", false);
-		TITLE_SIZE = b.comment("Size of the mod's titles (1.0 = the same share of the screen on every GUI scale). They never get wider than the screen.")
-				.translation("aurapoints.configuration.titleSize")
-				.defineInRange("titleSize", 1.0, 0.25, 4.0);
-		ARENA_MESSAGES = b.comment("How arena announcements (countdowns, round won, wave cleared, knocked out...) appear:",
-						"TITLE (short, in the middle of the screen) or CHAT (a chat line; countdowns go to the action bar).")
-				.translation("aurapoints.configuration.arenaMessages")
-				.defineEnum("arenaMessages", ArenaMessages.TITLE);
 		b.pop();
 
-		b.comment("Sounds.").translation("aurapoints.configuration.sound").push("sound");
+		b.comment("Sounds of the mod, on top of the game's own sliders.")
+				.translation("aurapoints.configuration.sound").push("sound");
 		ABILITY_VOLUME = b.comment("Volume of every Aura Points sound (abilities, HUD, charge hums), on top of the game's own sliders.")
 				.translation("aurapoints.configuration.abilityVolume")
 				.defineInRange("volume", 1.0, 0.0, 1.0);
@@ -364,9 +369,38 @@ public final class AuraClientConfig {
 		HIT_SOUND = b.comment("A quiet sound with the hit mark (and a bell on a kill).")
 				.translation("aurapoints.configuration.hitSound")
 				.define("hitSound", true);
+		KILL_BELL_VOLUME = b.comment("Volume of the kill bell (with Hit sounds on), on top of the volume above.")
+				.translation("aurapoints.configuration.killBellVolume")
+				.defineInRange("killBellVolume", 1.0, 0.0, 1.0);
 		RIFT_MUSIC = b.comment("Music in the rifts: the hurry music in the last two minutes, and the closing sting of a won run (Music slider).")
 				.translation("aurapoints.configuration.riftMusic")
 				.define("riftMusic", true);
+		b.pop();
+
+		b.comment("Motion, flashes, screen edges and colour-blind colours.")
+				.translation("aurapoints.configuration.accessibility").push("accessibility");
+		REDUCED_MOTION = b.comment("Turns off camera shake, zoom punches and the moving and flashing HUD extras in one go.")
+				.translation("aurapoints.configuration.reducedMotion")
+				.define("reducedMotion", false);
+		CAMERA_SHAKE = b.comment("Camera shake on your own big hits (Shockwave, Inferno Slam, landings...). 0 = none.",
+						"The Abyssal Bubble's shake is part of how it works and stays.")
+				.translation("aurapoints.configuration.cameraShake")
+				.defineInRange("cameraShake", 1.0, 0.0, 2.0);
+		FOV_KICK = b.comment("A quick zoom punch on dashes and big hits.")
+				.translation("aurapoints.configuration.fovKick")
+				.define("fovKick", true);
+		FLASH_INTENSITY = b.comment("How bright full-screen flashes are: lightning in a storm, the Awakening reveal, the Ultimate's edge flare (1.0 = normal, 0 = none).")
+				.translation("aurapoints.configuration.flashIntensity")
+				.defineInRange("flashIntensity", 1.0, 0.0, 1.0);
+		STATUS_OVERLAYS = b.comment("Screen edges show it when you're frozen, entangled, stunned, in a bubble or healed by Lifesteal.")
+				.translation("aurapoints.configuration.statusOverlays")
+				.define("statusOverlays", true);
+		OVERLAY_STRENGTH = b.comment("How strong those screen edges are.")
+				.translation("aurapoints.configuration.overlayStrength")
+				.defineInRange("overlayStrength", 1.0, 0.1, 1.0);
+		PALETTE = b.comment("Colorblind-friendly colors for the HUD: OFF, RED_GREEN, BLUE_YELLOW or HIGH_CONTRAST.")
+				.translation("aurapoints.configuration.palette")
+				.defineEnum("palette", Palette.OFF);
 		b.pop();
 		SPEC = b.build();
 	}
@@ -379,5 +413,10 @@ public final class AuraClientConfig {
 	/** Reduced motion on: no shakes, punches, slides or flashing extras. */
 	public static boolean calm() {
 		return REDUCED_MOTION.get();
+	}
+
+	/** Strength of full-screen flashes (0..1): the flash intensity, and less again with reduced motion. */
+	public static float flash() {
+		return (float) (double) FLASH_INTENSITY.get() * (calm() ? 0.45f : 1f);
 	}
 }

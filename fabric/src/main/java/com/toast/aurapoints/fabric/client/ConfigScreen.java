@@ -54,7 +54,9 @@ public final class ConfigScreen extends Screen {
 	private Row row(ModConfigSpec.ConfigValue<?> v) {
 		String key = v.getPath().get(v.getPath().size() - 1);
 		Component name = label(v.translation(), key);
-		Component tip = Component.literal(String.join("\n", v.comment()));
+		// the lang tooltip when there is one (same text NeoForge's screen shows), else the file comment
+		String tipKey = v.translation() == null ? null : v.translation() + ".tooltip";
+		Component tip = tipKey != null && Language.getInstance().has(tipKey) ? Component.translatable(tipKey) : Component.literal(String.join("\n", v.comment()));
 		AbstractWidget widget;
 		if (v instanceof ModConfigSpec.BooleanValue b) {
 			CycleButton<Boolean> c = CycleButton.onOffBuilder(b.get()).displayOnlyValue().create(0, 0, 120, 20, name);
@@ -62,7 +64,7 @@ public final class ConfigScreen extends Screen {
 			widget = c;
 		} else if (v instanceof ModConfigSpec.EnumValue e) {
 			Enum<?>[] values = (Enum<?>[]) e.type.getEnumConstants();
-			CycleButton<Enum<?>> c = CycleButton.<Enum<?>>builder(x -> Component.literal(x.name())).withValues(Arrays.asList(values))
+			CycleButton<Enum<?>> c = CycleButton.<Enum<?>>builder(x -> enumLabel(v.translation(), x)).withValues(Arrays.asList(values))
 					.withInitialValue((Enum<?>) e.get()).displayOnlyValue().create(0, 0, 120, 20, name);
 			apply.add(() -> ((ModConfigSpec.ConfigValue) e).set(c.getValue()));
 			widget = c;
@@ -78,6 +80,14 @@ public final class ConfigScreen extends Screen {
 		}
 		widget.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
 		return new Row(name, widget);
+	}
+
+	/** "NO_FIRST_PERSON" -> the lang key {@code <option>.<VALUE>} if there is one, else "No first person". */
+	private static Component enumLabel(String translation, Enum<?> value) {
+		String key = translation == null ? null : translation + "." + value.name();
+		if (key != null && Language.getInstance().has(key)) return Component.translatable(key);
+		String s = value.name().replace('_', ' ').toLowerCase(java.util.Locale.ROOT);
+		return Component.literal(Character.toUpperCase(s.charAt(0)) + s.substring(1));
 	}
 
 	private static Object parse(ModConfigSpec.ConfigValue<?> v, String text) {

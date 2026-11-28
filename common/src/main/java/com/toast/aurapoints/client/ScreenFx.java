@@ -92,7 +92,7 @@ public final class ScreenFx {
 					killBig = big;
 				}
 				if (AuraClientConfig.HIT_SOUND.get()) {
-					if (kill) ClientSounds.ui(big ? AuraSounds.UI_KILL_BIG.value() : AuraSounds.UI_KILL.value(), 1.0f, 1.0f);
+					if (kill) ClientSounds.ui(big ? AuraSounds.UI_KILL_BIG.value() : AuraSounds.UI_KILL.value(), (float) (double) AuraClientConfig.KILL_BELL_VOLUME.get(), 1.0f);
 					else if (now - lastHitSound > 70) ClientSounds.ui(AuraSounds.UI_HIT.value(), 1.0f, 1.0f);
 					lastHitSound = now;
 				}
@@ -504,7 +504,7 @@ public final class ScreenFx {
 		if (!unboundItems.isEmpty())
 			mc.player.displayClientMessage(tag.copy().append(Component.literal(String.join(", ", unboundItems)
 					+ (unboundItems.size() == 1 ? " has" : " have") + " no key (used by datapack items).").withStyle(ChatFormatting.YELLOW)), false);
-		mc.player.displayClientMessage(Component.literal("  Fix it in Options > Controls > Key Binds > Aura Points (turn this hint off: Mods > Aura Points > Config > Feedback).").withStyle(ChatFormatting.GRAY), false);
+		mc.player.displayClientMessage(Component.literal("  Fix it in Options > Controls > Key Binds > Aura Points (turn this hint off: Mods > Aura Points > Config > Combat feedback).").withStyle(ChatFormatting.GRAY), false);
 	}
 
 	/** Adds "<name> has no key" or "<name> shares <key> with ..." to {@code problems} if {@code key} is unbound or collides with another binding. */
