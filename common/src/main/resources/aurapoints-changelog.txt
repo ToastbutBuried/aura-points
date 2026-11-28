@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.71.1
+- Mjölnir Unleash flies straight from enemy to enemy instead of curving round them. /aura cooldowns off now also frees Unleash, the Summon and the Mjölnir flight.
+
 == 5.71.0
 - Mjölnir answers its call: on Thunder, the Summon key calls your hammer to your hand from anywhere - it tears loose and flies in through walls, comes in from the horizon when it's far, or drops out of a lightning bolt from another dimension. Drop it to set it down head-first in the ground: only you can lift it again. You keep it when you die, and an old copy of it crumbles.
 - Sneak + Summon (or the new Mjölnir Unleash key) lets it go: it hunts every enemy in sight once, then comes home.

@@ -472,7 +472,7 @@ public final class Mjolnir {
 		if (player.getServer() == null || com.toast.aurapoints.data.AuraState.get(player.getServer()).getOrCreate(player.getUUID()).aura != AuraType.THUNDER) return false;
 		long now = player.getServer().getTickCount();
 		Long ready = UNLEASH_READY.get(player.getUUID());
-		if (ready != null && now < ready) {
+		if (ready != null && now < ready && !AuraAbilities.cooldownsDisabled(player)) {
 			player.displayClientMessage(Component.literal(String.format("Unleash ready in %.1fs", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
 			return false;
 		}
@@ -552,20 +552,18 @@ public final class Mjolnir {
 			owner.displayClientMessage(Component.literal("Mjölnir: " + f.huntHits + " hit - coming home").withStyle(ChatFormatting.AQUA), true);
 			return freeStep(level, f, owner, from);
 		}
+		// straight at the prey's chest (no curving: a turning hammer circled its targets), stopping on it
 		Vec3 aim = AuraFx.chest(f.prey);
 		Vec3 to = aim.subtract(from);
 		double dist = to.length();
-		Vec3 want = dist < 1.0e-3 ? f.dir : to.scale(1 / dist);
-		Vec3 d = dist < 2.5 ? want : f.dir.lerp(want, 0.35);
-		f.dir = d.lengthSqr() < 1.0e-4 ? want : d.normalize();
+		if (dist > 1.0e-3) f.dir = to.scale(1 / dist);
 		f.speed = AuraConfig.MJOLNIR_UNLEASH_SPEED;
-		Vec3 next = from.add(f.dir.scale(Math.min(f.speed, dist + 0.5)));
-		LivingEntity target = firstAlong(level, owner, from, next, f);
+		Vec3 next = from.add(f.dir.scale(Math.min(f.speed, dist)));
+		LivingEntity target = firstAlong(level, owner, from, next.add(f.dir.scale(0.3)), f);
 		if (target != null && isPrey(owner, target)) {
 			impact(f, owner, target, AuraConfig.MJOLNIR_UNLEASH_DAMAGE);
 			f.huntHits++;
-			// bounce off and up before it turns on the next one
-			f.dir = f.dir.scale(-0.6).add(0, 0.8, 0).normalize();
+			f.prey = null; // the next one is picked from here, and it heads straight there
 			owner.displayClientMessage(Component.literal("Mjölnir: " + f.huntHits + " hit").withStyle(ChatFormatting.AQUA), true);
 		}
 		if (f.age % 5 == 0) {
@@ -903,7 +901,7 @@ public final class Mjolnir {
 		if (!SPINNING.containsKey(player.getUUID()) || !holding(player) || !AuraCommand.isWorthy(player) || isFlying(player)) return false;
 		long now = player.getServer().getTickCount();
 		Long ready = FLIGHT_READY.get(player.getUUID());
-		if (ready != null && now < ready && ready - now < 20 * 60) {
+		if (ready != null && now < ready && ready - now < 20 * 60 && !AuraAbilities.cooldownsDisabled(player)) {
 			player.displayClientMessage(Component.literal(String.format("Mjölnir flight: %.1fs", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
 			return true;
 		}

@@ -366,7 +366,7 @@ public final class MjolnirSummon {
 			return;
 		}
 		Long ready = READY.get(player.getUUID());
-		if (ready != null && now < ready) {
+		if (ready != null && now < ready && !AuraAbilities.cooldownsDisabled(player)) {
 			player.displayClientMessage(Component.literal(String.format("Mjölnir is on its way back (%.1fs)", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
