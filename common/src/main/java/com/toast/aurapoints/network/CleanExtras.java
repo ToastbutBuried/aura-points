@@ -44,6 +44,8 @@ public final class CleanExtras {
 	private static final long[] KEY_DOWN = new long[ClientKeyHandler.KEYS.length];
 	private static float lastCharge = 0;
 	private static long releaseAt = 0, fullSince = 0;
+	/** The ability whose charged cast fills the ring now (null: the charge bar or nothing). */
+	private static Ability charging = null;
 
 	static void clear() {
 		CHAIN_NEXT.clear();
@@ -237,7 +239,7 @@ public final class CleanExtras {
 	 */
 	static void pips(GuiGraphics g, List<Ability> abilities, boolean flying, int rgb, long now) {
 		boolean calm = CleanHud.calm();
-		float cx = g.guiWidth() / 2f, cy = g.guiHeight() / 2f;
+		float cx = crossX(g), cy = crossY(g);
 		int n = abilities.size();
 		double span = Math.toRadians(18), gap = Math.toRadians(6);
 		double total = n * span + (n - 1) * gap, start = Math.PI / 2 + total / 2;
@@ -301,7 +303,7 @@ public final class CleanExtras {
 		long now = System.currentTimeMillis();
 		boolean calm = CleanHud.calm();
 		float charge = charge(mc, now);
-		float cx = g.guiWidth() / 2f, cy = g.guiHeight() / 2f;
+		float cx = crossX(g), cy = crossY(g);
 		if (charge > 0) {
 			boolean full = charge >= 0.999f;
 			if (full && fullSince == 0) fullSince = now;
@@ -319,6 +321,12 @@ public final class CleanExtras {
 				// it hums: a white ring ticks outward twice a second
 				float tick = ((now - fullSince) % 500) / 500f;
 				CleanHud.ring(g, cx, cy, 10 + 3 * tick, HudColors.argb(0.6f * (1 - tick), 0xFFFFFF));
+			}
+			String hint = full ? fullHint(now) : null;
+			if (hint != null) {
+				// what the full charge opens up, under the cooldown arcs; fades in over a fifth of a second
+				float in = Math.min(1f, (now - fullSince) / 200f);
+				CleanHud.small(g, mc.font, hint, cx, cy + 17, 0.75f, HudColors.argb(0.95f * in, HudColors.mix(rgb, 0xFFFFFF, 0.6f)));
 			}
 		} else if (lastCharge > 0.15f) {
 			releaseAt = now;
@@ -339,6 +347,8 @@ public final class CleanExtras {
 			return 0;
 		}
 		float best = 0;
+		charging = null;
+		List<Ability> keys = ClientAuraState.keySlots();
 		int mastery = ClientAuraState.playerMastery(mc.player.getId());
 		for (int i = 0; i < AuraType.KEY_SLOTS; i++) {
 			boolean down = ClientKeyHandler.KEYS[i].isDown();
@@ -347,7 +357,8 @@ public final class CleanExtras {
 				continue;
 			}
 			if (KEY_DOWN[i] == 0) KEY_DOWN[i] = now;
-			Ability a = aura.slot(i, ClientAuraState.branch);
+			// the loadout's key order (5.38), as everywhere else a key is read
+			Ability a = i < keys.size() ? keys.get(i) : null;
 			if (a == null || !ClientAuraState.isOwned(a)) continue;
 			long[] cd = ClientAuraState.cooldown(a, null);
 			if (cd != null && now < cd[1] && a != Ability.ARCANE_ORB) continue;
@@ -360,9 +371,42 @@ public final class CleanExtras {
 			} else if (AuraConfig.CAST_VARIANTS_ENABLED && CastMode.has(a, CastMode.CHARGED) && mastery >= AuraConfig.CAST_CHARGED_MASTERY
 					&& !mc.player.isShiftKeyDown() && held > 120) {
 				// a tap stays a tap: the ring only shows once the press is clearly a hold
-				best = Math.max(best, Mth.clamp(held / (AuraConfig.CAST_CHARGE_TICKS * 50f), 0f, 1f));
+				float c = Mth.clamp(held / (AuraConfig.CAST_CHARGE_TICKS * 50f), 0f, 1f);
+				if (c >= best) charging = a;
+				best = Math.max(best, c);
 			}
 		}
 		return best;
+	}
+
+	/**
+	 * The hint under a full ring: Fire Bending full + Heat Wave ready = "[R] Inferno Slam"; a full charged cast =
+	 * "release: Spread Shot". Null when the full charge opens nothing new.
+	 */
+	private static String fullHint(long now) {
+		AuraType aura = ClientAuraState.aura;
+		if (aura == null) return null;
+		if (ClientAuraState.fireBending) {
+			if (aura != AuraType.FIRE || !AuraConfig.INFERNO_SLAM_ENABLED || !ClientAuraState.isOwned(Ability.HEAT_WAVE)) return null;
+			int key = ClientAuraState.keySlots().indexOf(Ability.HEAT_WAVE);
+			long[] cd = ClientAuraState.cooldown(Ability.HEAT_WAVE, null);
+			if (key < 0 || cd != null && now < cd[1]) return null;
+			return "[" + ClientKeyHandler.KEYS[key].getTranslatedKeyMessage().getString() + "] Inferno Slam";
+		}
+		if (charging == null) return null;
+		String name = com.toast.aurapoints.ability.Casts.variantName(charging, aura, CastMode.CHARGED);
+		return name == null ? null : "release: " + name;
+	}
+
+	/**
+	 * The middle of the vanilla crosshair (drawn 15 px wide at (width - 15) / 2): always a pixel's centre, so rings
+	 * round it come out even on every side and sit on the crosshair whatever the window size.
+	 */
+	private static float crossX(GuiGraphics g) {
+		return (g.guiWidth() - 15) / 2 + 7.5f;
+	}
+
+	private static float crossY(GuiGraphics g) {
+		return (g.guiHeight() - 15) / 2 + 7.5f;
 	}
 }

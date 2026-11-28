@@ -345,7 +345,13 @@ public final class FireBending {
 		}
 		if (full && !orb.fullAnnounced) {
 			orb.fullAnnounced = true;
-			player.displayClientMessage(Component.literal("✦ Fully charged! ✦").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+			// full + Heat Wave on a key and ready: tell them the slam is there (the key as THEY bound it)
+			int slamKey = AuraConfig.INFERNO_SLAM_ENABLED && AuraAbilities.hasAbility(data, Ability.HEAT_WAVE)
+					&& !AuraAbilities.onCooldown(player, Ability.HEAT_WAVE, now) ? Loadouts.keySlots(data).indexOf(Ability.HEAT_WAVE) : -1;
+			player.displayClientMessage(slamKey < 0 ? Component.literal("✦ Fully charged! ✦").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+					: Component.literal("✦ Fully charged! ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+							.append(Component.keybind("key.aurapoints.ability_" + (slamKey + 1)).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
+							.append(Component.literal(" for the Inferno Slam ✦").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)), true);
 			level.playSound(null, p.x, p.y, p.z, AuraSounds.RESPAWN_ANCHOR_CHARGE.value(), SoundSource.PLAYERS, 1.0f, 1.3f);
 			level.playSound(null, p.x, p.y, p.z, AuraSounds.FIRECHARGE_USE.value(), SoundSource.PLAYERS, 0.7f, 0.8f);
 			AuraFx.burst(level, p.x, p.y, p.z, ParticleTypes.FLAME, 8, 0.1, 0.04);

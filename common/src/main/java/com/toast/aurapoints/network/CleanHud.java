@@ -281,23 +281,44 @@ final class CleanHud {
 
 	/** A one-pixel circle of radius {@code r} round ({@code cx}, {@code cy}). */
 	static void ring(GuiGraphics g, float cx, float cy, float r, int color) {
-		int steps = Math.max(16, Math.round(r * 6.3f));
-		for (int k = 0; k < steps; k++) {
-			double a = k * Math.PI * 2 / steps;
-			int px = (int) Math.floor(cx + Math.cos(a) * r), py = (int) Math.floor(cy + Math.sin(a) * r);
-			g.fill(px, py, px + 1, py + 1, color);
-		}
+		arc(g, cx, cy, r, 1f, color);
 	}
 
-	/** Part of a circle, clockwise from 12 o'clock over {@code frac} of a turn. */
+	/**
+	 * Part of a circle, clockwise from 12 o'clock over {@code frac} of a turn. The ring and every arc of the same
+	 * size walk the same pixel path (dense samples, no repeats, corners cut to a thin line), so a filling arc covers
+	 * its track pixel for pixel: no holes and no dim track pixels peeking between lit ones.
+	 */
 	static void arc(GuiGraphics g, float cx, float cy, float r, float frac, int color) {
-		int steps = Math.max(16, Math.round(r * 6.3f));
-		int n = Math.round(steps * Mth.clamp(frac, 0f, 1f));
-		for (int k = 0; k < n; k++) {
+		int[] path = ringPath(cx, cy, r);
+		int n = Math.round(path.length / 2 * Mth.clamp(frac, 0f, 1f));
+		for (int k = 0; k < n; k++) g.fill(path[2 * k], path[2 * k + 1], path[2 * k] + 1, path[2 * k + 1] + 1, color);
+	}
+
+	/** The pixels of a circle in order, clockwise from 12 o'clock, as x0,y0,x1,y1... (8-connected, one pixel thin). */
+	private static int[] ringPath(float cx, float cy, float r) {
+		int steps = Math.max(64, (int) Math.ceil(r * Math.PI * 8));
+		int[] xs = new int[steps], ys = new int[steps];
+		int n = 0;
+		for (int k = 0; k < steps; k++) {
 			double a = -Math.PI / 2 + k * Math.PI * 2 / steps;
 			int px = (int) Math.floor(cx + Math.cos(a) * r), py = (int) Math.floor(cy + Math.sin(a) * r);
-			g.fill(px, py, px + 1, py + 1, color);
+			if (n > 0 && xs[n - 1] == px && ys[n - 1] == py) continue;
+			// the one before last already touches this pixel: the last was a corner, cut it
+			if (n >= 2 && Math.abs(xs[n - 2] - px) <= 1 && Math.abs(ys[n - 2] - py) <= 1) n--;
+			xs[n] = px;
+			ys[n] = py;
+			n++;
 		}
+		// closing the loop: no repeat of the first pixel, no corner where the end meets it
+		while (n > 1 && xs[n - 1] == xs[0] && ys[n - 1] == ys[0]) n--;
+		if (n > 2 && Math.abs(xs[n - 2] - xs[0]) <= 1 && Math.abs(ys[n - 2] - ys[0]) <= 1) n--;
+		int[] out = new int[n * 2];
+		for (int k = 0; k < n; k++) {
+			out[2 * k] = xs[k];
+			out[2 * k + 1] = ys[k];
+		}
+		return out;
 	}
 
 	/** Text centred on {@code x} at {@code scale}, its top at {@code y}. */

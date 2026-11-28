@@ -736,6 +736,11 @@ public final class AuraAbilities {
 		return true;
 	}
 
+	/** Quiet check (no message): is the ability's normal cooldown still running? */
+	public static boolean onCooldown(ServerPlayer player, Ability ability, long now) {
+		return !cooldownsDisabled(player) && cooldownLeft(player, ability, ability.cooldownTicks(), now) > 0;
+	}
+
 	/** Dispatches a key press to the matching active ability (its normal cast). Returns true if it fired. */
 	public static boolean tryActivate(ServerPlayer player, Ability ability, long now) {
 		return tryActivate(player, ability, now, CastMode.TAP);
