@@ -28,6 +28,23 @@ final class TomeDevTest {
 							com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "page"));
 					return 1;
 				}))));
+		// /auradev bookdump aura,rifts: the Aura Book pages' items and tooltips into book-dump.txt
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("bookdump")
+				.then(Commands.argument("pages", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> {
+					var player = ctx.getSource().getPlayerOrException();
+					StringBuilder out = new StringBuilder();
+					for (String page : com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "pages").split(",")) {
+						out.append(com.toast.aurapoints.menu.AuraBook.devDump(player, page.trim()));
+					}
+					player.closeContainer();
+					try {
+						Files.writeString(Path.of("book-dump.txt"), out.toString(), StandardCharsets.UTF_8);
+					} catch (Exception ex) {
+						AuraPoints.LOGGER.error("bookdump", ex);
+					}
+					AuraPoints.LOGGER.info("[tometest] book dump written");
+					return 1;
+				}))));
 		// /auradev tometour main,fire,chains: each page in turn, 3 s apart (client screenshots of several pages in one run)
 		dispatcher.register(Commands.literal("auradev").then(Commands.literal("tometour")
 				.then(Commands.argument("pages", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> {
@@ -36,7 +53,15 @@ final class TomeDevTest {
 					String[] pages = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "pages").split(",");
 					Thread t = new Thread(() -> {
 						for (String page : pages) {
-							server.execute(() -> com.toast.aurapoints.editor.BalanceEditor.devOpen(player, page.trim()));
+							String spec = page.trim();
+							server.execute(() -> {
+								if (spec.equals("openhud")) {
+									// what the Aura Book's "HUD & client options" button does
+									player.closeContainer();
+									com.toast.aurapoints.network.NetworkHandler.sendFx(player, com.toast.aurapoints.network.FxPacket.OPEN_HUD, 0, "");
+								} else if (spec.startsWith("book:")) com.toast.aurapoints.menu.AuraBook.devOpen(player, spec.substring(5));
+								else com.toast.aurapoints.editor.BalanceEditor.devOpen(player, spec);
+							});
 							AuraPoints.LOGGER.info("[tometest] page {}", page.trim());
 							try {
 								Thread.sleep(3000);

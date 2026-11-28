@@ -238,6 +238,18 @@ public final class Mage {
 		NetworkHandler.sendMana(p, mage ? (float) mana : -1f, maxMana(data), lvl, (float) xp, turn, infinite ? "inf" : costs());
 	}
 
+	/** A spell's mana price (0 = not a spell). The Aura Book shows it in place of a cooldown. */
+	public static double cost(com.toast.aurapoints.ability.AuraAbilities.Ability a) {
+		return switch (a) {
+			case ARCANE_BOLT -> AuraConfig.MAGE_BOLT_COST;
+			case ARCANE_RAY -> AuraConfig.MAGE_RAY_COST;
+			case ARCANE_BARRIER -> AuraConfig.MAGE_BARRIER_COST;
+			case ARCANE_ORB -> AuraConfig.MAGE_ORB_COST;
+			case LAST_PRISM -> AuraConfig.MAGE_PRISM_COST;
+			default -> 0;
+		};
+	}
+
 	/** The spells' mana costs for the HUD: bolt, barrier, orb, prism, ray. */
 	private static String costs() {
 		return Math.round(AuraConfig.MAGE_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_BARRIER_COST) + ","

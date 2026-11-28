@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.70.0
+- Aura Book: your aura's page shows each ability's own icon, its real cooldown at your Mastery and branch (your branch's changes in its colour), Mage mana costs, your Ultimate with how to awaken it, and your aura's weapon. New pages: Rifts & Trials, The World (shrines, storms, relics) and Team combos.
+- "What's new" can show only what changed for your aura; Settings has a "HUD & client options" button; the tutorial covers branches, the Ultimate and rifts; Earn Aura lists rifts and stunts.
+
 == 5.69.0
 - Balance Tome rework (admins): a clear index with its own icon for every aura and system, Local Storms finally shows up, every ability shows its own icon with its sneak/charged cast values inside it, a search for any value, and a read-only chain table. Fixed the "(off)" marker on ~35 abilities.
 - Tailwind and Gust values moved to aurapoints-wind.json (your values move along by themselves).

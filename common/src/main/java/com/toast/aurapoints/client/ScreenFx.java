@@ -135,6 +135,7 @@ public final class ScreenFx {
 				com.toast.aurapoints.network.CleanExtras.onStunned(p.value());
 			}
 			case FxPacket.CHAIN -> com.toast.aurapoints.network.CleanExtras.onChain(p.value(), p.text());
+			case FxPacket.OPEN_HUD -> HudEditorScreen.requestOpen();
 			case FxPacket.LIFESTEAL -> StatusOverlays.lifesteal(p.value() / 10f);
 			case FxPacket.BLOOD_MOON -> BloodMoonSky.start(p.value());
 			case FxPacket.BLIZZARD -> Blizzard.start(p.value());

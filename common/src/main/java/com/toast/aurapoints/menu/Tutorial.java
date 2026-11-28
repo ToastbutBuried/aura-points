@@ -39,8 +39,14 @@ public final class Tutorial {
 		AURA("Look at your aura", "Click your aura in the Aura Book to see what it does.",
 				"Actives are bought there with Aura, then used with your keys (Options > Controls > Aura Points). As your Mastery grows, sneak + key and holding a key give extra casts. Two abilities used one after the other can chain: the gold lines on an ability tell you which. "
 						+ "Want to try all of it first? The Aura Trial (Aura Book, or /aura trial) lends you the whole kit in the Training Hall - retake it whenever you like."),
+		BRANCHES("Pick a path", "Open your aura in the Aura Book, then Branches (top right).",
+				"At Mastery V your aura splits into two branches: each changes some abilities and numbers. The first pick is free; you can switch later for Aura."),
+		ULTIMATE("Your Ultimate", "Open your aura in the Aura Book and click the gold Ultimate.",
+				"Every aura has an Ultimate on its own key. Finish your aura's Awakening quest, then the ritual at the Awakening Altar (arena island) awakens it for good."),
 		SKILLS("Get stronger", "Open Skill points in the Aura Book.",
 				"Earn Aura in the book's Earn Aura page: quests, aura-touched mobs (glowing, named), weeklies and the arena. Spend it on actives and skill points."),
+		RIFTS("Rifts", "Open Rifts & Trials in the Aura Book.",
+				"Rift Gates open now and then near players: four puzzle trials and the Relic Warden, for Aura, mastery XP and relics. Shrines and storms are on The World page."),
 		SETTINGS("Make it yours", "Open Settings in the Aura Book.",
 				"Cosmetics and weekly challenges are in the book too. Every command still works: type /aura. Want practice? The Training Hall has a BASICS DRILL kiosk.");
 
@@ -97,13 +103,25 @@ public final class Tutorial {
 
 	/** Steps already done (an aura from before the tutorial) are skipped. */
 	private static void skipDone(ServerPlayer player, AuraPlayerData data) {
-		while (step(data) == Step.ROLL && data.aura != null) data.tutorialStep++;
+		while (step(data) != null && skip(step(data), data)) data.tutorialStep++;
 		if (step(data) == null) finish(player, data);
+	}
+
+	/** Steps that don't apply: the roll once you have an aura, branches for an aura without any, an aura without an Ultimate. */
+	private static boolean skip(Step s, AuraPlayerData data) {
+		return switch (s) {
+			case ROLL -> data.aura != null;
+			case BRANCHES -> data.aura == null || !com.toast.aurapoints.config.AuraConfig.BRANCHES_ENABLED
+					|| com.toast.aurapoints.ability.Branch.of(data.aura).isEmpty();
+			case ULTIMATE -> data.aura == null || com.toast.aurapoints.ability.Ultimates.of(data.aura, com.toast.aurapoints.ability.Branch.current(data)) == null;
+			default -> false;
+		};
 	}
 
 	private static void advance(ServerPlayer player, AuraPlayerData data) {
 		Step done = step(data);
 		data.tutorialStep++;
+		while (step(data) != null && step(data) != Step.ROLL && skip(step(data), data)) data.tutorialStep++;
 		save(player);
 		if (done != null) {
 			player.sendSystemMessage(Component.literal("✔ " + done.title + ". ").withStyle(ChatFormatting.GREEN)
@@ -203,6 +221,22 @@ public final class Tutorial {
 		AuraBook.pageSound(player);
 	}
 
+	/** On the aura page: glints Branches or the Ultimate when the current step wants it clicked. */
+	static void highlightAura(AuraPlayerData data, ItemStack[] slots, int branchesSlot, int ultimateSlot) {
+		if (data.tutorialState != STARTED) return;
+		Step s = step(data);
+		if (s == Step.BRANCHES) mark(slots[branchesSlot]);
+		else if (s == Step.ULTIMATE) mark(slots[ultimateSlot]);
+	}
+
+	private static void mark(ItemStack stack) {
+		if (stack.isEmpty()) return;
+		stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		var lore = new ArrayList<>(stack.getOrDefault(net.minecraft.core.component.DataComponents.LORE, net.minecraft.world.item.component.ItemLore.EMPTY).lines());
+		lore.add(0, Component.literal("▶ Tutorial: click here").withStyle(ChatFormatting.GOLD).withStyle(st -> st.withItalic(false)));
+		stack.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lore));
+	}
+
 	/** Glints the icon the current step wants clicked on the main page. */
 	static void highlight(AuraPlayerData data, ItemStack[] slots) {
 		if (data.tutorialState != STARTED) return;
@@ -210,7 +244,8 @@ public final class Tutorial {
 		if (s == null) return;
 		int slot = switch (s) {
 			case ROLL -> AuraBook.MainPage.ROLL;
-			case AURA -> AuraBook.MainPage.AURA;
+			case AURA, BRANCHES, ULTIMATE -> AuraBook.MainPage.AURA;
+			case RIFTS -> AuraBook.MainPage.RIFTS;
 			case SKILLS -> AuraBook.MainPage.SKILLS;
 			case SETTINGS -> AuraBook.MainPage.SETTINGS;
 		};

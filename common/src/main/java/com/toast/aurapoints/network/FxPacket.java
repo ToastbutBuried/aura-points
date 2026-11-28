@@ -58,6 +58,9 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte CHAIN = 16;
 
+	/** Opens /aurahud (5.70: the Aura Book's settings button; the server can't run a client command). Older clients ignore it. */
+	public static final byte OPEN_HUD = 17;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

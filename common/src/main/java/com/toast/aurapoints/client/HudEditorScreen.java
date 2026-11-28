@@ -37,6 +37,11 @@ public class HudEditorScreen extends Screen {
 	/** Set by the command; opened on the next tick (the chat screen closes after a command). */
 	private static boolean openNextTick = false;
 
+	/** Opens the editor on the next tick with no screen up (the Aura Book's button, through FxPacket.OPEN_HUD). */
+	public static void requestOpen() {
+		openNextTick = true;
+	}
+
 	private enum Part {
 		NONE, PANEL, BAR, MANA
 	}

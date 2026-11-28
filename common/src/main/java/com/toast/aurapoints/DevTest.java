@@ -644,6 +644,7 @@ final class DevTest {
 			java.util.function.IntConsumer click = i -> p.containerMenu.clicked(i, 0, net.minecraft.world.inventory.ClickType.PICKUP, p);
 			data.aura = null;
 			data.freeRollUsed = false;
+			data.rolled.clear(); // earlier runs leave every aura "rolled": nothing would be left to roll
 			data.tutorialState = 0;
 			data.tutorialStep = 0;
 			com.toast.aurapoints.menu.Tutorial.onLogout(p);
@@ -661,10 +662,20 @@ final class DevTest {
 			click.accept(32); // tutorial icon: re-announce, skips the done roll step
 			rlog("after roll: step " + data.tutorialStep + " (must be 1)");
 			click.accept(20);
-			rlog("aura page: " + at.apply(4) + " first active " + at.apply(19) + " step " + data.tutorialStep + " (must be 2)");
+			rlog("aura page: " + at.apply(4) + " first active " + at.apply(19) + " step " + data.tutorialStep + " (must be 2 = BRANCHES)");
+			rlog("aura page ultimate: " + at.apply(15) + " | weapon: " + at.apply(16) + " (Ultimate: <name> | Weapon: <name> or Air for an aura without one)");
+			click.accept(6);
+			rlog("branches: " + at.apply(4) + " step " + data.tutorialStep + " (must be 3 = ULTIMATE)");
+			click.accept(45);
+			click.accept(20);
+			click.accept(15);
+			rlog("ultimate click: step " + data.tutorialStep + " (must be 4 = SKILLS)");
 			click.accept(45);
 			click.accept(22);
-			rlog("skills: " + at.apply(20) + " step " + data.tutorialStep + " (must be 3)");
+			rlog("skills: " + at.apply(20) + " step " + data.tutorialStep + " (must be 5 = RIFTS)");
+			click.accept(45);
+			click.accept(39);
+			rlog("rifts: " + at.apply(4) + " | " + at.apply(19) + " step " + data.tutorialStep + " (must be Aura Rifts | Resonance Dig, 6 = SETTINGS)");
 			click.accept(45);
 			click.accept(30);
 			boolean hide = data.selfHide;
@@ -740,7 +751,8 @@ final class DevTest {
 			data.aura = com.toast.aurapoints.ability.AuraType.WATER;
 			com.toast.aurapoints.menu.AuraBook.open(p);
 			click.accept(20);
-			rlog("water aura page: slot 6 " + p.containerMenu.getSlot(6).getItem().isEmpty() + " (must be true: no branches yet)");
+			rlog("water aura page: Branches button " + !p.containerMenu.getSlot(6).getItem().isEmpty() + " (must be "
+					+ !com.toast.aurapoints.ability.Branch.of(com.toast.aurapoints.ability.AuraType.WATER).isEmpty() + ": Water has branches since they came in)");
 			data.branches.clear();
 			if (firePick == null) data.mastery.remove(com.toast.aurapoints.ability.AuraType.FIRE);
 			else data.mastery.put(com.toast.aurapoints.ability.AuraType.FIRE, firePick);
