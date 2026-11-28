@@ -54,7 +54,8 @@ public final class AuraBalance {
 
 	static {
 		// Wind's Dash Dive before the shared DASH_ prefix
-		for (String p : List.of("WIND_ROLLABLE", "DASH_DIVE_", "DOUBLE_JUMP_", "SUPER_WIND_CHARGE_", "GALE_RIDER_", "FEATHERFALL_", "WIND_LAUNCH_", "AIR_BENDING_", "WIND_SKYRUNNER_", "WIND_CYCLONE_")) PREFIXES.put(p, "wind");
+		for (String p : List.of("WIND_ROLLABLE", "DASH_DIVE_", "DOUBLE_JUMP_", "SUPER_WIND_CHARGE_", "GALE_RIDER_", "FEATHERFALL_", "WIND_LAUNCH_", "AIR_BENDING_", "WIND_SKYRUNNER_", "WIND_CYCLONE_",
+				"WIND_TAILWIND_", "WIND_GUST_")) PREFIXES.put(p, "wind");
 		for (String p : List.of("VANISH_", "SHADOW_", "PHANTOM_", "BLOODRUSH_")) PREFIXES.put(p, "shadow");
 		for (String p : List.of("WATER_ROLLABLE", "SHOCKWAVE_", "HEALING_TIDE_", "IRON_SKIN_", "FLOW_", "BUBBLE_", "WATER_TIDECALLER_", "WATER_LEVIATHAN_")) PREFIXES.put(p, "water");
 		for (String p : List.of("FROST_", "ICE_SHELL_", "SHATTER_", "ICE_SPIKE_", "BRITTLE_", "BLUE_BELL_")) PREFIXES.put(p, "frost");
@@ -179,12 +180,42 @@ public final class AuraBalance {
 			"EARTH_PILLAR_", "EARTH_BOULDER_", "EARTH_QUAKE_", "EARTH_STONE_SKIN_", "EARTH_GROUNDED_", "EARTH_RIFT_",
 			"LIGHT_PULSE_", "LIGHT_FLASH_", "LIGHT_BEAM_", "LIGHT_HALO_", "LIGHT_LUMINOUS_", "LIGHT_SUN_", "LIGHT_UNDEAD_",
 			"BLOOD_HEMO_", "BLOOD_BLEED_", "BLOOD_TETHER_", "BLOOD_SACRIFICE_", "BLOOD_LUST_", "BLOOD_THIN_", "BLOOD_MOON_",
+			"PHANTOM_STEP_", "FROST_PATH_", "FROST_BEAR_", "EARTH_CATAPULT_", "EARTH_RUBBLE_", "EARTH_TUNNEL_",
+			"LIGHT_GUIDING_", "LIGHT_SPOTLIGHT_", "LIGHT_MEND_", "BLOOD_TRANSFUSION_", "BLOOD_LIFELINE_", "BLOOD_PINPRICK_", "BLOOD_BAR_",
+			"VOID_ANCHOR_", "MAGE_LEVEL_", "MAGE_STAFF_", "MAGE_CAST_", "ULT_ALTAR_", "WIND_TAILWIND_", "WIND_GUST_",
 			"MAGE_MANA_", "MAGE_REGEN_", "MAGE_XP_", "MAGE_FOCUS_", "MAGE_BOLT_", "MAGE_RAY_", "MAGE_BARRIER_", "MAGE_ORB_", "MAGE_PRISM_", "MAGE_WISP_",
 			"VOID_PULL_", "VOID_RIFT_", "VOID_ORB_", "VOID_HORIZON_", "VOID_ENTROPY_", "VOID_HOLE_",
 			"ULT_ECLIPSE_", "ULT_TIDAL_", "ULT_PHOENIX_", "ULT_TEMPEST_", "ULT_PERMAFROST_", "ULT_OVERGROWTH_", "ULT_JUDGEMENT_",
 			"REACTION_FREEZE_", "REACTION_CONDUCT_", "REACTION_FIRESTORM_", "REACTION_TOXIC_", "REACTION_STEAM_", "REACTION_MELT_",
 			"REACTION_OVERGROWTH_", "REACTION_STORM_",
 			"COMBO_TORNADO_", "COMBO_SHOCK_", "COMBO_GALE_", "COMBO_GLACIER_", "COMBO_MAGMA_", "COMBO_BOIL_", "COMBO_PRISM_");
+
+	/**
+	 * Sneak/charged casts and helpers whose values carry their own prefix: shown inside the ability they belong to
+	 * (5.69.0). prefix -> {group, what the value is part of}. The file a value lives in doesn't change.
+	 */
+	private static final Map<String, String[]> FOLDED = Map.ofEntries(
+			Map.entry("FROST_PATH_", new String[]{"ICE_SPIKE_", "Frost Path (sneak cast)"}),
+			Map.entry("EARTH_CATAPULT_", new String[]{"EARTH_PILLAR_", "Catapult (sneak cast)"}),
+			Map.entry("EARTH_RUBBLE_", new String[]{"EARTH_BOULDER_", "Rubble Spray (sneak cast)"}),
+			Map.entry("EARTH_TUNNEL_", new String[]{"EARTH_QUAKE_", "Tunnel (sneak cast)"}),
+			Map.entry("LIGHT_GUIDING_", new String[]{"LIGHT_PULSE_", "Guiding Light (sneak cast)"}),
+			Map.entry("LIGHT_SPOTLIGHT_", new String[]{"LIGHT_FLASH_", "Spotlight (sneak cast)"}),
+			Map.entry("LIGHT_MEND_", new String[]{"LIGHT_BEAM_", "Mending Beam (sneak cast)"}),
+			Map.entry("BLOOD_TRANSFUSION_", new String[]{"BLOOD_HEMO_", "Transfusion (sneak cast)"}),
+			Map.entry("BLOOD_LIFELINE_", new String[]{"BLOOD_TETHER_", "Lifeline (sneak cast)"}),
+			Map.entry("BLOOD_PINPRICK_", new String[]{"BLOOD_SACRIFICE_", "Pinprick (sneak cast)"}),
+			Map.entry("VOID_ANCHOR_", new String[]{"VOID_RIFT_", "Rift Anchor (sneak cast)"}),
+			Map.entry("WIND_GUST_", new String[]{"SUPER_WIND_CHARGE_", "Gust (sneak cast)"}),
+			Map.entry("MAGE_LEVEL_", new String[]{"MAGE_XP_", null}),
+			Map.entry("MAGE_CAST_", new String[]{"MAGE_STAFF_", null}));
+
+	/** What a value is part of inside its group ("Frost Path (sneak cast)"), or null. */
+	public static String partOf(String key) {
+		String best = null;
+		for (String p : FOLDED.keySet()) if (key.startsWith(p) && (best == null || p.length() > best.length())) best = p;
+		return best == null ? null : FOLDED.get(best)[1];
+	}
 
 	/** Abilities whose values go by another prefix than their own name: ability -> that group. */
 	private static final Map<String, String> ABILITY_GROUPS = Map.ofEntries(
@@ -208,7 +239,13 @@ public final class AuraBalance {
 	/** Groups that are no single ability, with a name for the tome. */
 	private static final Map<String, String> GROUP_TITLES = Map.ofEntries(
 			Map.entry("BLOOD_BLEED_", "Bleeding (Hemorrhage, Blood Moon)"), Map.entry("LIGHT_UNDEAD_", "Undead Bonus"),
-			Map.entry("ULTIMATE_", "All Ultimates"), Map.entry("SHADOW_", "Shadow (shared)"), Map.entry("NOISE_", "Noise Meter"),
+			Map.entry("ULTIMATE_", "All Ultimates"), Map.entry("SHADOW_", "Trail & Dragon Look"), Map.entry("ULT_ALTAR_", "Awakening Altar"),
+			Map.entry("FROST_BEAR_", "Frost Bear"), Map.entry("BLOOD_BAR_", "Blood Bar"), Map.entry("MAGE_STAFF_", "Staff & Casting"),
+			Map.entry("WIND_TAILWIND_", "Tailwind (Dash, sneak cast)"), Map.entry("CAST_", "Sneak & Charged Casts"), Map.entry("CHAINS_", "Ability Chains"),
+			Map.entry("RIFT_", "Aura Rifts"), Map.entry("SHRINE_", "Shrines"), Map.entry("RELIC_", "Elemental Relics"), Map.entry("LOADOUT_", "Loadouts"),
+			Map.entry("MASTERY_", "Mastery"), Map.entry("ABILITY_", "Ability Damage (PvE / PvP)"), Map.entry("EASY_", "Easy Mobs"),
+			Map.entry("AURA_", "Aura Effects & Matchups"), Map.entry("IDLE_", "Idle Animations"), Map.entry("SKILL_", "Skill Points"),
+			Map.entry("SHOP_", "Ability Shop"), Map.entry("BOSS_", "Boss Rewards"), Map.entry("FRUIT_", "Aura Fruit"), Map.entry("STUNT_", "Stunts"), Map.entry("NOISE_", "Noise Meter"),
 			Map.entry("REACTION_", "Marks and Rules"), Map.entry("REACTION_FREEZE_", "Freeze (Wet + Frost)"),
 			Map.entry("REACTION_CONDUCT_", "Conduct (Wet + Thunder)"), Map.entry("REACTION_FIRESTORM_", "Firestorm (Burning + Wind)"),
 			Map.entry("REACTION_TOXIC_", "Toxic Cloud (Poisoned + Fire)"), Map.entry("REACTION_STEAM_", "Steam (Burning + Water)"),
@@ -256,6 +293,7 @@ public final class AuraBalance {
 		String best = null;
 		for (String p : SUBGROUPS) if (name.startsWith(p) && (best == null || p.length() > best.length())) best = p;
 		for (String p : PREFIXES.keySet()) if (name.startsWith(p) && (best == null || p.length() > best.length())) best = p;
+		if (best != null && FOLDED.containsKey(best)) return FOLDED.get(best)[0];
 		if (best != null) return best;
 		int cut = name.indexOf('_');
 		return cut > 0 ? name.substring(0, cut + 1) : name;
@@ -422,6 +460,19 @@ public final class AuraBalance {
 			JsonObject json = files.get(section);
 			JsonElement value = json.get(f.getName());
 			try {
+				if (value == null) {
+					// moved to another file in an update (5.69: Tailwind/Gust general -> wind): carry the value over
+					for (String other : SECTIONS) {
+						JsonObject o = files.get(other);
+						if (other.equals(section) || !o.has(f.getName())) continue;
+						value = o.remove(f.getName());
+						json.add(f.getName(), value);
+						rewrite.put(other, true);
+						rewrite.put(section, true);
+						report.add(f.getName() + " moved from aurapoints-" + other + ".json to aurapoints-" + section + ".json (value kept).");
+						break;
+					}
+				}
 				if (value == null) {
 					value = legacy != null && legacy.has(f.getName()) ? legacy.get(f.getName()) : GSON.toJsonTree(f.get(null));
 					json.add(f.getName(), value);

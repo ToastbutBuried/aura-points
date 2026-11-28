@@ -966,57 +966,7 @@ public final class ClientAuraHud {
 	 * The ability icons: the ability_icon item, custom_model_data = position here + 1
 	 * (models/item/ability_icon.json). Only ever append: the numbers are baked into the models.
 	 */
-	private static final java.util.List<Ability> ICON_ORDER = java.util.List.of(
-			Ability.ECLIPSE,
-			Ability.TIDAL_ASCENSION,
-			Ability.PHOENIX,
-			Ability.TEMPEST,
-			Ability.PERMAFROST,
-			Ability.OVERGROWTH,
-			Ability.JUDGEMENT,
-			Ability.TECTONIC_RIFT,
-			Ability.PILLAR_LIFT,
-			Ability.BOULDER_TOSS,
-			Ability.QUAKE,
-			Ability.SUNBURST,
-			Ability.RADIANT_PULSE,
-			Ability.SOLAR_FLASH,
-			Ability.PRISM_BEAM,
-			Ability.BLOOD_MOON,
-			Ability.HEMORRHAGE,
-			Ability.BLOOD_TETHER,
-			Ability.CRIMSON_SACRIFICE,
-			Ability.SINGULARITY,
-			Ability.VOID_PULL,
-			Ability.RIFT_STEP,
-			Ability.NULL_ORB,
-			Ability.SHOCKWAVE,
-			Ability.HEALING_TIDE,
-			Ability.ABYSSAL_BUBBLE,
-			Ability.VANISH,
-			Ability.DASH,
-			Ability.FIREBALL,
-			Ability.HEAT_WAVE,
-			Ability.FIRE_BENDING,
-			Ability.DOUBLE_JUMP,
-			Ability.SUPER_WIND_CHARGE,
-			Ability.ICE_SPIKE,
-			Ability.VINE_HOOK,
-			Ability.ENTANGLEMENT,
-			Ability.VERDANT_VIPER,
-			Ability.ICE_SHELL,
-			Ability.THUNDERBOLT,
-			Ability.CHIDORI,
-			Ability.SONIC_BLOSSOM,
-			Ability.LISTENING_TREE,
-			Ability.ABYSSAL_GRASP,
-			// index 43 = custom_model_data 44 is Wind's Dash (WIND_DASH_ICON): a placeholder keeps the numbers after it free
-			Ability.DASH,
-			Ability.ARCANE_BOLT,
-			Ability.ARCANE_BARRIER,
-			Ability.ARCANE_ORB,
-			Ability.LAST_PRISM,
-			Ability.ARCANE_RAY);
+	private static final java.util.List<Ability> ICON_ORDER = com.toast.aurapoints.item.Icons.ORDER;
 	private static final Map<Ability, ItemStack> ICONS = new EnumMap<>(Ability.class);
 	/** Wind's Dash (5.46.0): Dash is shared with Shadow, whose purple icon it used to show. Model data after ICON_ORDER. */
 	private static final int WIND_DASH_ICON = 44;

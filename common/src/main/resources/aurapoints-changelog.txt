@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.69.0
+- Balance Tome rework (admins): a clear index with its own icon for every aura and system, Local Storms finally shows up, every ability shows its own icon with its sneak/charged cast values inside it, a search for any value, and a read-only chain table. Fixed the "(off)" marker on ~35 abilities.
+- Tailwind and Gust values moved to aurapoints-wind.json (your values move along by themselves).
+
 == 5.68.0
 - Client settings are sorted into six sections (HUD, Mana & bars, Combat feedback, Effects & animations, Sound, Accessibility), your old settings move along. New options: fade the panel when idle, damage number size and time, kill bell volume, flash strength, arm tremble on charge.
 - /aurahud: one-click presets (Minimal, Default, Cinematic, Accessibility), a live preview of your real HUD with made-up cooldowns, the mana bar can be dragged and sized, and an "All settings" button. The charge ring has no more holes, and a full Fire Bending flame tells you which key does the Inferno Slam.

@@ -1,0 +1,76 @@
+package com.toast.aurapoints;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.toast.aurapoints.config.AuraBalance;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * DEV ONLY (aurapoints.devtest): /auradev tomedump writes tome-dump.txt in the run folder - every Balance Tome page,
+ * its groups (with the title the tome shows) and their keys, so the grouping can be read and diffed without clicking.
+ */
+final class TomeDevTest {
+
+	private TomeDevTest() {
+	}
+
+	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("tomepage")
+				.then(Commands.argument("page", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> {
+					com.toast.aurapoints.editor.BalanceEditor.devOpen(ctx.getSource().getPlayerOrException(),
+							com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "page"));
+					return 1;
+				}))));
+		// /auradev tometour main,fire,chains: each page in turn, 3 s apart (client screenshots of several pages in one run)
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("tometour")
+				.then(Commands.argument("pages", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> {
+					var player = ctx.getSource().getPlayerOrException();
+					var server = ctx.getSource().getServer();
+					String[] pages = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "pages").split(",");
+					Thread t = new Thread(() -> {
+						for (String page : pages) {
+							server.execute(() -> com.toast.aurapoints.editor.BalanceEditor.devOpen(player, page.trim()));
+							AuraPoints.LOGGER.info("[tometest] page {}", page.trim());
+							try {
+								Thread.sleep(3000);
+							} catch (InterruptedException e) {
+								return;
+							}
+						}
+					}, "tome-tour");
+					t.setDaemon(true);
+					t.start();
+					return 1;
+				}))));
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("tomedump").executes(ctx -> {
+			Map<String, Map<String, StringBuilder>> pages = new LinkedHashMap<>();
+			for (AuraBalance.Entry e : AuraBalance.entries()) {
+				pages.computeIfAbsent(e.page(), k -> new LinkedHashMap<>())
+						.computeIfAbsent(e.group(), k -> new StringBuilder()).append(' ').append(e.key());
+			}
+			StringBuilder out = new StringBuilder();
+			for (String section : AuraBalance.sections()) {
+				Map<String, StringBuilder> groups = pages.get(section);
+				if (groups == null) continue;
+				out.append("== ").append(section).append(" (").append(groups.size()).append(" groups)\n");
+				for (var g : groups.entrySet()) {
+					out.append("  [").append(g.getKey()).append("] ").append(AuraBalance.groupTitle(g.getKey())).append(":").append(g.getValue()).append('\n');
+				}
+			}
+			try {
+				Files.writeString(Path.of("tome-dump.txt"), out.toString(), StandardCharsets.UTF_8);
+			} catch (Exception ex) {
+				AuraPoints.LOGGER.error("tomedump", ex);
+			}
+			AuraPoints.LOGGER.info("[tometest] dump written: {} pages", pages.size());
+			return 1;
+		})));
+	}
+}

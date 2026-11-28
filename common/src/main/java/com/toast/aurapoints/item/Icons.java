@@ -1,0 +1,106 @@
+package com.toast.aurapoints.item;
+
+import com.toast.aurapoints.AuraPoints;
+import com.toast.aurapoints.ability.AuraAbilities.Ability;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomModelData;
+
+import java.util.List;
+
+/**
+ * Icons drawn by the ability_icon item (models/item/ability_icon.json), safe on both sides: the HUD's ability icons
+ * (custom_model_data = position in ORDER + 1, 1..) and the Balance Tome's section icons (5.69.0, TOME_BASE + position
+ * in TOME). Only ever append to either list: the numbers are baked into the model. Old clients without a model for a
+ * number show the last ability icon instead.
+ */
+public final class Icons {
+	private Icons() {
+	}
+
+	/** The ability icons, in model order. */
+	public static final List<Ability> ORDER = List.of(
+			Ability.ECLIPSE,
+			Ability.TIDAL_ASCENSION,
+			Ability.PHOENIX,
+			Ability.TEMPEST,
+			Ability.PERMAFROST,
+			Ability.OVERGROWTH,
+			Ability.JUDGEMENT,
+			Ability.TECTONIC_RIFT,
+			Ability.PILLAR_LIFT,
+			Ability.BOULDER_TOSS,
+			Ability.QUAKE,
+			Ability.SUNBURST,
+			Ability.RADIANT_PULSE,
+			Ability.SOLAR_FLASH,
+			Ability.PRISM_BEAM,
+			Ability.BLOOD_MOON,
+			Ability.HEMORRHAGE,
+			Ability.BLOOD_TETHER,
+			Ability.CRIMSON_SACRIFICE,
+			Ability.SINGULARITY,
+			Ability.VOID_PULL,
+			Ability.RIFT_STEP,
+			Ability.NULL_ORB,
+			Ability.SHOCKWAVE,
+			Ability.HEALING_TIDE,
+			Ability.ABYSSAL_BUBBLE,
+			Ability.VANISH,
+			Ability.DASH,
+			Ability.FIREBALL,
+			Ability.HEAT_WAVE,
+			Ability.FIRE_BENDING,
+			Ability.DOUBLE_JUMP,
+			Ability.SUPER_WIND_CHARGE,
+			Ability.ICE_SPIKE,
+			Ability.VINE_HOOK,
+			Ability.ENTANGLEMENT,
+			Ability.VERDANT_VIPER,
+			Ability.ICE_SHELL,
+			Ability.THUNDERBOLT,
+			Ability.CHIDORI,
+			Ability.SONIC_BLOSSOM,
+			Ability.LISTENING_TREE,
+			Ability.ABYSSAL_GRASP,
+			// index 43 = custom_model_data 44 is Wind's Dash (WIND_DASH_ICON): a placeholder keeps the numbers after it free
+			Ability.DASH,
+			Ability.ARCANE_BOLT,
+			Ability.ARCANE_BARRIER,
+			Ability.ARCANE_ORB,
+			Ability.LAST_PRISM,
+			Ability.ARCANE_RAY);
+
+	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
+	public static final int WIND_DASH = 44;
+
+	/** The Tome's section icons start at this custom_model_data. */
+	public static final int TOME_BASE = 1001;
+
+	/** Tome icon names (textures/item/tome_icon/NAME.png), in model order: TOME_BASE + index. */
+	public static final List<String> TOME = List.of("fire", "water", "blood", "shadow", "wind", "thunder", "frost", "verdant", "earth", "light",
+			"resonance", "mage", "void", "general", "handhelds", "ultimates", "reactions", "combos", "arena", "weather", "touched", "weekly",
+			"chains", "search", "rifts", "shrines", "relics", "mastery", "loadouts", "branches");
+
+	/** The ability's HUD icon, or EMPTY if it has none (passives). */
+	public static ItemStack ability(Ability ability) {
+		int n = ORDER.indexOf(ability);
+		return n < 0 ? ItemStack.EMPTY : stack(n + 1);
+	}
+
+	public static boolean hasIcon(Ability ability) {
+		return ORDER.contains(ability);
+	}
+
+	/** A Tome section icon by name ("fire", "rifts" ...); the gear for an unknown name. */
+	public static ItemStack tome(String name) {
+		int n = TOME.indexOf(name);
+		return stack(TOME_BASE + (n < 0 ? TOME.indexOf("general") : n));
+	}
+
+	public static ItemStack stack(int modelData) {
+		ItemStack stack = new ItemStack(AuraPoints.ABILITY_ICON.get());
+		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(modelData));
+		return stack;
+	}
+}

@@ -297,6 +297,186 @@
     "custom_model_data": 49
    },
    "model": "aurapoints:item/ability_icon/arcane_ray"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1001
+   },
+   "model": "aurapoints:item/tome_icon/fire"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1002
+   },
+   "model": "aurapoints:item/tome_icon/water"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1003
+   },
+   "model": "aurapoints:item/tome_icon/blood"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1004
+   },
+   "model": "aurapoints:item/tome_icon/shadow"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1005
+   },
+   "model": "aurapoints:item/tome_icon/wind"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1006
+   },
+   "model": "aurapoints:item/tome_icon/thunder"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1007
+   },
+   "model": "aurapoints:item/tome_icon/frost"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1008
+   },
+   "model": "aurapoints:item/tome_icon/verdant"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1009
+   },
+   "model": "aurapoints:item/tome_icon/earth"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1010
+   },
+   "model": "aurapoints:item/tome_icon/light"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1011
+   },
+   "model": "aurapoints:item/tome_icon/resonance"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1012
+   },
+   "model": "aurapoints:item/tome_icon/mage"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1013
+   },
+   "model": "aurapoints:item/tome_icon/void"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1014
+   },
+   "model": "aurapoints:item/tome_icon/general"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1015
+   },
+   "model": "aurapoints:item/tome_icon/handhelds"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1016
+   },
+   "model": "aurapoints:item/tome_icon/ultimates"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1017
+   },
+   "model": "aurapoints:item/tome_icon/reactions"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1018
+   },
+   "model": "aurapoints:item/tome_icon/combos"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1019
+   },
+   "model": "aurapoints:item/tome_icon/arena"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1020
+   },
+   "model": "aurapoints:item/tome_icon/weather"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1021
+   },
+   "model": "aurapoints:item/tome_icon/touched"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1022
+   },
+   "model": "aurapoints:item/tome_icon/weekly"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1023
+   },
+   "model": "aurapoints:item/tome_icon/chains"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1024
+   },
+   "model": "aurapoints:item/tome_icon/search"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1025
+   },
+   "model": "aurapoints:item/tome_icon/rifts"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1026
+   },
+   "model": "aurapoints:item/tome_icon/shrines"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1027
+   },
+   "model": "aurapoints:item/tome_icon/relics"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1028
+   },
+   "model": "aurapoints:item/tome_icon/mastery"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1029
+   },
+   "model": "aurapoints:item/tome_icon/loadouts"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1030
+   },
+   "model": "aurapoints:item/tome_icon/branches"
   }
  ]
 }

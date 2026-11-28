@@ -4,6 +4,7 @@ import com.toast.aurapoints.ability.AuraSounds;
 import com.toast.aurapoints.AuraPoints;
 import com.toast.aurapoints.ability.AuraType;
 import com.toast.aurapoints.config.AuraBalance;
+import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.config.AuraBalance.Entry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -154,6 +155,17 @@ public final class BalanceEditor {
 		s.navigating = true;
 		try {
 			player.openMenu(provider(Component.literal("Type a value: " + label(entry)), (id, inv) -> new InputMenu(id, inv, entry, back, start)));
+		} finally {
+			s.navigating = false;
+		}
+	}
+
+	/** The search box: an anvil whose name field is the query; take the result to see the matches. */
+	private static void openSearch(ServerPlayer player, Page back) {
+		Session s = session(player);
+		s.navigating = true;
+		try {
+			player.openMenu(provider(Component.literal("Search the balance values"), (id, inv) -> new SearchMenu(id, inv, back)));
 		} finally {
 			s.navigating = false;
 		}
@@ -406,7 +418,9 @@ public final class BalanceEditor {
 			case "combos" -> "Team Combos";
 			case "touched" -> "Aura-touched Mobs";
 			case "weekly" -> "Weekly & Cosmetics";
-			default -> pretty(section);
+			case "ultimates" -> "Ultimates";
+			case "arena" -> "Arena";
+			default -> pretty(section.toUpperCase(Locale.ROOT));
 		};
 	}
 
@@ -415,32 +429,48 @@ public final class BalanceEditor {
 		return Style.EMPTY.withItalic(false).withColor(t != null ? TextColor.fromRgb(t.rgb) : TextColor.fromLegacyFormat(ChatFormatting.GOLD));
 	}
 
-	private static Item sectionIcon(String section) {
-		return switch (section) {
-			case "general" -> Items.NETHER_STAR;
-			case "shadow" -> Items.ENDER_EYE;
-			case "water" -> Items.HEART_OF_THE_SEA;
-			case "fire" -> Items.BLAZE_POWDER;
-			case "wind" -> Items.WIND_CHARGE;
-			case "frost" -> Items.PACKED_ICE;
-			case "verdant" -> Items.VINE;
-			case "thunder" -> Items.LIGHTNING_ROD;
-			case "resonance" -> Items.AMETHYST_SHARD;
-			case "earth" -> Items.COBBLESTONE;
-			case "light" -> Items.GLOWSTONE_DUST;
-			case "blood" -> Items.REDSTONE;
-			case "mage" -> Items.AMETHYST_SHARD;
-			case "void" -> Items.CRYING_OBSIDIAN;
-			case "handhelds" -> Items.TRIDENT;
-			case "arena" -> Items.TARGET;
-			case "ultimates" -> Items.DRAGON_BREATH;
-			case "reactions" -> Items.BREWING_STAND;
-			case "weather" -> Items.LIGHTNING_ROD;
-			case "combos" -> Items.FIRE_CHARGE;
-			case "touched" -> Items.ZOMBIE_HEAD;
-			case "weekly" -> Items.CLOCK;
-			default -> Items.BOOK;
-		};
+	/** The section's own Tome icon (5.69.0: drawn for the Tome, one per aura and per system; item/Icons.TOME). */
+	private static ItemStack sectionIcon(String section) {
+		return com.toast.aurapoints.item.Icons.tome(section);
+	}
+
+	/** Non-ability groups that have an icon of their own. */
+	private static final Map<String, String> GROUP_ICONS = Map.of("RIFT_", "rifts", "SHRINE_", "shrines", "RELIC_", "relics", "CHAINS_", "chains",
+			"MASTERY_", "mastery", "LOADOUT_", "loadouts", "BRANCH_", "branches", "ULT_ALTAR_", "ultimates", "STORM_", "weather");
+
+	/** The small rule groups (mostly in general): a plain item each, so the page isn't a wall of the same icon. */
+	private static final Map<String, Item> PLAIN_ICONS = Map.ofEntries(
+			Map.entry("LIFESTEAL_", Items.REDSTONE), Map.entry("SCORCH_", Items.FIRE_CHARGE), Map.entry("BRITTLE_", Items.ICE),
+			Map.entry("PROGRESS_", Items.BOOK), Map.entry("REROLL_", Items.ENDER_PEARL), Map.entry("SWITCH_", Items.COMPASS),
+			Map.entry("CAST_", Items.LEATHER_BOOTS), Map.entry("SKILL_", Items.EXPERIENCE_BOTTLE), Map.entry("SHOP_", Items.EMERALD),
+			Map.entry("BOSS_", Items.WITHER_SKELETON_SKULL), Map.entry("FRUIT_", Items.GOLDEN_APPLE), Map.entry("EASY_", Items.ZOMBIE_HEAD),
+			Map.entry("ABILITY_", Items.IRON_SWORD), Map.entry("AURA_", Items.GLOW_INK_SAC), Map.entry("ACCESSORY_", Items.STRING),
+			Map.entry("WORTHY_", Items.NETHER_STAR), Map.entry("STUNT_", Items.FEATHER), Map.entry("IDLE_", Items.ARMOR_STAND),
+			Map.entry("HANDHELD_", Items.TRIPWIRE_HOOK), Map.entry("ARENA_", Items.TARGET), Map.entry("DUEL_", Items.IRON_SWORD),
+			Map.entry("MATCH_", Items.BELL), Map.entry("WAVES_", Items.ZOMBIE_HEAD), Map.entry("TRAINING_", Items.ARMOR_STAND),
+			Map.entry("WEEKLY_", Items.CLOCK), Map.entry("COSMETIC", Items.PINK_DYE), Map.entry("TOUCHED_", Items.ZOMBIE_HEAD),
+			Map.entry("NOISE_", Items.SCULK_SENSOR), Map.entry("FROST_BEAR_", Items.POLAR_BEAR_SPAWN_EGG), Map.entry("BLOOD_BAR_", Items.REDSTONE_BLOCK),
+			Map.entry("BLOOD_BLEED_", Items.REDSTONE), Map.entry("MAGE_MANA_", Items.LAPIS_LAZULI), Map.entry("MAGE_REGEN_", Items.LAPIS_BLOCK),
+			Map.entry("MAGE_XP_", Items.EXPERIENCE_BOTTLE), Map.entry("MAGE_WISP_", Items.SOUL_LANTERN), Map.entry("MAGE_STAFF_", Items.BLAZE_ROD),
+			Map.entry("SHADOW_", Items.DRAGON_HEAD), Map.entry("LIGHT_UNDEAD_", Items.SKELETON_SKULL), Map.entry("ULTIMATE_", Items.NETHER_STAR),
+			Map.entry("REACTION_", Items.WRITABLE_BOOK), Map.entry("COMBO_", Items.WRITABLE_BOOK), Map.entry("MJOLNIR_", Items.MACE),
+			Map.entry("BLUE_BELL_", Items.BELL), Map.entry("WIND_TAILWIND_", Items.SUGAR), Map.entry("FIRE_COMBO_", Items.BLAZE_POWDER),
+			Map.entry("AURA_FIRE_", Items.CAMPFIRE), Map.entry("INFERNO_SLAM_", Items.MAGMA_BLOCK),
+			Map.entry("REACTION_FREEZE_", Items.PACKED_ICE), Map.entry("REACTION_CONDUCT_", Items.LIGHTNING_ROD), Map.entry("REACTION_FIRESTORM_", Items.FIRE_CHARGE),
+			Map.entry("REACTION_TOXIC_", Items.FERMENTED_SPIDER_EYE), Map.entry("REACTION_STEAM_", Items.GLASS_BOTTLE), Map.entry("REACTION_MELT_", Items.MAGMA_CREAM),
+			Map.entry("REACTION_OVERGROWTH_", Items.MOSS_BLOCK), Map.entry("REACTION_STORM_", Items.WIND_CHARGE), Map.entry("COMBO_TORNADO_", Items.BLAZE_POWDER),
+			Map.entry("COMBO_SHOCK_", Items.LIGHTNING_ROD), Map.entry("COMBO_GALE_", Items.WIND_CHARGE), Map.entry("COMBO_GLACIER_", Items.BLUE_ICE),
+			Map.entry("COMBO_MAGMA_", Items.MAGMA_BLOCK), Map.entry("COMBO_BOIL_", Items.CAULDRON), Map.entry("COMBO_PRISM_", Items.PRISMARINE_CRYSTALS));
+
+	/** A group's icon: the ability's own HUD icon where it is one, a system icon, or the section's. */
+	private static ItemStack groupIcon(String section, String group, List<Entry> entries) {
+		for (Entry e : entries) {
+			if (e.isSwitch() && com.toast.aurapoints.item.Icons.hasIcon(e.ability())) return com.toast.aurapoints.item.Icons.ability(e.ability());
+		}
+		String own = GROUP_ICONS.get(group);
+		if (own != null) return com.toast.aurapoints.item.Icons.tome(own);
+		Item plain = PLAIN_ICONS.get(group);
+		return plain != null ? new ItemStack(plain) : sectionIcon(section);
 	}
 
 	private static Item valueIcon(Entry e, Object value) {
@@ -460,7 +490,11 @@ public final class BalanceEditor {
 	}
 
 	private static ItemStack icon(Item item, Component name, List<Component> lore, boolean glint) {
-		ItemStack stack = new ItemStack(item);
+		return icon(new ItemStack(item), name, lore, glint);
+	}
+
+	private static ItemStack icon(ItemStack base, Component name, List<Component> lore, boolean glint) {
+		ItemStack stack = base.copy();
 		stack.set(DataComponents.CUSTOM_NAME, name.copy().withStyle(st -> st.withItalic(false)));
 		List<Component> lines = new ArrayList<>();
 		for (Component c : lore) lines.add(c.copy().withStyle(st -> st.withItalic(false)));
@@ -626,6 +660,69 @@ public final class BalanceEditor {
 		}
 	}
 
+	/** The search text box: the result shows how many values match; take it to open them. */
+	private static final class SearchMenu extends AnvilMenu {
+		private final Page back;
+		private String typed = "";
+
+		SearchMenu(int id, Inventory inv, Page back) {
+			super(id, inv, ContainerLevelAccess.NULL);
+			this.back = back;
+			inputSlots.setItem(0, icon(com.toast.aurapoints.item.Icons.tome("search"), Component.literal(""), List.of(), false));
+		}
+
+		@Override
+		public void createResult() {
+			int n = search(typed).size();
+			resultSlots.setItem(0, typed.isBlank()
+					? icon(Items.PAPER, text("Type a name", ChatFormatting.GRAY), List.of(text("e.g. tailwind, cooldown, heat wave damage", ChatFormatting.DARK_GRAY)), false)
+					: n == 0 ? icon(Items.BARRIER, text("No value matches \"" + typed + "\"", ChatFormatting.RED), List.of(), false)
+					: icon(com.toast.aurapoints.item.Icons.tome("search"), text(n + (n == 1 ? " match" : " matches") + " - click to see", ChatFormatting.GREEN),
+							List.of(text("\"" + typed + "\"", ChatFormatting.GRAY)), true));
+		}
+
+		@Override
+		public boolean setItemName(String name) {
+			typed = name == null ? "" : name.length() > 50 ? name.substring(0, 50) : name;
+			createResult();
+			if (player instanceof ServerPlayer sp) {
+				sp.connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), 2, getSlot(2).getItem().copy()));
+				sp.connection.send(new ClientboundContainerSetDataPacket(containerId, 0, 0));
+			}
+			return true;
+		}
+
+		@Override
+		protected boolean mayPickup(Player player, boolean hasStack) {
+			return false;
+		}
+
+		@Override
+		public void clicked(int slot, int button, ClickType type, Player player) {
+			if (!(player instanceof ServerPlayer sp)) return;
+			if (slot == 2 && !search(typed).isEmpty()) {
+				open(sp, new SearchPage(typed.trim(), back));
+				return;
+			}
+			setCarried(ItemStack.EMPTY);
+			sendAllDataToRemote();
+		}
+
+		@Override
+		public ItemStack quickMoveStack(Player player, int index) {
+			return ItemStack.EMPTY;
+		}
+
+		@Override
+		public void removed(Player player) {
+			inputSlots.clearContent();
+			resultSlots.clearContent();
+			setCarried(ItemStack.EMPTY);
+			super.removed(player);
+			if (player instanceof ServerPlayer sp && !session(sp).navigating) later(sp, p -> open(p, back));
+		}
+	}
+
 	private static String typeName(Entry e) {
 		Class<?> t = e.type();
 		return t == int.class || t == long.class ? "whole number" : t == boolean.class ? "true / false" : t == String.class ? "text" : "number";
@@ -778,13 +875,35 @@ public final class BalanceEditor {
 		return lore;
 	}
 
-	/** Sections, recent changes, saving, review. */
+	/**
+	 * The index (5.69.0): the auras and their Ultimates on rows 1-2, the systems (general rules, weapons, arena, storms,
+	 * reactions, combos, mobs, weekly) on rows 3-4, search and the chain table up top; recent changes, saving, review below.
+	 */
 	private static final class MainPage extends Page {
-		private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
+		/** Fixed places, so every section is always where you saw it last. */
+		private static final Map<String, Integer> PLACES = new LinkedHashMap<>();
+		private static final int[] SPARE = {37, 38, 39, 41, 42, 43};
+		private static final int SEARCH_SLOT = 2, CHAINS_SLOT = 6;
 
-		private List<String> sections() {
-			List<String> out = new ArrayList<>();
-			for (String section : AuraBalance.sections()) if (!inSection(section).isEmpty()) out.add(section);
+		static {
+			String[] auras = {"fire", "water", "wind", "frost", "thunder", "earth", "verdant", "light", "shadow", "blood", "resonance", "mage", "void", "ultimates"};
+			int[] auraSlots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
+			for (int i = 0; i < auras.length; i++) PLACES.put(auras[i], auraSlots[i]);
+			String[] systems = {"general", "handhelds", "arena", "weather", "reactions", "combos", "touched", "weekly"};
+			int[] systemSlots = {28, 29, 30, 31, 32, 33, 34, 40};
+			for (int i = 0; i < systems.length; i++) PLACES.put(systems[i], systemSlots[i]);
+		}
+
+		/** slot -> section: the fixed places, then any section the list doesn't know yet in a spare slot. */
+		private Map<Integer, String> layout() {
+			Map<Integer, String> out = new LinkedHashMap<>();
+			int spare = 0;
+			for (String section : AuraBalance.sections()) {
+				if (inSection(section).isEmpty()) continue;
+				Integer at = PLACES.get(section);
+				if (at == null && spare < SPARE.length) at = SPARE[spare++];
+				if (at != null) out.put(at, section);
+			}
 			return out;
 		}
 
@@ -797,14 +916,22 @@ public final class BalanceEditor {
 		void fill(ServerPlayer player, Session s, ItemStack[] slots) {
 			slots[4] = icon(Items.KNOWLEDGE_BOOK, text("Balance Editor", ChatFormatting.GOLD), List.of(
 					text("Every value of the aurapoints-*.json files.", ChatFormatting.GRAY),
-					text("Pick a section, then an ability.", ChatFormatting.GRAY),
+					text("Rows 1-2: the auras and their Ultimates.", ChatFormatting.GRAY),
+					text("Rows 3-4: rules and systems.", ChatFormatting.GRAY),
 					pair("Saving: ", mode(player) == Mode.IMMEDIATE ? "Immediately reload" : "Reload after closing", ChatFormatting.AQUA)), false);
-			List<String> sections = sections();
-			for (int i = 0; i < sections.size() && i < SLOTS.length; i++) {
-				String section = sections.get(i);
+			slots[SEARCH_SLOT] = icon(com.toast.aurapoints.item.Icons.tome("search"), text("Search", ChatFormatting.AQUA), List.of(
+					text("Type part of a name: \"tailwind\",", ChatFormatting.GRAY),
+					text("\"cooldown\", \"heat wave damage\"...", ChatFormatting.GRAY),
+					text("Every match, ready to edit.", ChatFormatting.GRAY)), false);
+			slots[CHAINS_SLOT] = icon(com.toast.aurapoints.item.Icons.tome("chains"), text("Chain Table", ChatFormatting.GOLD), List.of(
+					text("Every ability chain of every aura", ChatFormatting.GRAY),
+					text("(read only: aurapoints-chains.json).", ChatFormatting.GRAY)), false);
+			for (var e : layout().entrySet()) {
+				String section = e.getValue();
 				List<Component> lore = new ArrayList<>(counts(s, inSection(section)));
 				lore.add(text("aurapoints-" + section + ".json", ChatFormatting.DARK_GRAY));
-				slots[SLOTS[i]] = icon(sectionIcon(section), Component.literal(sectionName(section)).withStyle(sectionStyle(section)), lore, false);
+				slots[e.getKey()] = icon(sectionIcon(section), Component.literal(sectionName(section)).withStyle(sectionStyle(section)), lore,
+						inSection(section).stream().anyMatch(x -> s.pending.containsKey(x.key())));
 			}
 			bar(player, s, slots, 0);
 			slots[45] = icon(Items.BARRIER, text("Close", ChatFormatting.RED), List.of(), false);
@@ -822,14 +949,17 @@ public final class BalanceEditor {
 				open(player, new HistoryPage());
 				return;
 			}
-			if (barClick(player, s, slot, 0)) return;
-			List<String> sections = sections();
-			for (int i = 0; i < sections.size() && i < SLOTS.length; i++) {
-				if (SLOTS[i] == slot) {
-					open(player, new SectionPage(sections.get(i)));
-					return;
-				}
+			if (slot == SEARCH_SLOT) {
+				openSearch(player, this);
+				return;
 			}
+			if (slot == CHAINS_SLOT) {
+				open(player, new ChainTablePage(this));
+				return;
+			}
+			if (barClick(player, s, slot, 0)) return;
+			String section = layout().get(slot);
+			if (section != null) open(player, new SectionPage(section));
 		}
 	}
 
@@ -861,11 +991,15 @@ public final class BalanceEditor {
 			for (int i = 0; i < shown.size(); i++) {
 				String group = shown.get(i);
 				List<Entry> entries = inSection(section).stream().filter(e -> e.group().equals(group)).toList();
-				Entry sw = entries.stream().filter(e -> e.isSwitch() && e.group().equals(e.ability().name() + "_")).findFirst().orElse(null);
+				// the group's own on/off switch (any ability's switch in it: ABILITY_GROUPS rename some groups)
+				Entry sw = entries.stream().filter(Entry::isSwitch).findFirst().orElse(null);
 				boolean off = sw != null && !(Boolean) shown(s, sw);
 				MutableComponent name = Component.literal(groupName(group)).withStyle(sectionStyle(section));
 				if (off) name.append(text("  (off)", ChatFormatting.RED));
-				slots[i] = icon(off ? Items.GRAY_DYE : sectionIcon(section), name, counts(s, entries),
+				List<Component> lore = new ArrayList<>();
+				if (sw != null && !off) lore.add(text(sw.ability().active ? "Ability" : "Passive", ChatFormatting.DARK_GRAY));
+				lore.addAll(counts(s, entries));
+				slots[i] = icon(off ? new ItemStack(Items.GRAY_DYE) : groupIcon(section, group, entries), name, lore,
 						entries.stream().anyMatch(e -> s.pending.containsKey(e.key())));
 			}
 			bar(player, s, slots, groups.size());
@@ -888,7 +1022,7 @@ public final class BalanceEditor {
 				}
 				lore.addAll(counts(s, all));
 				lore.add(text("Click: pick a branch, then its values.", ChatFormatting.DARK_GRAY));
-				slots[BRANCHES_SLOT] = icon(Items.PRISMARINE_SHARD, text("Branches", ChatFormatting.GOLD), lore, all.stream().anyMatch(e -> s.pending.containsKey(e.key())));
+				slots[BRANCHES_SLOT] = icon(com.toast.aurapoints.item.Icons.tome("branches"), text("Branches", ChatFormatting.GOLD), lore, all.stream().anyMatch(e -> s.pending.containsKey(e.key())));
 			}
 		}
 
@@ -933,7 +1067,7 @@ public final class BalanceEditor {
 
 		@Override
 		void fill(ServerPlayer player, Session s, ItemStack[] slots) {
-			slots[4] = icon(Items.PRISMARINE_SHARD, text("Branches", ChatFormatting.GOLD), List.of(
+			slots[4] = icon(com.toast.aurapoints.item.Icons.tome("branches"), text("Branches", ChatFormatting.GOLD), List.of(
 					text("At Mastery V a player picks one.", ChatFormatting.GRAY),
 					text("Click a branch for its values.", ChatFormatting.GRAY)), false);
 			var branches = branchesOf(section);
@@ -962,6 +1096,17 @@ public final class BalanceEditor {
 				}
 			}
 		}
+	}
+
+	/** DEV ONLY (/auradev tomepage): opens "main", "chains", "search:<words>", "<section>" or "<section>/<GROUP_>". */
+	public static void devOpen(ServerPlayer player, String spec) {
+		if (spec.equals("main")) open(player, new MainPage());
+		else if (spec.equals("chains")) open(player, new ChainTablePage(new MainPage()));
+		else if (spec.startsWith("search:")) open(player, new SearchPage(spec.substring(7).replace('+', ' '), new MainPage()));
+		else if (spec.contains("/")) {
+			String section = spec.substring(0, spec.indexOf('/'));
+			open(player, new GroupPage(section, spec.substring(spec.indexOf('/') + 1), new SectionPage(section)));
+		} else open(player, new SectionPage(spec));
 	}
 
 	/** DEV ONLY: what the section page, the branches page and a branch's values page show for this section. */
@@ -996,32 +1141,13 @@ public final class BalanceEditor {
 		return out.toString();
 	}
 
-	/** One ability's values: click to change. */
-	private static final class GroupPage extends Page {
-		private final String section;
-		private final String group;
-		private final Page parent;
+	/** A page of values: click to change (an ability's group, or search results). */
+	private abstract static class ValuesPage extends Page {
+		abstract List<Entry> entries();
 
-		GroupPage(String section, String group, Page parent) {
-			this.section = section;
-			this.group = group;
-			this.parent = parent;
-		}
-
-		private List<Entry> entries() {
-			var branch = AuraBalance.branchOf(group);
-			if (branch != null) return branchEntries(section, branch);
-			return inSection(section).stream().filter(e -> e.group().equals(group)).toList();
-		}
-
-		@Override
-		Component title(ServerPlayer player, Session s) {
-			return Component.literal(AuraBalance.branchOf(group) != null ? "Branch: " + groupName(group) : sectionName(section) + " > " + groupName(group));
-		}
-
-		@Override
-		Page back() {
-			return parent;
+		/** Search results come from everywhere: say where each one lives. */
+		boolean showWhere() {
+			return false;
 		}
 
 		@Override
@@ -1032,12 +1158,15 @@ public final class BalanceEditor {
 			bar(player, s, slots, entries.size());
 		}
 
-		private ItemStack valueItem(Session s, Entry e) {
+		ItemStack valueItem(Session s, Entry e) {
 			Object live = e.current();
 			Object value = shown(s, e);
 			boolean pending = s.pending.containsKey(e.key());
 			List<Component> lore = new ArrayList<>();
 			lore.add(text(e.key(), ChatFormatting.DARK_GRAY));
+			if (showWhere()) lore.add(text(sectionName(e.page()) + " > " + groupName(e.group()), ChatFormatting.DARK_AQUA));
+			String part = AuraBalance.partOf(e.key());
+			if (part != null) lore.add(pair("Part of: ", part, ChatFormatting.LIGHT_PURPLE));
 			if (pending) {
 				lore.add(pair("Value: ", format(value), ChatFormatting.YELLOW).copy().append(text("  pending", ChatFormatting.YELLOW)));
 				lore.add(pair("Live now: ", format(live), ChatFormatting.WHITE));
@@ -1060,7 +1189,7 @@ public final class BalanceEditor {
 				lore.add(text("Q: type a value", ChatFormatting.GRAY));
 			}
 			lore.add(text("Middle click: reset to default", ChatFormatting.GRAY));
-			MutableComponent name = Component.literal(label(e)).withStyle(pending ? Style.EMPTY.withColor(ChatFormatting.YELLOW) : sectionStyle(section));
+			MutableComponent name = Component.literal(label(e)).withStyle(pending ? Style.EMPTY.withColor(ChatFormatting.YELLOW) : sectionStyle(e.page()));
 			return icon(valueIcon(e, value), name, lore, !value.equals(e.defaultValue()));
 		}
 
@@ -1088,6 +1217,146 @@ public final class BalanceEditor {
 			if (type == ClickType.PICKUP || type == ClickType.QUICK_MOVE) {
 				set(player, s, e, step(e, value, button == 1 ? -1 : 1, type == ClickType.QUICK_MOVE));
 			}
+		}
+	}
+
+	/** One ability's values. */
+	private static final class GroupPage extends ValuesPage {
+		private final String section;
+		private final String group;
+		private final Page parent;
+
+		GroupPage(String section, String group, Page parent) {
+			this.section = section;
+			this.group = group;
+			this.parent = parent;
+		}
+
+		@Override
+		List<Entry> entries() {
+			var branch = AuraBalance.branchOf(group);
+			if (branch != null) return branchEntries(section, branch);
+			return inSection(section).stream().filter(e -> e.group().equals(group)).toList();
+		}
+
+		@Override
+		Component title(ServerPlayer player, Session s) {
+			return Component.literal(AuraBalance.branchOf(group) != null ? "Branch: " + groupName(group) : sectionName(section) + " > " + groupName(group));
+		}
+
+		@Override
+		Page back() {
+			return parent;
+		}
+	}
+
+	/** Every value whose key, name, ability or section matches the typed words (all of them, any order). */
+	private static final class SearchPage extends ValuesPage {
+		private final String query;
+		private final Page parent;
+
+		SearchPage(String query, Page parent) {
+			this.query = query;
+			this.parent = parent;
+		}
+
+		@Override
+		boolean showWhere() {
+			return true;
+		}
+
+		@Override
+		List<Entry> entries() {
+			return search(query);
+		}
+
+		@Override
+		Component title(ServerPlayer player, Session s) {
+			return Component.literal("Search: " + query + " (" + entries().size() + ")");
+		}
+
+		@Override
+		void fill(ServerPlayer player, Session s, ItemStack[] slots) {
+			super.fill(player, s, slots);
+			slots[46] = icon(com.toast.aurapoints.item.Icons.tome("search"), text("New search", ChatFormatting.AQUA), List.of(), false);
+		}
+
+		@Override
+		void click(ServerPlayer player, Session s, int slot, int button, ClickType type) {
+			if (slot == 46) {
+				openSearch(player, parent);
+				return;
+			}
+			super.click(player, s, slot, button, type);
+		}
+
+		@Override
+		Page back() {
+			return parent;
+		}
+	}
+
+	/** Words of the query, each found in the key, the label, the group's or the section's name (spaces and _ alike). */
+	static List<Entry> search(String query) {
+		String[] words = query.toLowerCase(Locale.ROOT).replace('_', ' ').trim().split("\\s+");
+		List<Entry> out = new ArrayList<>();
+		if (query.isBlank()) return out;
+		for (Entry e : AuraBalance.entries()) {
+			String hay = (e.key() + " " + label(e) + " " + groupName(e.group()) + " " + sectionName(e.page()) + " "
+					+ (AuraBalance.partOf(e.key()) == null ? "" : AuraBalance.partOf(e.key()))).toLowerCase(Locale.ROOT).replace('_', ' ');
+			boolean all = true;
+			for (String w : words) if (!hay.contains(w)) {
+				all = false;
+				break;
+			}
+			if (all) out.add(e);
+		}
+		return out;
+	}
+
+	/** Every chain, one item per aura (and per branch with links of its own); read only. */
+	private static final class ChainTablePage extends Page {
+		private final Page parent;
+
+		ChainTablePage(Page parent) {
+			this.parent = parent;
+		}
+
+		@Override
+		Component title(ServerPlayer player, Session s) {
+			return Component.literal("Chain Table");
+		}
+
+		@Override
+		Page back() {
+			return parent;
+		}
+
+		@Override
+		void fill(ServerPlayer player, Session s, ItemStack[] slots) {
+			var all = com.toast.aurapoints.ability.Chains.all();
+			List<String> keys = new ArrayList<>(all.keySet());
+			List<String> shown = pageOf(keys, page);
+			for (int i = 0; i < shown.size(); i++) {
+				String key = shown.get(i);
+				int colon = key.indexOf(':');
+				String auraId = colon < 0 ? key : key.substring(0, colon);
+				var branch = colon < 0 ? null : com.toast.aurapoints.ability.Branch.byId(key.substring(colon + 1));
+				AuraType t = aura(auraId);
+				List<Component> lore = new ArrayList<>();
+				if (!AuraConfig.CHAINS_ENABLED) lore.add(text("Chains are switched off (CHAINS_ENABLED).", ChatFormatting.RED));
+				for (var link : all.get(key)) lore.addAll(wrap(com.toast.aurapoints.ability.Chains.line(link), ChatFormatting.GRAY));
+				lore.add(text(all.get(key).size() + " links  ·  aurapoints-chains.json \"" + key + "\"", ChatFormatting.DARK_GRAY));
+				String name = (t != null ? t.displayName : pretty(auraId)) + (branch != null ? " · " + branch.displayName : "");
+				ItemStack base = branch != null ? com.toast.aurapoints.item.Icons.tome("branches") : sectionIcon(auraId);
+				slots[i] = icon(base, Component.literal(name).withStyle(sectionStyle(auraId)), lore, false);
+			}
+			bar(player, s, slots, keys.size());
+		}
+
+		@Override
+		void click(ServerPlayer player, Session s, int slot, int button, ClickType type) {
+			barClick(player, s, slot, com.toast.aurapoints.ability.Chains.all().size());
 		}
 	}
 

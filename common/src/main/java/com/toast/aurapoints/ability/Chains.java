@@ -360,6 +360,12 @@ public final class Chains {
 		return out;
 	}
 
+	/** "Ignition: Fireball then Heat Wave within 3 s: +30% damage, sets targets alight for 2 s" (the Balance Tome's chain table). */
+	public static String line(Link l) {
+		return l.name + ": " + castName(l.from, l.fromMode) + " then " + castName(l.to, l.toMode) + " within " + secs(l.windowTicks() / 20.0)
+				+ (l.perk().isEmpty() ? "" : ": " + l.perk());
+	}
+
 	private static String castName(Ability a, CastMode m) {
 		return m == null || m == CastMode.TAP && !CastMode.has(a, CastMode.SNEAK) && !CastMode.has(a, CastMode.CHARGED) ? a.displayName
 				: m == CastMode.TAP ? a.displayName + " (normal)" : m == CastMode.SNEAK ? "sneak + " + a.displayName : "charged " + a.displayName;
