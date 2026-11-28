@@ -1,8 +1,8 @@
 {
-  "version": "5.69.0",
-  "file": "aura-points-neoforge-5.69.0.jar",
-  "url": "https://github.com/ToastbutBuried/aura-points/releases/download/v5.69.0/aura-points-neoforge-5.69.0.jar",
-  "sha256": "c40c0eed3f226e6cd074dff808c57e1806c520fa29b5fde8ba028970630084da",
+  "version": "5.70.0",
+  "file": "aura-points-neoforge-5.70.0.jar",
+  "url": "https://github.com/ToastbutBuried/aura-points/releases/download/v5.70.0/aura-points-neoforge-5.70.0.jar",
+  "sha256": "d0e31752535a5ad540a9d178b40864541fece0e4fb7226a48e71016cc5980415",
   "loader": "neoforge",
   "minecraft": "1.21.1",
   "loader_version": "21.1.251",
