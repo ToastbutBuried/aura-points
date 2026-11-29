@@ -69,7 +69,13 @@ public final class Icons {
 			Ability.ARCANE_BARRIER,
 			Ability.ARCANE_ORB,
 			Ability.LAST_PRISM,
-			Ability.ARCANE_RAY);
+			Ability.ARCANE_RAY,
+			// 5.72.0 Healer (Mage branch): custom_model_data 50-54
+			Ability.MENDING_BOLT,
+			Ability.PURIFY,
+			Ability.SPIRIT_TETHER,
+			Ability.BLOOM_ORB,
+			Ability.SANCTUM);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

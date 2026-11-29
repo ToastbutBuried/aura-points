@@ -215,7 +215,8 @@ public final class AuraAbilities {
 						+ fmt(AuraConfig.VOID_RIFT_TICKS / 20f) + "s and hurts whoever touches it (" + fmt(AuraConfig.VOID_RIFT_DAMAGE) + ", slowed). "
 						+ (AuraConfig.VOID_RIFT_COOLDOWN_TICKS / 20) + "s cooldown."),
 		NULL_ORB("Null Orb", true, () ->
-				"A slow orb of nothing drifts where you look: " + fmt(AuraConfig.VOID_ORB_DAMAGE) + " damage to what it hits, and a player it hits can't use their aura for "
+				"A slow orb of nothing drifts where you look: " + fmt(AuraConfig.VOID_ORB_DAMAGE) + " damage to what it hits, and a player it hits deals "
+						+ Math.round((1 - AuraConfig.VOID_ORB_WEAKEN_FACTOR) * 100) + "% less ability damage for "
 						+ fmt(AuraConfig.VOID_ORB_NULL_TICKS / 20f) + "s (mobs are weakened). " + (AuraConfig.VOID_ORB_COOLDOWN_TICKS / 20) + "s cooldown."),
 		CHIDORI("Chidori", true, () ->
 				"Hold your key: lightning gathers in your hand, chirping like a thousand birds (you walk slower; full in "
@@ -450,7 +451,39 @@ public final class AuraAbilities {
 						+ "merging over " + fmt(AuraConfig.MAGE_PRISM_CONVERGE_TICKS / 20f) + "s into one thick beam that hits "
 						+ fmt((float) AuraConfig.MAGE_PRISM_FULL_FACTOR) + "x as hard. Every beam hits " + fmt(AuraConfig.MAGE_PRISM_DAMAGE)
 						+ " " + fmt(20f / Math.max(1, AuraConfig.MAGE_PRISM_HIT_TICKS)) + " times a second. Your aim turns slowly while you channel, and the mana it eats "
-						+ "rises as the beams close in; it ends when you let go or run dry. No cooldown.");
+						+ "rises as the beams close in; it ends when you let go or run dry. No cooldown."),
+		// ---- Mage · Healer branch (5.72.0, ability/Healer): heals, cleanses and links, all for mana ----
+		MENDING_BOLT("Mending Bolt", false, () ->
+				"Right-click with your Apprentice Staff: a green-gold wisp locks onto what you look at. A friend heals "
+						+ fmt(AuraConfig.MAGE_HEALER_BOLT_HEAL) + ", an enemy takes " + fmt(AuraConfig.MAGE_HEALER_BOLT_DAMAGE) + " (undead "
+						+ fmt((float) AuraConfig.MAGE_HEALER_UNDEAD_FACTOR) + "x). Hold to charge one big heal: " + fmt(AuraConfig.MAGE_HEALER_BOLT_CHARGED_HEAL)
+						+ " on the target and " + fmt(AuraConfig.MAGE_HEALER_BOLT_SPLASH_HEAL) + " to friends around it. Look at your feet to heal yourself (half as much). "
+						+ fmt((float) AuraConfig.MAGE_HEALER_BOLT_COST) + " mana."),
+		PURIFY("Purify", true, () ->
+				"A green-gold wind bursts out " + fmt((float) AuraConfig.MAGE_HEALER_PURIFY_RADIUS) + " blocks around you: friends inside (you too) lose poison, wither, "
+						+ "slowness, weakness, blindness, darkness, hunger, nausea and fire, and regenerate a little. Frozen, stunned or nulled friends are freed "
+						+ "(a moment of Slowness or Weakness after); someone in roots gets help breaking out. Hold to widen it up to "
+						+ fmt((float) AuraConfig.MAGE_HEALER_PURIFY_RADIUS_MAX) + " blocks and add Resistance. " + fmt((float) AuraConfig.MAGE_HEALER_PURIFY_COST) + " mana."),
+		SPIRIT_TETHER("Spirit Tether", true, () ->
+				"A chain of light runes links you to the friend you look at for " + fmt(AuraConfig.MAGE_HEALER_TETHER_TICKS / 20f) + "s: you share the damage "
+						+ Math.round(AuraConfig.MAGE_HEALER_TETHER_SHARE * 100) + "/" + Math.round((1 - AuraConfig.MAGE_HEALER_TETHER_SHARE) * 100) + ", every heal either of you gets heals the other "
+						+ Math.round(AuraConfig.MAGE_HEALER_TETHER_MIRROR * 100) + "% too, their hits give you mana, and once, when they drop low, they are pulled to you. "
+						+ "Hold and sweep to link up to " + AuraConfig.MAGE_HEALER_TETHER_MAX_LINKS + " friends (each extra link is a little weaker, no rescue pull). Press again to cut it. "
+						+ fmt((float) AuraConfig.MAGE_HEALER_TETHER_COST) + " mana."),
+		BLOOM_ORB("Bloom Orb", true, () ->
+				"Hold your Bloom Orb key: a soft golden sphere grows over your staff (mana drains while it grows). Let go to throw it: it bursts into a heal of "
+						+ fmt(AuraConfig.MAGE_HEALER_BLOOM_MIN_HEAL) + " to " + fmt(AuraConfig.MAGE_HEALER_BLOOM_MAX_HEAL) + " for friends within "
+						+ fmt((float) AuraConfig.MAGE_HEALER_BLOOM_MIN_RADIUS) + " to " + fmt((float) AuraConfig.MAGE_HEALER_BLOOM_MAX_RADIUS) + " blocks and stings enemies. "
+						+ "Fully grown, it leaves " + AuraConfig.MAGE_HEALER_BLOOM_SEEDS + " seeds of life that heal the most hurt friends nearby. Look at your feet to drop it right there. "
+						+ fmt((float) AuraConfig.MAGE_HEALER_BLOOM_COST) + " mana to start."),
+		SANCTUM("Sanctum", true, () ->
+				"Press your Ultimate key: a rune ring and pillars of light raise a dome " + fmt((float) AuraConfig.MAGE_HEALER_SANCTUM_RADIUS) + " blocks wide around where you stand, for "
+						+ fmt(AuraConfig.MAGE_HEALER_SANCTUM_TICKS / 20f) + "s. Friends inside heal " + fmt(AuraConfig.MAGE_HEALER_SANCTUM_HEAL_PER_SECOND / 2f) + " hearts a second and take "
+						+ Math.round(AuraConfig.MAGE_HEALER_SANCTUM_DAMAGE_REDUCTION * 100) + "% less damage; arrows and fireballs from outside fizzle on it; undead inside burn. "
+						+ fmt((float) AuraConfig.MAGE_HEALER_SANCTUM_COST) + " mana, then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
+		OVERFLOW("Overflow", false, () ->
+				"Healing past full health is not lost: it becomes absorption hearts (up to " + fmt(AuraConfig.MAGE_HEALER_OVERFLOW_MAX_ABSORB / 2f)
+						+ "), which fade after " + fmt(AuraConfig.MAGE_HEALER_OVERFLOW_FADE_TICKS / 20f) + "s. Healing others trains your mana.");
 
 		public final String displayName;
 		public final boolean active;
@@ -509,8 +542,8 @@ public final class AuraAbilities {
 				case RIFT_STEP -> AuraConfig.VOID_RIFT_COOLDOWN_TICKS;
 				case NULL_ORB -> AuraConfig.VOID_ORB_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
-				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY ->
+				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB -> 0;
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -541,7 +574,7 @@ public final class AuraAbilities {
 					Ability.THUNDERBOLT, Ability.CHIDORI, Ability.SONIC_BLOSSOM, Ability.LISTENING_TREE, Ability.ABYSSAL_GRASP,
 					Ability.PILLAR_LIFT, Ability.BOULDER_TOSS, Ability.QUAKE, Ability.RADIANT_PULSE, Ability.SOLAR_FLASH, Ability.PRISM_BEAM,
 					Ability.HEMORRHAGE, Ability.BLOOD_TETHER, Ability.CRIMSON_SACRIFICE, Ability.VOID_PULL, Ability.RIFT_STEP, Ability.NULL_ORB,
-					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB);
+					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.PURIFY, Ability.SPIRIT_TETHER, Ability.BLOOM_ORB);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -753,11 +786,6 @@ public final class AuraAbilities {
 		// steering a viper: the only key that works is the viper's own (to call it back); entangled: none
 		if (VerdantViper.isSteering(player) && ability != Ability.VERDANT_VIPER) return false;
 		if (Entanglement.isEntangled(player)) return false;
-		// hit by a Null Orb: the aura is silent
-		if (VoidAura.isNulled(player)) {
-			player.displayClientMessage(Component.literal("Nulled - your aura is silent for a moment").withStyle(ChatFormatting.DARK_PURPLE), true);
-			return false;
-		}
 		// a mastered aura's abilities go off with more particles
 		float boost = AuraFx.boost;
 		AuraFx.boost = Mastery.particleBoost(player);
@@ -818,7 +846,10 @@ public final class AuraAbilities {
 			case ARCANE_BOLT -> Mage.boltPress(player, now);
 			case ARCANE_RAY -> Mage.rayPress(player, now);
 			case ARCANE_BARRIER -> Mage.barrier(player, now);
-			case ARCANE_ORB -> Mage.orbPress(player, now);
+			case ARCANE_ORB -> Mage.orbPress(player, now, false);
+			case PURIFY -> Healer.purifyPress(player, now);
+			case SPIRIT_TETHER -> Healer.tetherPress(player, now);
+			case BLOOM_ORB -> Mage.orbPress(player, now, true);
 			case VOID_PULL -> VoidAura.pull(player, now);
 			case RIFT_STEP -> VoidAura.riftStep(player, now);
 			case NULL_ORB -> VoidAura.nullOrb(player, now);

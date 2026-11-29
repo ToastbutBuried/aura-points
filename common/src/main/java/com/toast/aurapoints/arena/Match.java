@@ -953,6 +953,12 @@ public final class Match {
 		return g != null && g.phase != Phase.LOBBY && g.players.containsKey(player.getUUID());
 	}
 
+	/** In a started Wave Survival run (everyone in it is on one side). */
+	public static boolean isWaves(ServerPlayer player) {
+		Game g = current;
+		return g != null && g.mode == Mode.WAVES && isIn(player);
+	}
+
 	/** Same side of a started match: Team Battle teammates, or two players in the same Wave Survival run. */
 	public static boolean teammates(ServerPlayer a, ServerPlayer b) {
 		Game g = current;

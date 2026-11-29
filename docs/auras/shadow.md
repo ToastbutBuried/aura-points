@@ -49,7 +49,7 @@ Darkness falls on every enemy player in range. You vanish and blink behind sever
 |---|---|
 | **Void Pull** | open the void in your palm and drag everything in front of you to you |
 | **Rift Step** | step through a tear in space; the rift stays open behind you and hurts whoever touches it. *Sneak cast:* **Rift Anchor** marks where you stand and a second sneak press steps you back to it |
-| **Null Orb** | a slow orb of nothing: a player it hits cannot use their aura for a while, mobs are weakened |
+| **Null Orb** | a slow orb of nothing: a player it hits deals less ability damage for a while, mobs are weakened |
 | **Event Horizon** *(passive)* | projectiles that come close to you slow to a crawl |
 | **Entropy** *(passive)* | everything you hit loses armor for a few seconds |
 | **Singularity** *(ultimate)* | a black hole opens where you aim, drags in every enemy and grinds them, then collapses |

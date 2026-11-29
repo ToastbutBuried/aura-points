@@ -28,6 +28,7 @@ final class DevTest {
 		BranchDevTest.register(dispatcher);
 		GardenDevTest.register(dispatcher);
 		MageDevTest.register(dispatcher);
+		HealerDevTest.register(dispatcher);
 		CastDevTest.register(dispatcher);
 		ChainDevTest.register(dispatcher);
 		ChainStackDevTest.register(dispatcher);
@@ -411,6 +412,28 @@ final class DevTest {
 			for (var a : data.aura.abilities) if (a.active) data.owned.add(a);
 			var branch = com.toast.aurapoints.ability.Branch.current(data);
 			if (branch != null && branch.abilities() != null) for (var a : branch.abilities()) if (a.active) data.owned.add(a);
+			return 1;
+		})));
+		// /auradev healershow: the Healer's spells one after another on you (aura-playtest): Purify held to full, Bloom Orb grown then
+		// burst, a Spirit Tether to the nearest mob (dev only: any living), Sanctum. Needs the Healer branch + /aura cooldowns off.
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("healershow").executes(ctx -> {
+			net.minecraft.server.level.ServerPlayer p = ctx.getSource().getPlayer();
+			if (p == null) return 0;
+			var server = ctx.getSource().getServer();
+			AuraPoints.LOGGER.info("[healershow] start");
+			com.toast.aurapoints.ability.AuraFx.later(server, 1, () -> AuraPoints.LOGGER.info("[healershow] purify press {}",
+					com.toast.aurapoints.ability.AuraAbilities.tryActivate(p, com.toast.aurapoints.ability.AuraAbilities.Ability.PURIFY, server.getTickCount())));
+			com.toast.aurapoints.ability.AuraFx.later(server, 70, () -> AuraPoints.LOGGER.info("[healershow] bloom press {}",
+					com.toast.aurapoints.ability.AuraAbilities.tryActivate(p, com.toast.aurapoints.ability.AuraAbilities.Ability.BLOOM_ORB, server.getTickCount())));
+			com.toast.aurapoints.ability.AuraFx.later(server, 150, () -> com.toast.aurapoints.ability.Mage.orbRelease(p, server.getTickCount()));
+			com.toast.aurapoints.ability.AuraFx.later(server, 200, () -> {
+				var mate = p.serverLevel().getNearestEntity(net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat(),
+						p, p.getX(), p.getY(), p.getZ(), p.getBoundingBox().inflate(16));
+				AuraPoints.LOGGER.info("[healershow] tether to {}", mate);
+				if (mate != null) com.toast.aurapoints.ability.Healer.devLinkAny(p, mate, server.getTickCount());
+			});
+			com.toast.aurapoints.ability.AuraFx.later(server, 300, () -> AuraPoints.LOGGER.info("[healershow] sanctum {}",
+					com.toast.aurapoints.ability.Healer.devSanctum(p, server.getTickCount())));
 			return 1;
 		})));
 		// /auradev holds: every hold breaks when its holder is paralyzed (stun) and when frozen

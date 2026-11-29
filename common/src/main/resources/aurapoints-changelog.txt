@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.72.0
+- New Mage branch: Healer (Mastery V). Mending Bolt, Purify, Spirit Tether and Bloom Orb heal, cleanse and link your friends, Sanctum raises a healing dome, and Overflow turns extra healing into absorption.
+- In arena PvP (duels, Free-for-All, King of the Hill, the Spar Pit) parties and teams no longer count: everyone is an opponent. Null Orb now weakens a player's ability damage instead of silencing their aura. Everyone must update the mod.
+
 == 5.71.2
 - The Aura Book and the Balance Tome show vanilla items as icons again. The drawn icons (lighter now, in vanilla style) and the abilities' own icons are a client option: Effects & animations > Reworked menu icons.
 

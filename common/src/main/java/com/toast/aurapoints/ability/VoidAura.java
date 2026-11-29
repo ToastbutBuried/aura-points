@@ -292,12 +292,18 @@ public final class VoidAura {
 	}
 
 	private static final List<Orb> ORBS = new ArrayList<>();
-	/** Players whose abilities a Null Orb switched off, until (server tick). */
+	/** Players a Null Orb weakened (their ability hits deal VOID_ORB_WEAKEN_FACTOR), until (server tick). */
 	private static final Map<UUID, Long> NULLED = new HashMap<>();
 
-	/** Hit by a Null Orb: no abilities for a moment. */
+	/** Hit by a Null Orb: weaker ability hits for a moment (5.72.0; it silenced the aura before). */
 	public static boolean isNulled(ServerPlayer p) {
 		Long until = NULLED.get(p.getUUID());
+		return until != null && p.getServer() != null && until > p.getServer().getTickCount();
+	}
+
+	/** Purify (Healer, 5.72.0): the Null Orb's weakening ends now. True if it was on. */
+	public static boolean purify(ServerPlayer p) {
+		Long until = NULLED.remove(p.getUUID());
 		return until != null && p.getServer() != null && until > p.getServer().getTickCount();
 	}
 
@@ -361,7 +367,7 @@ public final class VoidAura {
 				int ticks = Math.max(20, AuraConfig.VOID_ORB_NULL_TICKS);
 				if (e instanceof ServerPlayer victim) {
 					NULLED.put(victim.getUUID(), (long) level.getServer().getTickCount() + ticks);
-					victim.displayClientMessage(Component.literal("Nulled - your aura is silent for a moment").withStyle(ChatFormatting.DARK_PURPLE), true);
+					victim.displayClientMessage(Component.literal("Nulled - your aura is weakened for a moment").withStyle(ChatFormatting.DARK_PURPLE), true);
 				} else {
 					e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 1), p);
 				}

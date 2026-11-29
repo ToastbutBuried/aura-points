@@ -91,6 +91,14 @@ public final class Stun {
 		if (jump != null) jump.addTransientModifier(new AttributeModifier(STUN_ID, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 	}
 
+	/** Purify (Healer, 5.72.0): the stun ends now (a windup is the player's own and stays). True if they were stunned. */
+	public static boolean purify(ServerPlayer player) {
+		if (STUNNED.remove(player.getUUID()) == null) return false;
+		modifiers(player, false);
+		com.toast.aurapoints.network.NetworkHandler.sendFx(player, com.toast.aurapoints.network.FxPacket.STUNNED, 0, "");
+		return true;
+	}
+
 	/** Every server tick: ends stuns that ran out, and shows a dazed swirl over stunned heads. */
 	public static void tick(MinecraftServer server) {
 		if (STUNNED.isEmpty()) return;

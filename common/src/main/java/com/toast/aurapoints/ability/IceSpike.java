@@ -422,6 +422,16 @@ public final class IceSpike {
 		shatter(level, AuraFx.chest(target), s.full);
 	}
 
+	/** Purify (Healer, 5.72.0): the freeze and its own Slowness end at once, no thaw bonus. True if it was frozen. */
+	public static boolean purify(LivingEntity target) {
+		if (FROZEN.isEmpty() || FROZEN.remove(target) == null) return false;
+		unlock(target);
+		target.setTicksFrozen(0);
+		MobEffectInstance slow = target.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+		if (slow != null && slow.getAmplifier() == AuraConfig.ICE_SPIKE_FREEZE_SLOW_AMPLIFIER) target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+		return true;
+	}
+
 	/**
 	 * After damage: a frozen target hit by something (not the freeze damage) breaks out - freeze and
 	 * its Slowness gone at once, a burst of ice, and a short Speed boost.

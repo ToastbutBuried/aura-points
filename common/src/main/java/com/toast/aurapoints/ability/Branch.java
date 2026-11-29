@@ -204,10 +204,14 @@ public enum Branch {
 					"Event Horizon and Entropy come with it, and Singularity replaces Eclipse as your Ultimate.",
 					"You deal more damage to Light and Wind auras. Bloodrush, Nightstalker and Phantom Step stay.",
 					"The three Void actives are yours free when you pick it.")) {
-		@Override
-		boolean kit() {
-			return true;
-		}
+	},
+	// 5.72.0: the Mage's first branch, its own kit (ability/Healer)
+	HEALER(AuraType.MAGE, "Healer", ChatFormatting.GREEN, "Support", Items.GLISTERING_MELON_SLICE,
+			() -> List.of(
+					"Your spells become Mending Bolt, Purify, Spirit Tether and Bloom Orb: heals, cleanses and links, all for mana.",
+					"Sanctum replaces the Last Prism as your Ultimate. Overflow turns healing past full health into absorption.",
+					"Heals on yourself count half; undead take double from every Healer spell. Focus stays.",
+					"The new spells are yours free when you pick it.")) {
 	};
 
 	public final AuraType aura;
@@ -247,6 +251,7 @@ public enum Branch {
 			case MAGMA -> List.of("FIRE_MAGMA_");
 			case PHANTOM -> List.of("PHANTOM_COOLDOWN_FACTOR", "PHANTOM_DECOY_TICKS", "PHANTOM_STEP_INVIS_FACTOR", "PHANTOM_VANISH_STEP_BONUS_TICKS");
 			case DARK -> List.of();
+			case HEALER -> List.of("MAGE_HEALER_");
 			case GLACIAL -> List.of("FROST_GLACIAL_");
 			case FROSTBITE -> List.of("FROST_BITE_", "BRITTLE_");
 			case VENOMWEAVER -> List.of("VERDANT_VENOM_");
@@ -268,34 +273,56 @@ public enum Branch {
 		};
 	}
 
-	/** True for a branch that replaces the aura's whole kit (Dark); the others bend the base kit. */
-	boolean kit() {
-		return false;
+	/**
+	 * A branch's own kit (5.72.0: data per branch, was Dark-only): its abilities, key slots (Ability 1-3), Ultimate and
+	 * matchups (null = the aura's own). Branches without one bend the base kit.
+	 */
+	public record Kit(List<AuraAbilities.Ability> abilities, List<AuraAbilities.Ability> keys, AuraAbilities.Ability ultimate, List<AuraType> strongAgainst) {
 	}
 
-	/** Dark's own kit: its abilities, key slots (Ability 1-3), Ultimate and matchups. Null lists for kit-less branches. */
+	private static final Kit DARK_KIT = new Kit(
+			List.of(AuraAbilities.Ability.VOID_PULL, AuraAbilities.Ability.RIFT_STEP, AuraAbilities.Ability.NULL_ORB,
+					AuraAbilities.Ability.EVENT_HORIZON, AuraAbilities.Ability.ENTROPY,
+					AuraAbilities.Ability.BLOODRUSH, AuraAbilities.Ability.NIGHTSTALKER, AuraAbilities.Ability.PHANTOM_STEP),
+			List.of(AuraAbilities.Ability.RIFT_STEP, AuraAbilities.Ability.VOID_PULL, AuraAbilities.Ability.NULL_ORB),
+			AuraAbilities.Ability.SINGULARITY, List.of(AuraType.LIGHT, AuraType.WIND));
+
+	private static final Kit HEALER_KIT = new Kit(
+			List.of(AuraAbilities.Ability.PURIFY, AuraAbilities.Ability.SPIRIT_TETHER, AuraAbilities.Ability.BLOOM_ORB,
+					AuraAbilities.Ability.FOCUS, AuraAbilities.Ability.MENDING_BOLT, AuraAbilities.Ability.OVERFLOW),
+			List.of(AuraAbilities.Ability.PURIFY, AuraAbilities.Ability.SPIRIT_TETHER, AuraAbilities.Ability.BLOOM_ORB),
+			AuraAbilities.Ability.SANCTUM, null);
+
+	/** The branch's own kit, or null for one that bends the base kit. */
+	public Kit ownKit() {
+		return switch (this) {
+			case DARK -> DARK_KIT;
+			case HEALER -> HEALER_KIT;
+			default -> null;
+		};
+	}
+
+	/** True for a branch that replaces the aura's whole kit (Dark, Healer); the others bend the base kit. */
+	boolean kit() {
+		return ownKit() != null;
+	}
+
 	public List<AuraAbilities.Ability> abilities() {
-		return kit() ? DARK_ABILITIES : null;
+		return kit() ? ownKit().abilities() : null;
 	}
 
 	public List<AuraAbilities.Ability> keySlots() {
-		return kit() ? DARK_KEYS : null;
+		return kit() ? ownKit().keys() : null;
 	}
 
 	public AuraAbilities.Ability ultimate() {
-		return kit() ? AuraAbilities.Ability.SINGULARITY : null;
+		return kit() ? ownKit().ultimate() : null;
 	}
 
 	public List<AuraType> strongAgainst() {
-		return kit() ? List.of(AuraType.LIGHT, AuraType.WIND) : null;
+		return kit() ? ownKit().strongAgainst() : null;
 	}
 
-	private static final List<AuraAbilities.Ability> DARK_ABILITIES = List.of(
-			AuraAbilities.Ability.VOID_PULL, AuraAbilities.Ability.RIFT_STEP, AuraAbilities.Ability.NULL_ORB,
-			AuraAbilities.Ability.EVENT_HORIZON, AuraAbilities.Ability.ENTROPY,
-			AuraAbilities.Ability.BLOODRUSH, AuraAbilities.Ability.NIGHTSTALKER, AuraAbilities.Ability.PHANTOM_STEP);
-	private static final List<AuraAbilities.Ability> DARK_KEYS = List.of(
-			AuraAbilities.Ability.RIFT_STEP, AuraAbilities.Ability.VOID_PULL, AuraAbilities.Ability.NULL_ORB);
 
 	/** Lowercase id used in commands, e.g. "blue_flame". */
 	public String id() {
@@ -379,7 +406,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
+			case DARK, HEALER, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
 		};
 	}
 
@@ -408,6 +435,8 @@ public enum Branch {
 		state.markDirty();
 		com.toast.aurapoints.network.NetworkHandler.syncAura(player, data);
 		com.toast.aurapoints.network.NetworkHandler.syncOwned(player, data);
+		// a Mage's HUD shows the branch's spell prices
+		if (data.aura == AuraType.MAGE) Mage.sync(player, data, true);
 		var level = player.serverLevel();
 		AuraFx.ring(level, player.getX(), player.getY() + 0.1, player.getZ(), 1.0, AuraFx.dust(branch.color.getColor() == null ? 0xFFFFFF : branch.color.getColor(), 1.4f), 24);
 		AuraFx.particles(level, net.minecraft.core.particles.ParticleTypes.FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.6, 0.4, 0.05);

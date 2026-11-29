@@ -9,8 +9,10 @@ import java.lang.reflect.Method;
 import java.util.UUID;
 
 /**
- * Who counts as an ally (team combos, party protection): two different players in the same FTB Teams
+ * Who counts as an ally (team combos, party protection, heals): two different players in the same FTB Teams
  * party, or on the same side of a running arena match (Team Battle teammates, everyone in Wave Survival).
+ * In an arena PvP fight (duel, Team Battle, Free-for-All, King of the Hill) and in the Spar Pit, parties and
+ * scoreboard teams do not count (5.72.0): only the match's own sides do, so everyone else is an enemy.
  * FTB Teams is optional and reached by reflection, so the mod needs no compile dependency on it; if it is
  * missing or its API changes, only the arena sides count.
  */
@@ -22,10 +24,31 @@ public final class Allies {
 	private static boolean looked;
 	private static Method api, manager, sameTeam;
 
-	/** Same FTB Teams party (every player also has a solo "player team"; two solo players are not allies). */
+	/** Same FTB Teams party (every player also has a solo "player team"; two solo players are not allies).
+	 * Never inside an arena PvP fight: there a party member is an opponent like anyone else. */
 	public static boolean party(ServerPlayer a, ServerPlayer b) {
-		if (a == null || b == null || a == b) return false;
+		if (a == null || b == null || a == b || pvpFight(a) || pvpFight(b)) return false;
+		if (TEST_PARTY.contains(a.getUUID()) && TEST_PARTY.contains(b.getUUID())) return true;
 		return sameTeam(a.getUUID(), b.getUUID());
+	}
+
+	/** In an arena fight between players (a duel or a non-Wave match, waiting or fighting) or in the Spar Pit. */
+	public static boolean pvpFight(ServerPlayer p) {
+		return com.toast.aurapoints.arena.Duel.isIn(p) && !Match.isWaves(p) || com.toast.aurapoints.arena.Arena.inSparPit(p);
+	}
+
+	/** May an ally-only effect (a heal, a tether) treat this entity as a friend of {@code p}? p itself, arena teammates,
+	 * then (outside arena PvP) party members and scoreboard teammates, and anyone at all outside the arena (5.72.0). */
+	public static boolean friendly(ServerPlayer p, net.minecraft.world.entity.LivingEntity e) {
+		if (e == p) return true;
+		if (!(e instanceof net.minecraft.world.entity.player.Player other) || other.isSpectator()) return false;
+		if (other instanceof ServerPlayer mate) {
+			if (Match.teammates(p, mate)) return true;
+			if (pvpFight(p) || pvpFight(mate)) return false;
+			if (party(p, mate)) return true;
+		}
+		if (p.isAlliedTo(other)) return true;
+		return !com.toast.aurapoints.arena.Arena.in(p) && !com.toast.aurapoints.arena.Arena.in(other);
 	}
 
 	/** Dev test: these (fake) players count as one party. */
@@ -34,7 +57,6 @@ public final class Allies {
 	/** Party members or arena teammates. */
 	public static boolean allied(ServerPlayer a, ServerPlayer b) {
 		if (a == null || b == null || a == b) return false;
-		if (TEST_PARTY.contains(a.getUUID()) && TEST_PARTY.contains(b.getUUID())) return true;
 		return Match.teammates(a, b) || party(a, b);
 	}
 

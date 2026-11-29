@@ -45,6 +45,24 @@
     "custom_model_data": 7
    },
    "model": "aurapoints:item/ray_column"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 8
+   },
+   "model": "aurapoints:item/bloom_orb"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9
+   },
+   "model": "aurapoints:item/sanctum_disc"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 10
+   },
+   "model": "aurapoints:item/sanctum_column"
   }
  ]
 }

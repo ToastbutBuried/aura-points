@@ -361,9 +361,9 @@ public final class CleanExtras {
 			Ability a = i < keys.size() ? keys.get(i) : null;
 			if (a == null || !ClientAuraState.isOwned(a)) continue;
 			long[] cd = ClientAuraState.cooldown(a, null);
-			if (cd != null && now < cd[1] && a != Ability.ARCANE_ORB) continue;
+			if (cd != null && now < cd[1] && a != Ability.ARCANE_ORB && a != Ability.BLOOM_ORB) continue;
 			long held = now - KEY_DOWN[i];
-			if (a == Ability.ARCANE_ORB) {
+			if (a == Ability.ARCANE_ORB || a == Ability.BLOOM_ORB) {
 				// the orb only grows in a staff's hand
 				if (!(mc.player.getMainHandItem().getItem() instanceof com.toast.aurapoints.item.ApprenticeStaffItem)
 						&& !(mc.player.getOffhandItem().getItem() instanceof com.toast.aurapoints.item.ApprenticeStaffItem)) continue;

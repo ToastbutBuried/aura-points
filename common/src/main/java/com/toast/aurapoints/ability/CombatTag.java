@@ -25,6 +25,7 @@ public final class CombatTag {
 		long now = victim.getServer().getTickCount();
 		if (victim instanceof ServerPlayer p) LAST.put(p.getUUID(), now);
 		if (attacker instanceof ServerPlayer p) LAST.put(p.getUUID(), now);
+		if (victim instanceof ServerPlayer v && attacker instanceof ServerPlayer a) Healer.onPlayerHit(v, a);
 	}
 
 	/** Ticks since the player's last hit (Long.MAX_VALUE if none). */

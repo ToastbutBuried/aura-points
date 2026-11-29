@@ -575,8 +575,12 @@ public final class NetworkHandler {
 					com.toast.aurapoints.ability.Light.beamRelease(player, now);
 				} else if (ability == AuraAbilities.Ability.ARCANE_RAY) {
 					com.toast.aurapoints.ability.Mage.rayRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.ARCANE_ORB) {
+				} else if (ability == AuraAbilities.Ability.ARCANE_ORB || ability == AuraAbilities.Ability.BLOOM_ORB) {
 					com.toast.aurapoints.ability.Mage.orbRelease(player, now);
+				} else if (ability == AuraAbilities.Ability.PURIFY) {
+					com.toast.aurapoints.ability.Healer.purifyRelease(player, now);
+				} else if (ability == AuraAbilities.Ability.SPIRIT_TETHER) {
+					com.toast.aurapoints.ability.Healer.tetherRelease(player, now);
 				}
 			}
 		});
@@ -591,9 +595,9 @@ public final class NetworkHandler {
 
 			AuraPlayerData data = AuraState.get(server).getOrCreate(player.getUUID());
 			if (!AuraAbilities.hasAbility(data, AuraAbilities.Ability.DOUBLE_JUMP) || com.toast.aurapoints.ability.Stun.isBusy(player)) return;
-			// the same holds as the Ability keys: frozen, entangled, rooted, nulled, steering a viper, held on the duel pad
+			// the same holds as the Ability keys: frozen, entangled, rooted, steering a viper, held on the duel pad
 			if (com.toast.aurapoints.ability.IceSpike.isFrozen(player) || com.toast.aurapoints.ability.Entanglement.isEntangled(player)
-					|| com.toast.aurapoints.ability.Rooted.isRooted(player) || com.toast.aurapoints.ability.VoidAura.isNulled(player)
+					|| com.toast.aurapoints.ability.Rooted.isRooted(player)
 					|| com.toast.aurapoints.ability.VerdantViper.isSteering(player) || com.toast.aurapoints.arena.Duel.holdsStill(player)) return;
 
 			AuraAbilities.tryDoubleJump(player, server.getTickCount());

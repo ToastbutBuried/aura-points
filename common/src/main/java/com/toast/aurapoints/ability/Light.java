@@ -56,11 +56,9 @@ public final class Light {
 	 * Whom the light heals: you, your team, and any other player outside the Aura Arena (inside it players fight, so
 	 * there it is you alone). Sunburst's lances leave the same ones alone.
 	 */
+	/** The shared ally rule ({@link Allies#friendly}): arena PvP ignores parties and teams, Wave Survival runs are friends. */
 	static boolean friend(ServerPlayer p, LivingEntity e) {
-		if (e == p) return true;
-		if (!(e instanceof Player other) || other.isSpectator()) return false;
-		if (p.isAlliedTo(other) || other instanceof ServerPlayer mate && com.toast.aurapoints.arena.Match.teammates(p, mate)) return true;
-		return !com.toast.aurapoints.arena.Arena.in(p) && !com.toast.aurapoints.arena.Arena.in(other);
+		return Allies.friendly(p, e);
 	}
 
 	static boolean undead(LivingEntity e) {

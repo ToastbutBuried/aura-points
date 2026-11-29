@@ -564,6 +564,11 @@ public final class Duel {
 	/** Dev tests only (/auradev duel): fake players taking part, looked up like online ones. */
 	static final Map<UUID, ServerPlayer> TEST_PLAYERS = new HashMap<>();
 
+	/** Dev: a fake player Duel can find (HealerDevTest). */
+	public static void devTestPlayer(ServerPlayer p) {
+		TEST_PLAYERS.put(p.getUUID(), p);
+	}
+
 	private static ServerPlayer player(MinecraftServer server, UUID id) {
 		ServerPlayer p = server.getPlayerList().getPlayer(id);
 		return p != null || TEST_PLAYERS.isEmpty() ? p : TEST_PLAYERS.get(id);

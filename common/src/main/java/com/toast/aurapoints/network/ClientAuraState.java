@@ -96,6 +96,12 @@ public final class ClientAuraState {
 			case ARCANE_ORB -> c[2];
 			case LAST_PRISM -> c[3];
 			case ARCANE_RAY -> c[4];
+			// a Healer's prices come in the same places (Mage.costs)
+			case MENDING_BOLT -> c[0];
+			case SPIRIT_TETHER -> c[1];
+			case BLOOM_ORB -> c[2];
+			case SANCTUM -> c[3];
+			case PURIFY -> c[4];
 			default -> 0;
 		};
 	}

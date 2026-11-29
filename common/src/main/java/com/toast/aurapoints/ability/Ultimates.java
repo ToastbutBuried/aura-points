@@ -58,7 +58,7 @@ public final class Ultimates {
 
 	/** In gesture-variant order (BendingAnimPacket.GESTURE_ULTIMATE). */
 	public static final Ability[] ORDER = {Ability.ECLIPSE, Ability.TIDAL_ASCENSION, Ability.PHOENIX, Ability.TEMPEST,
-			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM};
+			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM};
 
 	public static Ability of(AuraType aura) {
 		if (aura == null) return null;
@@ -148,12 +148,20 @@ public final class Ultimates {
 			return;
 		}
 		if (!AuraAbilities.hasAbility(data, ult) || RUNS.containsKey(player.getUUID())) return;
-		if (player.isSpectator() || IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player) || VoidAura.isNulled(player)
+		if (player.isSpectator() || IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player)
 				|| com.toast.aurapoints.arena.Duel.holdsStill(player)) return;
 		if (!AuraAbilities.checkCooldown(player, ult, ult.cooldownTicks(), now)) return;
 		// the Mage's Last Prism is a held channel paid in mana (Mage), not a timed Run
 		if (ult == Ability.LAST_PRISM) {
 			if (Mage.prismPress(player, now)) {
+				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
+				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
+			}
+			return;
+		}
+		// the Healer's Sanctum: a dome paid in mana (Healer), no timed Run either
+		if (ult == Ability.SANCTUM) {
+			if (Healer.sanctum(player, now)) {
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
 			}

@@ -300,6 +300,36 @@
   },
   {
    "predicate": {
+    "custom_model_data": 50
+   },
+   "model": "aurapoints:item/ability_icon/mending_bolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 51
+   },
+   "model": "aurapoints:item/ability_icon/purify"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 52
+   },
+   "model": "aurapoints:item/ability_icon/spirit_tether"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 53
+   },
+   "model": "aurapoints:item/ability_icon/bloom_orb"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 54
+   },
+   "model": "aurapoints:item/ability_icon/sanctum"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -1324,6 +1354,71 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/arcane_ray"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2050
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2050,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/mending_bolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2051
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2051,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/purify"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2052
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2052,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/spirit_tether"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2053
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2053,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/bloom_orb"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2054
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2054,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/sanctum"
   }
  ]
 }

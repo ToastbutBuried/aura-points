@@ -485,6 +485,8 @@ public class AuraPoints {
 			MinecraftServer server = attacker.getServer();
 			if (server == null) return;
 			AuraPlayerData attackerData = AuraState.get(server).getOrCreate(attacker.getUUID());
+			// a Spirit Tether friend's hit gives their Healer mana
+			com.toast.aurapoints.ability.Healer.onHitBy(attacker);
 
 			var victim = event.getEntity();
 			boolean melee = event.getSource().getDirectEntity() == attacker;
@@ -599,6 +601,11 @@ public class AuraPoints {
 			// optional stack cap for chained hits (off by default)
 			if (chainedHit && AuraConfig.CHAINS_STACK_CAP_ENABLED && baseAmount > 0) {
 				event.setAmount((float) Math.min(event.getAmount(), baseAmount * Math.max(1.0, AuraConfig.CHAINS_STACK_CAP)));
+			}
+
+			// hit by a Null Orb (5.72.0): the aura still works, its hits are weaker for a moment
+			if (abilityHit && com.toast.aurapoints.ability.VoidAura.isNulled(attacker)) {
+				event.setAmount(event.getAmount() * (float) Math.max(0.0, Math.min(1.0, AuraConfig.VOID_ORB_WEAKEN_FACTOR)));
 			}
 		}
 
@@ -776,7 +783,12 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onHeal(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingHealEvent event) {
-			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity())) {
+				event.setCanceled(true);
+				return;
+			}
+			// Spirit Tether (Healer): a heal on one side heals the other a little
+			com.toast.aurapoints.ability.Healer.onHeal(event.getEntity(), event.getAmount());
 		}
 
 		@SubscribeEvent
@@ -942,6 +954,8 @@ public class AuraPoints {
 				event.setNewDamage(com.toast.aurapoints.ability.IceShell.absorb(victim, event.getSource(), event.getNewDamage(),
 						victim.getServer().getTickCount()));
 			}
+			// Healer: a friendly Sanctum takes its share off, a Spirit Tether spreads the rest
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Healer.onDamage(victim, event.getNewDamage(), event.getSource()));
 		}
 
 		/** The Aura Arena: a hit that would kill a dueller is a knockout instead (last, after every other change to the damage). */

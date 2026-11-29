@@ -2157,6 +2157,77 @@ public final class AuraConfig {
 	/** Only drop wisps when a Mage is this close to the kill. */
 	public static double MAGE_WISP_DROP_RANGE = 32.0;
 
+	// ---- Mage · Healer branch (5.72.0, ability/Healer): green-gold support kit, all mana ----
+	/** Heals a Healer gives to themselves count this much; heals while combat-tagged by a player count PVP_HEAL_FACTOR (1 = same as PvE). */
+	public static double MAGE_HEALER_SELF_HEAL_FACTOR = 0.5;
+	public static double MAGE_HEALER_PVP_HEAL_FACTOR = 1.0;
+	/** Every Healer spell that hurts does UNDEAD_FACTOR times as much to undead. Look this far down (degrees) to cast Mending Bolt / Bloom Orb on yourself. */
+	public static double MAGE_HEALER_UNDEAD_FACTOR = 2.0;
+	public static double MAGE_HEALER_SELF_PITCH = 70.0;
+	/** Mana XP per point of health healed on someone else. */
+	public static double MAGE_HEALER_XP_PER_HEAL = 0.3;
+	/** Mending Bolt (staff right-click): tap heals an ally HEAL or hits an enemy DAMAGE; held (Arcane Bolt's hold/drain) = one big heal CHARGED_HEAL that splashes SPLASH_HEAL to allies within SPLASH_RADIUS. */
+	public static double MAGE_HEALER_BOLT_COST = 8.0;
+	public static float MAGE_HEALER_BOLT_HEAL = 4.0f;
+	public static float MAGE_HEALER_BOLT_DAMAGE = 2.0f;
+	public static float MAGE_HEALER_BOLT_CHARGED_HEAL = 10.0f;
+	public static float MAGE_HEALER_BOLT_SPLASH_HEAL = 4.0f;
+	public static double MAGE_HEALER_BOLT_SPLASH_RADIUS = 3.5;
+	/** Purify (key 1): a pulse of RADIUS that cleanses friends (you too) and gives Regeneration (REGEN_AMPLIFIER) for REGEN_TICKS. Held: the ring grows to RADIUS_MAX over MAX_HOLD_TICKS (DRAIN mana a tick), the release adds Resistance I for RESIST_TICKS. */
+	public static double MAGE_HEALER_PURIFY_COST = 12.0;
+	public static double MAGE_HEALER_PURIFY_RADIUS = 5.0;
+	public static double MAGE_HEALER_PURIFY_RADIUS_MAX = 9.0;
+	public static int MAGE_HEALER_PURIFY_HOLD_TICKS = 8;
+	public static int MAGE_HEALER_PURIFY_MAX_HOLD_TICKS = 40;
+	public static double MAGE_HEALER_PURIFY_DRAIN = 0.6;
+	public static int MAGE_HEALER_PURIFY_REGEN_TICKS = 60;
+	public static int MAGE_HEALER_PURIFY_REGEN_AMPLIFIER = 0;
+	public static int MAGE_HEALER_PURIFY_RESIST_TICKS = 60;
+	/** Freed from Frozen / Stunned (Slowness I) or nulled (Weakness I): the short penalty after. Entangled: MASH_SHARE of the mash bar, or one green root cut. */
+	public static int MAGE_HEALER_PURIFY_PENALTY_TICKS = 40;
+	public static double MAGE_HEALER_PURIFY_MASH_SHARE = 0.4;
+	/** Spirit Tether (key 2): links the friend you look at (RANGE) for TICKS; the link breaks past BREAK_RANGE. SHARE of the damage either takes moves to the other, MIRROR of every heal either gets heals the other, MANA_PER_HIT for you when they hit something, and once per link a friend below SAVE_HEALTH is pulled PULL toward you. */
+	public static double MAGE_HEALER_TETHER_COST = 15.0;
+	public static double MAGE_HEALER_TETHER_EXTRA_COST = 8.0;
+	public static int MAGE_HEALER_TETHER_TICKS = 200;
+	public static double MAGE_HEALER_TETHER_RANGE = 20.0;
+	public static double MAGE_HEALER_TETHER_BREAK_RANGE = 16.0;
+	public static double MAGE_HEALER_TETHER_SHARE = 0.5;
+	/** The share when a player dealt the hit (Toast 2026-11-29: 30% in PvP, 50% from mobs). */
+	public static double MAGE_HEALER_TETHER_PVP_SHARE = 0.3;
+	public static double MAGE_HEALER_TETHER_MIRROR = 0.5;
+	public static double MAGE_HEALER_TETHER_MANA_PER_HIT = 1.0;
+	public static float MAGE_HEALER_TETHER_SAVE_HEALTH = 6.0f;
+	public static double MAGE_HEALER_TETHER_PULL = 1.2;
+	/** Held: sweep over more friends to link them too (EXTRA_COST each), up to MAX_LINKS; every link past the first takes MULTI_WEAKEN off SHARE and MIRROR (of every link), and there is no rescue pull. */
+	public static int MAGE_HEALER_TETHER_MAX_LINKS = 3;
+	public static double MAGE_HEALER_TETHER_MULTI_WEAKEN = 0.15;
+	public static int MAGE_HEALER_TETHER_MAX_HOLD_TICKS = 60;
+	public static double MAGE_HEALER_TETHER_DRAIN = 0.3;
+	/** Bloom Orb (key 3): Arcane Orb's growth (MAGE_ORB_MAX_HOLD_TICKS, SPEED, RANGE) with COST and DRAIN; the burst heals friends MIN..MAX_HEAL in MIN..MAX_RADIUS and hits enemies MIN..MAX_DAMAGE. Full: SEEDS seeds that heal SEED_HEAL on the most hurt friends within SEED_RADIUS, SEED_DELAY_TICKS later. */
+	public static double MAGE_HEALER_BLOOM_COST = 10.0;
+	public static double MAGE_HEALER_BLOOM_DRAIN = 0.5;
+	public static float MAGE_HEALER_BLOOM_MIN_HEAL = 3.0f;
+	public static float MAGE_HEALER_BLOOM_MAX_HEAL = 10.0f;
+	public static double MAGE_HEALER_BLOOM_MIN_RADIUS = 1.5;
+	public static double MAGE_HEALER_BLOOM_MAX_RADIUS = 4.0;
+	public static float MAGE_HEALER_BLOOM_MIN_DAMAGE = 1.0f;
+	public static float MAGE_HEALER_BLOOM_MAX_DAMAGE = 4.0f;
+	public static int MAGE_HEALER_BLOOM_SEEDS = 3;
+	public static float MAGE_HEALER_BLOOM_SEED_HEAL = 3.0f;
+	public static double MAGE_HEALER_BLOOM_SEED_RADIUS = 6.0;
+	public static int MAGE_HEALER_BLOOM_SEED_DELAY_TICKS = 20;
+	/** Sanctum (Ultimate, tap; COST mana and then the usual ULTIMATE_COOLDOWN_SECONDS): a dome of RADIUS for TICKS where you stand. Friends inside heal HEAL_PER_SECOND and take DAMAGE_REDUCTION less damage; enemy projectiles from outside fizzle; undead inside take UNDEAD_DAMAGE_PER_SECOND. */
+	public static double MAGE_HEALER_SANCTUM_COST = 45.0;
+	public static double MAGE_HEALER_SANCTUM_RADIUS = 8.0;
+	public static int MAGE_HEALER_SANCTUM_TICKS = 160;
+	public static float MAGE_HEALER_SANCTUM_HEAL_PER_SECOND = 2.0f;
+	public static double MAGE_HEALER_SANCTUM_DAMAGE_REDUCTION = 0.3;
+	public static float MAGE_HEALER_SANCTUM_UNDEAD_DAMAGE_PER_SECOND = 3.0f;
+	/** Overflow (passive): healing past full health becomes absorption, up to MAX_ABSORB, fading after FADE_TICKS. */
+	public static float MAGE_HEALER_OVERFLOW_MAX_ABSORB = 8.0f;
+	public static int MAGE_HEALER_OVERFLOW_FADE_TICKS = 200;
+
 	// ---------------------------------------------------------------
 	// Void: aurapoints-void.json
 	// ---------------------------------------------------------------
@@ -2182,6 +2253,8 @@ public final class AuraConfig {
 	public static double VOID_ORB_RANGE = 22.0;
 	public static float VOID_ORB_DAMAGE = 6.0f;
 	public static int VOID_ORB_NULL_TICKS = 60;
+	/** A player hit by the Null Orb deals this share of their ability damage for VOID_ORB_NULL_TICKS (5.72.0: they used to be silenced). */
+	public static double VOID_ORB_WEAKEN_FACTOR = 0.6;
 	public static int VOID_ORB_COOLDOWN_TICKS = 15 * 20;
 	/** Event Horizon: projectiles within RADIUS keep SLOW of their speed each tick. */
 	public static double VOID_HORIZON_RADIUS = 4.0;

@@ -499,6 +499,30 @@ public final class Entanglement {
 		}
 	}
 
+	/**
+	 * Purify (Healer, 5.72.0) on someone bound here: never a free pass, it helps the skill check. CUT: one green root is
+	 * cut for them; MASH: the bar fills by HEALER_PURIFY_MASH_SHARE of what it needs (spread over all four keys). True if it helped.
+	 */
+	public static boolean purify(LivingEntity target) {
+		for (Snare s : SNARES) {
+			if (s.target != target || s.phase != Phase.BOUND) continue;
+			if (s.mode == Mode.CUT) {
+				for (Green g : s.greens) {
+					if (g.cut || g.box == null) continue;
+					onHitbox(null, g.box); // the bound tick frees them once all three are cut
+					return true;
+				}
+				return false;
+			}
+			int add = (int) Math.ceil(pressesNeeded(s) * Math.max(0, Math.min(1, com.toast.aurapoints.config.AuraConfig.MAGE_HEALER_PURIFY_MASH_SHARE)) / 4.0);
+			for (int i = 0; i < 4; i++) s.presses[i] += add;
+			if (target instanceof ServerPlayer p) p.displayClientMessage(mashProgress(s), true);
+			if (mashDone(s)) free(s);
+			return true;
+		}
+		return false;
+	}
+
 	/** A hit on one of our hitboxes: a green arm round someone is cut. True if it was ours. */
 	public static boolean onHitbox(ServerPlayer attacker, Entity box) {
 		for (Snare s : SNARES) {

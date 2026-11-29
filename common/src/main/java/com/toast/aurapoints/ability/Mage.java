@@ -78,7 +78,8 @@ public final class Mage {
 	/** The wand's custom_model_data while the Last Prism is out: an empty model (the wand is "put away"). */
 	public static final int WAND_STOWED = 1;
 	/** custom_model_data of the mage_fx item: the orb, the wisp, the prism. */
-	public static final int FX_ORB = 1, FX_WISP = 2, FX_PRISM = 3, FX_BOOK_OPEN = 4, FX_BOOK_CLOSED = 5, FX_RAY_DISC = 6, FX_RAY_COLUMN = 7;
+	public static final int FX_ORB = 1, FX_WISP = 2, FX_PRISM = 3, FX_BOOK_OPEN = 4, FX_BOOK_CLOSED = 5, FX_RAY_DISC = 6, FX_RAY_COLUMN = 7,
+			FX_BLOOM = 8, FX_SANCTUM_DISC = 9, FX_SANCTUM_COLUMN = 10;
 
 	private static final ResourceLocation PRISM_SLOW = ResourceLocation.fromNamespaceAndPath("aurapoints", "mage_prism");
 	private static final ResourceLocation ORB_SLOW = ResourceLocation.fromNamespaceAndPath("aurapoints", "mage_orb");
@@ -90,11 +91,11 @@ public final class Mage {
 		return e.getTags().contains(TAG) && !LIVE.contains(e.getUUID());
 	}
 
-	private static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+	static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
 		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
 	}
 
-	private static AuraPlayerData data(ServerPlayer p) {
+	static AuraPlayerData data(ServerPlayer p) {
 		return AuraState.get(p.getServer()).getOrCreate(p.getUUID());
 	}
 
@@ -165,7 +166,7 @@ public final class Mage {
 	}
 
 	/** Drains {@code amount} for a held spell; false (and the pool at 0) once there isn't enough left. */
-	private static boolean drain(ServerPlayer p, double amount) {
+	static boolean drain(ServerPlayer p, double amount) {
 		if (amount <= 0 || free(p)) return true;
 		AuraPlayerData data = data(p);
 		double have = mana(p);
@@ -180,17 +181,17 @@ public final class Mage {
 		return true;
 	}
 
-	private static long now(ServerPlayer p) {
+	static long now(ServerPlayer p) {
 		return p.getServer() == null ? 0 : p.getServer().getTickCount();
 	}
 
 	/** MAGE_CAST_DELAY_TICKS between two casts (silent: a double press just doesn't fire twice). */
-	private static boolean castReady(ServerPlayer p, long now) {
+	static boolean castReady(ServerPlayer p, long now) {
 		Long last = LAST_CAST.get(p.getUUID());
 		return last == null || now < last || now - last >= Math.max(0, AuraConfig.MAGE_CAST_DELAY_TICKS);
 	}
 
-	private static void casted(ServerPlayer p, long now) {
+	static void casted(ServerPlayer p, long now) {
 		LAST_CAST.put(p.getUUID(), now);
 	}
 
@@ -235,7 +236,7 @@ public final class Mage {
 		int[] was = SENT.get(p.getUUID());
 		if (!force && was != null && java.util.Arrays.equals(was, now)) return;
 		SENT.put(p.getUUID(), now);
-		NetworkHandler.sendMana(p, mage ? (float) mana : -1f, maxMana(data), lvl, (float) xp, turn, infinite ? "inf" : costs());
+		NetworkHandler.sendMana(p, mage ? (float) mana : -1f, maxMana(data), lvl, (float) xp, turn, infinite ? "inf" : costs(p));
 	}
 
 	/** A spell's mana price (0 = not a spell). The Aura Book shows it in place of a cooldown. */
@@ -246,12 +247,21 @@ public final class Mage {
 			case ARCANE_BARRIER -> AuraConfig.MAGE_BARRIER_COST;
 			case ARCANE_ORB -> AuraConfig.MAGE_ORB_COST;
 			case LAST_PRISM -> AuraConfig.MAGE_PRISM_COST;
+			case MENDING_BOLT -> AuraConfig.MAGE_HEALER_BOLT_COST;
+			case PURIFY -> AuraConfig.MAGE_HEALER_PURIFY_COST;
+			case SPIRIT_TETHER -> AuraConfig.MAGE_HEALER_TETHER_COST;
+			case BLOOM_ORB -> AuraConfig.MAGE_HEALER_BLOOM_COST;
+			case SANCTUM -> AuraConfig.MAGE_HEALER_SANCTUM_COST;
 			default -> 0;
 		};
 	}
 
-	/** The spells' mana costs for the HUD: bolt, barrier, orb, prism, ray. */
-	private static String costs() {
+	/** The spells' mana costs for the HUD: bolt, barrier, orb, prism, ray (a Healer's: Mending Bolt, Spirit Tether, Bloom Orb, Sanctum, Purify). */
+	private static String costs(ServerPlayer p) {
+		if (Branch.is(p, Branch.HEALER)) {
+			return Math.round(AuraConfig.MAGE_HEALER_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_HEALER_TETHER_COST) + ","
+					+ Math.round(AuraConfig.MAGE_HEALER_BLOOM_COST) + "," + Math.round(AuraConfig.MAGE_HEALER_SANCTUM_COST) + "," + Math.round(AuraConfig.MAGE_HEALER_PURIFY_COST);
+		}
 		return Math.round(AuraConfig.MAGE_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_BARRIER_COST) + ","
 				+ Math.round(AuraConfig.MAGE_ORB_COST) + "," + Math.round(AuraConfig.MAGE_PRISM_COST) + "," + Math.round(AuraConfig.MAGE_RAY_COST);
 	}
@@ -312,7 +322,7 @@ public final class Mage {
 	}
 
 	/** True with the staff in a hand; otherwise tells the player. */
-	private static boolean wandReady(ServerPlayer p) {
+	static boolean wandReady(ServerPlayer p) {
 		if (holdsStaff(p)) return true;
 		p.displayClientMessage(Component.literal("Hold your Apprentice Staff (either hand) to cast that (lost it? /aura wand)").withStyle(ChatFormatting.BLUE), true);
 		return false;
@@ -367,7 +377,7 @@ public final class Mage {
 	}
 
 	/** The hand at the end of the staff arm pointed where the player looks (Light.pointingHand, on the staff's side). */
-	private static Vec3 staffHand(ServerPlayer p) {
+	static Vec3 staffHand(ServerPlayer p) {
 		float yaw = p.getYRot() * Mth.DEG_TO_RAD;
 		Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
 		Vec3 shoulder = p.position().add(0, p.isShiftKeyDown() ? 1.15 : 1.37, 0).add(right.scale(0.31 * staffSide(p)));
@@ -378,7 +388,7 @@ public final class Mage {
 	 * The staff's crystal with the arm pointed at the aim (where the bolt leaves from): the held staff stays upright in the
 	 * pointing hand (seen in a client, 5.63.2), so the crystal sits a little over the hand, at about head height.
 	 */
-	private static Vec3 tipPointed(ServerPlayer p) {
+	static Vec3 tipPointed(ServerPlayer p) {
 		return staffHand(p).add(0, 0.6, 0).add(p.getLookAngle().scale(0.1));
 	}
 
@@ -389,7 +399,7 @@ public final class Mage {
 	}
 
 	/** Above the crystal of the raised wand (the forming orb). */
-	private static Vec3 orbSpot(ServerPlayer p, double size) {
+	static Vec3 orbSpot(ServerPlayer p, double size) {
 		float yaw = p.getYRot() * Mth.DEG_TO_RAD;
 		Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
 		Vec3 shoulder = p.position().add(0, p.isShiftKeyDown() ? 1.15 : 1.37, 0).add(right.scale(0.31 * staffSide(p)));
@@ -403,7 +413,7 @@ public final class Mage {
 	// ---------------------------------------------------------------
 
 	/** What the bolt locks onto: the entity under the crosshair, else the one nearest it within MAGE_BOLT_LOCK_DEGREES, in sight. */
-	private static LivingEntity lockOn(ServerPlayer p, double range) {
+	static LivingEntity lockOn(ServerPlayer p, double range) {
 		ServerLevel level = p.serverLevel();
 		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
 		Vec3 end = eye.add(look.scale(range));
@@ -428,7 +438,7 @@ public final class Mage {
 	}
 
 	/** Spell damage with mana XP for the hit (and the kill). */
-	private static void hit(ServerPlayer p, LivingEntity target, float damage) {
+	static void hit(ServerPlayer p, LivingEntity target, float damage) {
 		if (!target.isAlive() || damage <= 0) return;
 		Handhelds.hurt(p, target, damage);
 		AuraPlayerData data = data(p);
@@ -461,11 +471,14 @@ public final class Mage {
 
 	private static final class Bolt {
 		final long started;
+		/** A Healer's Mending Bolt (green-gold, heals; fired by Healer.fireBolt). */
+		final boolean healer;
 		int t;
 		boolean charged;
 
-		Bolt(long started) {
+		Bolt(long started, boolean healer) {
 			this.started = started;
+			this.healer = healer;
 		}
 	}
 
@@ -474,14 +487,15 @@ public final class Mage {
 	/** The staff's right-click (item/ApprenticeStaffItem): the same holds as an ability key, then the bolt. */
 	public static boolean boltPress(ServerPlayer p, long now) {
 		if (BOLTS.containsKey(p.getUUID()) || busy(p)) return false;
-		if (p.getServer() == null || !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
+		boolean healer = p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.MENDING_BOLT);
+		if (p.getServer() == null || !healer && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
 			p.displayClientMessage(Component.literal("Only a Mage can cast with the Apprentice Staff.").withStyle(ChatFormatting.BLUE), true);
 			return false;
 		}
-		if (IceSpike.isFrozen(p) || Stun.isBusy(p) || Entanglement.isEntangled(p) || VoidAura.isNulled(p) || com.toast.aurapoints.arena.Duel.holdsStill(p)) return false;
-		if (!castReady(p, now) || !wandReady(p) || !spend(p, AuraConfig.MAGE_BOLT_COST)) return false;
+		if (IceSpike.isFrozen(p) || Stun.isBusy(p) || Entanglement.isEntangled(p) || com.toast.aurapoints.arena.Duel.holdsStill(p)) return false;
+		if (!castReady(p, now) || !wandReady(p) || !spend(p, healer ? AuraConfig.MAGE_HEALER_BOLT_COST : AuraConfig.MAGE_BOLT_COST)) return false;
 		casted(p, now);
-		BOLTS.put(p.getUUID(), new Bolt(now));
+		BOLTS.put(p.getUUID(), new Bolt(now, healer));
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_POINT);
 		return true;
 	}
@@ -493,7 +507,7 @@ public final class Mage {
 
 	/** Returns false once the bolt is fired or dropped. */
 	private static boolean tickBolt(ServerPlayer p, Bolt b, long now) {
-		if (!p.isAlive() || !holdsStaff(p) || !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
+		if (!p.isAlive() || !holdsStaff(p) || !AuraAbilities.hasAbility(data(p), b.healer ? Ability.MENDING_BOLT : Ability.ARCANE_BOLT)) {
 			NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 			return false;
 		}
@@ -510,16 +524,24 @@ public final class Mage {
 				b.charged = true;
 				sound(level, tip, AuraSounds.CHARGE_THUNDER.value(), 0.6f, 1.6f);
 			}
-			// charging: sparks gather on the crystal
-			AuraFx.particles(level, ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 2, 0.08, 0.08, 0.08, 0.05);
-			if (b.t % 2 == 0) AuraFx.particles(level, AuraFx.dust(CYAN, 0.6f), tip.x, tip.y, tip.z, 1, 0.05, 0.05, 0.05, 0);
+			// charging: sparks gather on the crystal (a Healer's: leaves of light and a slow green-gold swirl)
+			if (b.healer) {
+				Healer.chargeFx(level, tip, b.t);
+			} else {
+				AuraFx.particles(level, ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 2, 0.08, 0.08, 0.08, 0.05);
+				if (b.t % 2 == 0) AuraFx.particles(level, AuraFx.dust(CYAN, 0.6f), tip.x, tip.y, tip.z, 1, 0.05, 0.05, 0.05, 0);
+			}
 		} else if (b.t % 3 == 0) {
-			AuraFx.particles(level, AuraFx.dust(VIOLET, 0.5f), tip.x, tip.y, tip.z, 1, 0.03, 0.03, 0.03, 0);
+			AuraFx.particles(level, AuraFx.dust(b.healer ? Healer.GREEN : VIOLET, 0.5f), tip.x, tip.y, tip.z, 1, 0.03, 0.03, 0.03, 0);
 		}
 		return true;
 	}
 
 	private static void fireBolt(ServerPlayer p, Bolt b, long now) {
+		if (b.healer) {
+			Healer.fireBolt(p, b.charged, tipPointed(p), now);
+			return;
+		}
 		ServerLevel level = p.serverLevel();
 		Vec3 tip = tipPointed(p);
 		double range = Math.max(4, AuraConfig.MAGE_BOLT_RANGE);
@@ -736,7 +758,7 @@ public final class Mage {
 	}
 
 	/** Shapes the ray's column: {@code width} across, {@code height} up from the display's own spot (the ground). */
-	private static void column(Display.ItemDisplay d, float width, float height, int ticks) {
+	static void column(Display.ItemDisplay d, float width, float height, int ticks) {
 		DisplayAccessor acc = (DisplayAccessor) d;
 		float across = width / 0.25f;
 		acc.aurapoints$setTransformation(new Transformation(new Vector3f(0, height / 2f, 0), new Quaternionf(), new Vector3f(across, height, across), null));
@@ -780,7 +802,7 @@ public final class Mage {
 		}
 	}
 
-	private static double horizontal(Vec3 a, Vec3 b) {
+	static double horizontal(Vec3 a, Vec3 b) {
 		double dx = a.x - b.x, dz = a.z - b.z;
 		return Math.sqrt(dx * dx + dz * dz);
 	}
@@ -924,6 +946,8 @@ public final class Mage {
 		final UUID owner;
 		final ServerLevel level;
 		final Display.ItemDisplay ball;
+		/** A Healer's Bloom Orb (golden, bursts into a heal: Healer.bloomBurst). */
+		final boolean bloom;
 		/** Growth ticks (stops at MAGE_ORB_MAX_HOLD_TICKS). */
 		int t;
 		/** Ticks held: the animation clock, never stops (5.67.0: the orb froze at full when t drove both). */
@@ -931,10 +955,11 @@ public final class Mage {
 		boolean full;
 		double size;
 
-		Orb(UUID owner, ServerLevel level, Display.ItemDisplay ball) {
+		Orb(UUID owner, ServerLevel level, Display.ItemDisplay ball, boolean bloom) {
 			this.owner = owner;
 			this.level = level;
 			this.ball = ball;
+			this.bloom = bloom;
 		}
 	}
 
@@ -945,10 +970,12 @@ public final class Mage {
 		Vec3 pos;
 		final Vec3 dir;
 		final double size;
+		final boolean bloom;
 		double flown;
 		int spinT;
 
-		Shot(UUID owner, ServerLevel level, Display.ItemDisplay ball, Vec3 pos, Vec3 dir, double size) {
+		Shot(UUID owner, ServerLevel level, Display.ItemDisplay ball, Vec3 pos, Vec3 dir, double size, boolean bloom) {
+			this.bloom = bloom;
 			this.owner = owner;
 			this.level = level;
 			this.ball = ball;
@@ -968,11 +995,11 @@ public final class Mage {
 		Ray r = RAYS.get(id);
 		if (r != null && r.t >= Math.max(1, AuraConfig.MAGE_RAY_HOLD_TICKS)) return BendingAnimPacket.WAND_RAISE;
 		if (BOLTS.containsKey(id)) return BendingAnimPacket.WAND_POINT;
-		return BendingAnimPacket.NONE;
+		return Healer.heldPose(p);
 	}
 	private static final List<Shot> SHOTS = new ArrayList<>();
 
-	private static Display.ItemDisplay fx(ServerLevel level, Vec3 at, int model, float scale) {
+	static Display.ItemDisplay fx(ServerLevel level, Vec3 at, int model, float scale) {
 		Display.ItemDisplay d = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
 		d.setPos(at.x, at.y, at.z);
 		ItemStack stack = new ItemStack(com.toast.aurapoints.AuraPoints.MAGE_FX.get());
@@ -991,19 +1018,19 @@ public final class Mage {
 		return d;
 	}
 
-	private static void scale(Display.ItemDisplay d, float scale, int ticks) {
+	static void scale(Display.ItemDisplay d, float scale, int ticks) {
 		scale(d, scale, ticks, new Quaternionf());
 	}
 
 	/** Size and turn (the orb spins as it grows and flies). */
-	private static void scale(Display.ItemDisplay d, float scale, int ticks, Quaternionf turn) {
+	static void scale(Display.ItemDisplay d, float scale, int ticks, Quaternionf turn) {
 		DisplayAccessor acc = (DisplayAccessor) d;
 		acc.aurapoints$setTransformation(new Transformation(new Vector3f(), turn, new Vector3f(scale), null));
 		acc.aurapoints$setInterpolationDuration(ticks);
 		d.getEntityData().set(DisplayAccessor.aurapoints$startDelta(), 0, true);
 	}
 
-	private static void removeFx(Display.ItemDisplay d) {
+	static void removeFx(Display.ItemDisplay d) {
 		if (d == null) return;
 		LIVE.remove(d.getUUID());
 		d.discard();
@@ -1024,12 +1051,13 @@ public final class Mage {
 		return (float) (0.25 + 0.55 * growth + (growth >= 0.999 ? 0.2 : 0));
 	}
 
-	static boolean orbPress(ServerPlayer p, long now) {
+	/** Arcane Orb, or ({@code bloom}) the Healer's Bloom Orb: the same growth and flight, a heal at the end. */
+	static boolean orbPress(ServerPlayer p, long now, boolean bloom) {
 		if (ORBS.containsKey(p.getUUID()) || busy(p)) return false;
-		if (!castReady(p, now) || !wandReady(p) || !spend(p, AuraConfig.MAGE_ORB_COST)) return false;
+		if (!castReady(p, now) || !wandReady(p) || !spend(p, bloom ? AuraConfig.MAGE_HEALER_BLOOM_COST : AuraConfig.MAGE_ORB_COST)) return false;
 		casted(p, now);
 		ServerLevel level = p.serverLevel();
-		Orb o = new Orb(p.getUUID(), level, fx(level, orbSpot(p, 0), FX_ORB, orbScale(0)));
+		Orb o = new Orb(p.getUUID(), level, fx(level, orbSpot(p, 0), bloom ? FX_BLOOM : FX_ORB, orbScale(0)), bloom);
 		ORBS.put(p.getUUID(), o);
 		AttributeInstance speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
@@ -1053,12 +1081,12 @@ public final class Mage {
 
 	/** Returns false once the orb left the hand (fired or dropped). */
 	private static boolean tickOrb(ServerPlayer p, Orb o, long now) {
-		if (!p.isAlive() || p.level() != o.level || !holdsStaff(p) || !AuraAbilities.hasAbility(data(p), Ability.ARCANE_ORB)) {
+		if (!p.isAlive() || p.level() != o.level || !holdsStaff(p) || !AuraAbilities.hasAbility(data(p), o.bloom ? Ability.BLOOM_ORB : Ability.ARCANE_ORB)) {
 			dropOrb(p, o);
 			return false;
 		}
 		boolean grow = o.t < Math.max(1, AuraConfig.MAGE_ORB_MAX_HOLD_TICKS);
-		if (grow && !drain(p, AuraConfig.MAGE_ORB_DRAIN)) {
+		if (grow && !drain(p, o.bloom ? AuraConfig.MAGE_HEALER_BLOOM_DRAIN : AuraConfig.MAGE_ORB_DRAIN)) {
 			// dry: it goes off with what it has
 			fireOrb(p, o, now);
 			return false;
@@ -1070,13 +1098,14 @@ public final class Mage {
 		Vec3 at = orbSpot(p, orbScale(g));
 		o.ball.setPos(at.x, at.y, at.z);
 		ServerLevel level = o.level;
+		int cA = o.bloom ? Healer.GREEN : CYAN, cB = o.bloom ? Healer.GOLD : PALE, cC = o.bloom ? Healer.LEAF : VIOLET;
 		boolean full = !grow || o.t >= Math.max(1, AuraConfig.MAGE_ORB_MAX_HOLD_TICKS);
 		if (full && !o.full) {
 			// fully grown: it swells, flashes and rings
 			o.full = true;
 			sound(level, at, AuraSounds.CHARGE_READY.value(), 1.0f, 1.0f);
 			sound(level, at, AuraSounds.AMETHYST_BLOCK_RESONATE.value(), 1.0f, 0.7f);
-			AuraFx.particles(level, AuraFx.dust(PALE, 1.2f), at.x, at.y, at.z, 16, 0.3, 0.3, 0.3, 0);
+			AuraFx.particles(level, AuraFx.dust(cB, 1.2f), at.x, at.y, at.z, 16, 0.3, 0.3, 0.3, 0);
 			AuraFx.particles(level, ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
 		}
 		// the animation runs on age, so it never stops: full = faster turn, a stronger beat
@@ -1092,7 +1121,7 @@ public final class Mage {
 				double dist = 0.7 + g * 1.1 + r.nextDouble() * 0.5;
 				Vec3 off = new Vec3(r.nextDouble() - 0.5, r.nextDouble() - 0.5, r.nextDouble() - 0.5).normalize().scale(dist);
 				Vec3 from = at.add(off);
-				AuraFx.particles(level, AuraFx.dust(i % 2 == 0 ? CYAN : PALE, 0.4f + (float) g * 0.3f), from.x, from.y, from.z, 1, 0, 0, 0, 0);
+				AuraFx.particles(level, AuraFx.dust(i % 2 == 0 ? cA : cB, 0.4f + (float) g * 0.3f), from.x, from.y, from.z, 1, 0, 0, 0, 0);
 				Vec3 in = off.scale(-1).normalize();
 				AuraFx.particles(level, ParticleTypes.ENCHANT, from.x, from.y, from.z, 0, in.x, in.y, in.z, dist * 0.5);
 			}
@@ -1103,7 +1132,7 @@ public final class Mage {
 			for (int k = 0; k < 6; k++) {
 				double a = o.age * 0.25 + k * Math.PI / 3;
 				Vec3 ring = at.add(Math.cos(a) * rr, Math.sin(o.age * 0.1 + k) * 0.12, Math.sin(a) * rr);
-				AuraFx.particles(level, AuraFx.dust(k % 2 == 0 ? PALE : VIOLET, 0.55f), ring.x, ring.y, ring.z, 1, 0, 0, 0, 0);
+				AuraFx.particles(level, AuraFx.dust(k % 2 == 0 ? cB : cC, 0.55f), ring.x, ring.y, ring.z, 1, 0, 0, 0, 0);
 			}
 			for (int i = 0; i < 3; i++) {
 				double a = o.age * 0.45 + i * 2.1, d = 1.3 + 0.3 * Math.sin(o.age * 0.2 + i);
@@ -1112,7 +1141,7 @@ public final class Mage {
 				AuraFx.particles(level, ParticleTypes.ENCHANT, from.x, from.y, from.z, 0, in.x, in.y, in.z, 0.8);
 			}
 			if (o.age % 10 == 0) {
-				AuraFx.particles(level, ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.25, 0.25, 0.25, 0.08);
+				AuraFx.particles(level, o.bloom ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.25, 0.25, 0.25, 0.08);
 				sound(level, at, AuraSounds.AMETHYST_CLUSTER_BREAK.value(), 0.35f, 1.6f + r.nextFloat() * 0.3f);
 			}
 			if (o.age % 20 == 0) sound(level, at, AuraSounds.BEACON_AMBIENT.value(), 0.7f, 1.4f);
@@ -1134,6 +1163,15 @@ public final class Mage {
 	private static void fireOrb(ServerPlayer p, Orb o, long now) {
 		endOrbPose(p);
 		double g = orbGrowth(o);
+		// Bloom Orb, looking at your feet: it drops right there
+		if (o.bloom && Healer.lookingDown(p)) {
+			removeFx(o.ball);
+			NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
+			NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 4);
+			Healer.bloomBurst(p, o.level, p.position().add(0, 0.3, 0), g, true);
+			AuraAbilities.markUsed(p, Ability.BLOOM_ORB, now);
+			return;
+		}
 		Vec3 eye = p.getEyePosition();
 		Vec3 start = o.ball.position();
 		// it flies at the crosshair (from where it sits over the wand)
@@ -1142,13 +1180,13 @@ public final class Mage {
 		if (dir.lengthSqr() < 1.0e-4) dir = p.getLookAngle();
 		dir = dir.normalize();
 		if (aim.distanceToSqr(eye) < 4) dir = p.getLookAngle();
-		SHOTS.add(new Shot(p.getUUID(), o.level, o.ball, start, dir, g));
+		SHOTS.add(new Shot(p.getUUID(), o.level, o.ball, start, dir, g, o.bloom));
 		sound(o.level, start, AuraSounds.BREEZE_SHOOT.value(), 0.9f, 1.3f);
 		sound(o.level, start, AuraSounds.ILLUSIONER_CAST_SPELL.value(), 1.0f, 1.2f);
 		// the release (5.67.0): an overhand hurl from the raised staff
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 4);
-		AuraAbilities.markUsed(p, Ability.ARCANE_ORB, now);
+		AuraAbilities.markUsed(p, o.bloom ? Ability.BLOOM_ORB : Ability.ARCANE_ORB, now);
 	}
 
 	/** Returns false once the shot burst (or flew its range). */
@@ -1165,7 +1203,8 @@ public final class Mage {
 		Vec3 end = wall.getType() == HitResult.Type.MISS ? next : wall.getLocation();
 		double hitR = 0.3 + s.size * 0.5;
 		var entityHit = ProjectileUtil.getEntityHitResult(level, p, s.pos, end, new AABB(s.pos, end).inflate(hitR + 0.5),
-				e -> Handhelds.enemy(p, e), (float) hitR);
+				e -> s.bloom ? e != p && e instanceof LivingEntity l && l.isAlive() && !e.isSpectator() && (Handhelds.enemy(p, e) || Allies.friendly(p, l))
+						: Handhelds.enemy(p, e), (float) hitR);
 		s.flown += speed;
 		if (entityHit != null || wall.getType() != HitResult.Type.MISS || s.flown > Math.max(4, AuraConfig.MAGE_ORB_RANGE)) {
 			burst(p, s, entityHit != null ? entityHit.getLocation() : end);
@@ -1175,13 +1214,17 @@ public final class Mage {
 		s.ball.setPos(end.x, end.y, end.z);
 		s.spinT += 2;
 		if (s.spinT % 2 == 0) scale(s.ball, orbScale(s.size), 2, spin(s.spinT));
-		AuraFx.particles(level, AuraFx.dust(VIOLET, 0.6f + (float) s.size * 0.5f), end.x, end.y, end.z, 2, 0.08, 0.08, 0.08, 0);
+		AuraFx.particles(level, AuraFx.dust(s.bloom ? Healer.GOLD : VIOLET, 0.6f + (float) s.size * 0.5f), end.x, end.y, end.z, 2, 0.08, 0.08, 0.08, 0);
 		if (s.flown % 2 < speed) AuraFx.particles(level, ParticleTypes.END_ROD, end.x, end.y, end.z, 1, 0.05, 0.05, 0.05, 0.01);
 		return true;
 	}
 
 	private static void burst(ServerPlayer p, Shot s, Vec3 at) {
 		removeFx(s.ball);
+		if (s.bloom) {
+			Healer.bloomBurst(p, s.level, at, s.size, false);
+			return;
+		}
 		ServerLevel level = s.level;
 		double g = s.size;
 		double r = Mth.lerp(g, AuraConfig.MAGE_ORB_MIN_RADIUS, AuraConfig.MAGE_ORB_MAX_RADIUS);
@@ -1282,6 +1325,7 @@ public final class Mage {
 	public static void prismRelease(ServerPlayer p, long now) {
 		Prism pr = PRISMS.remove(p.getUUID());
 		if (pr != null) endPrism(p, pr);
+		Healer.dropHeld(p);
 	}
 
 	/** Held in front of the hands. */
@@ -1529,9 +1573,9 @@ public final class Mage {
 	// ---------------------------------------------------------------
 
 	/** Any Mage hold running (no other spell starts meanwhile). */
-	private static boolean busy(ServerPlayer p) {
+	static boolean busy(ServerPlayer p) {
 		UUID id = p.getUUID();
-		return BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id);
+		return BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id) || Healer.busy(p);
 	}
 
 	/** Frozen, stunned, dead or logged out: whatever the Mage held falls apart (the bolt fizzles, the orb pops, the Prism ends). */
@@ -1641,6 +1685,7 @@ public final class Mage {
 			}
 		}
 		if (!WISPS.isEmpty()) WISPS.removeIf(w -> !tickWisp(server, w));
+		Healer.tickAll(server);
 	}
 
 	public static void onLogout(ServerPlayer p) {
@@ -1651,12 +1696,14 @@ public final class Mage {
 		LAST_SPEND.remove(p.getUUID());
 		LAST_CAST.remove(p.getUUID());
 		SENT.remove(p.getUUID());
+		Healer.onLogout(p);
 	}
 
 	/** Respawned: the held spells are gone (the pool keeps what it had). */
 	public static void onRespawn(ServerPlayer p) {
 		dropHeld(p);
 		BARRIERS.remove(p.getUUID());
+		Healer.onLogout(p);
 		if (p.getServer() != null) sync(p, data(p), true);
 	}
 
@@ -1681,6 +1728,7 @@ public final class Mage {
 		PRISMS.clear();
 		WISPS.clear();
 		BARRIERS.clear();
+		Healer.clearAll();
 		LAST_SPEND.clear();
 		LAST_CAST.clear();
 		SENT.clear();

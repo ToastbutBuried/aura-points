@@ -78,9 +78,8 @@ public final class Handhelds {
 			else say(player, "Only a " + auraOf(ability).displayName + " aura can awaken " + ability.displayName + ".", ChatFormatting.GRAY);
 			return false;
 		}
-		// the usual locks: frozen, stunned, winding up, entangled, steering a viper, nulled
-		if (IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player) || VerdantViper.isSteering(player)
-				|| VoidAura.isNulled(player)) return false;
+		// the usual locks: frozen, stunned, winding up, entangled, steering a viper
+		if (IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player) || VerdantViper.isSteering(player)) return false;
 		long now = server.getTickCount();
 		if (!AuraAbilities.checkCooldown(player, ability, ability.cooldownTicks(), now)) return false;
 		boolean fired;
