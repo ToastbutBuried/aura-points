@@ -322,18 +322,33 @@ public final class Healer {
 				firePurify(p, pu, now);
 				return false;
 			}
-			// the ring of wind grows around you while you hold it
+			// held: a green-gold ritual circle round your feet (like the Arcane Ray's), growing with the charge
 			ServerLevel level = p.serverLevel();
 			double r = purifyRadius(pu);
-			int pts = (int) (r * 5) + 6;
-			for (int i = 0; i < 3; i++) {
-				double a = pu.t * 0.3 + i * Math.PI * 2 / 3;
-				AuraFx.particles(level, AuraFx.dust(i == 0 ? GOLD : GREEN, 0.8f), p.getX() + Math.cos(a) * r, p.getY() + 0.15, p.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
-			}
-			if (pu.t % 4 == 0) AuraFx.ring(level, p.getX(), p.getY() + 0.1, p.getZ(), r, AuraFx.dust(GREEN, 0.6f), pts);
+			if (pu.t == hold) sound(level, p.position(), AuraSounds.EVOKER_PREPARE_ATTACK, 0.7f, 1.6f);
+			if (pu.t % 2 == 0) purifyCircle(level, p.position(), r, pu.t);
 			if (pu.t % 8 == 0) sound(level, p.position(), AuraSounds.AZALEA_LEAVES_STEP, 0.6f, 1.2f + pu.t * 0.01f);
+			if (pu.t % 12 == 0) sound(level, p.position(), AuraSounds.AMETHYST_BLOCK_RESONATE, 1.0f, 1.2f + (float) (r / 10));
 		}
 		return true;
+	}
+
+	/** Purify's circle on the ground: two rings, turning spokes, leaves drifting up off it (the Arcane Ray's ritual circle in green-gold). */
+	private static void purifyCircle(ServerLevel level, Vec3 c, double r, int t) {
+		double y = c.y + 0.06;
+		AuraFx.ring(level, c.x, y, c.z, r, AuraFx.dust(GOLD, 0.9f), (int) (r * 14) + 8);
+		AuraFx.ring(level, c.x, y, c.z, r * 0.62, AuraFx.dust(GREEN, 0.7f), (int) (r * 9) + 6);
+		double turn = t * 0.09;
+		for (int k = 0; k < 6; k++) {
+			double a = turn + k * Math.PI / 3;
+			for (int i = 0; i <= 3; i++) {
+				double d = r * (0.62 + 0.38 * i / 3.0);
+				AuraFx.particles(level, AuraFx.dust(WARM, 0.5f), c.x + Math.cos(a) * d, y, c.z + Math.sin(a) * d, 1, 0, 0, 0, 0);
+			}
+			double b = -turn * 1.5 + k * Math.PI / 3 + Math.PI / 6;
+			AuraFx.particles(level, AuraFx.dust(GREEN, 0.6f), c.x + Math.cos(b) * r * 0.31, y, c.z + Math.sin(b) * r * 0.31, 1, 0, 0, 0, 0);
+		}
+		if (t % 4 == 0) AuraFx.particles(level, ParticleTypes.HAPPY_VILLAGER, c.x, y + 0.3, c.z, (int) (r * 2), r * 0.5, 0.05, r * 0.5, 0);
 	}
 
 	private static void firePurify(ServerPlayer p, Pulse pu, long now) {

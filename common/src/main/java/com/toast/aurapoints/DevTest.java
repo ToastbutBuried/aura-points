@@ -421,18 +421,18 @@ final class DevTest {
 			if (p == null) return 0;
 			var server = ctx.getSource().getServer();
 			AuraPoints.LOGGER.info("[healershow] start");
-			com.toast.aurapoints.ability.AuraFx.later(server, 1, () -> AuraPoints.LOGGER.info("[healershow] purify press {}",
+			com.toast.aurapoints.ability.AuraFx.later(server, 61, () -> AuraPoints.LOGGER.info("[healershow] purify press {}",
 					com.toast.aurapoints.ability.AuraAbilities.tryActivate(p, com.toast.aurapoints.ability.AuraAbilities.Ability.PURIFY, server.getTickCount())));
-			com.toast.aurapoints.ability.AuraFx.later(server, 70, () -> AuraPoints.LOGGER.info("[healershow] bloom press {}",
+			com.toast.aurapoints.ability.AuraFx.later(server, 130, () -> AuraPoints.LOGGER.info("[healershow] bloom press {}",
 					com.toast.aurapoints.ability.AuraAbilities.tryActivate(p, com.toast.aurapoints.ability.AuraAbilities.Ability.BLOOM_ORB, server.getTickCount())));
-			com.toast.aurapoints.ability.AuraFx.later(server, 150, () -> com.toast.aurapoints.ability.Mage.orbRelease(p, server.getTickCount()));
-			com.toast.aurapoints.ability.AuraFx.later(server, 200, () -> {
+			com.toast.aurapoints.ability.AuraFx.later(server, 210, () -> com.toast.aurapoints.ability.Mage.orbRelease(p, server.getTickCount()));
+			com.toast.aurapoints.ability.AuraFx.later(server, 260, () -> {
 				var mate = p.serverLevel().getNearestEntity(net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat(),
 						p, p.getX(), p.getY(), p.getZ(), p.getBoundingBox().inflate(16));
 				AuraPoints.LOGGER.info("[healershow] tether to {}", mate);
 				if (mate != null) com.toast.aurapoints.ability.Healer.devLinkAny(p, mate, server.getTickCount());
 			});
-			com.toast.aurapoints.ability.AuraFx.later(server, 300, () -> AuraPoints.LOGGER.info("[healershow] sanctum {}",
+			com.toast.aurapoints.ability.AuraFx.later(server, 360, () -> AuraPoints.LOGGER.info("[healershow] sanctum {}",
 					com.toast.aurapoints.ability.Healer.devSanctum(p, server.getTickCount())));
 			return 1;
 		})));

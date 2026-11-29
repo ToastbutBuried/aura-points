@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.72.1
+- Holding Purify now draws a green-gold ritual circle around you that grows with the charge, like the Arcane Ray's.
+
 == 5.72.0
 - New Mage branch: Healer (Mastery V). Mending Bolt, Purify, Spirit Tether and Bloom Orb heal, cleanse and link your friends, Sanctum raises a healing dome, and Overflow turns extra healing into absorption.
 - In arena PvP (duels, Free-for-All, King of the Hill, the Spar Pit) parties and teams no longer count: everyone is an opponent. Null Orb now weakens a player's ability damage instead of silencing their aura. Everyone must update the mod.
