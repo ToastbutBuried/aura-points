@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in Aura Points is broken or behaves wrong
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Loader
+      options:
+        - NeoForge
+        - Fabric
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Aura Points version
+      description: The number in the jar's file name, or the newest entry in /changelog.
+      placeholder: 5.72.6
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Singleplayer
+        - Multiplayer server
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say what you did, what happened and what you expected. Name your aura and branch if abilities are involved.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. ...
+        2. ...
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or crash report
+      description: Drag in logs/latest.log or the file from crash-reports/. Remove IP addresses first, logs from servers contain them.
