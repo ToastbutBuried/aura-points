@@ -1162,6 +1162,15 @@ public final class Healer {
 		bloomBurst(p, p.serverLevel(), at, g, false);
 	}
 
+	/** Dev: Purify's key press (starts the charge), and whether a charge is held. */
+	public static boolean devPurifyPress(ServerPlayer p, long now) {
+		return purifyPress(p, now);
+	}
+
+	public static boolean devPurifyHeld(ServerPlayer p) {
+		return PURIFIES.containsKey(p.getUUID());
+	}
+
 	public static void devPurify(ServerPlayer p, int heldTicks, long now) {
 		Pulse pu = new Pulse();
 		pu.t = heldTicks;

@@ -176,6 +176,32 @@ final class HealerDevTest {
 			log("cut: links " + Healer.devLinks(h) + " (must be 0)");
 			log("Sanctum cooldown " + Ability.SANCTUM.cooldownTicks() + " (must be " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20 + ")");
 
+			// ---- 5.72.6 fixes
+			long t = now + 200;
+			boolean pressed = Healer.devPurifyPress(h, t);
+			com.toast.aurapoints.ability.Stun.stun(h, 60);
+			log("purify charge, then stunned: pressed " + pressed + ", still held " + Healer.devPurifyHeld(h) + " (must be true, false)");
+			com.toast.aurapoints.ability.Stun.purify(h);
+			t += Math.max(1, AuraConfig.MAGE_CAST_DELAY_TICKS) + 5;
+			pressed = Healer.devPurifyPress(h, t);
+			Mage.prismRelease(h, t);
+			log("purify charge, Ultimate key released: pressed " + pressed + ", still held " + Healer.devPurifyHeld(h) + " (must be true, true)");
+			Healer.purifyRelease(h, t);
+			Healer.devLink(h, m, t);
+			m.setHealth(20);
+			float killed = Healer.onDamage(m, 1000, level.damageSources().genericKill());
+			log("tether, /kill on the friend: they keep " + fmt(killed) + " (must be 1000.00: nothing passed on)");
+			Healer.devCut(h);
+			AuraCurrency.set(h, 1000);
+			data.mageMana = -1; // full again (the Purify casts above spent it)
+			t += 40;
+			boolean dome = Healer.devSanctum(h, t);
+			boolean inBefore = Healer.devInDome(h);
+			Branch.pickDefault(h);
+			log("Sanctum, then /aura branch default: cast " + dome + ", inside before " + inBefore + ", inside after " + Healer.devInDome(h)
+					+ " (must be true, true, false)");
+			Branch.pick(h, Branch.HEALER);
+
 			// ---- the ally rule: a party in a duel are enemies, outside they're friends
 			Allies.TEST_PARTY.add(h.getUUID());
 			Allies.TEST_PARTY.add(m.getUUID());
