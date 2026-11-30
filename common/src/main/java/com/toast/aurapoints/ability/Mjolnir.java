@@ -695,6 +695,8 @@ public final class Mjolnir {
 	public static boolean steerKey(ServerPlayer player, boolean down) {
 		Flight f = FLYING.get(player.getUUID());
 		if (f == null) return false;
+		// unleashed or summoned: it flies on its own (the key is taken, so it doesn't spin, but it doesn't steer either)
+		if (f.hunting || f.summoned) return true;
 		if (down) {
 			if (!f.steering && f.steerTicks < AuraConfig.MJOLNIR_STEER_MAX_TICKS) {
 				// grabbed again, even on its way back
