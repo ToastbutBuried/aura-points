@@ -1,10 +1,417 @@
-# Aura Points – Changelog (4.10 → 5.4.0)
+# Aura Points – Changelog (4.10 → 5.72.6)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
-This file ends at 5.4.0. Newer versions are in the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`) and on the [releases page](https://github.com/ToastbutBuried/aura-points/releases). 4.36 to 5.4.0 are copied from the in-game changelog; 4.35.6 and older are the original detailed notes.
+4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.72.6
+- Aura Points is now licensed under GPL-3.0-or-later (was LGPL).
+- Healer fixes: a frozen or stunned Healer can no longer keep charging Purify and break free with it; tapping the Ultimate key no longer throws away a Purify charge; Spirit Tether no longer passes /kill and void damage on; Sanctum ends when you leave the Healer branch.
+
+## 5.72.5
+- Mage spells now come out of the staff: you thrust the staff at your target and bolts, Mending Bolts and tethers leave its crystal, where the charge sparks build too.
+
+## 5.72.4
+- Mages can go back to their default spells after picking a branch: the Default icon on the Aura Book's branch page, or /aura branch default. It costs the same as switching branches.
+
+## 5.72.3
+- Mage staffs are held further up the shaft, so they no longer stick far out of your hand.
+
+## 5.72.2
+- New look for the Mage's staff: a blue staff with a floating faceted crystal between two curved horns.
+- Every Mage branch now gets its own staff: Healers carry a birch staff with a green gem in a gold setting. Your staff changes by itself when you pick a branch.
+
+## 5.72.1
+- Holding Purify now draws a green-gold ritual circle around you that grows with the charge, like the Arcane Ray's.
+
+## 5.72.0
+- New Mage branch: Healer (Mastery V). Mending Bolt, Purify, Spirit Tether and Bloom Orb heal, cleanse and link your friends, Sanctum raises a healing dome, and Overflow turns extra healing into absorption.
+- In arena PvP (duels, Free-for-All, King of the Hill, the Spar Pit) parties and teams no longer count: everyone is an opponent. Null Orb now weakens a player's ability damage instead of silencing their aura. Everyone must update the mod.
+
+## 5.71.2
+- The Aura Book and the Balance Tome show vanilla items as icons again. The drawn icons (lighter now, in vanilla style) and the abilities' own icons are a client option: Effects & animations > Reworked menu icons.
+
+## 5.71.1
+- Mjölnir Unleash flies straight from enemy to enemy instead of curving round them. /aura cooldowns off now also frees Unleash, the Summon and the Mjölnir flight.
+
+## 5.71.0
+- Mjölnir answers its call: on Thunder, the Summon key calls your hammer to your hand from anywhere - it tears loose and flies in through walls, comes in from the horizon when it's far, or drops out of a lightning bolt from another dimension. Drop it to set it down head-first in the ground: only you can lift it again. You keep it when you die, and an old copy of it crumbles.
+- Sneak + Summon (or the new Mjölnir Unleash key) lets it go: it hunts every enemy in sight once, then comes home.
+
+## 5.70.0
+- Aura Book: your aura's page shows each ability's own icon, its real cooldown at your Mastery and branch (your branch's changes in its colour), Mage mana costs, your Ultimate with how to awaken it, and your aura's weapon. New pages: Rifts & Trials, The World (shrines, storms, relics) and Team combos.
+- "What's new" can show only what changed for your aura; Settings has a "HUD & client options" button; the tutorial covers branches, the Ultimate and rifts; Earn Aura lists rifts and stunts.
+
+## 5.69.0
+- Balance Tome rework (admins): a clear index with its own icon for every aura and system, Local Storms finally shows up, every ability shows its own icon with its sneak/charged cast values inside it, a search for any value, and a read-only chain table. Fixed the "(off)" marker on ~35 abilities.
+- Tailwind and Gust values moved to aurapoints-wind.json (your values move along by themselves).
+
+## 5.68.0
+- Client settings are sorted into six sections (HUD, Mana & bars, Combat feedback, Effects & animations, Sound, Accessibility), your old settings move along. New options: fade the panel when idle, damage number size and time, kill bell volume, flash strength, arm tremble on charge.
+- /aurahud: one-click presets (Minimal, Default, Cinematic, Accessibility), a live preview of your real HUD with made-up cooldowns, the mana bar can be dragged and sized, and an "All settings" button. The charge ring has no more holes, and a full Fire Bending flame tells you which key does the Inferno Slam.
+
+## 5.67.1
+- The marks round the crosshair (cooldown arcs, charge ring, bubble mark) hide while you zoom (Zoomify, OK Zoomer, the spyglass) or when another mod hides the crosshair.
+
+## 5.67.0
+- Mage: the Arcane Orb no longer freezes when fully charged - it swells, spins faster, beats, crackles and hums with a rune ring round it. Arcane Ray, the orb's throw and Last Prism have their own moves now.
+- More moves: Flame Cloak, Diver's Bubble, Frost Path, Mending Beam, Vanish Step, Elytra Dash and Lift, Blue Bell. A fully charged Ice Spike and any held charged cast keep pulsing. Clean HUD: the crosshair marks are thin arcs now.
+
+## 5.66.0
+- New Clean HUD (now the default): floating ability icons that pop when ready, a living mana bar (number only, cost preview while you hold a spell key), a gold glow on the ability that chains next, a charge ring round the crosshair, a hit streak counter and a small buff ribbon. The old look is still there: client config > HUD > HUD style > LEGACY.
+- New client option "Ready chime per slot": each slot rings at its own pitch.
+
+## 5.65.0
+- Fixes: branch cooldowns now apply to Thunderbolt and to sneak/charged casts (Surge and Conductor Thunderbolt follow their branch), Eclipse keeps a running Vanish, Vanish Step works in Deep Vanish, Rift Anchor's mark no longer counts as a cast.
+- Rift trial fixes: the Prism Chamber waits while nobody is inside, Dig pit mobs respect the mob cap, a full inventory no longer drops your chestplate in Skyward Rings, the Choir ghost keeps its note, statue candles relight.
+
+## 5.64.0
+- Mage: bolts fly from the staff's crystal, Arcane Barrier pops a spell book open in your hands and snaps it shut, the Last Prism hits everything its beams sweep over, and Arcane Ray always strikes the ground (even aimed at the sky) as a tall round beam from the clouds.
+- New client option: split the ability panel, half left and half right of the hotbar.
+
+## 5.63.1
+- Mage: Arcane Bolt no longer takes a slot on the ability panel (it's the staff's right-click now), so the panel fits next to the hotbar again.
+
+## 5.63.0
+- Mage: new Ability 1 Arcane Ray (a beam from the sky; hold for a ritual circle and a bigger strike), Arcane Bolt is now the staff's right-click, the wand is a tall Apprentice Staff, the Arcane Orb a real glowing ball, and the mana bar shows your exact mana at the left edge (client config: left, right, hotbar or off). Cooldowns off = infinite mana.
+- Balance: Fire hits harder (Fireball 6, Heat Wave 4, Fire Bending 13), Vine Hook 3; Surge's Thunderbolt cooldown 18 s, Tectonic Boulder 9 and Pillar 5.
+
+## 5.62.0
+- New aura: Mage (not rollable yet). No cooldowns: spells spend mana. Arcane Bolt, Arcane Barrier, Arcane Orb with the Apprentice Staff, Last Prism as its Ultimate. Sneak to focus, train your mana level, collect mana wisps from mobs.
+- Everyone must update the mod.
+
+## 5.61.2
+- Shadow Serpent datapacks: the collision score now only reacts to blocks; hitting entities has its own score (pluxshadowserpententitycollision).
+- Small Reaper animation polish.
+
+## 5.61.1
+- The Reaper moves smoothly now: no more twisting arms, and its overhead slam winds the scythe far back over its head and hammers it down hard (same timing as before).
+
+## 5.61.0
+- Floating damage numbers over everything you hit: gold on monsters and animals, red on players, bigger on a kill (toggle: Damage numbers). Every ability now hits monsters and champions 25% harder; entities in the new #aurapoints:boss tag are left out. Everyone must update the mod.
+
+## 5.60.0
+- Kills now ring a soft glass bell, and a ring with little glints spreads from your crosshair in your aura's colour. Land a streak of hits and the kill rings a bigger bell with two rings; the hit marks grow with the streak. Everyone must update the mod.
+
+## 5.59.0
+- Verdant gets three farming perks: Green Thumb (a 25% chance of a second harvest from fully grown crops), Well Fed (plant foods fill you up 50% more) and Thornless (berry bushes and cacti hurt half as much, and not at all from Mastery V). Everyone must update the mod.
+
+## 5.58.0
+- Trial portals reworked: one opaque rippling plane per aura that also looks right under shader packs (checked in Photon, Bliss, Complementary Reimagined and Unbound), and the Hall of Echoes' way out too.
+- The Shadow veil no longer has half-transparent pixels or full-bright glow, so shader packs show it properly.
+
+## 5.57.1
+- The Reaper looks the part: no more eyes, a slowly turning crown of violet spikes, shoulder horns, a glowing blade edge, and a faint aura of motes and mist around it.
+- Its moves flow better: it breathes and hovers while ready, coils before a slam and settles after it. A slam ordered at summon first rises out of the ground (datapacks: Playing stays "slam", PlayingTicks run 14 higher, impact at 31).
+
+## 5.57.0
+- Tickets now ask "when did it happen?" after you write them (type it, like "5 min ago" or "19:15", or click a button). It lets us find the problem in the server log.
+
+## 5.56.2
+- Hall of Echoes with others: the Seer comes down from the perch when the sight passes to someone else and when the hall is solved.
+
+## 5.56.1
+- Rift fixes: Hardcore runs can't get stuck on a fallen player any more, knockouts no longer duplicate Keystones, Trial Wings can't give your chestplate twice, and the gate's relic shows in its curtain.
+- The Blood Warden's drain has a blue tell; in the Hall of Bells whoever comes in during the song hears it too (it starts over).
+
+## 5.56.0
+- New for datapacks: the Reaper (aurapoints:reaper), a hooded scythe figure with a rising slash and a ground slam, sized by the scale attribute. Update your game: this adds a new entity.
+
+## 5.55.0
+- Relic Warden: a new entrance, bigger and tougher, and its phases no longer stop the fight. Instead of shulkers it loses four shards, each broken its own way.
+- Reliquary trials: the Dig's pylons are rung and light up the tiles that answer, the Prism is harder again, Glyph rules never contradict, every trial has its own gate to rebuild (with scaffolding), and Shadow gates have a new portal. Clients must update.
+
+## 5.54.0
+- Titles keep the same size on your screen whatever your GUI scale, with a new client option titleSize; titles, subtitles and the action bar never run off the screen any more.
+- Twelve ability icons redrawn so they show what the ability does (Boulder Toss, Fireball, Hemorrhage, Blood Tether, Blood Moon, Tidal Ascension, Permafrost, Quake, Eclipse, Null Orb and more). Clients must update.
+
+## 5.53.0
+- Rift music: the last two minutes of a run play hurry music that speeds up as time runs out, and a won run ends on a short sting (client option riftMusic, Music slider).
+- Sounds: hundreds of mod sounds now follow the Aura Points volume slider, a few got their own new sounds (ready chime, impacts, crystal chime), and stacks that were too loud were turned down. Clients must update.
+
+## 5.52.0
+- Reliquary portals: take a compass off the pedestal's lodestone to find the Keystones, rebuild the arch from the stones in the hall by the model on the table, then rub the Keystones alight (hold right-click, let go in the green). The portal opens with a real scene.
+- Prism Chamber: much easier, and every layout is proven solvable. Signs say which receiver is next, what it needs and why one is overloading. The beam no longer burns, your body just stops it.
+- Choir of Bells: a sung bell lights its whole tower in its colour, throws a beam into the sky and is named on screen; the song is slower.
+- Hall of Echoes: a veil holds each stage until you were shown its path, steps on tile edges count, and the great gate at the end is the way out.
+- Skyward Rings: a far bigger sky, bigger rings, a rocket for every ring (two for a bonus star), and ring types you can tell apart.
+- Weeping Statues and Resonance Dig: lifting a sigil and pulling out the shard are hold-and-release checks now. New sounds all over the trials. Clients must update.
+
+## 5.51.0
+- Relic Warden: four Aspects, one per wing colour, as its health falls (75 / 50 / 25%). The Chime: rings of sound roll across the crypt - jump them. The Garden: roots erupt under you and round it - keep moving. The Prism: the crypt's pillars charge beams at you - break the line behind a pillar. The Wrath: meteors fall. Each Aspect opens with a short scene (the Warden holds still and you take no damage meanwhile). Config RIFT_WARDEN_ASPECTS turns it off.
+
+## 5.50.0
+- Reliquary: the wing portals are broken ruins now. Hidden in decorated pots around the monument (each with a beam in its wing's colour) lie Keystones; set them in the repair pedestal beside a portal and its arch rises piece by piece, the last one opens the way to the puzzle. A lost Keystone comes back as a pot. Config RIFT_PORTAL_KEYSTONES (default 3, 0 = portals just work).
+- Reliquary: the north-east bridge no longer ends in a railing wall - every bridge's doorway stays open.
+
+## 5.49.9
+- Hall of Echoes: the last row of every stage lights exactly one tile - it already leads onto the checkpoint, so no second "right" tile is free there.
+
+## 5.49.8
+- Hall of Echoes: no more mob pile-ups - a trial keeps at most 4 mistake mobs alive (config RIFT_TRIAL_MOB_CAP), they are cleared when the trial resets, stand still during the echo, and being knocked onto a tile by a mob no longer counts as a wrong step. The glowing path is now drawn in the wing's colour (it was white on white in Wind) and re-sent while it shows, so it appears the first time too.
+
+## 5.49.7
+- Reliquary: the portal rooms are no longer empty - a carpet runner in the wing's colour leads to the portal, pillars with braziers line both sides and the wing's banners hang on the walls.
+
+## 5.49.6
+- Reliquary: the doors scene after the vote has weight now: a rising bell theme, wind gushing out of the nave and down it, sparks in the aura's colour and a flash in the doorway as the last row opens. Config RIFT_CUTSCENE_DRAMA turns it off.
+
+## 5.49.5
+- Reliquary: no pillars on the vote plates any more, the paths to the north wings bend round the crossing's corner piers instead of running into them, and Wind/Light clouds no longer drift into the wing halls.
+
+## 5.49.4
+- Choir of Bells: everyone gets a Conductor's Baton. Right-click two bells to pick them, then sneak + right-click to ring both at once - chords are easy alone.
+- Glyph Vault: no more signs with a rule that can never fire; the Seal over the door and each pillar's glyph name are written out clearly.
+
+## 5.49.3
+- Weeping Statues: at least 3 statues now (more with difficulty and players), and no one can stare for ever: dread builds while a statue is in your view, and when your eyes give the stone moves. Look away to calm down. Statue count and dread timings are in the config.
+
+## 5.49.2
+- Owners: /aura rift skip counts the trial you stand in as beaten and drops its shard at your feet.
+
+## 5.49.1
+- Choir of Bells: a chord now has two seconds between its two bells (was one), so you can ring it alone.
+
+## 5.49.0
+- Reliquary trials reworked: each wing is an antechamber with a portal into the trial's own big decorated arena, with a camera intro. New puzzles: Resonance Dig, Hall of Echoes, Choir of Bells, Glyph Vault, Prism Chamber and Weeping Statues - three strikes and the hazard mobs come, a third strike on Hardcore is a knockout. Wind, Light and Thunder rifts add the Skyward Rings elytra course. Clients must update.
+
+## 5.48.0
+- Every Reliquary now wears its element: Wind is a white-and-gold palace floating among clouds under a bright sky, Fire a black basalt forge under an ember sky, Frost an ice palace, Water a prismarine temple, Verdant an overgrown ruin, Thunder a copper storm citadel, Earth a sandstone canyon temple, Light a golden sanctum, Blood a nether keep - each with its own sky, fog and daylight. Clients must update.
+
+## 5.47.1
+- Rifts: falling off the Reliquary during the difficulty vote brings you back to the landing (it put you past the sealed doors). The bridges are wide and whole now, worn only at the edges, and the causeway has no gaps to jump.
+
+## 5.47.0
+- Rifts now lead into the Shattered Reliquary: a huge ruined cathedral-fortress floating in the void, with four trial wings across broken bridges and a crypt arena beneath. Vote on the difficulty (Easy to Hardcore - one life each) on the plates in the entry hall. Bigger, harder trials; each shard goes in the altar socket of its colour (a trail shows the way).
+- Forging the relic breaks the floor: everyone falls into the crypt where the Relic Warden rises. Parrying is now about timing: yellow flash = one fully charged hit just before it lands; blue = dodge. Camera shots for the big moments. Clients must update.
+
+## 5.46.0
+- Relic Trials: Aura Rifts are now a real quest. Step through the gate into a realm of floating islands: four trials (rune sequences, lights puzzles, a buried shard you find with a Tuning Fork, a memory path over the void, carrying a heavy shard over a crumbling bridge) each free a Relic Shard. Mistakes call up the aura's mobs.
+- Set the four shards on the altar to forge the relic - and the Relic Warden tears out to take it: five phases, combos, charges, barrages, a Core Beam to jump over, a shield of shard pylons and a last stand. Attacks that flash blue can be parried. Win and the relic is yours (always on your first clear). Clients must update.
+
+## 5.45.2
+- Wind's Dash has its own icon (it showed Shadow's purple one).
+- Rifts now open as a real gate: a ring of floating stones around a swirling portal in the rift's colours, cracks in the ground and a beam into the sky you can see from afar. Step in and it pulls you through.
+
+## 5.45.1
+- The Summon key now only tells datapacks the key is pressed (scoreboard aura_key_summon); the datapack decides who may summon. Other players of the same aura can no longer call someone else's summon.
+
+## 5.45.0
+- Mjölnir: hold the Mjölnir Swing key while the thrown hammer flies to steer it where you look. It hits everyone on the way and flies on, for up to 10 s; let go and it comes back. Throw it out of a spin and you steer it from the start.
+
+## 5.44.1
+- The Shadow dragon no longer bumps into thin things (1-block walls, roofs, fences, pillars, trunks), leaves or water. Datapacks can add more pass-through blocks via the block tag aurapoints:dragon_passable.
+
+## 5.44.0
+- New key: Summon (in Controls, unbound by default). It calls your aura's summon; Shadow's is the Tyrant of Shadow dragon, once it has accepted you. Clients must update to get the key.
+
+## 5.43.2
+- Storm walls no longer draw over other mods (Distant Horizons, shaders) or look like a glass pane up close; new client option "Storm walls" to turn them off.
+
+## 5.43.1
+- Inside a storm your view is now framed in its element (frost, fire, rain, dust, darkness...), so you always know which one you're in.
+
+## 5.43.0
+- Storms got a full visual rework: each one now looks like its element (whiteout Blizzard, real rain and lightning in a Thunderhead, embers in a Heat Haze, darkness in Umbra, a heartbeat under the Crimson Moon...), and from outside you see a towering wall of it.
+- Shadow's Dark branch keeps Phantom Step: sneak while falling to land without fall damage and vanish for a moment.
+
+## 5.42.1
+- Wave Survival: the host can pause a run with /aura match pause (mobs, shots and players freeze until it's run again). Leaving as the last one standing no longer saves the run as a record.
+- Shadow: while you're invisible, mobs can't see or target you at all, even right after you hit them. Removing a shrine now gives back the ground it was built on.
+
+## 5.42.0
+- Territory shrines: ruined shrines wait out in the wild (/aura shrine finds the nearest). Bring stone bricks and gold to rebuild one, then attune it to your team and aura: your team hits harder near it and regenerates while it's well powered. Keep it powered with Aura; rivals can drain it and take it over.
+
+## 5.41.0
+- Aura Rifts: now and then a rift tears open near a player (/aura rift shows where). Walk in with up to 3 friends: four rooms of one aura's touched mobs, then its champion. Pays Aura, mastery XP and a relic of that aura (always on your first clear), plus the titles Riftwalker and Rift Breaker.
+
+## 5.40.0
+- Elemental relics: ten relics, one per aura, found in dungeon and temple chests or bought with Aura (/aura relic, Aura Book). Wear another aura's relic in an accessory slot for a small echo of its passives (two count at once).
+- Loadouts can remember a relic set (/aura loadout relics) and put it on when you switch.
+
+## 5.39.0
+- Local storms: now and then a Thunderhead, Blizzard, Downpour, Heat Haze, Gale, Spore Bloom, Tremor, Aurora, Umbra or Crimson Moon drifts across the world. Inside one, its aura deals +10% damage with 10% shorter cooldowns, and everything inside carries its reaction mark. /aura storm shows where they are.
+
+## 5.38.0
+- Loadouts: put your abilities on the keys in your own order, swap an ability's tap and sneak casts, and keep up to 3 presets per aura (Aura Book > your aura > Loadouts, or /aura loadout). Switching waits until you're out of combat.
+
+## 5.37.0
+- Combo trainer in the Training Hall: the dummy you hit now shows your chains, reactions, casts and combo as they happen.
+- New ROTATION kiosk (30 s, damage + chains, reactions and different casts, own record board) and three daily training cards for Aura (/aura trainer or the Aura Book).
+
+## 5.36.1
+- Cold Snap now really works: after an Ice Spike you have 18 s to follow up with Frost Path (the old 12 s ran out before the spike's cooldown did).
+
+## 5.36.0
+- The Aura Book has a new "What's new" page: the latest updates in one place, with the ones you haven't seen yet glowing.
+- Frost gets a second chain, Cold Snap: after an Ice Spike, Frost Path comes back sooner.
+
+## 5.35.0
+- The Altar Hall is much bigger and airier: a wider floor, a high flat ceiling and slimmer, taller pillars that reach all the way up to it, with their crystals under the roof.
+
+## 5.34.0
+- The arena got a facelift: a floor inlay, outer buttresses, tall windows and a lantern crown on the Altar Hall, a paved aura wheel with planters and lamp posts in the lobby, a rounded hull and pier rim on the duel ring, and reworked Altar pillars with amethyst trim.
+
+## 5.33.0
+- Altar portals: the colour change now opens like an iris over the swirl and closes back softly, and the arches are deep carved gateways with rounded edges, amethyst and drifting specks instead of a flat pane.
+
+## 5.32.0
+- The Altar Hall is now a great offering temple: twice the size, a stepped podium to climb in the middle, and huge 3x3 pillars with veins that ring round them. The portal is bigger and pulls you through with its own animation.
+
+## 5.31.0
+- Altar Hall: the portal flashes the colour of your aura as you pass, your aura's pillar wakes when you stand by it, each pillar murmurs its element, and the keeper tells each pillar's story (/aura altar lore).
+- When someone begins a ritual, everyone in the arena gets a [Watch] button into the hall.
+
+## 5.30.0
+- The Awakening Altar has its own hall: walk through the new portal on the altar island into a closed, domed Altar Hall. Its pillars are carved blackstone with branching aura-coloured veins that light up from the bottom during the ritual. A button 5 s after the cutscene (or /aura leave) takes you back.
+- More floating islets all round the arena lobby.
+
+## 5.29.0
+- The Awakening Altar is rebuilt: carved pillars with glowing slits in each aura's colour (they fill from bottom to top during the ritual), a lantern-lit rim wall, paths and a candle-lit dais, and the pillar ring is now properly symmetrical.
+
+## 5.28.1
+- Aura Trial: each chain now says what it does, casts that need someone else say what to aim at, a Training Hall dummy stands in for the ally of Lifeline and Mending Beam, and the Ultimate ticks off when you use it. No DPS challenge during a trial.
+
+## 5.28.0
+- Earth: sneak + Boulder Toss throws Rubble Spray - three small rocks at once in a fan, no pick-up, on a shorter cooldown (Mastery II).
+
+## 5.27.0
+- The Aura Trial: whenever you get an aura (or any time from the Aura Book, /aura trial), try every one of its abilities, sneak and hold casts and chains in the Training Hall - the whole kit is lent to you there, whatever you bought or your Mastery. Retake it whenever you like.
+- Resonance can't be rolled any more (whoever has it keeps it). Optional cap on how far a chained hit can stack with other bonuses (Balance Tome > General > Chains, off by default).
+
+## 5.26.0
+- The Awakening Altar: an island east of the arena lobby. Finishing an Awakening quest now opens that aura's ritual there; 800 Aura and Mastery V awaken the Ultimate in a 20 second cutscene with its own altar core, sigil and pillar crystals (sneak to skip, /aura altar replay to watch it again).
+
+## 5.25.0
+- More to do outside of fights: Fire's Flame Cloak smelts dropped items next to you, Frost Path puts out fires, Thunder's Static Rush drives your minecart or boat, Blood's Lifeline works on your pets.
+- Dark: sneak + Rift Step sets a Rift Anchor, sneak + key again steps you back to it.
+
+## 5.24.0
+- Ability chains: use one ability, then another within 3 s, and the second hits harder and adds an effect (Fire Bending then Fireball = Stoked, Vanish then Dash = Shade Step ...). Every aura has its own; the gold lines on each ability in the Aura Book list them.
+- New weekly challenge: pull off ability chains.
+
+## 5.23.0
+- Sneak and hold casts for Earth (Catapult, Titan Pillar, Great Boulder, Tunnel, Great Quake), Light (Guiding Light, Radiant Burst, Spotlight, Nova, Mending Beam) and Blood (Transfusion, Deep Cut, Lifeline, Leech, Pinprick). Every aura but Resonance has them now. Details in the Aura Book.
+
+## 5.22.0
+- Sneak and hold casts for Wind (Tailwind, Gust), Frost (Frost Path: walk on water), Thunder (Static Rush, Chain Lightning, Lightning Step) and Verdant (Harvest Hook, Long Hook, Overgrowth, Thicket, Venom Spit). Keys that already hold only get sneak casts. Details in the Aura Book.
+
+## 5.21.0
+- Sneak + key and holding a key give new casts, Fire, Water and Shadow first: sneak casts at Mastery II, charged casts at Mastery III (the normal cast of those abilities fires when you let go). Details on each ability in the Aura Book.
+- A roll always gives an aura you never had; /aura switch (150 Aura) takes you back to one you had, with its Mastery, branch and awakening.
+
+## 5.20.0
+- New Basics Drill kiosk in the Training Hall: three quick steps that teach abilities and hitting dummies.
+- New client setting "Effect level" (Full / Reduced / Minimal) for weaker computers: fewer particles, less shimmer, no sprint trails.
+- Fix: Magma pools and Phantom decoys no longer carry over into the next world.
+
+## 5.19.2
+- Mjölnir: the spin no longer splays the legs, and they swing normally when you walk with it.
+- Mjölnir flight: your body now lies along where you aim (level, up or down) and banks into turns.
+
+## 5.19.1
+- Fixed a server crash when an aura-touched mob used its ability while others spawned or died.
+- The Blue Bell is blockier now, like a vanilla bell with a frosty cap. Update to see the new model.
+
+## 5.19.0
+- Frost Bear: the Frost Bear Sigil is gone (the owner calls the bear with /aura frostbear). The bear no longer leaves a Blue Bell by default (FROST_BEAR_BELLS_PER_PLAYER is 0; set it to 1 or more to bring the drop back).
+- The Blue Bell is a 3D model now, in your hand, in your inventory and while it flies.
+- New owner commands: /aura frostbear ai on|off [bears] switches the bear's AI and abilities, /aura frostbear anim \<idle|walk|run|swipe|spikes|eject|tired|stop> [bears] plays one animation on its own, without particles or sounds. Everybody must update (new model, removed item).
+
+## 5.18.1
+- Server owners: the SERVER_ONLINE_NOTIFY_URL setting from 5.17.1 is gone again. The server host announces that it is up on its own, the mod no longer sends anything.
+
+## 5.18.0
+- Wave Survival twists: after every 4th cleared wave the party votes for one of three twists (clickable chat buttons, or three items in hotbar slots 2, 4 and 6 - set WAVES_TWIST_VOTE_MODE). Stronger monsters, Swarm, Swift monsters and Bonus XP stack and can come back; No cooldowns and Half time pay can be taken once. They last the rest of the run, and a run with a hard twist sets no record. Numbers: WAVES_TWIST_ in the Arena page of the Balance Tome. Server side only.
+
+## 5.17.1
+- Server owners: new setting SERVER_ONLINE_NOTIFY_URL (Balance Tome, General page). When the server has finished starting it sends one small packet to that address, so a deploy script knows right away that it is up. Empty = off.
+
+## 5.17.0
+- New boss: the Frost Bear (Frost Bear Sigil, or /aura frostbear for the owner). A huge polar bear in four colours with an ice spike man inside it: spikes at first, then a BOOM when he is thrown out, then it goes mad, gets tired and runs. It never dies; everyone who hurt it gets a Blue Bell. Its size follows the normal scale attribute. New ice particles too. Everybody must update (new entity, items and particles).
+- The Blue Bell flies out and strikes your enemies, every strike harder than the last, and the final one calls a blizzard. Numbers: FROST_BEAR_ and BLUE_BELL_ in the Frost page of the Balance Tome.
+
+## 5.16.1
+- Fixed: /aura worthy could be run by anyone (the command rules file had it open), so a player could make themselves worthy. It is owner only now, whatever the rules file says. Server owners: check /aura worthy for names you did not add.
+
+## 5.16.0
+- The worthy (server owner): /aura worthy add \<player> lets someone else wield Mjölnir, the aura handhelds and the World Tree Bow like you; /aura worthy remove \<player> takes it back, /aura worthy lists them. /aura mjolnir \<players> hands the hammer out. The whole system has a switch, WORTHY_ENABLED (Balance Tome, General page): off = only owners, whatever the list says. The list is aurapoints-worthy.json.
+
+## 5.15.5
+- Dragon transparency: real see-through (alpha blending) is the default again, also with shader packs. Photon cannot blend entities on 1.21.1 (it turns blending off), so there the transparency does nothing; the old holes (dither) are an opt-in: "Dragon transparency: dither mode". New client option "Dragon: hide head in first person" leaves the head out completely while you ride in first person: a clear view with any shader pack.
+
+## 5.15.4
+- Dragon transparency with shader packs (Photon...) now really works: with a shader pack on (or "Dragon transparency: shader mode" forced in the client config) the rider's dragon head gets a fine checker of holes instead of blending, more holes the higher the value (0.4-0.6 is a good start). Only the rider sees it.
+
+## 5.15.3
+- Dragon transparency with shader packs (Photon, Bliss, Complementary, Euphoria...): when Iris/Oculus has a shader pack on (or "Dragon transparency: shader mode" is forced on in the client config), the transparency no longer blends; the dragon's head parts disappear step by step as you raise it (decoration first, the whole head at 0.8). Only the rider sees it.
+
+## 5.15.2
+- Shadow dragon, rider in first person: the mane along the top of the skull and the nose horn are no longer drawn at all, so nothing blocks your view (works with shader packs). New client option "Dragon transparency: shader support": turn it on if the dragon transparency does nothing with your shader pack.
+
+## 5.15.1
+- Shadow dragon: when you ride it in first person, the horn right in front of you is now see-through so it no longer blocks your view. New client option "Dragon transparency (rider)" (Options > Mods > Aura Points > Feedback, default 0 = solid) makes the whole head see-through for you; only the rider sees it.
+
+## 5.15.0
+- Mjölnir (owner): spinning it now has its own key, "Mjölnir Swing" in Options > Controls > Aura Points (bind it; Ability 3 is free again). Flight: spin, then HOLD left click - you fly where you point and can change direction mid-air, and you keep flying until you let go of the button. All the new values (flight steering, max flight time) are in the Balance Tome under Thunder.
+
+## 5.14.1
+- The shadow dragon's body is now sent and drawn from up to 384 blocks away (the server's view distance and your own render distance still cap it). Before it stopped at 160.
+
+## 5.14.0
+- Balance Tome (admins): every aura's page has a Branches item. It shows the aura's two branches; click one to see and change its values (cooldowns, damage, prices, ...). The general switches (branches on/off, Mastery needed, switch price) are on the General page under "Branches".
+
+## 5.13.2
+- Blood, Sacrificial branch: Crimson Sacrifice always costs the full 10 HP. The blood bar no longer takes any off it (and is no longer spent on it).
+
+## 5.13.1
+- The shadow dragon's body (the item displays holding its segments) is drawn from up to 160 blocks away instead of 64, so a long dragon no longer loses its far half when you look up at it from the ground.
+
+## 5.13.0
+- The last four auras get their branches (pick at Mastery V in the Aura Book): Water (Tidecaller: bigger Healing Tide that soaks enemies Wet; Leviathan: Iron Skin stacks while you are hit), Thunder (Surge: faster Thunderbolt, Chidori and Static Charge; Conductor: wider chains, Chidori arcs, Charged targets spread damage), Wind (Skyrunner: two-use Dash and Double Jump, Gale Rider lingers; Cyclone: the wind blast pulls enemies in, harder Firestorm and Storm) and Resonance (Dirge: harder darts that deafen; Chorus: longer trees, 5 blossoms, Echolocation shows friends). Every aura has branches now.
+- Fixed: Frostbite's Brittle bonus now sees Chilled marks left by Frost hits.
+
+## 5.12.0
+- Branches for Light and Blood (pick at Mastery V in the Aura Book): Light is Radiant (bigger heals, Halo gives friends Resistance I) or Prismatic (stronger Prism Beam that chains from targets your Solar Flash marked); Blood is Sanguine (Hemorrhage and bleeding heal you, faster blood bar, dearer Blood Moon) or Sacrificial (Crimson Sacrifice and Blood Tether cost more health for much bigger effects, cheaper Blood Moon). Every branch has a price, see the Branches page.
+
+## 5.11.0
+- Branches for three more auras (pick at Mastery V, Aura Book > your aura > Branches): Frost (Glacial: longer freeze and a 5-layer Ice Shell; Frostbite: Shatter in 2 hits and +15% damage to Chilled targets), Verdant (Venomweaver: stronger Virulence and stacking poison; Grove Warden: Bloom heals friends, tougher Entanglement) and Earth (Bulwark: tougher Stone Skin and Quake absorption; Tectonic: harder Pillar Lift, Boulder Toss and Quake). Every branch has a price, see the Branches page.
+- Fixed: the Branches page showed a magma block for Phantom and Dark.
+
+## 5.10.0
+- Shadow gets two branches at Mastery V: Phantom (shorter Vanish and Dash cooldowns, Dash leaves a shadow clone that makes mobs lose you, longer Phantom Step and Vanish Step) and Dark, the former Void aura (Void Pull, Rift Step, Null Orb, Event Horizon, Entropy and Singularity, with Bloodrush and Nightstalker). Void is no longer an aura of its own: anyone who held it is now Shadow with the Dark branch.
+- Everyone must update the mod (new network version).
+
+## 5.9.0
+- Aura branches: at Mastery V you pick one of two branches of your aura (Aura Book > your aura > Branches, or /aura branch). The first pick is free, switching costs 300 Aura. Fire goes first: Blue Flame (faster piercing Fireball, +20% damage to burning targets, harder Fire Bending shots) or Magma (pools of heat from Fireball, Heat Wave and Inferno Slam that burn enemies and shield you).
+
+## 5.8.0
+- Verdant gets a new passive, Virulence: poisoned targets take 25% more damage from you. Aura Book: new Arena page (one click to the lobby) and a Reactions page that explains every elemental reaction. Ice Shell breaks for good when you die.
+- Duels: both fighters vote for the map (ring layout) before the intro. Wave Survival: pick a twist (Swift, Brutal, Tough, Flow) when you open a run, and the record board now keeps solo and party runs apart.
+
+## 5.7.1
+- Wave Survival: everyone in a run is a teammate (no damage to each other, heals reach them) and the mobs no longer fight each other. Healing Tide only heals friends now (in the arena: your teammates).
+- Getting frozen or paralyzed breaks whatever you hold (flame, wind ball, bubble, Prism Beam, boulder, grasp). Fixed fires that could stay forever.
+
+## 5.7.0
+- Shadow dragon head: new, bigger look (glowing slit eyes, antlers, a flowing mane) and it moves smoothly now (vanilla Motion, interpolated like any mob). Datapacks can size it with the generic.scale attribute (model, hitbox and rider seat follow).
+- Its collision score now looks one tick ahead along its Motion. Update your game: the entity changed.
+
+## 5.6.0
+- New for datapacks: a dark shadow dragon head entity (aurapoints:dragon_head) plus two body segment models, built for the shadow serpent. Update your game: this adds a new entity.
+
+## 5.5.1
+- Small fixes: Blood Moon's blood cost can no longer be set higher than the bar holds, and a few leftover effect marks are cleaned up properly.
+
+## 5.5.0
+- Blood aura: a new blood bar fills as your bleeds tick (players most, then monsters, then animals). Blood Moon now needs a full bar and spends it.
+- Crimson Sacrifice can spend blood from the bar to cost far less health. The bar empties when you die. Update the mod on your client.
+
+## 5.4.1
+- Aura keys start unbound now: pick your own in Options > Controls > Aura Points (keys you already set stay). On Fabric they also work when another mod uses the same key.
+- Fixed: the red/blue screen-edge effects (Lifesteal, Blood Moon, frost...) no longer wipe parts of a minimap.
 
 ## 5.4.0
 - Fabric 1.21.1 support: one codebase builds a NeoForge jar (`aura-points-<version>.jar`, unchanged) and a Fabric jar
