@@ -1096,6 +1096,18 @@ public final class Healer {
 		PVP.remove(p.getUUID());
 	}
 
+	/** The Healer branch was left (/aura branch default, or another branch): its holds, tethers, seeds and Sanctum end now. */
+	static void endBranch(ServerPlayer p) {
+		onLogout(p);
+		Dome d = DOMES.remove(p.getUUID());
+		if (d != null) endDome(d);
+		SEEDS.removeIf(s -> {
+			if (!s.owner.equals(p.getUUID())) return false;
+			Mage.removeFx(s.d);
+			return true;
+		});
+	}
+
 	static void clearAll() {
 		PURIFIES.clear();
 		for (Tether t : TETHERS.values()) endTether(t, false);

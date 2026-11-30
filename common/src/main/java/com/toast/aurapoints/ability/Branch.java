@@ -431,6 +431,7 @@ public enum Branch {
 			}
 		}
 		data.branches.put(data.aura, branch);
+		if (old == HEALER) Healer.endBranch(player);
 		data.branchUsed.add(data.aura);
 		// a branch with its own kit (Dark) hands over its actives, so the pick is never a shop trip
 		if (branch.kit()) for (AuraAbilities.Ability a : branch.abilities()) if (a.active) data.owned.add(a);
@@ -478,7 +479,7 @@ public enum Branch {
 		}
 		data.branches.remove(data.aura);
 		data.branchUsed.add(data.aura);
-		Healer.onLogout(player);
+		Healer.endBranch(player);
 		state.markDirty();
 		com.toast.aurapoints.network.NetworkHandler.syncAura(player, data);
 		com.toast.aurapoints.network.NetworkHandler.syncOwned(player, data);
