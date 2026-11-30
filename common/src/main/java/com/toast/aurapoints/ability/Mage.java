@@ -77,6 +77,18 @@ public final class Mage {
 	private static final String TAG = "aurapoints_mage";
 	/** The wand's custom_model_data while the Last Prism is out: an empty model (the wand is "put away"). */
 	public static final int WAND_STOWED = 1;
+	/**
+	 * The staff's look per Mage branch (5.72.2), as custom_model_data on the stack; matching overrides in
+	 * models/item/apprentice_wand.json. Append-only: overrides compare with >=, so a new branch gets the next number
+	 * and its override goes last. 0 = the Apprentice Staff (no branch).
+	 */
+	public static int staffLook(Branch branch) {
+		if (branch == null) return 0;
+		return switch (branch) {
+			case HEALER -> 2;
+			default -> 0;
+		};
+	}
 	/** custom_model_data of the mage_fx item: the orb, the wisp, the prism. */
 	public static final int FX_ORB = 1, FX_WISP = 2, FX_PRISM = 3, FX_BOOK_OPEN = 4, FX_BOOK_CLOSED = 5, FX_RAY_DISC = 6, FX_RAY_COLUMN = 7,
 			FX_BLOOM = 8, FX_SANCTUM_DISC = 9, FX_SANCTUM_COLUMN = 10;
@@ -293,7 +305,7 @@ public final class Mage {
 		}
 		if (focus && now % 4 == 0 && !p.isInvisible()) focusFx(p, mana < max);
 		if (now % 2 == 0) sync(p, data, false);
-		if (now % 20 == 7 && !PRISMS.containsKey(id)) unstowWands(p);
+		if (now % 20 == 7 && !PRISMS.containsKey(id)) refreshStaffs(p);
 	}
 
 	/** Focusing: motes of mana drift up and in around you (brighter while the pool still fills). */
@@ -333,10 +345,18 @@ public final class Mage {
 		data.mageWandGiven = true;
 		AuraState.get(p.getServer()).markDirty();
 		if (hasWand(p)) return;
-		ItemStack wand = new ItemStack(com.toast.aurapoints.AuraPoints.APPRENTICE_WAND.get());
+		ItemStack wand = newStaff(p);
 		if (!p.getInventory().add(wand)) p.drop(wand, false);
 		p.sendSystemMessage(Component.literal("You got an Apprentice Staff: right-click for Arcane Bolt; your Mage keys need it in either hand.")
 				.withStyle(ChatFormatting.BLUE));
+	}
+
+	/** A new staff already in the player's branch look. */
+	private static ItemStack newStaff(ServerPlayer p) {
+		ItemStack wand = new ItemStack(com.toast.aurapoints.AuraPoints.APPRENTICE_WAND.get());
+		int look = staffLook(Branch.current(p));
+		if (look != 0) wand.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(look));
+		return wand;
 	}
 
 	private static boolean hasWand(ServerPlayer p) {
@@ -350,19 +370,28 @@ public final class Mage {
 		AuraPlayerData data = data(p);
 		if (data.aura != AuraType.MAGE) return "Only a Mage can carry an Apprentice Staff.";
 		if (hasWand(p)) return "You already carry an Apprentice Staff.";
-		ItemStack wand = new ItemStack(com.toast.aurapoints.AuraPoints.APPRENTICE_WAND.get());
+		ItemStack wand = newStaff(p);
 		if (!p.getInventory().add(wand)) p.drop(wand, false);
 		data.mageWandGiven = true;
 		AuraState.get(p.getServer()).markDirty();
 		return "Here is a new Apprentice Staff.";
 	}
 
-	/** The wand's look back after the Last Prism (any wand in the inventory still marked as put away). */
-	private static void unstowWands(ServerPlayer p) {
+	/**
+	 * Every staff in the inventory shows the Mage's branch (5.72.2; also brings the staff back after the Last Prism put
+	 * it away). Only touches stacks whose look is wrong, so the inventory isn't resent every second.
+	 */
+	private static void refreshStaffs(ServerPlayer p) {
+		int look = staffLook(Branch.current(p));
 		var inv = p.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack s = inv.getItem(i);
-			if (isWand(s) && s.has(DataComponents.CUSTOM_MODEL_DATA)) s.remove(DataComponents.CUSTOM_MODEL_DATA);
+			if (!isWand(s)) continue;
+			CustomModelData cmd = s.get(DataComponents.CUSTOM_MODEL_DATA);
+			int has = cmd == null ? 0 : cmd.value();
+			if (has == look) continue;
+			if (look == 0) s.remove(DataComponents.CUSTOM_MODEL_DATA);
+			else s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(look));
 		}
 	}
 
@@ -1341,7 +1370,7 @@ public final class Mage {
 		if (p == null) return;
 		AttributeInstance speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) speed.removeModifier(PRISM_SLOW);
-		unstowWands(p);
+		refreshStaffs(p);
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 		sync(p, data(p), true);
 		sound(pr.level, p.position(), AuraSounds.BEACON_DEACTIVATE.value(), 1.0f, 1.4f);

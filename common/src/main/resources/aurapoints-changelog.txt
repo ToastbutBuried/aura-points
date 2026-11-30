@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.72.2
+- New look for the Mage's staff: a blue staff with a floating faceted crystal between two curved horns.
+- Every Mage branch now gets its own staff: Healers carry a birch staff with a green gem in a gold setting. Your staff changes by itself when you pick a branch.
+
 == 5.72.1
 - Holding Purify now draws a green-gold ritual circle around you that grows with the charge, like the Arcane Ray's.
 

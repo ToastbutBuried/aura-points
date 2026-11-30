@@ -77,6 +77,18 @@ final class HealerDevTest {
 			h.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AuraPoints.APPRENTICE_WAND.get()));
 			long now = server.getTickCount();
 
+			// ---- 5.72.2: the staff wears the branch's look (refreshed on the tick where now % 20 == 7)
+			long lookTick = now - now % 20 + 27;
+			Mage.tickPassives(h, data, lookTick);
+			int healerLook = staffLook(h);
+			data.branches.remove(AuraType.MAGE);
+			Mage.tickPassives(h, data, lookTick + 20);
+			int plainLook = staffLook(h);
+			data.branches.put(AuraType.MAGE, Branch.HEALER);
+			Mage.tickPassives(h, data, lookTick + 40);
+			log("staff look Healer " + healerLook + ", no branch " + plainLook + ", Healer again " + staffLook(h) + " (must be "
+					+ Mage.staffLook(Branch.HEALER) + ", 0, " + Mage.staffLook(Branch.HEALER) + ")");
+
 			// ---- the kit
 			log("branch " + Branch.current(data) + ", has Purify " + AuraAbilities.hasAbility(data, Ability.PURIFY) + ", Arcane Orb "
 					+ AuraAbilities.hasAbility(data, Ability.ARCANE_ORB) + ", keys " + AuraType.MAGE.keySlots(Branch.HEALER) + ", ult "
@@ -207,6 +219,11 @@ final class HealerDevTest {
 
 	private static String fmt(double v) {
 		return String.format(java.util.Locale.ROOT, "%.2f", v);
+	}
+
+	private static int staffLook(ServerPlayer p) {
+		var cmd = p.getMainHandItem().get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+		return cmd == null ? 0 : cmd.value();
 	}
 
 	private static void log(String what) {
