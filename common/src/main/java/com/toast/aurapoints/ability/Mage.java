@@ -1368,7 +1368,6 @@ public final class Mage {
 	public static void prismRelease(ServerPlayer p, long now) {
 		Prism pr = PRISMS.remove(p.getUUID());
 		if (pr != null) endPrism(p, pr);
-		Healer.dropHeld(p);
 	}
 
 	/** Held in front of the hands. */
