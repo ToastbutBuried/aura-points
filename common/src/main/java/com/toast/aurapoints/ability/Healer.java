@@ -628,6 +628,8 @@ public final class Healer {
 	public static float onDamage(ServerPlayer victim, float damage, net.minecraft.world.damagesource.DamageSource source) {
 		if (damage <= 0 || sharing) return damage;
 		damage *= (float) (1 - sanctumReduction(victim));
+		// /kill and the void go through everything: never passed on to a linked friend
+		if (source != null && source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return damage;
 		Object[] tl = tetherOf(victim);
 		if (tl == null) return damage;
 		Tether t = (Tether) tl[0];
