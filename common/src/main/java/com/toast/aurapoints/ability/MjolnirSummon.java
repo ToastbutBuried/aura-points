@@ -283,7 +283,7 @@ public final class MjolnirSummon {
 		if (b == null) {
 			// an unbonded one: the first worthy hand takes it
 			for (Player p : level.players()) {
-				if (p instanceof ServerPlayer sp && AuraCommand.isWorthy(sp) && sp.distanceToSqr(d) < 2.0) {
+				if (p instanceof ServerPlayer sp && AuraCommand.isWorthy(sp) && sp.distanceToSqr(d) < 2.0 && roomFor(sp, now)) {
 					d.discard();
 					Mjolnir.giveBack(sp, bindNew(sp, stack.copy()), sp.getInventory().selected);
 					return;
@@ -294,7 +294,7 @@ public final class MjolnirSummon {
 		ServerPlayer owner = server.getPlayerList().getPlayer(b.owner());
 		Vec3 at = d.position();
 		boolean ownerNear = owner != null && owner.level() == level && owner.distanceToSqr(at) < 8 * 8 && AuraCommand.isWorthy(owner);
-		if (ownerNear && owner.distanceToSqr(at) < 1.6 && !owner.isSpectator()) {
+		if (ownerNear && owner.distanceToSqr(at) < 1.6 && !owner.isSpectator() && roomFor(owner, now)) {
 			d.discard();
 			Mjolnir.giveBack(owner, stack.copy(), owner.getInventory().selected);
 			level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), AuraSounds.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0f, 0.8f);
@@ -326,6 +326,17 @@ public final class MjolnirSummon {
 				if (speak(sp.getUUID(), now, 200)) sp.displayClientMessage(Component.literal("It hums.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
 			}
 		}
+	}
+
+	/**
+	 * A free hand or bag slot to lift it into. Without one it stays resting (lifting it would only drop it again at their
+	 * feet, where it stands up and is lifted again, in a loop).
+	 */
+	private static boolean roomFor(ServerPlayer p, long now) {
+		var inv = p.getInventory();
+		if (inv.getSelected().isEmpty() || inv.getFreeSlot() >= 0) return true;
+		if (speak(p.getUUID(), now, 60)) p.displayClientMessage(Component.literal("Your hands are full.").withStyle(ChatFormatting.GRAY), true);
+		return false;
 	}
 
 	private static boolean speak(UUID id, long now, int gap) {
