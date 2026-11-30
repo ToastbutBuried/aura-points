@@ -24,7 +24,7 @@ Ten auras can be rolled (Resonance is retired). Every one has its own keys, pass
 | | [Blood](docs/auras/blood.md) | duelist | Hemorrhage, Blood Tether, Crimson Sacrifice | Blood Moon |
 | | [Mage](docs/auras/mage.md) *(new, not rollable yet)* | spellcaster: mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism |
 
-At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branches.md) that bend its kit (Fire: Blue Flame or Magma, Shadow: Phantom or Dark, and so on).
+At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branches.md) that bend its kit (Fire: Blue Flame or Magma, Shadow: Phantom or Dark, and so on). The Mage has its first branch, the [Healer](docs/auras/mage.md#healer-branch), and can go back to its own spells.
 > *"Frost is patience made into a weapon."* Each aura page opens with the Keeper's story of its pillar.
 
 ## How it plays

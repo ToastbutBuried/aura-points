@@ -24,6 +24,9 @@ At Mastery V you pick one of two branches of the aura you hold (`/aura branch`, 
 | Earth | Bulwark (tank) | Tectonic (offense and terrain) |
 | Light | Radiant (support) | Prismatic (damage) |
 | Blood | Sanguine (aggressive sustain) | Sacrificial (high risk, high reward) |
+| Mage *(not rollable yet)* | [Healer](../auras/mage.md#healer-branch) (support, its own kit) | none yet |
+
+A Mage can also return to its own spells with `/aura branch default`, at the price of a switch.
 
 Details are on each [aura page](../auras/overview.md).
 

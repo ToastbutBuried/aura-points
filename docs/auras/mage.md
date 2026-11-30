@@ -15,7 +15,7 @@
 | Keys | Ability 1: **Arcane Ray**, 2: **Arcane Barrier**, 3: **Arcane Orb** (right-click with the staff: **Arcane Bolt**) |
 | Passives | Focus |
 | Ultimate | **Last Prism** |
-| Branches (Mastery V) | coming one per update (heals, protection, summoning and more) |
+| Branches (Mastery V) | [**Healer**](#healer-branch); more coming one per update (protection, summoning and more) |
 | Handheld | the **Apprentice Staff** (right-click = Arcane Bolt; needed for the keys) |
 | Strong against | nobody |
 | Weak against | nobody |
@@ -43,6 +43,32 @@ Lost your staff? `/aura wand` gives a new one. With `/aura cooldowns off` (and i
 
 ## Ultimate: Last Prism
 Hold the Ultimate key: you put the staff away and raise the Last Prism (a nod to Terraria). Six rainbow beams fan out and spiral inward until they merge into one thick beam that hits three times as hard. Your aim turns slowly while you channel and the mana it eats rises as the beams close in; it ends when you let go or run dry. No cooldown.
+
+## Healer branch
+A support kit, paid in mana like the rest of the Mage. Pick it at Mastery V (`/aura branch`, or the Aura Book); the new spells are yours free. `/aura branch default` brings back the Apprentice's spells. The first pick is free, every switch after it costs Aura.
+
+| | |
+|---|---|
+| Keys | Ability 1: **Purify**, 2: **Spirit Tether**, 3: **Bloom Orb** (right-click with the staff: **Mending Bolt**) |
+| Passives | Focus, Overflow |
+| Ultimate | **Sanctum** |
+| Handheld | the Healer's staff (birch with a green gem in a gold setting; your staff changes by itself) |
+
+**Rules for the whole kit:** friends are other players. Heals on yourself count half. Undead take double from Healer spells. Look at your feet to cast on yourself. In arena PvP (duels, Free-for-All, King of the Hill, the Spar Pit) parties and teams don't count; in Wave Survival everyone is a friend.
+
+The numbers below are the defaults (`MAGE_HEALER_*` in the config).
+
+| Spell | What it does | Mana |
+|---|---|---|
+| **Mending Bolt** (right-click) | A green-gold wisp locks onto what you look at: a friend heals 2 hearts, an enemy takes 1. Hold to charge it: 5 hearts on a friend (2 to friends around them), or 2 hearts of damage to an enemy. | 8 |
+| **Purify** (key 1) | A pulse 5 blocks around you takes poison, wither, slowness, weakness, blindness, darkness, mining fatigue, hunger, nausea and fire off you and your friends, and gives a little Regeneration. Frozen, stunned or nulled friends are freed (with a moment of Slowness or Weakness after) and rooted ones get help breaking out. Hold to widen it up to 9 blocks and add Resistance. | 12 |
+| **Spirit Tether** (key 2) | Links you to the friend you look at for 10 s: you share damage half and half (30% for hits from players), each of you gets half of the other's heals, and their hits give you mana. Once, when they drop to 3 hearts, they are pulled to you. Hold and sweep to link up to 3 friends (each extra link is a little weaker, and there is no rescue pull). It breaks beyond 16 blocks; press again to cut it. | 15, +8 per extra link |
+| **Bloom Orb** (key 3) | Hold to grow a golden sphere, let go to throw it. It bursts into a heal of 1.5 to 5 hearts for friends within 1.5 to 4 blocks and stings enemies. Fully grown, it leaves 3 seeds of life that each heal the most hurt friend nearby. | 10, more while it grows |
+| **Sanctum** (Ultimate) | A dome of 8 blocks radius where you stand, for 8 s: friends inside heal 1 heart a second and take 30% less damage, enemy projectiles from outside fizzle on it, and undead inside burn. 300 s cooldown. | 45 |
+
+- **Overflow** *(passive)*: healing past full health becomes absorption (up to 4 hearts) that fades after 10 s. Healing others trains your mana.
+
+The Apprentice chains (Overload, Retort) use spells the Healer doesn't have.
 
 ---
 

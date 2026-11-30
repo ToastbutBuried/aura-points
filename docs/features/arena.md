@@ -2,6 +2,8 @@
 
 A separate dimension with a lobby, a duel ring, stands with live boards, the [Training Hall](training-hall.md) and the [Awakening Altar](awakening-altar.md). Open it with `/aura arena`; `/aura leave` takes you out of anything and back to where you were. Nothing wears out in the arena: tools, weapons and armor lose no durability, and a hit that would kill is a knockout instead.
 
+In duels, Free-for-All, King of the Hill and the Spar Pit, parties and teams don't count: everyone is an opponent.
+
 ## Duels
 Two players, a set number of rounds, a 3-2-1 countdown on the pads. A map vote picks one of the ring layouts (**Pillars**, **Shattered**, **Terraces**). The loser of a round spectates until the next; after the last round the player with more rounds wins the prize and the wager pot (a tie adds sudden death). `/aura duel`, `/aura arena duel`.
 

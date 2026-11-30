@@ -26,5 +26,7 @@ The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/
 | Earth | Tectonic Rift | split the ground ahead, pillars launch everyone on it |
 | Light | Sunburst | a small sun lances enemies and heals friends, then bursts |
 | Blood | Blood Moon | red sky, lifesteal and bleeding for all nearby (needs the blood bar) |
+| Mage | Last Prism | six rainbow beams merge into one |
+| Mage (Healer) | Sanctum | a dome that heals and shields friends |
 
 [← docs index](../README.md)

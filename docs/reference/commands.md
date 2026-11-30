@@ -12,7 +12,8 @@ All under `/aura` unless noted. Tab completion shows everything your permission 
 | `/aura redeem` | buy skill points |
 | `/aura info` | your aura's details, casts and chains |
 | `/aura mastery` | Mastery levels and XP |
-| `/aura branch` | pick or change your branch (Mastery V) |
+| `/aura branch` | pick or change your branch (Mastery V); `/aura branch default` = a Mage's own spells |
+| `/aura wand` | a new Mage staff if you lost yours |
 | `/aura awaken`, `/aura altar` | the Awakening Altar (`/aura altar lore <aura>` = the Keeper's story) |
 | `/aura trial` | the Aura Trial (`/aura trial stop`) |
 | `/aura loadout` | loadout presets |
