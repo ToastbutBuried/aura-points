@@ -396,7 +396,7 @@ public final class Mage {
 	}
 
 	/** How far the staff's head sits beyond the hand, in blocks (the held model's length above the grip). */
-	private static final double STAFF_TIP = 1.1;
+	private static final double STAFF_TIP = 0.79; // 5.72.3: the grip moved 5 px (0.31 blocks) up the staff
 
 	/** +1 when the staff is in the right arm, -1 in the left (off-hand of a right-handed player, or a left-handed main hand). */
 	private static double staffSide(ServerPlayer p) {
@@ -418,7 +418,7 @@ public final class Mage {
 	 * pointing hand (seen in a client, 5.63.2), so the crystal sits a little over the hand, at about head height.
 	 */
 	static Vec3 tipPointed(ServerPlayer p) {
-		return staffHand(p).add(0, 0.6, 0).add(p.getLookAngle().scale(0.1));
+		return staffHand(p).add(0, 0.29, 0).add(p.getLookAngle().scale(0.1)); // 0.6 before the 5.72.3 grip move
 	}
 
 	/** The look tipped up by {@code degrees}. */
