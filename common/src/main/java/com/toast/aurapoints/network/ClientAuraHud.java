@@ -641,57 +641,74 @@ public final class ClientAuraHud {
 		}
 	}
 
+	/** The Frost ring round the Ice Shell icon (GUI pixels from the slot's middle): clear of the icon's corners and the next slot. */
+	private static final float SHELL_INNER = 11.2f, SHELL_RIM = 12.3f, SHELL_OUTER = 13.4f;
+
+	/** True while every Ice Shell layer stands whole (also before the server has said anything). */
+	static boolean iceShellWhole() {
+		IceShellPacket shell = ClientAuraState.iceShell;
+		return shell == null || shell.layers() >= Math.max(1, shell.maxLayers()) && shell.top() >= 0.999f;
+	}
+
 	/**
-	 * Ice Shell: one segment per layer along the bottom of the slot - bright while standing, part-lit
-	 * while cracked, dim while one grows back. With no layers left the icon is shaded and the time
-	 * until the next one shows. Whole: the slot pulses like a ready ability.
+	 * Ice Shell: a ring round the icon with one arc per layer, clockwise from 12 o'clock - bright while standing, the
+	 * outermost one shorter the more it is cracked, the next one growing back dimly along its dark track. With no layers
+	 * left the icon is shaded and the time until the next one shows. Whole: the ring breathes.
 	 */
 	static void drawIceShell(GuiGraphics g, Font font, int sx, int sy, int rgb, long now) {
 		IceShellPacket shell = ClientAuraState.iceShell;
 		int max = shell == null ? 3 : Math.max(1, shell.maxLayers());
 		int layers = shell == null ? max : shell.layers();
 		float top = shell == null ? 1f : shell.top();
-		boolean whole = layers >= max && top >= 0.999f;
-		long shellWholeAt = ClientCooldowns.shellWholeAt();
+		float rebuild = shell == null ? 0f : shell.rebuild();
+		boolean whole = iceShellWhole();
+		int cx = sx + SLOT / 2, cy = sy + SLOT / 2;
 
 		g.pose().pushPose();
 		g.pose().translate(0, 0, 200); // above the item icon
+		if (layers == 0) CleanHud.round(g, sx, sy, SLOT, SLOT, 0x9E04040A);
+
+		// the rim is a bright edge over a deeper blue (both from the HUD color, so palettes and custom colors hold)
+		int rim = HudColors.mix(rgb, 0xFFFFFF, 0.55f);
+		int deep = (int) (((rgb >> 16) & 0xFF) * 0.47f) << 16 | (int) (((rgb >> 8) & 0xFF) * 0.7f) << 8 | (int) ((rgb & 0xFF) * 0.85f);
+		if (whole) {
+			if (!calm()) rim = HudColors.mix(rim, rgb, 0.5f + 0.5f * Mth.sin(now / 260f));
+			long since = now - ClientCooldowns.shellWholeAt();
+			if (since < FLASH_MILLIS) {
+				float f = 1f - since / (float) FLASH_MILLIS;
+				rim = HudColors.mix(rim, 0xFFFFFF, f);
+				deep = HudColors.mix(deep, 0xFFFFFF, f);
+			}
+		}
+
+		float seg = 360f / max, gap = Math.min(16f, 48f / max);
+		int reach = (int) Math.ceil(SHELL_OUTER);
+		for (int y = -reach; y < reach; y++) {
+			for (int x = -reach; x < reach; x++) {
+				float dx = x + 0.5f, dy = y + 0.5f, r = Mth.sqrt(dx * dx + dy * dy);
+				if (r < SHELL_INNER || r >= SHELL_OUTER) continue;
+				float angle = (float) Math.toDegrees(Math.atan2(dx, -dy));
+				if (angle < 0) angle += 360f;
+				int i = Math.min(max - 1, (int) (angle / seg));
+				float along = (angle - i * seg - gap / 2) / (seg - gap); // 0..1 along this layer's arc
+				if (along < 0 || along > 1) continue;
+				int color;
+				if (i < layers - 1 || i == layers - 1 && along <= top) color = 0xFF000000 | (r >= SHELL_RIM ? rim : deep);
+				else if (i == layers && along <= rebuild) color = 0x80000000 | rgb;
+				else color = 0xE61A2438;
+				g.fill(cx + x, cy + y, cx + x + 1, cy + y + 1, color);
+			}
+		}
+
 		if (layers == 0) {
-			g.fill(sx + 1, sy + 1, sx + SLOT - 1, sy + SLOT - 1, 0xB4000000);
 			float secs = (shell == null ? 0 : shell.nextTicks()) / 20f;
 			if (secs > 0 && AuraClientConfig.COOLDOWN_TEXT.get() != AuraClientConfig.CooldownText.OFF) {
 				String text = secs >= 10 || AuraClientConfig.COOLDOWN_TEXT.get() == AuraClientConfig.CooldownText.SECONDS
 						? String.valueOf((int) Math.ceil(secs)) : String.format("%.1f", secs);
-				g.drawString(font, text, sx + SLOT / 2 - font.width(text) / 2, sy + SLOT / 2 - 6, 0xFFFFFFFF, true);
+				// Clean writes every countdown small, so the icon stays visible
+				if (AuraClientConfig.clean()) CleanHud.small(g, font, text, cx, cy - 3, 0.75f, 0xFFEDEDF5);
+				else g.drawString(font, text, cx - font.width(text) / 2, cy - 4, 0xFFFFFFFF, true);
 			}
-		}
-		// the layers
-		int inner = SLOT - 4, gap = 1;
-		int segW = Math.max(1, (inner - gap * (max - 1)) / max);
-		int y0 = sy + SLOT - 5, y1 = sy + SLOT - 2;
-		for (int i = 0; i < max; i++) {
-			int x0 = sx + 2 + i * (segW + gap), x1 = x0 + segW;
-			g.fill(x0, y0, x1, y1, 0xE0101828);
-			if (i < layers - 1) {
-				g.fill(x0, y0, x1, y1, 0xFF000000 | rgb);
-			} else if (i == layers - 1) {
-				int w = Math.max(1, Math.round(segW * top));
-				g.fill(x0, y0, x0 + w, y1, 0xFF000000 | rgb);
-			} else if (i == layers && shell != null && shell.rebuild() > 0) {
-				int w = Math.round(segW * shell.rebuild());
-				if (w > 0) g.fill(x0, y0, x0 + w, y1, 0x70000000 | rgb);
-			}
-		}
-		if (whole) {
-			double pulse = calm() ? 0.85 : 0.6 + 0.4 * Math.sin(now / 260.0);
-			g.renderOutline(sx, sy, SLOT, SLOT, ((int) (pulse * 255) << 24) | rgb);
-			g.renderOutline(sx - 1, sy - 1, SLOT + 2, SLOT + 2, ((int) (pulse * 90) << 24) | rgb);
-			if (now - shellWholeAt < FLASH_MILLIS) {
-				int a = (int) (170 * (1 - (now - shellWholeAt) / (float) FLASH_MILLIS));
-				g.fill(sx + 1, sy + 1, sx + SLOT - 1, sy + SLOT - 1, (a << 24) | 0xFFFFFF);
-			}
-		} else {
-			g.renderOutline(sx, sy, SLOT, SLOT, 0xFF3A3A48);
 		}
 		g.pose().popPose();
 	}

@@ -129,7 +129,7 @@ final class CleanHud {
 			round(g, -11, -11, 22, 22, back);
 		}
 		// ready: a soft glow in the slot's colour that breathes
-		if (ready && ability != Ability.ICE_SHELL) {
+		if (ready && (ability != Ability.ICE_SHELL || ClientAuraHud.iceShellWhole())) {
 			float breath = calm ? 0.22f : 0.18f + 0.06f * Mth.sin(now / 420f + index);
 			glow(g, rgb, breath);
 		}
