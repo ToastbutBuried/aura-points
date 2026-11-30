@@ -1,5 +1,7 @@
 # Aura Points
 
+![Aura Points: elemental auras for Minecraft 1.21.1, NeoForge and Fabric](docs/images/banner.png)
+
 **Elemental auras for Minecraft 1.21.1, on NeoForge and Fabric.**
 Roll an aura, buy its abilities, master it, awaken its Ultimate and test yourself in a built-in arena.
 
