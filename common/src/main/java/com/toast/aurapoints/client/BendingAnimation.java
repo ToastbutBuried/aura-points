@@ -365,16 +365,21 @@ public class BendingAnimation implements IAnimation {
 					z = -0.2f;
 				}
 			} else if (held == BendingAnimPacket.WAND_POINT) {
-				// Mage: the wand pointed straight at the aim, crackling a little; the left hand hangs back loose
+				// Mage (5.72.5): the STAFF aimed at the target, crystal leading (an arm at angle a holds the staff at a + 90
+				// degrees), crackling a little; the other hand reaches across and grips the shaft further up. Mage.aimedTip is the
+				// same geometry on the server, so the bolt leaves the drawn crystal.
+				float staffAim = HALF_PI - com.toast.aurapoints.ability.Mage.STAFF_AIM_TILT;
 				float quiver = 0.008f * Mth.sin(time * 3.3f);
 				if (right) {
-					x = aimX + quiver;
+					x = aimX + staffAim + quiver;
 					y = headYaw;
-					z = 0.02f;
+					z = 0.05f;
 				} else {
-					x = 0.15f;
-					y = 0;
-					z = -0.12f;
+					// lower than the staff arm: a straight arm can't reach a staff held at the hip, so the hand rests on the shaft just
+					// ahead of the grip (higher up the shaft the more the staff tips up)
+					x = aimX + staffAim - 0.35f - 0.3f * com.toast.aurapoints.ability.Mage.STAFF_AIM_TILT;
+					y = headYaw + 0.45f;
+					z = 0;
 				}
 			} else if (held == BendingAnimPacket.WAND_RAISE) {
 				// Mage's Arcane Orb: the wand raised a little above the aim, crystal up, the orb forming over it; the left

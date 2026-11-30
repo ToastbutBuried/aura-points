@@ -405,20 +405,34 @@ public final class Mage {
 		return (inMain ? rightHanded : !rightHanded) ? 1 : -1;
 	}
 
-	/** The hand at the end of the staff arm pointed where the player looks (Light.pointingHand, on the staff's side). */
-	static Vec3 staffHand(ServerPlayer p) {
-		float yaw = p.getYRot() * Mth.DEG_TO_RAD;
-		Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-		Vec3 shoulder = p.position().add(0, p.isShiftKeyDown() ? 1.15 : 1.37, 0).add(right.scale(0.31 * staffSide(p)));
-		return shoulder.add(p.getLookAngle().scale(0.72));
-	}
+	/**
+	 * The aimed staff (5.72.5, Toast: spells must "really go from the staff"): the staff itself points at the target and the
+	 * crystal is where bolts, Mending Bolts and tethers start. {@code STAFF_AIM_TILT} tips the staff up from the aim, in
+	 * radians: 0 = leveled like a spear, ~0.8 = thrust forward and up. The client's pose (BendingAnimation WAND_POINT and
+	 * the bolt gestures) reads the same value, so the drawn crystal and this point agree.
+	 */
+	public static float STAFF_AIM_TILT = 0.8f; // Toast picked the forward thrust (45 degrees) over leveled (0) from client shots
+	/** Shoulder to grip, and grip to crystal, in blocks along the arm and the staff (measured on the 5.72.3 model in a client). */
+	public static double STAFF_ARM = 0.62, STAFF_REACH = 1.3;
 
 	/**
-	 * The staff's crystal with the arm pointed at the aim (where the bolt leaves from): the held staff stays upright in the
-	 * pointing hand (seen in a client, 5.63.2), so the crystal sits a little over the hand, at about head height.
+	 * Where the crystal of the aimed staff is: the arm swings so the staff in the hand points along the look tipped up by
+	 * {@code tilt} (an arm held at angle a holds the staff at a + 90 degrees). {@code side} +1 = right arm. Shared with the client.
 	 */
+	public static Vec3 aimedTip(Vec3 feet, float yawDeg, float pitchDeg, boolean crouching, double side, float tilt) {
+		double yaw = yawDeg * Mth.DEG_TO_RAD;
+		Vec3 forward = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+		Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
+		double elev = -pitchDeg * Mth.DEG_TO_RAD + tilt;
+		Vec3 staff = forward.scale(Math.cos(elev)).add(0, Math.sin(elev), 0);
+		Vec3 arm = forward.scale(Math.sin(elev)).add(0, -Math.cos(elev), 0);
+		Vec3 shoulder = feet.add(0, crouching ? 1.15 : 1.37, 0).add(right.scale(0.31 * side));
+		return shoulder.add(arm.scale(STAFF_ARM)).add(staff.scale(STAFF_REACH));
+	}
+
+	/** The crystal of the staff aimed at the look (bolts, Mending Bolt, tethers start here). */
 	static Vec3 tipPointed(ServerPlayer p) {
-		return staffHand(p).add(0, 0.29, 0).add(p.getLookAngle().scale(0.1)); // 0.6 before the 5.72.3 grip move
+		return aimedTip(p.position(), p.getYHeadRot(), p.getXRot(), p.isShiftKeyDown(), staffSide(p), STAFF_AIM_TILT);
 	}
 
 	/** The look tipped up by {@code degrees}. */

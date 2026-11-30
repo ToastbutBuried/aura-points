@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.72.5
+- Mage spells now come out of the staff: you thrust the staff at your target and bolts, Mending Bolts and tethers leave its crystal, where the charge sparks build too.
+
 == 5.72.4
 - Mages can go back to their default spells after picking a branch: the Default icon on the Aura Book's branch page, or /aura branch default. It costs the same as switching branches.
 

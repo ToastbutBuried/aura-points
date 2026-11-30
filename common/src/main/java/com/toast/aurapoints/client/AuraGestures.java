@@ -76,21 +76,24 @@ final class AuraGestures {
 			};
 		}
 		if (kind == BendingAnimPacket.GESTURE_MAGE) {
+			// 5.72.5: the moves that shoot end with the STAFF aimed at the target (the arm a quarter turn below the aim), so the
+			// bolt leaves the crystal (Mage.aimedTip); staffAim is that arm offset
+			float staffAim = (float) (Math.PI / 2) - com.toast.aurapoints.ability.Mage.STAFF_AIM_TILT;
 			return switch (variant) {
-				// Arcane Bolt: a quick flick of the wand at the aim
+				// Arcane Bolt: the staff tipped up, then snapped level at the target, crystal first
 				case 0 -> new Key[][]{
-						{rest(0), aim(2, -0.25f, 0, 0), aim(4, 0.02f, 0, 0), aim(7, 0, 0, 0), rest(11)},
-						{rest(0), k(3, 0.3f, 0, -0.15f), rest(11)}};
-				// charged bolt: the wand drawn back past the ear, then thrust hard at the aim
+						{rest(0), aim(2, staffAim - 0.45f, 0, 0.05f), aim(4, staffAim + 0.06f, 0, 0.05f), aim(7, staffAim, 0, 0.05f), rest(11)},
+						{rest(0), aim(3, staffAim - 0.35f, 0.4f, 0), aim(7, staffAim - 0.35f, 0.45f, 0), rest(11)}};
+				// charged bolt: the staff drawn back over the shoulder, then driven hard at the target with both hands
 				case 1 -> new Key[][]{
-						{rest(0), k(2, -2.4f, 0.2f, 0.25f), aim(4, 0.05f, 0, 0), aim(9, 0, 0, 0), rest(14)},
-						{rest(0), k(2, -0.9f, 0.3f, 0.1f), k(5, 0.35f, 0, -0.2f), rest(14)}};
+						{rest(0), k(2, -2.4f, 0.2f, 0.25f), aim(4, staffAim + 0.1f, 0, 0.05f), aim(9, staffAim, 0, 0.05f), rest(14)},
+						{rest(0), k(2, -0.9f, 0.3f, 0.1f), aim(4, staffAim - 0.35f, 0.45f, 0), aim(9, staffAim - 0.35f, 0.45f, 0), rest(14)}};
 				// Arcane Barrier: both forearms forward at once holding the open book (no lead-in), the hands snap together as it
 				// shuts, then down
 				case 2 -> both(k(0, -1.05f, -0.3f, 0.05f), k(6, -1.08f, -0.3f, 0.05f), k(8, -1.2f, -0.55f, 0.02f), k(12, -1.15f, -0.5f, 0.02f), rest(18));
 				// Arcane Ray (5.67): the staff thrust straight up at the sky, held a beat, then swept down at the strike
 				case 3 -> new Key[][]{
-						{rest(0), k(3, -2.95f, 0.05f, -0.1f), k(6, -3.05f, 0.05f, -0.1f), aim(9, 0.1f, 0, 0), aim(13, 0, 0, 0), rest(18)},
+						{rest(0), k(3, -2.95f, 0.05f, -0.1f), k(6, -3.05f, 0.05f, -0.1f), aim(9, staffAim + 0.1f, 0, 0.05f), aim(13, staffAim, 0, 0.05f), rest(18)},
 						{rest(0), k(3, -0.45f, 0, 0.35f), k(9, 0.3f, 0, 0.2f), rest(18)}};
 				// Arcane Orb release (5.67): from the raised staff, cocked back an inch, then hurled overhand at the aim
 				case 4 -> new Key[][]{
