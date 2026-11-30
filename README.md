@@ -92,4 +92,4 @@ Needs Java 21.
 `latest-neoforge.json` and `latest-fabric.json` are what the [installer/updater](https://github.com/ToastbutBuried/aura-points-installer) reads, one per loader; every release rewrites them. `latest.json` is a copy of `latest-neoforge.json` for updaters from before 5.4.0.
 
 ## License
-Code and assets: [GNU LGPL v3.0 or later](COPYING.LESSER) (it builds on the [GPL v3.0](LICENSE)). All textures and models were made for this mod. You may use the mod in modpacks and on servers, and write add-ons for it under any license. If you change Aura Points itself and share it, your changes must stay under the LGPL.
+Code and assets: [GNU GPL v3.0 or later](LICENSE). All textures and models were made for this mod. You may use the mod in modpacks and on servers. If you share a changed version of Aura Points, or a mod built on its code, it must also be under the GPL v3 (or later) with its source available.

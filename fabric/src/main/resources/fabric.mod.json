@@ -10,7 +10,7 @@
     "sources": "https://github.com/ToastbutBuried/aura-points",
     "issues": "https://github.com/ToastbutBuried/aura-points/issues"
   },
-  "license": "LGPL-3.0-or-later",
+  "license": "GPL-3.0-or-later",
   "environment": "*",
   "entrypoints": {
     "main": ["com.toast.aurapoints.fabric.AuraFabric"],

@@ -51,6 +51,6 @@ The dev server has `/auradev <test>` commands: `casttest`, `chaintest`, `chainst
 `latest-neoforge.json` and `latest-fabric.json` are the manifests the [installer/updater](https://github.com/ToastbutBuried/aura-points-installer) reads; `latest.json` is a legacy copy of the NeoForge one. Every release rewrites them.
 
 ## License
-LGPL-3.0-or-later. You may use the mod in modpacks and servers and write add-ons under any license; changes to Aura Points itself must stay under the LGPL.
+GPL-3.0-or-later. You may use the mod in modpacks and on servers. Changes to Aura Points, and add-on mods that build on its code, must be shared under the GPL as well. Datapacks and configs that only use its commands and scoreboards are not affected.
 
 [← docs index](../README.md)
