@@ -1031,7 +1031,10 @@ public final class Healer {
 	static void dropHeld(ServerPlayer p) {
 		if (PURIFIES.remove(p.getUUID()) != null) NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 		Tether t = TETHERS.get(p.getUUID());
-		if (t != null) t.holding = false;
+		if (t != null && t.holding) {
+			t.holding = false;
+			NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
+		}
 	}
 
 	static void tickAll(MinecraftServer server) {

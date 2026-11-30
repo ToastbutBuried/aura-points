@@ -1629,6 +1629,7 @@ public final class Mage {
 		if (o != null) dropOrb(p, o);
 		Prism pr = PRISMS.remove(p.getUUID());
 		if (pr != null) endPrism(p, pr);
+		Healer.dropHeld(p);
 	}
 
 	// ---------------------------------------------------------------
