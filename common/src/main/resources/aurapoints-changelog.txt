@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.72.7
+- Frost: the Ice Shell's layers are now a frost ring round its icon on the HUD, one arc per layer: it shortens as the layer cracks and fills back in as it grows.
+
 == 5.72.6
 - Aura Points is now licensed under GPL-3.0-or-later (was LGPL).
 - Healer fixes: a frozen or stunned Healer can no longer keep charging Purify and break free with it; tapping the Ultimate key no longer throws away a Purify charge; Spirit Tether no longer passes /kill and void damage on; Sanctum ends when you leave the Healer branch.
