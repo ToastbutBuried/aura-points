@@ -472,7 +472,8 @@ public final class Mjolnir {
 		if (player.getServer() == null || com.toast.aurapoints.data.AuraState.get(player.getServer()).getOrCreate(player.getUUID()).aura != AuraType.THUNDER) return false;
 		long now = player.getServer().getTickCount();
 		Long ready = UNLEASH_READY.get(player.getUUID());
-		if (ready != null && now < ready && !AuraAbilities.cooldownsDisabled(player)) {
+		// a stamp further off than one cooldown is from an older server (the tick count restarts with the world): ignored
+		if (ready != null && now < ready && ready - now <= Math.max(0, AuraConfig.MJOLNIR_UNLEASH_COOLDOWN_TICKS) && !AuraAbilities.cooldownsDisabled(player)) {
 			player.displayClientMessage(Component.literal(String.format("Unleash ready in %.1fs", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
 			return false;
 		}
@@ -1055,6 +1056,7 @@ public final class Mjolnir {
 			}
 		}
 		RIDING.clear();
+		UNLEASH_READY.clear();
 		for (Flight f : new java.util.ArrayList<>(FLYING.values())) abort(f, server.getPlayerList().getPlayer(f.owner));
 		FLYING.clear();
 	}
