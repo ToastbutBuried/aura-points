@@ -101,6 +101,7 @@ public final class AuraReset {
 			case MASTERY -> {
 				data.mastery.clear();
 				data.branches.clear();
+				data.branchUsed.clear();
 				data.mageLevel = 1;
 				data.mageXp = 0;
 				for (AuraType t : AuraType.values()) {
@@ -196,6 +197,7 @@ public final class AuraReset {
 		data.riftAuras.clear();
 		data.mastery.clear();
 		data.branches.clear();
+		data.branchUsed.clear();
 		data.mageMana = -1;
 		data.mageLevel = 1;
 		data.mageXp = 0;

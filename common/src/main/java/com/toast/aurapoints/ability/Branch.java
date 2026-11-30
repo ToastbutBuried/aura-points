@@ -424,12 +424,14 @@ public enum Branch {
 		if (branch.aura != data.aura) return fail(branch.displayName + " belongs to the " + branch.aura.displayName + " aura.");
 		Branch old = data.branches.get(data.aura);
 		if (old == branch) return fail("You already walk the " + branch.displayName + " branch.");
-		if (old != null) {
+		boolean free = old == null && !data.branchUsed.contains(data.aura);
+		if (!free) {
 			if (!com.toast.aurapoints.AuraCurrency.take(player, AuraConfig.BRANCH_SWITCH_COST)) {
 				return fail("Switching branches costs " + AuraConfig.BRANCH_SWITCH_COST + " Aura (you have " + com.toast.aurapoints.AuraCurrency.get(player) + ").");
 			}
 		}
 		data.branches.put(data.aura, branch);
+		data.branchUsed.add(data.aura);
 		// a branch with its own kit (Dark) hands over its actives, so the pick is never a shop trip
 		if (branch.kit()) for (AuraAbilities.Ability a : branch.abilities()) if (a.active) data.owned.add(a);
 		state.markDirty();
@@ -440,8 +442,60 @@ public enum Branch {
 		var level = player.serverLevel();
 		AuraFx.ring(level, player.getX(), player.getY() + 0.1, player.getZ(), 1.0, AuraFx.dust(branch.color.getColor() == null ? 0xFFFFFF : branch.color.getColor(), 1.4f), 24);
 		AuraFx.particles(level, net.minecraft.core.particles.ParticleTypes.FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
-		return net.minecraft.network.chat.Component.literal(old == null ? "Branch chosen: " : "Branch switched: ").withStyle(ChatFormatting.GRAY)
+		return net.minecraft.network.chat.Component.literal(free ? "Branch chosen: " : "Branch switched: ").withStyle(ChatFormatting.GRAY)
 				.append(net.minecraft.network.chat.Component.literal(branch.label()).withStyle(branch.color, ChatFormatting.BOLD));
+	}
+
+	/** The id that means "no branch, the aura's own kit" in /aura branch (5.72.4, Mage only). */
+	public static final String DEFAULT_ID = "default";
+
+	/** Auras whose base kit can be picked back like a branch: the Mage's own spells (its branches replace the whole kit). */
+	public static boolean hasDefault(AuraType aura) {
+		return aura == AuraType.MAGE;
+	}
+
+	/** True when the free first branch pick is still unused for the held aura. */
+	public static boolean firstPickFree(AuraPlayerData data) {
+		return data.aura != null && data.branches.get(data.aura) == null && !data.branchUsed.contains(data.aura);
+	}
+
+	/**
+	 * Back to the aura's own kit (5.72.4, Toast: "a way to switch back to the default branch of mage"). Costs like any
+	 * switch, and the free first pick stays used up. Ends what the old branch had running (a Healer's tethers, Sanctum).
+	 */
+	public static net.minecraft.network.chat.Component pickDefault(ServerPlayer player) {
+		if (player.getServer() == null) return fail("Not now.");
+		AuraState state = AuraState.get(player.getServer());
+		AuraPlayerData data = state.getOrCreate(player.getUUID());
+		String blocker = blocker(data);
+		if (blocker != null) return fail(blocker);
+		if (!hasDefault(data.aura)) return fail("The " + data.aura.displayName + " aura has no default branch to go back to.");
+		if (com.toast.aurapoints.arena.Arena.in(player)) return fail("Pick your branch outside the arena.");
+		if (data.branches.get(data.aura) == null) return fail("You already use the default " + data.aura.displayName + " spells.");
+		if (Mage.busy(player)) return fail("Finish your spell first.");
+		if (!com.toast.aurapoints.AuraCurrency.take(player, AuraConfig.BRANCH_SWITCH_COST)) {
+			return fail("Switching branches costs " + AuraConfig.BRANCH_SWITCH_COST + " Aura (you have " + com.toast.aurapoints.AuraCurrency.get(player) + ").");
+		}
+		data.branches.remove(data.aura);
+		data.branchUsed.add(data.aura);
+		Healer.onLogout(player);
+		state.markDirty();
+		com.toast.aurapoints.network.NetworkHandler.syncAura(player, data);
+		com.toast.aurapoints.network.NetworkHandler.syncOwned(player, data);
+		Mage.sync(player, data, true);
+		var level = player.serverLevel();
+		AuraFx.ring(level, player.getX(), player.getY() + 0.1, player.getZ(), 1.0, AuraFx.dust(Mage.CYAN, 1.4f), 24);
+		AuraFx.particles(level, net.minecraft.core.particles.ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.6, 0.4, 0.5);
+		return net.minecraft.network.chat.Component.literal("Branch switched: ").withStyle(ChatFormatting.GRAY)
+				.append(net.minecraft.network.chat.Component.literal(data.aura.displayName + " · Default").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+	}
+
+	/** The default kit's spells for the book and /aura branch: the keys and the Ultimate. */
+	public static String defaultKit(AuraType aura) {
+		List<String> names = new ArrayList<>();
+		for (AuraAbilities.Ability a : aura.keySlots(null)) names.add(a.displayName);
+		AuraAbilities.Ability ult = Ultimates.of(aura, null);
+		return String.join(", ", names) + (ult == null ? "" : "; Ultimate " + ult.displayName);
 	}
 
 	private static net.minecraft.network.chat.Component fail(String text) {

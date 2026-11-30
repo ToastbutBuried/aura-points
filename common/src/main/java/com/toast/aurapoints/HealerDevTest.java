@@ -2,6 +2,7 @@ package com.toast.aurapoints;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
+import com.toast.aurapoints.AuraCurrency;
 import com.toast.aurapoints.ability.Allies;
 import com.toast.aurapoints.ability.AuraAbilities;
 import com.toast.aurapoints.ability.AuraAbilities.Ability;
@@ -88,6 +89,20 @@ final class HealerDevTest {
 			Mage.tickPassives(h, data, lookTick + 40);
 			log("staff look Healer " + healerLook + ", no branch " + plainLook + ", Healer again " + staffLook(h) + " (must be "
 					+ Mage.staffLook(Branch.HEALER) + ", 0, " + Mage.staffLook(Branch.HEALER) + ")");
+
+			// ---- 5.72.4: back to the default spells and to the Healer again (both cost a switch; the free pick stays used)
+			data.branchUsed.add(AuraType.MAGE);
+			AuraCurrency.set(h, 1000);
+			String back = Branch.pickDefault(h).getString();
+			log("to default: '" + back + "', branch " + Branch.current(h) + ", Aura " + AuraCurrency.get(h) + " (must be null, "
+					+ (1000 - AuraConfig.BRANCH_SWITCH_COST) + ")");
+			String again2 = Branch.pickDefault(h).getString();
+			log("default again: '" + again2 + "' (must refuse), Aura " + AuraCurrency.get(h) + " (must be " + (1000 - AuraConfig.BRANCH_SWITCH_COST) + ")");
+			String healerAgain = Branch.pick(h, Branch.HEALER).getString();
+			log("Healer again: '" + healerAgain + "', branch " + Branch.current(h) + ", Aura " + AuraCurrency.get(h) + " (must be HEALER, "
+					+ (1000 - 2 * AuraConfig.BRANCH_SWITCH_COST) + ")");
+			AuraPlayerData copy = AuraPlayerData.readNbt(data.writeNbt());
+			log("save round trip: branchUsed " + copy.branchUsed + ", branch " + copy.branches.get(AuraType.MAGE) + " (must be [MAGE], HEALER)");
 
 			// ---- the kit
 			log("branch " + Branch.current(data) + ", has Purify " + AuraAbilities.hasAbility(data, Ability.PURIFY) + ", Arcane Orb "

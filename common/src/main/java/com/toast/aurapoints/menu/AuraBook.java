@@ -770,7 +770,7 @@ public final class AuraBook {
 			var mine = data.branches.get(data.aura);
 			slots[4] = icon(Items.RECOVERY_COMPASS, text("Branches", ChatFormatting.GOLD), blocker != null
 					? List.of(text(blocker, ChatFormatting.RED))
-					: List.of(text(mine == null ? "Pick one (free the first time)." : "Switching costs " + AuraConfig.BRANCH_SWITCH_COST + " Aura.", ChatFormatting.GRAY),
+					: List.of(text(com.toast.aurapoints.ability.Branch.firstPickFree(data) ? "Pick one (free the first time)." : "Switching costs " + AuraConfig.BRANCH_SWITCH_COST + " Aura.", ChatFormatting.GRAY),
 							text("Aura: " + AuraCurrency.get(player), ChatFormatting.LIGHT_PURPLE)), false);
 			for (int i = 0; i < branches.size() && i < SPOTS.length; i++) {
 				var b = branches.get(i);
@@ -778,9 +778,19 @@ public final class AuraBook {
 				lore.add(text(b.role, ChatFormatting.DARK_AQUA));
 				for (String line : b.description()) lore.addAll(wrap(line, 38, ChatFormatting.GRAY));
 				if (b == mine) lore.add(text("✔ Your branch", ChatFormatting.GREEN));
-				else if (blocker == null) lore.add(text(mine == null ? "Click: choose (free)" : "Click: switch for " + AuraConfig.BRANCH_SWITCH_COST + " Aura", ChatFormatting.YELLOW));
+				else if (blocker == null) lore.add(text(com.toast.aurapoints.ability.Branch.firstPickFree(data) ? "Click: choose (free)" : "Click: switch for " + AuraConfig.BRANCH_SWITCH_COST + " Aura", ChatFormatting.YELLOW));
 				slots[SPOTS[i]] = icon(b.icon,
 						text(b.displayName, b.color, ChatFormatting.BOLD), lore, b == mine);
+			}
+			// 5.72.4: the Mage's own spells, to go back to after a branch (the spot after its branches)
+			if (com.toast.aurapoints.ability.Branch.hasDefault(data.aura) && branches.size() < SPOTS.length) {
+				List<Component> lore = new ArrayList<>();
+				lore.add(text("Your own spells", ChatFormatting.DARK_AQUA));
+				lore.addAll(wrap(com.toast.aurapoints.ability.Branch.defaultKit(data.aura), 38, ChatFormatting.GRAY));
+				if (mine == null) lore.add(text("✔ Your branch", ChatFormatting.GREEN));
+				else if (blocker == null) lore.add(text("Click: switch back for " + AuraConfig.BRANCH_SWITCH_COST + " Aura", ChatFormatting.YELLOW));
+				slots[SPOTS[branches.size()]] = icon(com.toast.aurapoints.AuraPoints.APPRENTICE_WAND.get(),
+						text("Default", ChatFormatting.AQUA, ChatFormatting.BOLD), lore, mine == null);
 			}
 		}
 
@@ -793,6 +803,10 @@ public final class AuraBook {
 					run(player, "aura branch " + branches.get(i).id());
 					return;
 				}
+			}
+			if (com.toast.aurapoints.ability.Branch.hasDefault(data.aura) && branches.size() < SPOTS.length && SPOTS[branches.size()] == slot
+					&& data.branches.get(data.aura) != null) {
+				run(player, "aura branch " + com.toast.aurapoints.ability.Branch.DEFAULT_ID);
 			}
 		}
 	}

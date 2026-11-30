@@ -98,6 +98,8 @@ public class AuraPlayerData {
 
 	/** Aura branch picked per aura (ability/Branch); only counts at the Mastery level it needs. Saved by name. */
 	public final java.util.Map<AuraType, com.toast.aurapoints.ability.Branch> branches = new java.util.EnumMap<>(AuraType.class);
+	/** Auras whose branch was picked at least once (5.72.4): the free first pick is used up, even after going back to the default (Mage). */
+	public final java.util.Set<AuraType> branchUsed = java.util.EnumSet.noneOf(AuraType.class);
 
 	/** Cosmetics owned (cosmetic/Cosmetics ids) and the one worn per kind (kind id -> cosmetic id). */
 	public final java.util.Set<String> cosmetics = new java.util.LinkedHashSet<>();
@@ -209,6 +211,11 @@ public class AuraPlayerData {
 			CompoundTag picked = new CompoundTag();
 			for (var e : branches.entrySet()) picked.putString(e.getKey().name(), e.getValue().name());
 			nbt.put("branches", picked);
+		}
+		if (!branchUsed.isEmpty()) {
+			net.minecraft.nbt.ListTag used = new net.minecraft.nbt.ListTag();
+			for (AuraType a : branchUsed) used.add(net.minecraft.nbt.StringTag.valueOf(a.name()));
+			nbt.put("branchUsed", used);
 		}
 		if (arenaRealAura != null) nbt.putString("arenaRealAura", arenaRealAura.name());
 		if (twistHotbar != null) nbt.put("twistHotbar", twistHotbar);
@@ -368,6 +375,12 @@ public class AuraPlayerData {
 			AuraType a = parseAura(rolledList.getString(i), voidAny);
 			if (a != null) data.rolled.add(a);
 		}
+		var used = nbt.getList("branchUsed", net.minecraft.nbt.Tag.TAG_STRING);
+		for (int i = 0; i < used.size(); i++) {
+			AuraType a = parseAura(used.getString(i), voidAny);
+			if (a != null) data.branchUsed.add(a);
+		}
+		data.branchUsed.addAll(data.branches.keySet()); // saves from before 5.72.4: a held branch means the free pick is gone
 		if (nbt.contains("twistHotbar")) data.twistHotbar = nbt.getCompound("twistHotbar");
 		if (nbt.contains("arenaRealAura")) data.arenaRealAura = parseAura(nbt.getString("arenaRealAura"), voidAny);
 		if (nbt.contains("aura")) {

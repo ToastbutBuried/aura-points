@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.72.4
+- Mages can go back to their default spells after picking a branch: the Default icon on the Aura Book's branch page, or /aura branch default. It costs the same as switching branches.
+
 == 5.72.3
 - Mage staffs are held further up the shaft, so they no longer stick far out of your hand.
 

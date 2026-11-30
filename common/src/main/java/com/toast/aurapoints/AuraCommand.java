@@ -202,7 +202,8 @@ public final class AuraCommand {
 						.executes(AuraCommand::showBranches)
 						.then(Commands.argument("branch", StringArgumentType.word())
 								.suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-										java.util.Arrays.stream(com.toast.aurapoints.ability.Branch.values()).map(com.toast.aurapoints.ability.Branch::id), b))
+										java.util.stream.Stream.concat(java.util.Arrays.stream(com.toast.aurapoints.ability.Branch.values()).map(com.toast.aurapoints.ability.Branch::id),
+												java.util.stream.Stream.of(com.toast.aurapoints.ability.Branch.DEFAULT_ID)), b))
 								.executes(AuraCommand::pickBranch)))
 				.then(Commands.literal("nightvision").executes(AuraCommand::toggleNightVision))
 				.then(Commands.literal("reload")
@@ -424,7 +425,12 @@ public final class AuraCommand {
 					.append(Component.literal(" - " + b.role + (b == current ? "  (yours)" : "")).withStyle(ChatFormatting.GRAY)));
 			for (String line : b.description()) player.sendSystemMessage(Component.literal("  " + line).withStyle(ChatFormatting.DARK_GRAY));
 		}
-		player.sendSystemMessage(Component.literal(current == null ? "Pick one with /aura branch <name> (free the first time)."
+		if (com.toast.aurapoints.ability.Branch.hasDefault(data.aura)) {
+			player.sendSystemMessage(Component.literal(data.aura.displayName + " · Default").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
+					.append(Component.literal(" - your own spells" + (current == null ? "  (yours)" : "  (/aura branch default)")).withStyle(ChatFormatting.GRAY)));
+			player.sendSystemMessage(Component.literal("  " + com.toast.aurapoints.ability.Branch.defaultKit(data.aura)).withStyle(ChatFormatting.DARK_GRAY));
+		}
+		player.sendSystemMessage(Component.literal(com.toast.aurapoints.ability.Branch.firstPickFree(data) ? "Pick one with /aura branch <name> (free the first time)."
 				: "Switching costs " + com.toast.aurapoints.config.AuraConfig.BRANCH_SWITCH_COST + " Aura.").withStyle(ChatFormatting.YELLOW));
 		return 1;
 	}
@@ -432,7 +438,12 @@ public final class AuraCommand {
 	private static int pickBranch(CommandContext<CommandSourceStack> ctx) {
 		ServerPlayer player = ctx.getSource().getPlayer();
 		if (player == null) return 0;
-		var branch = com.toast.aurapoints.ability.Branch.byId(StringArgumentType.getString(ctx, "branch"));
+		String id = StringArgumentType.getString(ctx, "branch");
+		if (id.equalsIgnoreCase(com.toast.aurapoints.ability.Branch.DEFAULT_ID)) {
+			player.sendSystemMessage(com.toast.aurapoints.ability.Branch.pickDefault(player));
+			return 1;
+		}
+		var branch = com.toast.aurapoints.ability.Branch.byId(id);
 		if (branch == null) {
 			player.sendSystemMessage(Component.literal("No such branch. /aura branch lists yours.").withStyle(ChatFormatting.RED));
 			return 0;
