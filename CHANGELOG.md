@@ -1,8 +1,8 @@
 # Aura Points – Changelog (4.10 → 5.4.0)
 
-Everyone needs the newest jar on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator** (`player-animation-lib-forge-2.0.4+1.21.1.jar`).
+Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
-4.36 and later are copied from the in-game changelog (`src/main/resources/aurapoints-changelog.txt`, shown by `/changelog`); 4.35.6 and older are the original detailed notes.
+This file ends at 5.4.0. Newer versions are in the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`) and on the [releases page](https://github.com/ToastbutBuried/aura-points/releases). 4.36 to 5.4.0 are copied from the in-game changelog; 4.35.6 and older are the original detailed notes.
 
 ---
 
