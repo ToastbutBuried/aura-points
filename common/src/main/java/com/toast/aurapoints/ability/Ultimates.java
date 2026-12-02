@@ -189,6 +189,8 @@ public final class Ultimates {
 		RUNS.put(player.getUUID(), run);
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
 		NetworkHandler.sendGesture(player, BendingAnimPacket.GESTURE_ULTIMATE, variant(ult));
+		// everyone else nearby sees it wind up
+		AuraFx.telegraph(player, aura.rgb, 3.5);
 		// its name low on the screen, briefly, so it doesn't cover the move itself
 		NetworkHandler.sendTitle(player, Component.empty(), Component.literal("✦ " + ult.displayName + " ✦").withStyle(s -> s.withColor(aura.rgb).withBold(true)), 3, 26, 8);
 		sound(level, player.position(), AuraSounds.BEACON_POWER_SELECT.value(), 1.2f, 0.6f);

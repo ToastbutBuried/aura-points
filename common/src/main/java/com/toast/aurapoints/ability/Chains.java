@@ -319,6 +319,18 @@ public final class Chains {
 		return st == null || st.active == null || server == null || server.getTickCount() > st.activeUntil ? null : st.active.name;
 	}
 
+	/** Ticks left to press an ability that chains from the last press (0 = no chain open; the Training Hall readout). */
+	public static int windowLeft(ServerPlayer player) {
+		State st = STATES.get(player.getUUID());
+		MinecraftServer server = player.getServer();
+		if (st == null || st.last == null || server == null || !AuraConfig.CHAINS_ENABLED) return 0;
+		AuraPlayerData data = AuraState.get(server).getOrCreate(player.getUUID());
+		if (data.aura == null) return 0;
+		int best = 0;
+		for (Link l : links(data)) if (l.first(st.last, st.lastMode)) best = Math.max(best, l.windowTicks());
+		return (int) Math.max(0, best - (server.getTickCount() - st.lastTick));
+	}
+
 	public static void forget(UUID player) {
 		STATES.remove(player);
 	}

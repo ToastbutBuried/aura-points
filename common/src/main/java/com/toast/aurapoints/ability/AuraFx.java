@@ -224,6 +224,47 @@ public final class AuraFx {
 		}
 	}
 
+	/**
+	 * Windup telegraph (5.73, Y7): a solid ground ring in the aura's colour round {@code caster}, pulsing three times,
+	 * for every nearby player EXCEPT the caster (they have their own charge cue), so the others see it coming.
+	 */
+	public static void telegraph(ServerPlayer caster, int rgb, double radius) {
+		MinecraftServer server = caster.getServer();
+		if (server == null) return;
+		for (int pulse = 0; pulse < 3; pulse++) {
+			int delay = pulse * 5;
+			double r = radius * (0.85 + 0.075 * pulse);
+			Runnable ring = () -> {
+				if (!alive(caster)) return;
+				ServerLevel level = caster.serverLevel();
+				double y = groundY(level, caster);
+				int points = (int) Math.round(r * 14);
+				DustParticleOptions solid = dust(rgb, 2.0f), inner = dust(rgb, 1.2f);
+				for (ServerPlayer viewer : level.players()) {
+					if (viewer == caster) continue;
+					for (int i = 0; i < points; i++) {
+						double a = Math.PI * 2 * i / points;
+						particles(level, viewer, solid, false, caster.getX() + Math.cos(a) * r, y, caster.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+						if (i % 2 == 0) particles(level, viewer, inner, false, caster.getX() + Math.cos(a) * r * 0.6, y, caster.getZ() + Math.sin(a) * r * 0.6, 1, 0, 0, 0, 0);
+					}
+				}
+			};
+			if (delay == 0) ring.run();
+			else later(server, delay, ring);
+		}
+	}
+
+	/** Just above the ground under {@code e} (up to 6 blocks down), or at its feet. */
+	private static double groundY(ServerLevel level, Entity e) {
+		net.minecraft.core.BlockPos.MutableBlockPos pos = e.blockPosition().mutable();
+		for (int i = 0; i < 6; i++, pos.move(0, -1, 0)) {
+			if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+				return pos.getY() + level.getBlockState(pos).getCollisionShape(level, pos).max(net.minecraft.core.Direction.Axis.Y) + 0.1;
+			}
+		}
+		return e.getY() + 0.1;
+	}
+
 	/** Particles evenly along a line. */
 	public static void line(ServerLevel level, Vec3 from, Vec3 to, ParticleOptions particle, int points) {
 		for (int i = 0; i <= points; i++) {

@@ -46,6 +46,8 @@ public final class ComboTrainer {
 		long lastEvent, lastSeen;
 		float lastHit;
 		boolean lastHitAbility;
+		/** the chain window last drawn, so the countdown redraws while it runs and once when it closes */
+		int shownWindow;
 		Vec3 anchor;
 		Display.TextDisplay display;
 	}
@@ -143,6 +145,14 @@ public final class ComboTrainer {
 		if (s.lastHit > 0) {
 			text.append(Component.literal(String.format(java.util.Locale.ROOT, "\nlast hit %.1f%s", s.lastHit, s.lastHitAbility ? " ✦" : ""))
 					.withStyle(ChatFormatting.GRAY));
+			// the feel lab (5.73): what that hit did on the screen, and how long the next chain press has
+			int stop = com.toast.aurapoints.ability.ImpactFeel.holdMillis(s.lastHit, false);
+			int window = com.toast.aurapoints.ability.Chains.windowLeft(player);
+			s.shownWindow = window;
+			text.append(Component.literal("\nfeel " + com.toast.aurapoints.ability.ImpactFeel.sizeName(s.lastHit)
+							+ " · hit-stop " + (stop > 0 ? stop + " ms" : "-")
+							+ " · chain " + (window > 0 ? String.format(java.util.Locale.ROOT, "%.1fs", window / 20f) : "-"))
+					.withStyle(window > 0 ? ChatFormatting.AQUA : ChatFormatting.DARK_AQUA));
 		}
 		for (Component line : s.lines) text.append(Component.literal("\n")).append(line);
 		if (s.bestCombo > 1) text.append(Component.literal("\nbest combo x" + s.bestCombo).withStyle(ChatFormatting.DARK_GRAY));
@@ -183,7 +193,15 @@ public final class ComboTrainer {
 			}
 			long now = p.serverLevel().getGameTime();
 			if (s.combo > 0 && now - s.lastEvent == AuraConfig.TRAINING_COMBO_GAP_TICKS + 1 && s.display != null) redraw(p, s);
+			// the chain window counts down live (5 times a second) and shows "-" once it closed
+			else if (s.display != null && s.lastHit > 0 && now % 4 == 0
+					&& (s.shownWindow > 0 || com.toast.aurapoints.ability.Chains.windowLeft(p) > 0)) redraw(p, s);
 		}
+	}
+
+	/** Dev test: a dummy hit of {@code amount} by {@code player} (the player stands in for the dummy). */
+	public static void devHit(ServerPlayer player, float amount) {
+		onHit(player, player, amount, true);
 	}
 
 	/** Dev test: the readout's text for a player, or null without a session. */

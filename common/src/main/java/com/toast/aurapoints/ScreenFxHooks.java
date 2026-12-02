@@ -58,14 +58,24 @@ public final class ScreenFxHooks {
 		if (damage <= 0 || victim == attacker) return;
 		boolean ability = abilityVictim == victim && abilityTick == victim.level().getGameTime();
 		if (ability) abilityVictim = null;
+		Entity direct = source.getDirectEntity();
 		// the floating number: every hit of yours, PvE and PvP styled apart on the client
 		NetworkHandler.sendFx(attacker, FxPacket.DAMAGE, Math.round(damage * 10f),
-				victim.getId() + ";" + ((victim instanceof Player ? 1 : 0) | (victim.isDeadOrDying() ? 2 : 0) | (ability ? 4 : 0)));
-		Entity direct = source.getDirectEntity();
+				victim.getId() + ";" + ((victim instanceof Player ? 1 : 0) | (victim.isDeadOrDying() ? 2 : 0) | (ability ? 4 : 0)
+						| (!ability && direct == attacker && meleeCrit(attacker) ? com.toast.aurapoints.ability.ImpactFeel.FLAG_CRIT : 0)));
 		boolean projectile = direct != null && direct != attacker && !(direct instanceof AbstractArrow);
 		if (!ability && !projectile) return;
 		int flags = (victim.isDeadOrDying() ? 1 : 0) | (victim instanceof Player ? 2 : 0);
 		NetworkHandler.sendFx(attacker, FxPacket.HIT, flags, "");
+	}
+
+	/**
+	 * Vanilla's critical-hit stance (falling, not on the ground, a ladder, in water, blind, riding or sprinting). The
+	 * attack-strength part can't be checked any more after the swing (it was reset), so a weak falling hit counts too.
+	 */
+	private static boolean meleeCrit(ServerPlayer p) {
+		return p.fallDistance > 0 && !p.onGround() && !p.onClimbable() && !p.isInWater() && !p.isPassenger() && !p.isSprinting()
+				&& !p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
 	}
 
 	/** Call every server tick: watches everyone's aura points a few times a second. */

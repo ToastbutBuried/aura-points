@@ -145,6 +145,8 @@ public final class Casts {
 			int rgb = auraColor(server, p);
 			if (held == AuraConfig.CAST_CHARGE_TICKS) {
 				AuraFx.ring(level, p.getX(), p.getY() + 0.1, p.getZ(), 1.0, AuraFx.dust(rgb, 1.4f), 20);
+				// the others see a charged cast coming
+				AuraFx.telegraph(p, rgb, 2.2);
 				AuraFx.sound(level, p, AuraSounds.AMETHYST_BLOCK_CHIME.value(), 0.9f, 1.8f);
 				p.displayClientMessage(Component.literal("✦ " + c.ability.displayName + " charged - let go! ✦").withStyle(ChatFormatting.GOLD), true);
 			} else if (held % 2 == 0) {

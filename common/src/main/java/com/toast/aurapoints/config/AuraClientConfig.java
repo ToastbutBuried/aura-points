@@ -47,7 +47,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<Shimmer> AURA_SHIMMER;
 	public static final ModConfigSpec.EnumValue<EffectLevel> EFFECT_LEVEL;
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
-	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY;
+	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS;
 
 	// sound
@@ -249,6 +249,11 @@ public final class AuraClientConfig {
 		DAMAGE_NUMBER_TIME = b.comment("How long each damage number floats, in seconds.")
 				.translation("aurapoints.configuration.damageNumberTime")
 				.defineInRange("damageNumberTime", 1.0, 0.5, 3.0);
+		IMPACT_FEEL = b.comment("How hard your hits feel: a camera kick and zoom punch sized by the damage, a short hit-stop on big hits,",
+						"the hand recoiling on your casts and a dust ring where a hit lands on the ground. 0 = off.",
+						"Camera shake, zoom punch and reduced motion still apply on top.")
+				.translation("aurapoints.configuration.impactFeel")
+				.defineInRange("impactFeel", 1.0, 0.0, 2.0);
 		STUNT_POPUPS = b.comment("Show a stunt's name on screen when you pull one off.")
 				.translation("aurapoints.configuration.stuntPopups")
 				.define("stuntPopups", true);

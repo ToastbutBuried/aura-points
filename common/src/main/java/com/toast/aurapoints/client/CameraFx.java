@@ -34,14 +34,26 @@ public final class CameraFx {
 	private static long lastSince = -1;
 	private static int tick = 0;
 
-	private record Pending(int due, float trauma, float kick) {
+	/** {@code cast}: one of your own moves landing, which also makes the hand recoil (ImpactFx). */
+	private record Pending(int due, float trauma, float kick, boolean cast) {
 	}
 
 	private static final List<Pending> PENDING = new ArrayList<>();
 
 	/** A shake of {@code amount} (0.3 light, 1 heavy) and a zoom punch of {@code kick} (0.05 = 5% wider), {@code delay} ticks from now. */
 	public static void add(int delay, float amount, float kick) {
-		PENDING.add(new Pending(tick + Math.max(0, delay), amount, kick));
+		PENDING.add(new Pending(tick + Math.max(0, delay), amount, kick, false));
+	}
+
+	/** Your own move landing {@code delay} ticks from now: the shake and punch, and the hand recoils with it. */
+	private static void cast(int delay, float amount, float kick) {
+		PENDING.add(new Pending(tick + Math.max(0, delay), amount, kick, true));
+	}
+
+	/** Right now, not on the next tick: a hit of yours landing (ImpactFx). */
+	static void punch(float amount, float kick) {
+		trauma = Math.min(1.5f, trauma + amount);
+		CameraFx.kick = Math.max(CameraFx.kick, kick);
 	}
 
 	@SubscribeEvent
@@ -59,7 +71,7 @@ public final class CameraFx {
 			lastSince = s[1];
 			if (s[0] == BendingAnimPacket.GESTURE) onGesture((int) s[2], (int) s[3]);
 			// Inferno Slam: the impact comes at the end of the windup
-			else if (s[0] == BendingAnimPacket.SLAM) add((int) Math.max(2, s[2]), 1.3f, 0.06f);
+			else if (s[0] == BendingAnimPacket.SLAM) cast((int) Math.max(2, s[2]), 1.3f, 0.06f);
 		}
 		for (Iterator<Pending> it = PENDING.iterator(); it.hasNext(); ) {
 			Pending p = it.next();
@@ -67,58 +79,59 @@ public final class CameraFx {
 			it.remove();
 			trauma = Math.min(1.5f, trauma + p.trauma);
 			kick = Math.max(kick, p.kick);
+			if (p.cast) ImpactFx.recoil(Math.max(p.trauma, p.kick * 8f));
 		}
 	}
 
 	/** Where each move's weight lands (ticks into the gesture) and how hard. */
 	private static void onGesture(int kind, int variant) {
 		switch (kind) {
-			case BendingAnimPacket.GESTURE_SHOCKWAVE -> add(2, 0.75f, 0.04f);
-			case BendingAnimPacket.GESTURE_MAELSTROM -> add(4, 1.0f, 0.05f);
-			case BendingAnimPacket.GESTURE_DIVE_LAND -> add(0, 1.0f, 0.05f);
-			case BendingAnimPacket.GESTURE_HEAT_WAVE -> add(2, 0.5f, 0.04f);
+			case BendingAnimPacket.GESTURE_SHOCKWAVE -> cast(2, 0.75f, 0.04f);
+			case BendingAnimPacket.GESTURE_MAELSTROM -> cast(4, 1.0f, 0.05f);
+			case BendingAnimPacket.GESTURE_DIVE_LAND -> cast(0, 1.0f, 0.05f);
+			case BendingAnimPacket.GESTURE_HEAT_WAVE -> cast(2, 0.5f, 0.04f);
 			case BendingAnimPacket.GESTURE_THUNDERBOLT -> {
-				if (variant == 2) add(13, 1.2f, 0.06f);
-				else add(variant == 0 ? 6 : 2, 0.3f, 0.02f);
+				if (variant == 2) cast(13, 1.2f, 0.06f);
+				else cast(variant == 0 ? 6 : 2, 0.3f, 0.02f);
 			}
-			case BendingAnimPacket.GESTURE_WINTERS_GATE -> add(5, 0.45f, 0f);
-			case BendingAnimPacket.GESTURE_ENTANGLE -> add(3, 0.25f, 0f);
-			case BendingAnimPacket.GESTURE_PLANT -> add(4, 0.2f, 0f);
-			case BendingAnimPacket.GESTURE_DASH -> add(0, 0.12f, 0.07f);
-			case BendingAnimPacket.GESTURE_PHANTOM_STEP -> add(1, 0.3f, 0.03f);
-			case BendingAnimPacket.GESTURE_DOUBLE_JUMP -> add(0, 0f, 0.035f);
-			case BendingAnimPacket.GESTURE_WIND_CHARGE -> add(variant == 2 ? 2 : 1, variant == 2 ? 0.4f : 0.15f, 0.025f);
-			case BendingAnimPacket.GESTURE_FIREBALL -> add(3, 0.15f, 0.015f);
-			case BendingAnimPacket.GESTURE_CHIDORI -> add(1, 0.35f, 0.09f);
-			case BendingAnimPacket.GESTURE_STORM_EYE -> add(4, 0.25f, 0.02f);
-			case BendingAnimPacket.GESTURE_ICE_SPIKE -> add(2, 0.2f, 0.02f);
-			case BendingAnimPacket.GESTURE_LIGHT -> add(variant == 0 ? 6 : 4, 0.15f, 0.02f);
-			case BendingAnimPacket.GESTURE_BLOOD -> add(variant == 0 ? 4 : 3, variant == 0 ? 0.25f : 0.12f, variant == 0 ? 0.04f : 0.01f);
-			case BendingAnimPacket.GESTURE_VOID -> add(variant == 1 ? 2 : 6, 0.2f, 0.02f);
+			case BendingAnimPacket.GESTURE_WINTERS_GATE -> cast(5, 0.45f, 0f);
+			case BendingAnimPacket.GESTURE_ENTANGLE -> cast(3, 0.25f, 0f);
+			case BendingAnimPacket.GESTURE_PLANT -> cast(4, 0.2f, 0f);
+			case BendingAnimPacket.GESTURE_DASH -> cast(0, 0.12f, 0.07f);
+			case BendingAnimPacket.GESTURE_PHANTOM_STEP -> cast(1, 0.3f, 0.03f);
+			case BendingAnimPacket.GESTURE_DOUBLE_JUMP -> cast(0, 0f, 0.035f);
+			case BendingAnimPacket.GESTURE_WIND_CHARGE -> cast(variant == 2 ? 2 : 1, variant == 2 ? 0.4f : 0.15f, 0.025f);
+			case BendingAnimPacket.GESTURE_FIREBALL -> cast(3, 0.15f, 0.015f);
+			case BendingAnimPacket.GESTURE_CHIDORI -> cast(1, 0.35f, 0.09f);
+			case BendingAnimPacket.GESTURE_STORM_EYE -> cast(4, 0.25f, 0.02f);
+			case BendingAnimPacket.GESTURE_ICE_SPIKE -> cast(2, 0.2f, 0.02f);
+			case BendingAnimPacket.GESTURE_LIGHT -> cast(variant == 0 ? 6 : 4, 0.15f, 0.02f);
+			case BendingAnimPacket.GESTURE_BLOOD -> cast(variant == 0 ? 4 : 3, variant == 0 ? 0.25f : 0.12f, variant == 0 ? 0.04f : 0.01f);
+			case BendingAnimPacket.GESTURE_VOID -> cast(variant == 1 ? 2 : 6, 0.2f, 0.02f);
 			case BendingAnimPacket.GESTURE_EARTH -> {
-				if (variant == 2) add(7, 0.65f, 0.03f);
-				else add(variant == 0 ? 5 : 4, variant == 0 ? 0.35f : 0.2f, 0.02f);
+				if (variant == 2) cast(7, 0.65f, 0.03f);
+				else cast(variant == 0 ? 5 : 4, variant == 0 ? 0.35f : 0.2f, 0.02f);
 			}
 			// the Ultimates: a punch as each goes off, and the big moment
 			case BendingAnimPacket.GESTURE_ULTIMATE -> {
-				add(0, 0.4f, 0.06f);
+				cast(0, 0.4f, 0.06f);
 				switch (variant) {
-					case 1 -> add(22, 1.3f, 0.08f);
-					case 2 -> add(6, 0.5f, 0.08f);
+					case 1 -> cast(22, 1.3f, 0.08f);
+					case 2 -> cast(6, 0.5f, 0.08f);
 					case 4 -> {
-						add(8, 0.9f, 0.04f);
-						add(70, 1.2f, 0.05f);
+						cast(8, 0.9f, 0.04f);
+						cast(70, 1.2f, 0.05f);
 					}
-					case 6 -> add(46, 1.5f, 0.08f);
+					case 6 -> cast(46, 1.5f, 0.08f);
 					case 7 -> {
-						add(8, 1.0f, 0.06f);
-						add(20, 1.4f, 0.05f);
+						cast(8, 1.0f, 0.06f);
+						cast(20, 1.4f, 0.05f);
 					}
-					case 8 -> add(140, 1.1f, 0.07f);
-					case 9 -> add(4, 0.6f, 0.03f);
+					case 8 -> cast(140, 1.1f, 0.07f);
+					case 9 -> cast(4, 0.6f, 0.03f);
 					case 10 -> {
-						add(2, 0.5f, 0.03f);
-						add(92, 1.6f, 0.08f);
+						cast(2, 0.5f, 0.03f);
+						cast(92, 1.6f, 0.08f);
 					}
 					default -> {
 					}

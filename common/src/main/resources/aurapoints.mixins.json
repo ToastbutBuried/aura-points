@@ -30,7 +30,8 @@
     "BlockDisplayRendererMixin",
     "GuiCrosshairMixin",
     "GameRendererInvoker",
-    "ItemPropertiesInvoker"
+    "ItemPropertiesInvoker",
+    "ItemInHandRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

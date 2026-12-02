@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.72.7)
+# Aura Points – Changelog (4.10 → 5.73.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.73.0
+- Hits feel heavier: the camera kicks by the damage, big hits pause for a moment, your hand recoils on casts and ground hits throw up dust (option Impact feel). Damage numbers really show now (they were drawn facing away since 5.61), grow with the hit, crits are orange and kills burst.
+- Others now see a ring on the ground when someone winds up a charged cast or an Ultimate, and the Training Hall readout shows each hit's size, its hit-stop and the chain window.
 
 ## 5.72.7
 - Frost: the Ice Shell's layers are now a frost ring round its icon on the HUD, one arc per layer: it shortens as the layer cracks and fills back in as it grows.
