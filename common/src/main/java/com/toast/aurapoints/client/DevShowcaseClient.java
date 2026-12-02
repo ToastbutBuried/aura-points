@@ -62,15 +62,19 @@ public final class DevShowcaseClient {
 		});
 	}
 
-	/** Arena tour: a world with the arena's custom dimension asks to confirm on opening - say yes (and log what asked). */
+	/**
+	 * Arena tour and scripted dev runs (clientcmd, the playtest skill): a world with the arena's custom dimension asks to
+	 * confirm on opening (on Fabric every reopen sat on BackupConfirmScreen) - say yes (and log what asked).
+	 */
 	@SubscribeEvent
 	public static void onConfirm(ScreenEvent.Init.Post event) {
-		if (!com.toast.aurapoints.arena.ArenaTour.on() || event.getScreen() instanceof TitleScreen) return;
+		boolean scripted = !System.getProperty("aurapoints.clientcmd", "").isEmpty();
+		if (!com.toast.aurapoints.arena.ArenaTour.on() && !scripted || event.getScreen() instanceof TitleScreen) return;
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[arenatour] screen {} '{}'", event.getScreen().getClass().getSimpleName(), event.getScreen().getTitle().getString());
 		for (var child : event.getScreen().children()) {
 			if (child instanceof net.minecraft.client.gui.components.Button button) {
 				String text = button.getMessage().getString().toLowerCase(java.util.Locale.ROOT);
-				if (text.contains("proceed") || text.equals("yes") || text.contains("continue") || text.contains("know what")) {
+				if (text.contains("proceed") || text.equals("yes") || text.contains("continue") || text.contains("know what") || text.equals("load")) {
 					Minecraft.getInstance().execute(button::onPress);
 					return;
 				}

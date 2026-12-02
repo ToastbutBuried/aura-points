@@ -37,6 +37,14 @@ public final class ScreenFxHooks {
 	private static long abilityTick = -1;
 	/** The aura_points score last seen per player (absent = not seen yet, no toast for the first look). */
 	private static final Map<UUID, Integer> POINTS = new HashMap<>();
+	/** Kill flourish (5.74): each player's recent mob kills (game ticks), for the kill chain. */
+	private static final Map<UUID, java.util.ArrayDeque<Long>> MOB_KILLS = new HashMap<>();
+	/** A kill chain: this many mob kills within KILL_CHAIN_TICKS (draft, tune with Toast). */
+	static final int KILL_CHAIN_COUNT = 3, KILL_CHAIN_TICKS = 6 * 20;
+	/** DAMAGE flags 8 (this kill is part of a kill chain) and 16 (the last mob of a Wave Survival wave). */
+	public static final int FLAG_CHAIN_KILL = 8, FLAG_LAST_WAVE_MOB = 16;
+	/** Mastery progress last sent per player: level * 10000 + permille (absent = not sent yet). */
+	private static final Map<UUID, Integer> MASTERY_SENT = new HashMap<>();
 
 	/** This damage is an ability's (AuraAbilities.vsMob marked it): the hit confirm may show for it. */
 	public static void abilityHit(Entity victim) {
@@ -44,9 +52,16 @@ public final class ScreenFxHooks {
 		abilityTick = victim.level().getGameTime();
 	}
 
+	/** This damage on {@code victim} is an ability's, without using the mark up (the death recap asks first). */
+	public static boolean isAbilityHit(Entity victim) {
+		return abilityVictim == victim && abilityTick == victim.level().getGameTime();
+	}
+
 	@SubscribeEvent
 	public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
 		POINTS.remove(event.getEntity().getUUID());
+		MOB_KILLS.remove(event.getEntity().getUUID());
+		MASTERY_SENT.remove(event.getEntity().getUUID());
 	}
 
 	/**
@@ -59,14 +74,29 @@ public final class ScreenFxHooks {
 		boolean ability = abilityVictim == victim && abilityTick == victim.level().getGameTime();
 		if (ability) abilityVictim = null;
 		Entity direct = source.getDirectEntity();
+		boolean kill = victim.isDeadOrDying();
+		// the kill flourish's cases: a kill inside a kill chain, the last mob of a wave
+		int killFlags = 0;
+		if (kill && !(victim instanceof Player)) {
+			if (chainKill(attacker, victim.level().getGameTime())) killFlags |= FLAG_CHAIN_KILL;
+			if (com.toast.aurapoints.arena.Waves.isLastOfWave(victim)) killFlags |= FLAG_LAST_WAVE_MOB;
+		}
 		// the floating number: every hit of yours, PvE and PvP styled apart on the client
 		NetworkHandler.sendFx(attacker, FxPacket.DAMAGE, Math.round(damage * 10f),
-				victim.getId() + ";" + ((victim instanceof Player ? 1 : 0) | (victim.isDeadOrDying() ? 2 : 0) | (ability ? 4 : 0)
+				victim.getId() + ";" + ((victim instanceof Player ? 1 : 0) | (kill ? 2 : 0) | (ability ? 4 : 0) | killFlags
 						| (!ability && direct == attacker && meleeCrit(attacker) ? com.toast.aurapoints.ability.ImpactFeel.FLAG_CRIT : 0)));
 		boolean projectile = direct != null && direct != attacker && !(direct instanceof AbstractArrow);
 		if (!ability && !projectile) return;
 		int flags = (victim.isDeadOrDying() ? 1 : 0) | (victim instanceof Player ? 2 : 0);
 		NetworkHandler.sendFx(attacker, FxPacket.HIT, flags, "");
+	}
+
+	/** Counts a mob kill; true when it makes (or continues) a kill chain. */
+	static boolean chainKill(ServerPlayer attacker, long now) {
+		java.util.ArrayDeque<Long> kills = MOB_KILLS.computeIfAbsent(attacker.getUUID(), k -> new java.util.ArrayDeque<>());
+		kills.addLast(now);
+		while (!kills.isEmpty() && now - kills.peekFirst() > KILL_CHAIN_TICKS) kills.pollFirst();
+		return kills.size() >= KILL_CHAIN_COUNT;
 	}
 
 	/**
@@ -78,12 +108,31 @@ public final class ScreenFxHooks {
 				&& !p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
 	}
 
+	/** Mastery progress for the HUD line (5.74), sent when it changed. */
+	private static void sendMastery(ServerPlayer player) {
+		var data = com.toast.aurapoints.data.AuraState.get(player.getServer()).getOrCreate(player.getUUID());
+		int level = data.aura == null ? 0 : data.mastery.getOrDefault(data.aura, 0);
+		int permille = 0;
+		if (data.aura != null) {
+			if (level >= com.toast.aurapoints.ability.Mastery.MAX) permille = 1000;
+			else {
+				int xp = com.toast.aurapoints.ability.Mastery.xp(player, data.aura);
+				int from = level <= 0 ? 0 : com.toast.aurapoints.ability.Mastery.xpFor(level), to = com.toast.aurapoints.ability.Mastery.xpFor(level + 1);
+				permille = to <= from ? 1000 : Math.max(0, Math.min(1000, Math.round(1000f * (xp - from) / (to - from))));
+			}
+		}
+		int key = (data.aura == null ? 0 : data.aura.ordinal() + 1) * 1_000_000 + level * 10000 + permille;
+		Integer before = MASTERY_SENT.put(player.getUUID(), key);
+		if (before == null || before != key) NetworkHandler.sendFx(player, FxPacket.MASTERY, permille, level + ";" + (data.aura == null ? "" : data.aura.id()));
+	}
+
 	/** Call every server tick: watches everyone's aura points a few times a second. */
 	public static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 10 != 0) return;
 		Objective objective = server.getScoreboard().getObjective(AuraConfig.CURRENCY_OBJECTIVE);
-		if (objective == null) return;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			sendMastery(player);
+			if (objective == null) continue;
 			ReadOnlyScoreInfo info = server.getScoreboard().getPlayerScoreInfo(player, objective);
 			int now = info == null ? 0 : info.value();
 			Integer before = POINTS.put(player.getUUID(), now);

@@ -61,6 +61,16 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	/** Opens /aurahud (5.70: the Aura Book's settings button; the server can't run a client command). Older clients ignore it. */
 	public static final byte OPEN_HUD = 17;
 
+	/**
+	 * Death recap (5.74, client/DeathRecapCard): what hit you in the last seconds before you died, one hit per line
+	 * "who|rgb|kind|damage tenths|count|seconds before death tenths" (kind: a = ability, m = melee, p = projectile,
+	 * w = the world: fall, fire, lava...). Shown on the death screen. Older clients ignore it.
+	 */
+	public static final byte DEATH_RECAP = 18;
+
+	/** Mastery progress (5.74, client/MasteryFeel): value = permille to the next level (1000 at V), text = "level;aura id" (aura empty = none). Older clients ignore it. */
+	public static final byte MASTERY = 19;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

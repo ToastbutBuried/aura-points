@@ -31,7 +31,8 @@
     "GuiCrosshairMixin",
     "GameRendererInvoker",
     "ItemPropertiesInvoker",
-    "ItemInHandRendererMixin"
+    "ItemInHandRendererMixin",
+    "DeathScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

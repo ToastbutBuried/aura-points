@@ -91,7 +91,8 @@ public final class ScreenFx {
 					killAt = now;
 					killBig = big;
 				}
-				if (AuraClientConfig.HIT_SOUND.get()) {
+				// a kill the flourish already rang for (its DAMAGE packet comes first): no second bell
+				if (AuraClientConfig.HIT_SOUND.get() && !(kill && now - flourishAt < 200)) {
 					if (kill) ClientSounds.ui(big ? AuraSounds.UI_KILL_BIG.value() : AuraSounds.UI_KILL.value(), (float) (double) AuraClientConfig.KILL_BELL_VOLUME.get(), 1.0f);
 					else if (now - lastHitSound > 70) ClientSounds.ui(AuraSounds.UI_HIT.value(), 1.0f, 1.0f);
 					lastHitSound = now;
@@ -101,7 +102,10 @@ public final class ScreenFx {
 			case FxPacket.DAMAGE -> {
 				DamageNumbers.add(mc, p.value(), p.text());
 				com.toast.aurapoints.network.CleanExtras.onHit();
+				flourish(p.text(), now);
 			}
+			case FxPacket.DEATH_RECAP -> DeathRecapCard.set(p.text());
+			case FxPacket.MASTERY -> MasteryFeel.onPacket(p.value(), p.text());
 			case FxPacket.STUNT -> {
 				if (!AuraClientConfig.STUNT_POPUPS.get()) return;
 				stunts.add(new Stunt(title(p.text()), p.value() == 1, now));
@@ -165,7 +169,55 @@ public final class ScreenFx {
 	// Hit confirm
 	// ---------------------------------------------------------------
 
-	private static long hitAt = 0, killAt = 0, lastHitSound = 0;
+	private static long hitAt = 0, killAt = 0, lastHitSound = 0, flourishAt = 0;
+	private static final long FLOURISH_MILLIS = 300;
+
+	/**
+	 * Kill flourish (5.74, plan Z1, Toast's rule): on every player kill, on a mob kill inside a kill chain (DAMAGE flag 8)
+	 * and on the last mob of a wave (flag 16): the view narrows for 0.3 s, the screen edges go grey and the big
+	 * kill bell rings with the double ring at the crosshair. Reduced motion keeps the bell and the ring only.
+	 */
+	private static void flourish(String text, long now) {
+		if (!AuraClientConfig.KILL_FLOURISH.get()) return;
+		String[] parts = text.split(";");
+		int flags;
+		try {
+			flags = parts.length < 2 ? 0 : Integer.parseInt(parts[1]);
+		} catch (NumberFormatException e) {
+			return;
+		}
+		boolean kill = (flags & 2) != 0, player = (flags & 1) != 0, chain = (flags & 8) != 0, lastWave = (flags & 16) != 0;
+		if (!kill || !(player || chain || lastWave) || now - flourishAt < FLOURISH_MILLIS) return;
+		flourishAt = now;
+		killAt = now;
+		killBig = true;
+		if (AuraClientConfig.HIT_SOUND.get()) ClientSounds.ui(AuraSounds.UI_KILL_BIG.value(), (float) (double) AuraClientConfig.KILL_BELL_VOLUME.get(), 1.0f);
+		if (!AuraClientConfig.calm()) CameraFx.squeeze(0.08f, FLOURISH_MILLIS);
+	}
+
+	/** 0..1: in fast, held, out by the end of the flourish. */
+	private static float flourishLevel(long now) {
+		long age = now - flourishAt;
+		if (age < 0 || age >= FLOURISH_MILLIS) return 0f;
+		return age < 50 ? age / 50f : age < 150 ? 1f : 1f - (age - 150) / (float) (FLOURISH_MILLIS - 150);
+	}
+
+	/** The grey screen edges: bands that thin out toward the middle. */
+	private static void flourishEdges(GuiGraphics g, float level) {
+		int w = g.guiWidth(), h = g.guiHeight();
+		int depth = Math.max(12, Math.min(w, h) / 5), steps = 16;
+		for (int i = 0; i < steps; i++) {
+			float f = 1f - i / (float) steps;
+			int alpha = (int) (level * 0x78 * f * f);
+			if (alpha <= 0) continue;
+			int col = (alpha << 24) | 0x707070;
+			int d0 = depth * i / steps, d1 = depth * (i + 1) / steps;
+			g.fill(0, d0, w, d1, col);
+			g.fill(0, h - d1, w, h - d0, col);
+			g.fill(d0, d1, d1, h - d1, col);
+			g.fill(w - d1, d1, w - d0, h - d1, col);
+		}
+	}
 	private static boolean killBig = false;
 	private static int streak = 0;
 	private static final long STREAK_MILLIS = 1500;
@@ -176,6 +228,8 @@ public final class ScreenFx {
 		long now = System.currentTimeMillis();
 		int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
 		long sinceKill = now - killAt, sinceHit = now - hitAt;
+		float flourish = flourishLevel(now);
+		if (flourish > 0 && !AuraClientConfig.calm()) flourishEdges(g, flourish);
 		if (sinceKill < KILL_MILLIS) {
 			killBell(g, cx, cy, sinceKill, 0, 1f);
 			// a kill after a streak rings twice, like the bigger bell's stacked tones
@@ -228,12 +282,34 @@ public final class ScreenFx {
 	private static final int[][] DEMO = {{40, 0}, {110, 1}, {190, 0}, {196, 0}, {202, 0}, {208, 0}, {214, 0}, {222, 1}};
 
 	private static void devDemo(Minecraft mc) {
+		feelDemo(mc);
 		if (!Boolean.getBoolean("aurapoints.hitdemo")) return;
 		if (demoTick < 0) demoTick = 0;
 		demoTick++;
 		for (int[] d : DEMO) if (demoTick == 200 + d[0]) {
 			com.toast.aurapoints.AuraPoints.LOGGER.info("[hitdemo] tick {} hit kind {}", demoTick, d[1]);
 			handle(mc, new FxPacket(FxPacket.HIT, d[1], ""));
+		}
+	}
+
+	private static int feelTick = 0;
+
+	/**
+	 * DEV ONLY (-Paurapoints.feeldemo=true, 5.74): from tick 200, every 3 s in turn a player-kill flourish (a fake
+	 * DAMAGE packet on yourself) and a Mastery level-up of the held aura (I -> II: slot flash, sweep, chord), so a
+	 * recording catches them whatever the timing.
+	 */
+	private static void feelDemo(Minecraft mc) {
+		if (!Boolean.getBoolean("aurapoints.feeldemo") || mc.player == null) return;
+		feelTick++;
+		if (feelTick < 200 || (feelTick - 200) % 60 != 0) return;
+		boolean flourishTurn = ((feelTick - 200) / 60) % 2 == 0;
+		com.toast.aurapoints.AuraPoints.LOGGER.info("[feeldemo] tick {} {}", feelTick, flourishTurn ? "flourish" : "level-up");
+		if (flourishTurn) handle(mc, new FxPacket(FxPacket.DAMAGE, 300, mc.player.getId() + ";3"));
+		else {
+			String id = ClientAuraState.aura == null ? "fire" : ClientAuraState.aura.id();
+			MasteryFeel.onPacket(300, "1;" + id);
+			MasteryFeel.onPacket(650, "2;" + id);
 		}
 	}
 

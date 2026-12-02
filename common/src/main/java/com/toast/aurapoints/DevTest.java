@@ -35,6 +35,7 @@ final class DevTest {
 		TrialDevTest.register(dispatcher);
 		TrainerDevTest.register(dispatcher);
 		ImpactDevTest.register(dispatcher);
+		DeathRecapDevTest.register(dispatcher);
 		LoadoutDevTest.register(dispatcher);
 		StormDevTest.register(dispatcher);
 		RelicDevTest.register(dispatcher);

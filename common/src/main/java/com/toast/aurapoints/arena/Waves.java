@@ -168,6 +168,18 @@ public final class Waves {
 	/** The run being fought, for the entity hooks (null when none). */
 	private static Run active;
 
+	/**
+	 * Kill flourish (5.74): {@code victim}, dying right now, is the last mob of the running wave: nothing left to
+	 * come, no other counted mob (or champion) still alive. Called while it dies, before the tick drops it.
+	 */
+	public static boolean isLastOfWave(net.minecraft.world.entity.LivingEntity victim) {
+		Run run = active;
+		if (run == null || !run.queue.isEmpty()) return false;
+		if (victim != run.boss && !run.alive.contains(victim)) return false;
+		for (Mob m : run.alive) if (m != victim && m.isAlive() && !m.isRemoved()) return false;
+		return run.boss == null || run.boss == victim || !run.boss.isAlive();
+	}
+
 	// ---------------------------------------------------------------
 	// The plan of a wave
 	// ---------------------------------------------------------------

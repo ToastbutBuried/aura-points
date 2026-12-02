@@ -38,6 +38,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.IntValue MANA_OFFSET_X, MANA_OFFSET_Y;
 	public static final ModConfigSpec.DoubleValue MANA_SCALE;
 	public static final ModConfigSpec.IntValue HUD_FADE_IDLE;
+	public static final ModConfigSpec.BooleanValue MASTERY_LINE;
 
 	// feedback
 	public static final ModConfigSpec.BooleanValue HIT_CONFIRM, DAMAGE_NUMBERS, STUNT_POPUPS, POINTS_TOAST, ROLL_REEL, STATUS_OVERLAYS, KEYBIND_WARNING;
@@ -48,7 +49,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<EffectLevel> EFFECT_LEVEL;
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
-	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS;
+	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP;
 
 	// sound
 	public static final ModConfigSpec.DoubleValue ABILITY_VOLUME, KILL_BELL_VOLUME;
@@ -187,6 +188,9 @@ public final class AuraClientConfig {
 						"It comes back the moment anything happens.")
 				.translation("aurapoints.configuration.hudFadeIdle")
 				.defineInRange("fadeWhenIdle", 0, 0, 60);
+		MASTERY_LINE = b.comment("A thin line under the ability slots shows how far your aura's Mastery is to the next level; on a level-up the slots flash and a chord plays.")
+				.translation("aurapoints.configuration.masteryLine")
+				.define("masteryLine", true);
 		HUD_LABEL = b.comment("Show the aura's name above the panel.")
 				.translation("aurapoints.configuration.hudLabel")
 				.define("label", true);
@@ -254,6 +258,13 @@ public final class AuraClientConfig {
 						"Camera shake, zoom punch and reduced motion still apply on top.")
 				.translation("aurapoints.configuration.impactFeel")
 				.defineInRange("impactFeel", 1.0, 0.0, 2.0);
+		KILL_FLOURISH = b.comment("A short flourish on a player kill, on a mob kill in a kill chain (3 kills in 6 seconds) and on the last mob of a wave:",
+						"the view narrows for a moment, the screen edges turn grey and the big kill bell rings. Reduced motion keeps only the bell.")
+				.translation("aurapoints.configuration.killFlourish")
+				.define("killFlourish", true);
+		DEATH_RECAP = b.comment("After you die, a card on the death screen shows what hit you in your last ten seconds.")
+				.translation("aurapoints.configuration.deathRecap")
+				.define("deathRecap", true);
 		STUNT_POPUPS = b.comment("Show a stunt's name on screen when you pull one off.")
 				.translation("aurapoints.configuration.stuntPopups")
 				.define("stuntPopups", true);

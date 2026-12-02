@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.73.0)
+# Aura Points – Changelog (4.10 → 5.74.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.74.0
+- Big kills feel big: a player kill, a kill chain (3 mob kills in 6 s) or a wave's last mob narrows the view, greys the screen edges and rings the big kill bell (option Kill flourish).
+- A card on the death screen shows what hit you in your last ten seconds, and a thin line under your ability slots shows your Mastery progress: on a level-up the slots flash and a chord plays.
 
 ## 5.73.0
 - Hits feel heavier: the camera kicks by the damage, big hits pause for a moment, your hand recoils on casts and ground hits throw up dust (option Impact feel). Damage numbers really show now (they were drawn facing away since 5.61), grow with the hit, crits are orange and kills burst.

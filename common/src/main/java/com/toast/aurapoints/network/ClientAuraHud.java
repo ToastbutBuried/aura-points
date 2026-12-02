@@ -97,6 +97,8 @@ public final class ClientAuraHud {
 		BAR_FX.clear();
 		RING_DONE.clear();
 		CleanHud.clear();
+		com.toast.aurapoints.client.MasteryFeel.clear();
+		com.toast.aurapoints.client.DeathRecapCard.clear();
 		ClientStorms.clear();
 		slidAura = null;
 	}
@@ -321,8 +323,11 @@ public final class ClientAuraHud {
 			boolean flight = flying && ClientAuraState.hasFlightVersion(ability);
 			int slotRgb = flight ? FLIGHT_RGB : com.toast.aurapoints.ability.Ultimates.auraOf(ability) != null ? ULTIMATE_RGB : rgb;
 			drawSlot(g, mc, font, aura, ability, flight, sx, sy, slotRgb, now, frameFx);
+			if (frameFx) com.toast.aurapoints.client.MasteryFeel.slotFlash(g, sx, sy, SLOT, i, now);
 		}
 		if (frameFx && ClientAuraState.mana >= 0) drawManaXp(g, PAD, PAD + SLOT + 1, width - PAD * 2);
+		// Mastery progress (5.74): under the mana line when there is one
+		if (frameFx) com.toast.aurapoints.client.MasteryFeel.drawLine(g, slotsLeftOffset, PAD + SLOT + (ClientAuraState.mana >= 0 ? 3 : 1), slotsWidth, rgb, now);
 		g.pose().popPose();
 	}
 

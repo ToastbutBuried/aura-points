@@ -186,6 +186,15 @@ public final class ArenaDevTest {
 				AuraFx.later(server, 15, () -> {
 					log("15 ticks paused: left the same=" + (run.left() == left) + " (must be true), " + Match.debugState());
 					log("resume: " + Match.pause(ps[0], false) + " (must be 1) -> " + Match.debugPause() + ", mob moving again=" + (m0 != null && !m0.isNoAi()) + " (must be true), W1 held=" + Duel.holdsStill(ps[0]) + " (must be false)");
+					// kill flourish (5.74): the last counted mob of a wave
+					run.queue.clear();
+					run.queueAura.clear();
+					java.util.List<net.minecraft.world.entity.Mob> mobs = new java.util.ArrayList<>(run.alive);
+					if (mobs.size() >= 2) {
+						log("last of wave with " + mobs.size() + " alive: " + Waves.isLastOfWave(mobs.get(0)) + " (must be false)");
+						for (int i = 1; i < mobs.size(); i++) mobs.get(i).kill();
+						log("last of wave once the rest died: " + Waves.isLastOfWave(mobs.get(0)) + " (must be true)");
+					} else log("last of wave: only " + mobs.size() + " mob(s) spawned, check skipped");
 					Waves.devClear(run);
 				});
 			});

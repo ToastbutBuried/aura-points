@@ -890,6 +890,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+			DeathRecap.forget(event.getEntity().getUUID());
 			if (event.getEntity() instanceof ServerPlayer player) {
 				com.toast.aurapoints.arena.Arena.onLogout(player);
 				com.toast.aurapoints.ability.IdleAnimations.forget(player);
@@ -1062,6 +1063,8 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onPostDamage(LivingDamageEvent.Post event) {
+			// the death recap keeps a player's last hits (before the hit confirm uses up the ability mark)
+			if (event.getEntity() instanceof ServerPlayer recapVictim) DeathRecap.onHurt(recapVictim, event.getSource(), event.getNewDamage());
 			com.toast.aurapoints.arena.TrainingDummy.onDamaged(event.getEntity(), event.getSource(), event.getNewDamage());
 			// a hit breaks an Ice Spike freeze, whoever dealt it (even one an Ice Shell soaked up)
 			com.toast.aurapoints.ability.IceSpike.onDamaged(event.getEntity(), event.getSource());
@@ -1149,6 +1152,7 @@ public class AuraPoints {
 		@SubscribeEvent
 		public static void onLivingDeath(LivingDeathEvent event) {
 			Entity dead = event.getEntity();
+			if (dead instanceof ServerPlayer recapDead) DeathRecap.onDeath(recapDead);
 
 			if (dead.getType().is(AuraTags.BOSSES) && dead.getServer() != null) {
 				rewardBossKill(dead);

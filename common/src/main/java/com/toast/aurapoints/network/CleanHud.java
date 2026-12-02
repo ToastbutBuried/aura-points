@@ -72,7 +72,10 @@ final class CleanHud {
 			boolean ult = com.toast.aurapoints.ability.Ultimates.auraOf(ability) != null;
 			int slotRgb = flight ? FLIGHT_RGB : ult ? GOLD : rgb;
 			slot(g, mc, font, aura, ability, flight, left + i * (SLOT + GAP), PAD, slotRgb, rgb, now, i);
+			if (main) com.toast.aurapoints.client.MasteryFeel.slotFlash(g, left + i * (SLOT + GAP), PAD, SLOT, i, now);
 		}
+		// Mastery progress (5.74): a thin line in the padding under the slots
+		if (main) com.toast.aurapoints.client.MasteryFeel.drawLine(g, left, PAD + SLOT + 2, slotsWidth, rgb, now);
 		g.pose().popPose();
 	}
 

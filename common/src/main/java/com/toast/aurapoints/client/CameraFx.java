@@ -50,6 +50,17 @@ public final class CameraFx {
 		PENDING.add(new Pending(tick + Math.max(0, delay), amount, kick, true));
 	}
 
+	/** The kill flourish's narrowing: how much (0.08 = 8% narrower) and until when. */
+	private static float squeeze = 0;
+	private static long squeezeAt = 0, squeezeMillis = 1;
+
+	/** Kill flourish (ScreenFx): the view narrows by {@code amount} and opens again over {@code millis}. */
+	static void squeeze(float amount, long millis) {
+		squeeze = amount;
+		squeezeAt = System.currentTimeMillis();
+		squeezeMillis = Math.max(1, millis);
+	}
+
 	/** Right now, not on the next tick: a hit of yours landing (ImpactFx). */
 	static void punch(float amount, float kick) {
 		trauma = Math.min(1.5f, trauma + amount);
@@ -165,8 +176,18 @@ public final class CameraFx {
 
 	@SubscribeEvent
 	public static void onFov(ViewportEvent.ComputeFov event) {
-		if (kick <= 0 || !event.usedConfiguredFov() || !AuraClientConfig.FOV_KICK.get() || off()) return;
+		if (!event.usedConfiguredFov() || !AuraClientConfig.FOV_KICK.get() || off()) return;
+		long age = System.currentTimeMillis() - squeezeAt;
+		boolean squeezing = squeeze > 0 && age < squeezeMillis;
+		if (kick <= 0 && !squeezing) return;
+		double fov = event.getFOV();
 		// out fast, back slowly: the punch is the sharp start of the kick
-		event.setFOV(event.getFOV() * (1.0 + Math.min(0.12f, kick)));
+		if (kick > 0) fov *= 1.0 + Math.min(0.12f, kick);
+		if (squeezing) {
+			float t = age / (float) squeezeMillis;
+			// in at once, back out smoothly
+			fov *= 1.0 - squeeze * (t < 0.2f ? t / 0.2f : (1 - t) / 0.8f);
+		}
+		event.setFOV(fov);
 	}
 }

@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.0
+- Big kills feel big: a player kill, a kill chain (3 mob kills in 6 s) or a wave's last mob narrows the view, greys the screen edges and rings the big kill bell (option Kill flourish).
+- A card on the death screen shows what hit you in your last ten seconds, and a thin line under your ability slots shows your Mastery progress: on a level-up the slots flash and a chord plays.
+
 == 5.73.0
 - Hits feel heavier: the camera kicks by the damage, big hits pause for a moment, your hand recoils on casts and ground hits throw up dust (option Impact feel). Damage numbers really show now (they were drawn facing away since 5.61), grow with the hit, crits are orange and kills burst.
 - Others now see a ring on the ground when someone winds up a charged cast or an Ultimate, and the Training Hall readout shows each hit's size, its hit-stop and the chain window.
