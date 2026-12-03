@@ -45,7 +45,7 @@ public final class HandLight {
 		}
 		// only while a staff is held: the item only exists on servers that run the mod, so the channel is there
 		if (!(p.getMainHandItem().getItem() instanceof ApprenticeStaffItem) && !(p.getOffhandItem().getItem() instanceof ApprenticeStaffItem)) return;
-		boolean shaders = shadersOn();
+		boolean shaders = com.toast.aurapoints.config.AuraClientConfig.SHADER_HAND_LIGHT.get() && shadersOn();
 		if (sentFor == p && sent != null && sent == shaders) return;
 		PacketDistributor.sendToServer(new RiftInputPacket(RiftInputPacket.HAND_LIGHT, 0, shaders ? 1 : 0));
 		sent = shaders;

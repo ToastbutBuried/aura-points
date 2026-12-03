@@ -49,7 +49,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<EffectLevel> EFFECT_LEVEL;
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
-	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP;
+	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
 
 	// sound
 	public static final ModConfigSpec.DoubleValue ABILITY_VOLUME, KILL_BELL_VOLUME;
@@ -265,6 +265,10 @@ public final class AuraClientConfig {
 		DEATH_RECAP = b.comment("After you die, a card on the death screen shows what hit you in your last ten seconds.")
 				.translation("aurapoints.configuration.deathRecap")
 				.define("deathRecap", true);
+		SHADER_HAND_LIGHT = b.comment("Experimental: with a shader pack, let the pack light the staff from your hand (smooth) instead of the mod's moving light.",
+						"Only some packs support it; if the staff gives no light with shaders on, leave this off.")
+				.translation("aurapoints.configuration.shaderHandLight")
+				.define("shaderHandLight", false);
 		STUNT_POPUPS = b.comment("Show a stunt's name on screen when you pull one off.")
 				.translation("aurapoints.configuration.stuntPopups")
 				.define("stuntPopups", true);
