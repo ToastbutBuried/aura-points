@@ -256,6 +256,7 @@ public final class Mage {
 		if (level(data) > before) levelUp(p, data);
 		else sync(p, data, true);
 		return "Mana level " + level(data) + ", XP " + fmt1(data.mageXp) + "/" + fmt1(xpFor(level(data)))
+				+ ", can carry " + maxMana(data) + " mana (regen " + fmt1(regenPerSecond(data)) + "/s)"
 				+ (data.aura == AuraType.MAGE ? "" : " (stored: not a Mage right now)");
 	}
 

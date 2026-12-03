@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.11
+- `/aura mana` now tells you how much mana the player can carry after the change.
+
 == 5.74.10
 - Admin commands: `/aura set <players> <amount>` sets someone's Aura balance, and `/aura mana give|set <players> level|xp <amount>` changes a Mage's mana level or XP.
 
