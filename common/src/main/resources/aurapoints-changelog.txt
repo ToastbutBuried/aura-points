@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.2
+- The "Aura Points was updated" line now shows up once you start moving after joining, instead of getting lost in the join messages.
+
 == 5.74.1
 - Mjölnir no longer jumps back into your inventory when you die: it stands up in the ground a few blocks from where you fell, clear of your grave. Wave Survival's "No cooldowns" twist now makes Mage spells free too.
 - The staff's light follows you smoothly with shader packs (they light it from your hand now, no more flashing as you walk); without shaders it moves less often. Tickets can answer "when did it happen?" with "doesn't matter".

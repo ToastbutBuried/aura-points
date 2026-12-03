@@ -343,6 +343,7 @@ public class AuraPoints {
 			AuraStunts.tick(server);
 			ScreenFxHooks.tick(server);
 			com.toast.aurapoints.menu.Tutorial.tick(server);
+			Changelog.tick(server);
 			com.toast.aurapoints.ability.FireBending.tickShots(server);
 			com.toast.aurapoints.ability.AuraFire.tick(server);
 			com.toast.aurapoints.ability.MagmaPools.tickAll(server);
@@ -876,6 +877,7 @@ public class AuraPoints {
 		public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
 			if (!(event.getEntity() instanceof ServerPlayer player) || event.isEndConquered()) return;
 			com.toast.aurapoints.ability.Stun.onLogout(player);
+			Changelog.onLogout(player);
 			if (!com.toast.aurapoints.ability.Rooted.isRooted(player)) {
 				com.toast.aurapoints.shim.neoforge.network.PacketDistributor.sendToPlayer(player, new com.toast.aurapoints.network.RootedPacket(false, false));
 			}

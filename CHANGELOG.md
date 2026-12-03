@@ -1,10 +1,13 @@
-# Aura Points – Changelog (4.10 → 5.74.1)
+# Aura Points – Changelog (4.10 → 5.74.2)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.74.2
+- The "Aura Points was updated" line now shows up once you start moving after joining, instead of getting lost in the join messages.
 
 ## 5.74.1
 - Mjölnir no longer jumps back into your inventory when you die: it stands up in the ground a few blocks from where you fell, clear of your grave. Wave Survival's "No cooldowns" twist now makes Mage spells free too.

@@ -166,6 +166,29 @@ public final class Changelog {
 	public static void onLogin(ServerPlayer player, AuraPlayerData data) {
 		String newest = newest();
 		if (newest.isEmpty() || (!data.changelogSeen.isEmpty() && compare(newest, data.changelogSeen) <= 0)) return;
+		// Held back until the player moves, so it is not buried under join spam.
+		PENDING.put(player.getUUID(), player.position());
+	}
+
+	private static final java.util.Map<java.util.UUID, net.minecraft.world.phys.Vec3> PENDING = new java.util.HashMap<>();
+
+	/** Every 10 ticks: send the held-back join line once the player has moved. */
+	public static void tick(net.minecraft.server.MinecraftServer server) {
+		if (PENDING.isEmpty() || server.getTickCount() % 10 != 0) return;
+		for (var it = PENDING.entrySet().iterator(); it.hasNext();) {
+			var en = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(en.getKey());
+			if (player == null) { it.remove(); continue; }
+			if (player.position().distanceToSqr(en.getValue()) < 1.0) continue;
+			it.remove();
+			sendLine(player);
+		}
+	}
+
+	public static void onLogout(ServerPlayer player) { PENDING.remove(player.getUUID()); }
+
+	private static void sendLine(ServerPlayer player) {
+		String newest = newest();
 		player.sendSystemMessage(Component.literal("✦ Aura Points was updated to " + newest + " - ").withStyle(ChatFormatting.GOLD)
 				.append(Component.literal("[see what's new]").withStyle(style -> style
 						.withColor(ChatFormatting.AQUA).withUnderlined(true)
