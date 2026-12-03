@@ -14,6 +14,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -23,7 +25,8 @@ import java.util.List;
 import java.util.function.IntConsumer;
 
 /**
- * CLIENT ONLY (5.74.9). The staff's light: colour (R, G, B), brightness under shader packs, and the level of the normal
+ * CLIENT ONLY (5.74.9, picker 5.74.12). The staff's light: a colour picker (saturation/brightness square, hue bar, hex box,
+ * eyedropper that samples the world, last five colours), the brightness under shader packs and the level of the normal
  * light without shaders, for the Apprentice Staff and the Healer Staff. Opened with /stafflight, the "Staff light" key
  * (unbound at first) or the link in the one-time shaders warning. Writes the client config as you drag.
  */
@@ -34,12 +37,22 @@ public class StaffLightScreen extends Screen {
 
 	private static boolean openNextTick = false;
 
+	private static final int PW = 170, SQ_H = 96, HUE_H = 10;
+
 	private boolean healer = false;
 	private final Screen parent;
+	/** The picker's own state (kept apart from the rgb so a grey does not lose its hue while you drag). */
+	private float hue, sat, val;
+	private EditBox hexBox;
+	private boolean settingHex = false;
+	private boolean pickMode = false;
+	private int dragging = 0; // 1 = square, 2 = hue bar
+	private int px, py; // top-left of the picker
 
 	public StaffLightScreen(Screen parent) {
 		super(Component.literal("Staff light"));
 		this.parent = parent;
+		loadHsv(AuraClientConfig.staffRgb(false));
 	}
 
 	@EventBusSubscriber(modid = "aurapoints", value = Dist.CLIENT)
@@ -103,65 +116,233 @@ public class StaffLightScreen extends Screen {
 		}
 	}
 
-	private int rgb() {
-		return AuraClientConfig.staffRgb(healer);
+	// ---- colour maths
+
+	private void loadHsv(int rgb) {
+		float r = ((rgb >> 16) & 255) / 255f, g = ((rgb >> 8) & 255) / 255f, b = (rgb & 255) / 255f;
+		float max = Math.max(r, Math.max(g, b)), min = Math.min(r, Math.min(g, b)), d = max - min;
+		val = max;
+		sat = max <= 0 ? 0 : d / max;
+		if (d > 1e-5f) {
+			float h = max == r ? ((g - b) / d) % 6 : max == g ? (b - r) / d + 2 : (r - g) / d + 4;
+			hue = ((h / 6f) % 1f + 1f) % 1f;
+		} else if (sat == 0) {
+			hue = Math.min(hue, 0.9999f); // keep the hue the bar had
+		}
 	}
 
-	private void setRgb(int rgb) {
-		(healer ? AuraClientConfig.SHADER_HEALER_RGB : AuraClientConfig.SHADER_STAFF_RGB).set(AuraClientConfig.hex(rgb));
+	private int rgb() {
+		return Mth.hsvToRgb(hue, sat, val) & 0xFFFFFF;
 	}
+
+	private void apply(int rgb) {
+		(healer ? AuraClientConfig.SHADER_HEALER_RGB : AuraClientConfig.SHADER_STAFF_RGB).set(AuraClientConfig.hex(rgb));
+		if (hexBox != null) {
+			settingHex = true;
+			hexBox.setValue(String.format("%06X", rgb));
+			settingHex = false;
+		}
+	}
+
+	private void commit() {
+		AuraClientConfig.pushLightHistory(rgb());
+	}
+
+	// ---- layout
 
 	@Override
 	protected void init() {
-		int w = Math.min(220, width - 20), x = width / 2 - w / 2, y = height / 2 - 110, step = 24;
-		addRenderableWidget(Button.builder(Component.literal("Editing: " + (healer ? "Healer Staff" : "Apprentice Staff") + " (click to switch)"), b -> {
+		int top = Math.max(26, height / 2 - 100);
+		int left = width / 2 - PW - 10;
+		px = left;
+		py = top;
+		int rx = width / 2 + 10;
+		loadHsv(AuraClientConfig.staffRgb(healer));
+
+		// hex box + eyedropper under the picker
+		int hy = py + SQ_H + HUE_H + 12;
+		hexBox = new EditBox(font, px + 12, hy, PW - 12 - 26, 20, Component.literal("hex"));
+		hexBox.setMaxLength(6);
+		hexBox.setFilter(t -> t.matches("[0-9a-fA-F]*"));
+		hexBox.setValue(String.format("%06X", AuraClientConfig.staffRgb(healer)));
+		hexBox.setResponder(t -> {
+			if (settingHex || t.length() != 6) return;
+			int c = Integer.parseInt(t, 16);
+			loadHsv(c);
+			apply(c);
+		});
+		addRenderableWidget(hexBox);
+		Button dropper = Button.builder(Component.literal("◉"), b -> pickMode = true).bounds(px + PW - 22, hy, 22, 20).build();
+		dropper.setTooltip(Tooltip.create(Component.literal("Eyedropper: click anywhere in the world to take that colour (Esc cancels).")));
+		addRenderableWidget(dropper);
+
+		// history
+		int sy = hy + 26;
+		List<Integer> hist = AuraClientConfig.lightHistory();
+		for (int i = 0; i < 5; i++) {
+			if (i >= hist.size()) break;
+			int c = hist.get(i);
+			Button sw = Button.builder(Component.empty(), b -> {
+				loadHsv(c);
+				apply(c);
+				commit();
+			}).bounds(px + i * 35, sy, 30, 18).build();
+			sw.setTooltip(Tooltip.create(Component.literal(AuraClientConfig.hex(c))));
+			addRenderableWidget(sw);
+		}
+
+		// right column
+		int ry = top;
+		addRenderableWidget(Button.builder(Component.literal("Staff: " + (healer ? "Healer" : "Apprentice")), b -> {
+			commit();
 			healer = !healer;
 			rebuildWidgets();
-		}).bounds(x, y, w, 20).build());
-		y += step;
-		int rgb = rgb();
-		addRenderableWidget(new IntSlider(x, y, w, "Red", 0, 255, (rgb >> 16) & 255, String::valueOf, v -> setRgb((v << 16) | (rgb() & 0xFFFF))));
-		y += step;
-		addRenderableWidget(new IntSlider(x, y, w, "Green", 0, 255, (rgb >> 8) & 255, String::valueOf, v -> setRgb((rgb() & 0xFF00FF) | (v << 8))));
-		y += step;
-		addRenderableWidget(new IntSlider(x, y, w, "Blue", 0, 255, rgb & 255, String::valueOf, v -> setRgb((rgb() & 0xFFFF00) | v)));
-		y += step + 22;
-		addRenderableWidget(new IntSlider(x, y, w, "Shader brightness", 1, 15, AuraClientConfig.SHADER_STAFF_BRIGHTNESS.get(), String::valueOf,
+		}).bounds(rx, ry, PW, 20).build());
+		ry += 30;
+		addRenderableWidget(new IntSlider(rx, ry, PW, "Shader brightness", 1, 15, AuraClientConfig.SHADER_STAFF_BRIGHTNESS.get(), String::valueOf,
 				v -> AuraClientConfig.SHADER_STAFF_BRIGHTNESS.set(v)));
-		y += step;
-		addRenderableWidget(new IntSlider(x, y, w, "Light without shaders", -1, 15, AuraClientConfig.STAFF_BLOCK_LIGHT.get(),
-				v -> v < 0 ? "server default" : v == 0 ? "off" : String.valueOf(v), v -> AuraClientConfig.STAFF_BLOCK_LIGHT.set(v)));
-		y += step + 4;
+		ry += 24;
+		addRenderableWidget(new IntSlider(rx, ry, PW, "No shaders", -1, 15, AuraClientConfig.STAFF_BLOCK_LIGHT.get(),
+				v -> v < 0 ? "default" : v == 0 ? "off" : String.valueOf(v), v -> AuraClientConfig.STAFF_BLOCK_LIGHT.set(v)));
+		ry += 62;
 		addRenderableWidget(Button.builder(Component.literal("Reset this staff"), b -> {
-			setRgb(Integer.parseInt((healer ? AuraClientConfig.DEFAULT_HEALER_RGB : AuraClientConfig.DEFAULT_STAFF_RGB).substring(1), 16));
+			int c = Integer.parseInt((healer ? AuraClientConfig.DEFAULT_HEALER_RGB : AuraClientConfig.DEFAULT_STAFF_RGB).substring(1), 16);
+			loadHsv(c);
+			apply(c);
 			AuraClientConfig.SHADER_STAFF_BRIGHTNESS.set(14);
 			AuraClientConfig.STAFF_BLOCK_LIGHT.set(-1);
 			rebuildWidgets();
-		}).bounds(x, y, w / 2 - 2, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(x + w / 2 + 2, y, w / 2 - 2, 20).build());
+		}).bounds(rx, ry, PW / 2 - 2, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(rx + PW / 2 + 2, ry, PW / 2 - 2, 20).build());
 	}
+
+	// ---- drawing
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+		if (pickMode) { // draw nothing: the world behind must be clean to be sampled
+			String hint = "Click a colour in the world  (Esc cancels)";
+			g.drawCenteredString(font, hint, width / 2, 6, 0xFFFFFF);
+			return;
+		}
 		renderBackground(g, mouseX, mouseY, partial);
+		g.drawCenteredString(font, title, width / 2, py - 14, 0xFFFFFF);
+		// saturation / value square: one vertical gradient per column
+		int base = Mth.hsvToRgb(hue, 1f, 1f) & 0xFFFFFF;
+		for (int i = 0; i < PW; i++) {
+			float s = i / (float) (PW - 1);
+			int topC = 0xFF000000 | Mth.hsvToRgb(hue, s, 1f), botC = 0xFF000000;
+			g.fillGradient(px + i, py, px + i + 1, py + SQ_H, topC, botC);
+		}
+		g.renderOutline(px - 1, py - 1, PW + 2, SQ_H + 2, 0xFF000000);
+		int mx = px + Math.round(sat * (PW - 1)), my = py + Math.round((1f - val) * (SQ_H - 1));
+		g.renderOutline(mx - 3, my - 3, 7, 7, 0xFF000000);
+		g.renderOutline(mx - 2, my - 2, 5, 5, 0xFFFFFFFF);
+		// hue bar
+		int hy = py + SQ_H + 4;
+		for (int i = 0; i < PW; i++) g.fill(px + i, hy, px + i + 1, hy + HUE_H, 0xFF000000 | Mth.hsvToRgb(i / (float) PW, 1f, 1f));
+		g.renderOutline(px - 1, hy - 1, PW + 2, HUE_H + 2, 0xFF000000);
+		int hx = px + Math.round(hue * (PW - 1));
+		g.fill(hx - 1, hy - 2, hx + 2, hy + HUE_H + 2, 0xFFFFFFFF);
+		g.renderOutline(hx - 2, hy - 3, 5, HUE_H + 6, 0xFF000000);
+		// "#" before the hex box
+		g.drawString(font, "#", px + 3, py + SQ_H + HUE_H + 18, 0xE0E0E0, false);
 		super.render(g, mouseX, mouseY, partial);
-		int w = Math.min(220, width - 20), x = width / 2 - w / 2, top = height / 2 - 110;
-		g.drawCenteredString(font, title, width / 2, top - 16, 0xFFFFFF);
-		// swatch + what the shader pack will make of it
-		int sy = top + 24 * 4 + 2;
-		g.fill(x, sy, x + 18, sy + 16, 0xFF000000 | rgb());
-		g.renderOutline(x, sy, 18, 16, 0xFFFFFFFF);
-		var preset = StaffLightColors.nearest(rgb());
-		g.drawString(font, AuraClientConfig.hex(rgb()) + "  ->  Photon-style packs: " + preset.name(), x + 24, sy + 4, 0xE0E0E0, false);
+		// history swatch colours go on top of their buttons
+		int sy = py + SQ_H + HUE_H + 12 + 26;
+		List<Integer> hist = AuraClientConfig.lightHistory();
+		for (int i = 0; i < Math.min(5, hist.size()); i++) g.fill(px + i * 35 + 2, sy + 2, px + i * 35 + 28, sy + 16, 0xFF000000 | hist.get(i));
+		// the right column: what you get
+		int rx = width / 2 + 10, ry = py + 30 + 24 * 2 + 8;
+		g.fill(rx, ry, rx + 26, ry + 22, 0xFF000000 | rgb());
+		g.renderOutline(rx - 1, ry - 1, 28, 24, 0xFFFFFFFF);
+		g.drawString(font, "Photon-style packs: " + StaffLightColors.nearest(rgb()).name(), rx + 32, ry + 7, 0xE0E0E0, false);
 		// the warning
 		List<FormattedCharSequence> lines = font.split(Component.literal("Your shader pack has to support this: Photon-style packs snap to the nearest of their fixed light colours, other packs may show another colour or none.")
-				.withStyle(ChatFormatting.YELLOW), Math.min(w + 120, width - 20));
-		int wy = top + 24 * 7 + 30;
+				.withStyle(ChatFormatting.YELLOW), width - 24);
+		int wy = py + SQ_H + HUE_H + 12 + 26 + 26;
 		for (int i = 0; i < lines.size(); i++) g.drawCenteredString(font, lines.get(i), width / 2, wy + i * 10, 0xFFFFFF);
+	}
+
+	// ---- input
+
+	private void dragTo(double mx, double my) {
+		if (dragging == 1) {
+			sat = Mth.clamp((float) (mx - px) / (PW - 1), 0f, 1f);
+			val = 1f - Mth.clamp((float) (my - py) / (SQ_H - 1), 0f, 1f);
+		} else if (dragging == 2) {
+			hue = Mth.clamp((float) (mx - px) / (PW - 1), 0f, 0.9999f);
+		} else return;
+		apply(rgb());
+	}
+
+	@Override
+	public boolean mouseClicked(double mx, double my, int button) {
+		if (pickMode) {
+			if (button == 0) pickFromWorld();
+			return true;
+		}
+		if (button == 0) {
+			int hy = py + SQ_H + 4;
+			if (mx >= px && mx < px + PW && my >= py && my < py + SQ_H) dragging = 1;
+			else if (mx >= px && mx < px + PW && my >= hy && my < hy + HUE_H) dragging = 2;
+			if (dragging != 0) {
+				dragTo(mx, my);
+				return true;
+			}
+		}
+		return super.mouseClicked(mx, my, button);
+	}
+
+	@Override
+	public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+		if (dragging != 0) {
+			dragTo(mx, my);
+			return true;
+		}
+		return super.mouseDragged(mx, my, button, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(double mx, double my, int button) {
+		if (dragging != 0) {
+			dragging = 0;
+			commit();
+			return true;
+		}
+		return super.mouseReleased(mx, my, button);
+	}
+
+	@Override
+	public boolean keyPressed(int key, int scan, int mods) {
+		if (pickMode && key == 256) { // Esc: back to the picker
+			pickMode = false;
+			return true;
+		}
+		return super.keyPressed(key, scan, mods);
+	}
+
+	/** Reads the colour under the mouse from the last frame (the picker was not drawn in pick mode, so it is the world). */
+	@SuppressWarnings("deprecation")
+	private void pickFromWorld() {
+		Minecraft mc = Minecraft.getInstance();
+		try (com.mojang.blaze3d.platform.NativeImage img = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+			int x = Mth.clamp((int) (mc.mouseHandler.xpos() * img.getWidth() / Math.max(1, mc.getWindow().getScreenWidth())), 0, img.getWidth() - 1);
+			int y = Mth.clamp((int) (mc.mouseHandler.ypos() * img.getHeight() / Math.max(1, mc.getWindow().getScreenHeight())), 0, img.getHeight() - 1);
+			int abgr = img.getPixelRGBA(x, y);
+			int c = ((abgr & 255) << 16) | (abgr & 0xFF00) | ((abgr >> 16) & 255);
+			loadHsv(c);
+			apply(c);
+			commit();
+		} catch (RuntimeException ignored) {
+		}
+		pickMode = false;
+		rebuildWidgets();
 	}
 
 	@Override
 	public void onClose() {
+		commit();
 		AuraClientConfig.SPEC.save();
 		minecraft.setScreen(parent);
 	}

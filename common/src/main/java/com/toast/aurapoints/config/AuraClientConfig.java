@@ -50,7 +50,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
-	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB;
+	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB, STAFF_LIGHT_HISTORY;
 	public static final ModConfigSpec.IntValue SHADER_STAFF_BRIGHTNESS, STAFF_BLOCK_LIGHT;
 
 	/** Default staff light colours (the crystal colours): Apprentice azure, Healer lime. */
@@ -64,6 +64,28 @@ public final class AuraClientConfig {
 		} catch (RuntimeException e) {
 			return Integer.parseInt((healer ? DEFAULT_HEALER_RGB : DEFAULT_STAFF_RGB).substring(1), 16);
 		}
+	}
+
+	/** The last colours picked in /stafflight, newest first (at most 5). */
+	public static java.util.List<Integer> lightHistory() {
+		java.util.List<Integer> out = new java.util.ArrayList<>();
+		for (String t : STAFF_LIGHT_HISTORY.get().split(",")) {
+			try {
+				out.add(Integer.parseInt(t.trim().substring(1), 16) & 0xFFFFFF);
+			} catch (RuntimeException ignored) {
+			}
+		}
+		return out;
+	}
+
+	public static void pushLightHistory(int rgb) {
+		rgb &= 0xFFFFFF;
+		java.util.List<Integer> h = lightHistory();
+		h.remove((Integer) rgb);
+		h.add(0, rgb);
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < Math.min(5, h.size()); i++) sb.append(i > 0 ? "," : "").append(hex(h.get(i)));
+		STAFF_LIGHT_HISTORY.set(sb.toString());
 	}
 
 	public static String hex(int rgb) {
@@ -296,6 +318,9 @@ public final class AuraClientConfig {
 		SHADER_HEALER_RGB = b.comment("The same for the Healer Staff (the Mage's Healer branch). Needs a shader pack that supports it, see above.")
 				.translation("aurapoints.configuration.shaderHealerRgb")
 				.define("shaderHealerRgb", DEFAULT_HEALER_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
+		STAFF_LIGHT_HISTORY = b.comment("The colours you picked last in /stafflight (newest first). Edited by the menu.")
+				.translation("aurapoints.configuration.staffLightHistory")
+				.define("staffLightHistory", "#72BAFF,#DBFF70,#FFFFFF,#FF914C,#BF70FF", o -> o instanceof String t && t.length() < 80);
 		SHADER_STAFF_BRIGHTNESS = b.comment("How bright the shader pack's light from the staff is (1-15). Packs that read the held light level use it",
 						"directly; Photon only has strong, medium and weak for white and gold, so it picks one of them.")
 				.translation("aurapoints.configuration.shaderStaffBrightness")
