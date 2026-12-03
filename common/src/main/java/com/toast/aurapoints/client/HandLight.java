@@ -17,6 +17,8 @@ import java.lang.reflect.Method;
  * its light ({@link ApprenticeStaffItem#getLightEmission}) and the pack lights the surroundings smoothly from the hand.
  * The server's moving light block would still flash on top of that with every step, so this tells the server (once per
  * change, while a staff is held) to leave the block out for this player. Iris is read by reflection: no dependency.
+ * 5.74.4 (ticket #23): packs with coloured lights (Photon) only light items on their own emitter list (item.properties,
+ * ids 10032+), so the staff is added to Iris' item map at runtime ({@link #inject}); if that fails the server's block stays.
  */
 @EventBusSubscriber(modid = "aurapoints", value = Dist.CLIENT)
 public final class HandLight {
@@ -33,6 +35,12 @@ public final class HandLight {
 	private static Object iris = null;
 	private static Method inUse = null;
 
+	/** Emitter id of the pack's "strong white light" (Photon / Complementary: item.10032 = sea_lantern nether_star). */
+	private static final int EMITTER_ID = 10032;
+	private static Object injectedInto = null;
+	private static boolean injectOk = false;
+	private static boolean warned = false;
+
 	@SubscribeEvent
 	public static void onClientTick(ClientTickEvent.Post event) {
 		if (++tick % 10 != 0) return;
@@ -43,9 +51,15 @@ public final class HandLight {
 			sentFor = null;
 			return;
 		}
+		if (com.toast.aurapoints.config.AuraClientConfig.SHADER_HAND_LIGHT.get() && shadersOn()) inject();
 		// only while a staff is held: the item only exists on servers that run the mod, so the channel is there
 		if (!(p.getMainHandItem().getItem() instanceof ApprenticeStaffItem) && !(p.getOffhandItem().getItem() instanceof ApprenticeStaffItem)) return;
-		boolean shaders = com.toast.aurapoints.config.AuraClientConfig.SHADER_HAND_LIGHT.get() && shadersOn();
+		boolean shaders = com.toast.aurapoints.config.AuraClientConfig.SHADER_HAND_LIGHT.get() && shadersOn() && injectOk;
+		if (shadersOn() && !warned) {
+			warned = true;
+			p.displayClientMessage(net.minecraft.network.chat.Component.translatable("aurapoints.shaders.warning")
+					.withStyle(net.minecraft.ChatFormatting.YELLOW), false);
+		}
 		if (sentFor == p && sent != null && sent == shaders) return;
 		PacketDistributor.sendToServer(new RiftInputPacket(RiftInputPacket.HAND_LIGHT, 0, shaders ? 1 : 0));
 		sent = shaders;
@@ -69,6 +83,39 @@ public final class HandLight {
 			return (Boolean) inUse.invoke(iris);
 		} catch (Throwable t) {
 			return false;
+		}
+	}
+
+	/**
+	 * Puts the staff into the running shader pack's item map (Iris IdMap, a plain Object2IntMap) under the pack's white
+	 * emitter id, once per loaded pack. Everything by reflection; any failure leaves {@code injectOk} false and the
+	 * server keeps its light block for this player.
+	 */
+	@SuppressWarnings("unchecked")
+	private static void inject() {
+		try {
+			Class<?> irisCls = Class.forName("net.irisshaders.iris.Iris");
+			java.util.Optional<?> pack = (java.util.Optional<?>) irisCls.getMethod("getCurrentPack").invoke(null);
+			if (pack.isEmpty()) {
+				injectOk = false;
+				return;
+			}
+			Object idMap = pack.get().getClass().getMethod("getIdMap").invoke(pack.get());
+			if (idMap == injectedInto) return;
+			Object items = idMap.getClass().getMethod("getItemIdMap").invoke(idMap);
+			if (!(items instanceof java.util.Map<?, ?>)) {
+				injectOk = false;
+				injectedInto = idMap;
+				return;
+			}
+			Object key = Class.forName("net.irisshaders.iris.shaderpack.materialmap.NamespacedId")
+					.getConstructor(String.class, String.class).newInstance("aurapoints", "apprentice_wand");
+			java.util.Map<Object, Object> map = (java.util.Map<Object, Object>) items;
+			if (!map.containsKey(key)) map.put(key, EMITTER_ID);
+			injectedInto = idMap;
+			injectOk = true;
+		} catch (Throwable t) {
+			injectOk = false;
 		}
 	}
 }
