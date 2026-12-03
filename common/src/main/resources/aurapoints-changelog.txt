@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.6
+- Fixed the staff's shader light hook (it was blocked by Iris' read-only item list): with Photon the staff should now light smoothly without flashing.
+
 == 5.74.5
 - Less staff flashing: when the staff's light block moves, the old one now stays a moment so the light never drops out in between. The shader warning also says whether the shader hook worked.
 

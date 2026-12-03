@@ -103,21 +103,42 @@ public final class HandLight {
 			}
 			Object idMap = pack.get().getClass().getMethod("getIdMap").invoke(pack.get());
 			if (idMap == injectedInto) return;
+			injectedInto = idMap; // one try per loaded pack, a failure below is not retried every second
 			Object items = idMap.getClass().getMethod("getItemIdMap").invoke(idMap);
+			items = unwrap(items);
 			if (!(items instanceof java.util.Map<?, ?>)) {
 				injectOk = false;
-				injectedInto = idMap;
 				return;
 			}
 			Object key = Class.forName("net.irisshaders.iris.shaderpack.materialmap.NamespacedId")
 					.getConstructor(String.class, String.class).newInstance("aurapoints", "apprentice_wand");
 			java.util.Map<Object, Object> map = (java.util.Map<Object, Object>) items;
 			if (!map.containsKey(key)) map.put(key, EMITTER_ID);
-			injectedInto = idMap;
 			injectOk = true;
+			com.mojang.logging.LogUtils.getLogger().info("[aurapoints] staff added to the shader pack's item list (id {})", EMITTER_ID);
 		} catch (Throwable t) {
 			injectOk = false;
 			com.mojang.logging.LogUtils.getLogger().warn("[aurapoints] staff hand-light hook failed", t);
 		}
+	}
+
+	/** Iris hands out its item map wrapped as unmodifiable (fastutil Unmodifiable*): reach the map underneath. */
+	private static Object unwrap(Object o) throws ReflectiveOperationException {
+		for (int i = 0; i < 4 && o != null && o.getClass().getSimpleName().startsWith("Unmodifiable"); i++) {
+			java.lang.reflect.Field f = null;
+			for (Class<?> c = o.getClass(); c != null && f == null; c = c.getSuperclass()) {
+				for (String n : new String[]{"function", "map"}) {
+					try {
+						f = c.getDeclaredField(n);
+						break;
+					} catch (NoSuchFieldException ignored) {
+					}
+				}
+			}
+			if (f == null) break;
+			f.setAccessible(true);
+			o = f.get(o);
+		}
+		return o;
 	}
 }

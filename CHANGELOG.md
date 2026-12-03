@@ -1,10 +1,13 @@
-# Aura Points – Changelog (4.10 → 5.74.5)
+# Aura Points – Changelog (4.10 → 5.74.6)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.74.6
+- Fixed the staff's shader light hook (it was blocked by Iris' read-only item list): with Photon the staff should now light smoothly without flashing.
 
 ## 5.74.5
 - Less staff flashing: when the staff's light block moves, the old one now stays a moment so the light never drops out in between. The shader warning also says whether the shader hook worked.
