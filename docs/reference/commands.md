@@ -31,7 +31,8 @@ All under `/aura` unless noted. Tab completion shows everything your permission 
 | Command | What it does |
 |---|---|
 | `/aura reload` | reload every config file |
-| `/aura give`, `/aura setaura` | give Aura or items, set an aura |
+| `/aura give`, `/aura set`, `/aura setaura` | give Aura, set someone's Aura balance outright, set an aura |
+| `/aura mana give\|set <players> level\|xp <n>` | Mage mana level and mana XP (xp = progress inside the current level; give level may be negative) |
 | `/aura mastery set ...` | set Mastery levels |
 | `/aura resetprogress` | reset parts of a player's progress |
 | `/aura balance` | the Balance Tome |

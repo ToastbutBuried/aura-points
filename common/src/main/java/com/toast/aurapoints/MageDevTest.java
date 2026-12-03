@@ -158,6 +158,22 @@ final class MageDevTest {
 			log("after " + fmt(Mage.xpFor(1) + 0.5) + " XP: level " + data.mageLevel + ", pool " + Mage.maxMana(data) + ", XP left " + fmt(data.mageXp)
 					+ " (must be 2, " + (AuraConfig.MAGE_MANA_BASE + AuraConfig.MAGE_MANA_PER_LEVEL) + ", 0.5)");
 
+			// ---- admin edits (/aura mana ...)
+			Mage.adminEdit(p, true, true, 5);
+			String l5 = data.mageLevel + "/" + fmt(data.mageXp);
+			Mage.adminEdit(p, false, true, -2);
+			String l3 = data.mageLevel + "/" + fmt(data.mageXp);
+			Mage.adminEdit(p, true, false, 3);
+			String xp3 = data.mageLevel + "/" + fmt(data.mageXp);
+			Mage.adminEdit(p, false, false, (int) Math.ceil(Mage.xpFor(3)));
+			String up = data.mageLevel + "/" + fmt(data.mageXp);
+			Mage.adminEdit(p, true, true, 999);
+			String cap = data.mageLevel + "/" + fmt(data.mageXp);
+			log("admin mana: set level 5 " + l5 + ", give -2 " + l3 + ", set xp 3 " + xp3 + ", give one level of xp " + up + ", set 999 " + cap
+					+ " (must be 5/0 3/0 3/3 4/" + fmt(Mage.xpFor(3) > Math.floor(Mage.xpFor(3)) ? Math.ceil(Mage.xpFor(3)) - Mage.xpFor(3) + 3 : 3) + " " + AuraConfig.MAGE_LEVEL_MAX + "/0)");
+			data.mageLevel = 2;
+			data.mageXp = 0.5;
+
 			// ---- saved and loaded
 			Mage.devSetMana(p, 12.5);
 			AuraPlayerData back = AuraPlayerData.readNbt(data.writeNbt());

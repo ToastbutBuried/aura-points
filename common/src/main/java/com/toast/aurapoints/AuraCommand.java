@@ -164,6 +164,17 @@ public final class AuraCommand {
 						.then(Commands.argument("targets", EntityArgument.players())
 								.then(Commands.argument("amount", IntegerArgumentType.integer(1))
 										.executes(AuraCommand::giveAura))))
+				// admin: set someone's Aura balance outright (the counterpart of give)
+				.then(Commands.literal("set")
+						.requires(src -> src.hasPermission(2))
+						.then(Commands.argument("targets", EntityArgument.players())
+								.then(Commands.argument("amount", IntegerArgumentType.integer(0))
+										.executes(AuraCommand::setAuraBalance))))
+				// admin: a Mage's mana level and mana XP (XP = progress inside the current level)
+				.then(Commands.literal("mana")
+						.requires(src -> src.hasPermission(2))
+						.then(manaEdit("give", false))
+						.then(manaEdit("set", true)))
 				.then(Commands.literal("shop")
 						.executes(AuraCommand::showShop)
 						.then(Commands.literal("buy")
@@ -1461,6 +1472,38 @@ public final class AuraCommand {
 		}
 		ctx.getSource().sendSuccess(() -> Component.literal(
 				"Gave " + amount + " Aura to " + targets.size() + " player(s)."), true);
+		return targets.size();
+	}
+
+	private static int setAuraBalance(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+		int amount = IntegerArgumentType.getInteger(ctx, "amount");
+		for (ServerPlayer target : targets) AuraCurrency.set(target, amount);
+		ctx.getSource().sendSuccess(() -> Component.literal(
+				"Set the Aura of " + targets.size() + " player(s) to " + amount + "."), true);
+		return targets.size();
+	}
+
+	/** /aura mana give|set &lt;targets&gt; level|xp &lt;amount&gt;. give adds (level: may be negative), set sets. */
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> manaEdit(String verb, boolean set) {
+		return Commands.literal(verb).then(Commands.argument("targets", EntityArgument.players())
+				.then(Commands.literal("level").then(Commands.argument("amount", IntegerArgumentType.integer(set ? 1 : -1000, 1000))
+						.executes(ctx -> editMana(ctx, set, true))))
+				.then(Commands.literal("xp").then(Commands.argument("amount", IntegerArgumentType.integer(set ? 0 : 1))
+						.executes(ctx -> editMana(ctx, set, false)))));
+	}
+
+	private static int editMana(CommandContext<CommandSourceStack> ctx, boolean set, boolean level) throws CommandSyntaxException {
+		Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+		int amount = IntegerArgumentType.getInteger(ctx, "amount");
+		StringBuilder out = new StringBuilder();
+		for (ServerPlayer target : targets) {
+			String r = com.toast.aurapoints.ability.Mage.adminEdit(target, set, level, amount);
+			target.sendSystemMessage(Component.literal(r).withStyle(ChatFormatting.BLUE));
+			if (out.length() > 0) out.append("; ");
+			out.append(target.getGameProfile().getName()).append(": ").append(r);
+		}
+		ctx.getSource().sendSuccess(() -> Component.literal(out.toString()), true);
 		return targets.size();
 	}
 

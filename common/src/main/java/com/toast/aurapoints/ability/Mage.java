@@ -228,6 +228,41 @@ public final class Mage {
 		if (up) levelUp(p, data);
 	}
 
+	/**
+	 * Admin edit (/aura mana give|set ... level|xp ...): level = the mana level, xp = progress inside the current level.
+	 * Works on anyone (a non-Mage keeps it for later), ignores paused progress, never levels down through xp.
+	 * Returns a short line saying what the player has now.
+	 */
+	public static String adminEdit(ServerPlayer p, boolean set, boolean levelEdit, int amount) {
+		AuraPlayerData data = data(p);
+		int max = Math.max(1, AuraConfig.MAGE_LEVEL_MAX);
+		int before = level(data);
+		if (levelEdit) {
+			data.mageLevel = Mth.clamp(set ? amount : before + amount, 1, max);
+			data.mageXp = 0;
+		} else if (set) {
+			data.mageXp = Mth.clamp(amount, 0, (int) Math.ceil(xpFor(before)) - 1);
+			if (before >= max) data.mageXp = 0;
+		} else if (before < max) {
+			data.mageXp += amount;
+			while (level(data) < max && data.mageXp >= xpFor(level(data))) {
+				data.mageXp -= xpFor(level(data));
+				data.mageLevel = level(data) + 1;
+			}
+			if (level(data) >= max) data.mageXp = 0;
+		}
+		if (data.mageMana >= 0) data.mageMana = Mth.clamp(data.mageMana, 0, maxMana(data));
+		AuraState.get(p.getServer()).markDirty();
+		if (level(data) > before) levelUp(p, data);
+		else sync(p, data, true);
+		return "Mana level " + level(data) + ", XP " + fmt1(data.mageXp) + "/" + fmt1(xpFor(level(data)))
+				+ (data.aura == AuraType.MAGE ? "" : " (stored: not a Mage right now)");
+	}
+
+	private static String fmt1(double v) {
+		return String.format(java.util.Locale.ROOT, "%.1f", v);
+	}
+
 	private static void levelUp(ServerPlayer p, AuraPlayerData data) {
 		ServerLevel level = p.serverLevel();
 		AuraFx.title(p, Component.literal("Mana Level " + level(data)).withStyle(ChatFormatting.BLUE, ChatFormatting.BOLD),
