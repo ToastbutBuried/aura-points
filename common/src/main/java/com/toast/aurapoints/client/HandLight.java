@@ -57,7 +57,8 @@ public final class HandLight {
 		boolean shaders = com.toast.aurapoints.config.AuraClientConfig.SHADER_HAND_LIGHT.get() && shadersOn() && injectOk;
 		if (shadersOn() && !warned) {
 			warned = true;
-			p.displayClientMessage(net.minecraft.network.chat.Component.translatable("aurapoints.shaders.warning")
+			com.mojang.logging.LogUtils.getLogger().info("[aurapoints] shaders on; staff hand-light hook: {}", injectOk ? "ok" : "failed");
+			p.displayClientMessage(net.minecraft.network.chat.Component.translatable("aurapoints.shaders.warning", injectOk ? "OK" : "failed, normal light used")
 					.withStyle(net.minecraft.ChatFormatting.YELLOW), false);
 		}
 		if (sentFor == p && sent != null && sent == shaders) return;
@@ -116,6 +117,7 @@ public final class HandLight {
 			injectOk = true;
 		} catch (Throwable t) {
 			injectOk = false;
+			com.mojang.logging.LogUtils.getLogger().warn("[aurapoints] staff hand-light hook failed", t);
 		}
 	}
 }

@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.5
+- Less staff flashing: when the staff's light block moves, the old one now stays a moment so the light never drops out in between. The shader warning also says whether the shader hook worked.
+
 == 5.74.4
 - The staff now lights up with shader packs like Photon: Aura Points adds it to the pack's light list, so the light is smooth with no flashing. With shaders on you get a one-time chat warning, and the option "Shader staff light" turns it off again.
 

@@ -1662,7 +1662,30 @@ public final class Mage {
 		return !SHADER_HANDS.contains(p.getUUID());
 	}
 
+	/** Old light blocks that stay a moment after the new one is placed (the client gets block and light updates apart: no dark gap). */
+	private static final List<Object[]> LATE_CLEAR = new ArrayList<>();
+	private static final int LIGHT_OVERLAP_TICKS = 12;
+
+	private static void lateClear(ServerLevel lv, net.minecraft.core.BlockPos old, long now) {
+		LATE_CLEAR.add(new Object[]{lv, old, now + LIGHT_OVERLAP_TICKS});
+	}
+
+	private static void tickLateClear(long now) {
+		if (LATE_CLEAR.isEmpty()) return;
+		for (var it = LATE_CLEAR.iterator(); it.hasNext();) {
+			Object[] e = it.next();
+			if ((Long) e[2] > now) continue;
+			it.remove();
+			ServerLevel lv = (ServerLevel) e[0];
+			net.minecraft.core.BlockPos pos = (net.minecraft.core.BlockPos) e[1];
+			boolean inUse = false;
+			for (Object[] cur : LIGHTS.values()) if (cur[0] == lv && pos.equals(cur[1])) inUse = true;
+			if (!inUse) clearLight(lv, pos);
+		}
+	}
+
 	private static void tickLights(MinecraftServer server) {
+		tickLateClear(server.getTickCount());
 		int level = Mth.clamp(AuraConfig.MAGE_STAFF_LIGHT, 0, 15);
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			boolean lit = level > 0 && p.isAlive() && !p.isSpectator() && holdsStaff(p) && !SHADER_HANDS.contains(p.getUUID());
@@ -1688,7 +1711,7 @@ public final class Mage {
 			}
 			// the new block first, then the old one goes: no dark tick in between
 			lv.setBlock(want, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, level), 2);
-			if (old != null && !old.equals(want)) clearLight(lv, old);
+			if (old != null && !old.equals(want)) lateClear(lv, old, server.getTickCount());
 			LIGHTS.put(p.getUUID(), new Object[]{lv, want});
 		}
 		if (!LIGHTS.isEmpty()) {
