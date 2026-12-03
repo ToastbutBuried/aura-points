@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.8
+- The staff's shader light has a colour setting for each staff (Apprentice: blue, Healer: lime by default) with white, gold, orange, green, violet and more. Your shader pack has to support it (made for Photon).
+
 == 5.74.7
 - The staff's shader light is no longer blown out white next to your face: it is medium now, with a new option "Shader staff light strength" (1 strong, 2 medium, 3 weak).
 

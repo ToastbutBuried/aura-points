@@ -67,7 +67,7 @@ Each release has two jars: `aura-points-neoforge-<version>.jar` and `aura-points
 | [Pufferfish's Attributes](https://modrinth.com/mod/puffish-attributes) | server + client |
 | [Player Animator](https://modrinth.com/mod/playeranimator) 2.0.4+ | client |
 
-**Shaders (Iris):** the Mage staff's light is drawn by the shader pack. Aura Points adds the staff to the pack's list of light-emitting items at runtime (Iris internals, by reflection, no dependency), so the light is smooth. This is experimental: some packs or Iris versions may flash or show no light. If that happens, turn off *Shader staff light* in the client settings; the staff then uses a normal light block. You get a one-time chat warning when shaders are detected.
+**Shaders (Iris):** the Mage staff's light is drawn by the shader pack. Aura Points adds the staff to the pack's list of light-emitting items at runtime (Iris internals, by reflection, no dependency), so the light is smooth. This is experimental: some packs or Iris versions may flash or show no light. The light colour is set per staff (*Shader light: Apprentice Staff* / *Healer Staff*): the colours are the pack's own light-item colours (made for Photon), so **your shader pack has to support them**; another pack may show a different colour or none. If it flashes or fails, turn off *Shader staff light* in the client settings; the staff then uses a normal light block. You get a one-time chat warning when shaders are detected.
 
 Optional: FTB Teams (team members count as allies), FTB Quests (the quest book, `/aura resetprogress quests`) and, on Fabric, [Mod Menu](https://modrinth.com/mod/modmenu) for a client config button.
 

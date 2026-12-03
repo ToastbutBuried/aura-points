@@ -36,9 +36,18 @@ public final class HandLight {
 	private static Method inUse = null;
 
 	/** Emitter id of the pack's "strong white light" (Photon / Complementary: item.10032 = sea_lantern nether_star). */
-	/** Pack ids: 10032 strong white, 10033 medium white, 10034 weak white (Photon / Complementary item.properties). */
+	/** The pack id for the staff in hand now: the Healer staff and the Apprentice staff have their own colour setting. */
 	private static int emitterId() {
-		return 10031 + com.toast.aurapoints.config.AuraClientConfig.SHADER_STAFF_STRENGTH.get();
+		Player p = Minecraft.getInstance().player;
+		boolean healer = p != null && (isHealer(p.getMainHandItem()) || (!(p.getMainHandItem().getItem() instanceof ApprenticeStaffItem) && isHealer(p.getOffhandItem())));
+		return (healer ? com.toast.aurapoints.config.AuraClientConfig.SHADER_HEALER_COLOR.get()
+				: com.toast.aurapoints.config.AuraClientConfig.SHADER_STAFF_COLOR.get()).id;
+	}
+
+	private static boolean isHealer(net.minecraft.world.item.ItemStack st) {
+		if (!(st.getItem() instanceof ApprenticeStaffItem)) return false;
+		var cmd = st.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+		return cmd != null && cmd.value() == com.toast.aurapoints.ability.Mage.staffLook(com.toast.aurapoints.ability.Branch.HEALER);
 	}
 
 	private static int injectedId = 0;

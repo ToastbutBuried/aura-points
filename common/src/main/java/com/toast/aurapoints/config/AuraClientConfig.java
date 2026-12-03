@@ -50,7 +50,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
-	public static final ModConfigSpec.IntValue SHADER_STAFF_STRENGTH;
+	public static final ModConfigSpec.EnumValue<StaffLightColor> SHADER_STAFF_COLOR, SHADER_HEALER_COLOR;
 
 	// sound
 	public static final ModConfigSpec.DoubleValue ABILITY_VOLUME, KILL_BELL_VOLUME;
@@ -86,6 +86,24 @@ public final class AuraClientConfig {
 		LEGACY,
 		/** no frame or label: floating icons that move, a living mana bar, chain glow, charge ring */
 		CLEAN
+	}
+
+	/**
+	 * Light colours for the staff under shader packs (5.74.8). Each is the id of a light-emitting item in the pack's
+	 * item.properties (Photon / Complementary 1.4-style: 10032+); the pack gives it a fixed colour and strength.
+	 * Only packs that use that list show these; the hex is Photon's.
+	 */
+	public enum StaffLightColor {
+		WHITE_STRONG(10032), WHITE_MEDIUM(10033), WHITE_WEAK(10034),
+		GOLD_STRONG(10035), GOLD_MEDIUM(10036), GOLD_WEAK(10037),
+		ORANGE(10040), OCHRE(10051), LIME(10052), SEA_PICKLE(10048), MINT(10046),
+		SOUL_BLUE(10043), VIOLET(10053), MAGENTA(10047);
+
+		public final int id;
+
+		StaffLightColor(int id) {
+			this.id = id;
+		}
 	}
 
 	public static boolean clean() {
@@ -270,10 +288,14 @@ public final class AuraClientConfig {
 						"The mod adds the staff to the pack's light list at runtime. Some packs may flash or show no light: then turn this off.")
 				.translation("aurapoints.configuration.shaderStaffLight")
 				.define("shaderStaffLight", true);
-		SHADER_STAFF_STRENGTH = b.comment("How strong the shader pack's light from the staff is: 1 = strong, 2 = medium, 3 = weak.",
-						"Lower it if the staff in your hand looks blown out white.")
-				.translation("aurapoints.configuration.shaderStaffStrength")
-				.defineInRange("shaderStaffStrength", 2, 1, 3);
+		SHADER_STAFF_COLOR = b.comment("The light colour of the Apprentice Staff under a shader pack. YOUR SHADER PACK MUST SUPPORT IT:",
+						"these are the pack's own light-emitting item colours (made for Photon); another pack may show another colour, or none.",
+						"WHITE/GOLD come strong, medium and weak; the rest have a fixed strength.")
+				.translation("aurapoints.configuration.shaderStaffColor")
+				.defineEnum("shaderStaffColor", StaffLightColor.SOUL_BLUE);
+		SHADER_HEALER_COLOR = b.comment("The same for the Healer Staff (the Mage's Healer branch). Needs a shader pack that supports it, see above.")
+				.translation("aurapoints.configuration.shaderHealerColor")
+				.defineEnum("shaderHealerColor", StaffLightColor.LIME);
 		STUNT_POPUPS = b.comment("Show a stunt's name on screen when you pull one off.")
 				.translation("aurapoints.configuration.stuntPopups")
 				.define("stuntPopups", true);
