@@ -1651,6 +1651,15 @@ public final class Mage {
 	/** An old block still lights the holder from this far (squared) while no new spot is free (tall grass, a doorway). */
 	private static final double LIGHT_KEEP_SQ = 3.0 * 3.0;
 
+	/** Holders who chose their own block light level (client setting, 0-15). Absent = the server's MAGE_STAFF_LIGHT. */
+	private static final Map<UUID, Integer> OWN_LEVEL = new HashMap<>();
+
+	/** The client's own level for its staff's light block: -1 = the server's setting. */
+	public static void setOwnLevel(ServerPlayer p, int level) {
+		if (level < 0) OWN_LEVEL.remove(p.getUUID());
+		else OWN_LEVEL.put(p.getUUID(), Mth.clamp(level, 0, 15));
+	}
+
 	/** The client says whether it draws the staff's light itself (shaders on). */
 	public static void setShaderHand(ServerPlayer p, boolean on) {
 		if (on) SHADER_HANDS.add(p.getUUID());
@@ -1686,8 +1695,9 @@ public final class Mage {
 
 	private static void tickLights(MinecraftServer server) {
 		tickLateClear(server.getTickCount());
-		int level = Mth.clamp(AuraConfig.MAGE_STAFF_LIGHT, 0, 15);
+		int serverLevel = Mth.clamp(AuraConfig.MAGE_STAFF_LIGHT, 0, 15);
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			int level = OWN_LEVEL.getOrDefault(p.getUUID(), serverLevel);
 			boolean lit = level > 0 && p.isAlive() && !p.isSpectator() && holdsStaff(p) && !SHADER_HANDS.contains(p.getUUID());
 			Object[] had = LIGHTS.get(p.getUUID());
 			ServerLevel lv = p.serverLevel();
@@ -1699,7 +1709,8 @@ public final class Mage {
 			if (!lit) continue;
 			net.minecraft.world.phys.Vec3 eye = p.getEyePosition();
 			net.minecraft.core.BlockPos old = had == null ? null : (net.minecraft.core.BlockPos) had[1];
-			boolean oldStands = old != null && lv.isLoaded(old) && lv.getBlockState(old).is(Blocks.LIGHT);
+			boolean oldStands = old != null && lv.isLoaded(old) && lv.getBlockState(old).is(Blocks.LIGHT)
+					&& lv.getBlockState(old).getValue(net.minecraft.world.level.block.LightBlock.LEVEL) == level; // a changed level re-places it
 			if (oldStands && net.minecraft.world.phys.Vec3.atCenterOf(old).distanceToSqr(eye) <= LIGHT_STAY_SQ) continue;
 			net.minecraft.core.BlockPos want = lightSpot(lv, eye, p.blockPosition());
 			if (want == null) {
@@ -1803,6 +1814,7 @@ public final class Mage {
 		Object[] light = LIGHTS.remove(p.getUUID());
 		if (light != null) clearLight((ServerLevel) light[0], (net.minecraft.core.BlockPos) light[1]);
 		SHADER_HANDS.remove(p.getUUID());
+		OWN_LEVEL.remove(p.getUUID());
 		BARRIERS.remove(p.getUUID());
 		LAST_SPEND.remove(p.getUUID());
 		LAST_CAST.remove(p.getUUID());
@@ -1823,6 +1835,7 @@ public final class Mage {
 		for (Object[] light : LIGHTS.values()) clearLight((ServerLevel) light[0], (net.minecraft.core.BlockPos) light[1]);
 		LIGHTS.clear();
 		SHADER_HANDS.clear();
+		OWN_LEVEL.clear();
 		for (Orb o : ORBS.values()) removeFx(o.ball);
 		for (Shot s : SHOTS) removeFx(s.ball);
 		for (Prism pr : PRISMS.values()) endPrism(null, pr);

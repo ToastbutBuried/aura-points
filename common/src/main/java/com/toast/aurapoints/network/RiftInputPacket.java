@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
  * Client -> server small inputs. From inside a rift (5.52): {@link #CAM_CLOSED} a camera shot ended or was skipped,
  * {@link #SKILL} a skill check's answer ({@code id} = the check, {@code value} = rift/SkillChecks result). Anywhere
  * (5.74.1, ticket #21): {@link #HAND_LIGHT} {@code value} 1 = this client's shaders light the held staff themselves, 0 =
- * they don't. A new kind keeps the wire format, so no network version bump: old servers ignore it.
+ * they don't; {@code id} (5.74.9) = the holder's own light block level, -1 = the server's setting. A new kind keeps the wire format, so no network version bump: old servers ignore it.
  */
 public record RiftInputPacket(byte kind, int id, int value) implements CustomPacketPayload {
 

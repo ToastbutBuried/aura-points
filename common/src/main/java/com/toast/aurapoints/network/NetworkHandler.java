@@ -159,6 +159,7 @@ public final class NetworkHandler {
 					if (!(context.player() instanceof net.minecraft.server.level.ServerPlayer player)) return;
 					if (packet.kind() == RiftInputPacket.HAND_LIGHT) {
 						com.toast.aurapoints.ability.Mage.setShaderHand(player, packet.value() == 1);
+						com.toast.aurapoints.ability.Mage.setOwnLevel(player, packet.id());
 						return;
 					}
 					if (!com.toast.aurapoints.rift.Rifts.in(player)) return;

@@ -63,14 +63,15 @@ public class ApprenticeStaffItem extends Item {
 	 * (client/HandLight).
 	 */
 	public int getLightEmission(Player player, ItemStack stack) {
-		return net.minecraft.util.Mth.clamp(com.toast.aurapoints.config.AuraConfig.MAGE_STAFF_LIGHT, 0, 15);
+		return net.minecraft.util.Mth.clamp(com.toast.aurapoints.config.AuraClientConfig.SHADER_STAFF_BRIGHTNESS.get(), 0, 15);
 	}
 
-	/** The crystal's colour for packs that tint hand light: azure, a Healer staff's green-gold. */
+	/** The light colour for packs that tint hand light: the client setting (default azure, a Healer staff's lime). */
 	public org.joml.Vector3f getLightColor(Player player, ItemStack stack) {
 		var cmd = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
-		return cmd != null && cmd.value() == Mage.staffLook(com.toast.aurapoints.ability.Branch.HEALER)
-				? new org.joml.Vector3f(0.75f, 1.0f, 0.55f) : new org.joml.Vector3f(0.55f, 0.85f, 1.0f);
+		boolean healer = cmd != null && cmd.value() == Mage.staffLook(com.toast.aurapoints.ability.Branch.HEALER);
+		int rgb = com.toast.aurapoints.config.AuraClientConfig.staffRgb(healer);
+		return new org.joml.Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
 	}
 
 	@Override

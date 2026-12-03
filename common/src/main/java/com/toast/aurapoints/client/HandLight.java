@@ -27,7 +27,7 @@ public final class HandLight {
 	}
 
 	/** What the server was last told, and for which player object (a new one = new connection, respawn or dimension). */
-	private static Boolean sent = null;
+	private static Integer sent = null;
 	private static Player sentFor = null;
 	private static int tick = 0;
 
@@ -36,12 +36,12 @@ public final class HandLight {
 	private static Method inUse = null;
 
 	/** Emitter id of the pack's "strong white light" (Photon / Complementary: item.10032 = sea_lantern nether_star). */
-	/** The pack id for the staff in hand now: the Healer staff and the Apprentice staff have their own colour setting. */
+	/** The pack id for the staff in hand now: its colour setting snapped to the pack's list, its brightness picks the strength. */
 	private static int emitterId() {
 		Player p = Minecraft.getInstance().player;
 		boolean healer = p != null && (isHealer(p.getMainHandItem()) || (!(p.getMainHandItem().getItem() instanceof ApprenticeStaffItem) && isHealer(p.getOffhandItem())));
-		return (healer ? com.toast.aurapoints.config.AuraClientConfig.SHADER_HEALER_COLOR.get()
-				: com.toast.aurapoints.config.AuraClientConfig.SHADER_STAFF_COLOR.get()).id;
+		return StaffLightColors.idFor(com.toast.aurapoints.config.AuraClientConfig.staffRgb(healer),
+				com.toast.aurapoints.config.AuraClientConfig.SHADER_STAFF_BRIGHTNESS.get());
 	}
 
 	private static boolean isHealer(net.minecraft.world.item.ItemStack st) {
@@ -73,11 +73,16 @@ public final class HandLight {
 			warned = true;
 			com.mojang.logging.LogUtils.getLogger().info("[aurapoints] shaders on; staff hand-light hook: {}", injectOk ? "ok" : "failed");
 			p.displayClientMessage(net.minecraft.network.chat.Component.translatable("aurapoints.shaders.warning", injectOk ? "OK" : "failed, normal light used")
-					.withStyle(net.minecraft.ChatFormatting.YELLOW), false);
+					.withStyle(net.minecraft.ChatFormatting.YELLOW)
+					.append(net.minecraft.network.chat.Component.literal(" [staff light settings]").withStyle(st -> st
+							.withColor(net.minecraft.ChatFormatting.AQUA).withUnderlined(true)
+							.withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/stafflight")))), false);
 		}
-		if (sentFor == p && sent != null && sent == shaders) return;
-		PacketDistributor.sendToServer(new RiftInputPacket(RiftInputPacket.HAND_LIGHT, 0, shaders ? 1 : 0));
-		sent = shaders;
+		int level = com.toast.aurapoints.config.AuraClientConfig.STAFF_BLOCK_LIGHT.get();
+		int key = (shaders ? 1 : 0) + (level + 1) * 2;
+		if (sentFor == p && sent != null && sent == key) return;
+		PacketDistributor.sendToServer(new RiftInputPacket(RiftInputPacket.HAND_LIGHT, level, shaders ? 1 : 0));
+		sent = key;
 		sentFor = p;
 	}
 
