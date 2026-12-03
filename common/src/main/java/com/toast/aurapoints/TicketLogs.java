@@ -53,24 +53,36 @@ final class TicketLogs {
 		static When bad(String error) {
 			return new When(0, error);
 		}
+
+		/** "Doesn't matter": the ticket isn't about a moment (an idea, a wish, something that always happens). No log. */
+		static When none() {
+			return new When(NO_TIME, null);
+		}
 	}
+
+	/** eventAt of a ticket whose author said the time doesn't matter (0 = a ticket from before the question). */
+	static final long NO_TIME = -1L;
 
 	/** What the snapshot found: how many lines were written (0 = no file) and a short note for reviewers. */
 	record Captured(int lines, String note) {
 	}
 
-	static final String HELP = "Try: now, 5 min ago, 2 hours ago, or a time of day like 19:15 (server time).";
+	static final String HELP = "Try: now, 5 min ago, 2 hours ago, a time of day like 19:15 (server time), or \"doesn't matter\".";
 
 	private static final Pattern RELATIVE = Pattern.compile(
 			"(\\d{1,4})\\s*(s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hrs|hour|hours|d|day|days)(?:\\s+ago)?");
 	private static final Pattern CLOCK = Pattern.compile("(?:at\\s+)?(\\d{1,2})[:.](\\d{2})(?:[:.](\\d{2}))?");
 	private static final Pattern NOW = Pattern.compile("(?:just\\s+|right\\s+)?now|just happened|a moment ago|a second ago");
+	/** The time doesn't matter for this ticket (5.74.1): English and German ways to say so. */
+	private static final Pattern NONE = Pattern.compile("(?:it )?(?:doesn'?t|does not|dont|don'?t) matter|(?:it'?s )?irrelevant|no time|none|skip|-+|n/?a"
+			+ "|always|every ?time|all the time|whenever|any ?time|not about a (?:time|moment)|egal|immer|nicht wichtig|keine zeit|unwichtig");
 
 	/** "now", "5 min ago", "2h", "19:15" (server time, today, or yesterday if that is still ahead) -> a moment, never in the future. */
 	static When parseWhen(String raw, long now, ZoneId zone) {
 		String s = raw == null ? "" : raw.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
 		if (s.isEmpty()) return When.bad("Say when it happened. " + HELP);
 		if (NOW.matcher(s).matches()) return When.ok(now);
+		if (NONE.matcher(s.replaceAll("[.!?]+$", "").strip()).matches()) return When.none();
 		s = s.replaceFirst("^(a|an) ", "1 ");
 
 		Matcher m = RELATIVE.matcher(s);

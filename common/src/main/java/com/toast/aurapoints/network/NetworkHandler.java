@@ -156,7 +156,12 @@ public final class NetworkHandler {
 				RiftInputPacket.TYPE,
 				RiftInputPacket.STREAM_CODEC,
 				(packet, context) -> context.enqueueWork(() -> {
-					if (!(context.player() instanceof net.minecraft.server.level.ServerPlayer player) || !com.toast.aurapoints.rift.Rifts.in(player)) return;
+					if (!(context.player() instanceof net.minecraft.server.level.ServerPlayer player)) return;
+					if (packet.kind() == RiftInputPacket.HAND_LIGHT) {
+						com.toast.aurapoints.ability.Mage.setShaderHand(player, packet.value() == 1);
+						return;
+					}
+					if (!com.toast.aurapoints.rift.Rifts.in(player)) return;
 					if (packet.kind() == RiftInputPacket.SKILL) com.toast.aurapoints.rift.SkillChecks.answer(player, packet.id(), packet.value());
 					else if (packet.kind() == RiftInputPacket.CAM_CLOSED) com.toast.aurapoints.rift.Rifts.camClosed(player);
 				})

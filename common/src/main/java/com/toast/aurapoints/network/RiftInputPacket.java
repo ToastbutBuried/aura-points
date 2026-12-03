@@ -7,12 +7,14 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Client -> server, from inside a rift (5.52): {@link #CAM_CLOSED} a camera shot ended or was skipped, {@link #SKILL} a
- * skill check's answer ({@code id} = the check, {@code value} = rift/SkillChecks result).
+ * Client -> server small inputs. From inside a rift (5.52): {@link #CAM_CLOSED} a camera shot ended or was skipped,
+ * {@link #SKILL} a skill check's answer ({@code id} = the check, {@code value} = rift/SkillChecks result). Anywhere
+ * (5.74.1, ticket #21): {@link #HAND_LIGHT} {@code value} 1 = this client's shaders light the held staff themselves, 0 =
+ * they don't. A new kind keeps the wire format, so no network version bump: old servers ignore it.
  */
 public record RiftInputPacket(byte kind, int id, int value) implements CustomPacketPayload {
 
-	public static final byte CAM_CLOSED = 0, SKILL = 1;
+	public static final byte CAM_CLOSED = 0, SKILL = 1, HAND_LIGHT = 2;
 
 	public static final Type<RiftInputPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "rift_input"));

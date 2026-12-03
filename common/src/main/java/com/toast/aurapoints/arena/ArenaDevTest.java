@@ -552,6 +552,19 @@ public final class ArenaDevTest {
 					var mob = run.alive.get(0);
 					var hp = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
 					log("wave 5 twists: " + WaveTwists.summary(run) + "; first mob " + mob.getType().getDescriptionId() + " max health " + hp.getValue() + " base " + hp.getBaseValue() + "; queue " + (run.alive.size() + run.queue.size()));
+					// ticket #22: "No cooldowns" also makes Mage spells free (cooldowns switched on for the check: the dev world has them off)
+					AuraState st = AuraState.get(server);
+					boolean cdOff = st.cooldownsDisabled;
+					st.cooldownsDisabled = false;
+					Integer had = run.twists.stacks.get(WaveTwists.Twist.NO_COOLDOWNS);
+					run.twists.stacks.remove(WaveTwists.Twist.NO_COOLDOWNS);
+					boolean freeWithout = com.toast.aurapoints.ability.Mage.free(p);
+					run.twists.stacks.put(WaveTwists.Twist.NO_COOLDOWNS, 1);
+					boolean freeWith = com.toast.aurapoints.ability.Mage.free(p);
+					if (had == null) run.twists.stacks.remove(WaveTwists.Twist.NO_COOLDOWNS);
+					else run.twists.stacks.put(WaveTwists.Twist.NO_COOLDOWNS, had);
+					st.cooldownsDisabled = cdOff;
+					log("mage spells free: without the twist " + freeWithout + ", with No cooldowns " + freeWith + " (must be false true)");
 					Match.stop(server);
 					Duel.TEST_PLAYERS.clear();
 					log("after stop: stash " + (AuraState.get(server).getOrCreate(p.getUUID()).twistHotbar == null) + " (must be true)");

@@ -46,7 +46,7 @@ import java.util.UUID;
  * /aura ticket <title> <message>  - send a ticket right away (title: one word or "a quoted title")
  * /aura ticket <title>            - ticket mode: your next chat message is the ticket (nobody else sees it)
  * (then the ticket asks "when did it happen?": your next chat message or a button, see TicketLogs.parseWhen;
- *  the server log around that time is saved with the ticket)
+ *  the server log around that time is saved with the ticket; "doesn't matter" (5.74.1) = no time, no log)
  * /aura ticket cancel             - leave ticket mode
  * /aura ticket status             - your tickets and where they are
  * /aura tickets ...               - reviewers (config list) and the console: list, view, vote, wip/done/reopen
@@ -99,7 +99,7 @@ public final class Tickets {
 		State state = State.OPEN;
 		long created;
 		String pos;
-		/** When it happened, as the author said it (0 on tickets from before the question was asked). */
+		/** When it happened, as the author said it (0 on tickets from before the question was asked, TicketLogs.NO_TIME = "doesn't matter"). */
 		long eventAt;
 		/** Server-log snapshot around eventAt: its file name in logs/, or null. */
 		String log;
@@ -308,6 +308,8 @@ public final class Tickets {
 				sb.append(t.log != null ? "  |  log: aurapoints-tickets/logs/" + t.log : "  |  no log");
 				if (t.logNote != null) sb.append(" (").append(t.logNote).append(')');
 				sb.append('\n');
+			} else if (t.eventAt == TicketLogs.NO_TIME) {
+				sb.append("    time: doesn't matter (author's answer)  |  no log\n");
 			}
 			for (Change c : t.history) {
 				sb.append("    ").append(verb(c.state)).append(" by ").append(c.by).append(' ').append(TIME.format(Instant.ofEpochMilli(c.at)));
@@ -511,11 +513,13 @@ public final class Tickets {
 		player.sendSystemMessage(Component.literal("Almost sent: \"" + title + "\". When did it happen? ").withStyle(ChatFormatting.GOLD)
 				.append(Component.literal("(server time now: " + CLOCK.format(Instant.ofEpochMilli(now)) + ")").withStyle(ChatFormatting.GRAY)));
 		player.sendSystemMessage(Component.literal("Type it in chat: now, 5 min ago, 2 hours ago, or a time like "
-				+ CLOCK.format(Instant.ofEpochMilli(now - 10 * 60_000L)).substring(0, 5) + ". It lets us find it in the server log.").withStyle(ChatFormatting.YELLOW));
+				+ CLOCK.format(Instant.ofEpochMilli(now - 10 * 60_000L)).substring(0, 5) + ". It lets us find it in the server log. "
+				+ "Not about a moment (an idea, a wish, it always happens)? Say \"doesn't matter\".").withStyle(ChatFormatting.YELLOW));
 		MutableComponent row = Component.literal("  ");
 		String[][] quick = {{"[just now]", "now"}, {"[2 min ago]", "2 min ago"}, {"[5 min ago]", "5 min ago"},
 				{"[15 min ago]", "15 min ago"}, {"[1 hour ago]", "1 hour ago"}};
 		for (String[] q : quick) row.append(button(q[0], ChatFormatting.AQUA, "/aura ticket when " + q[1], "It happened " + q[1])).append(Component.literal(" "));
+		row.append(button("[doesn't matter]", ChatFormatting.GREEN, "/aura ticket when doesn't matter", "Not about a moment: an idea, a wish, or it always happens (no log is saved)")).append(Component.literal(" "));
 		row.append(button("[Cancel]", ChatFormatting.RED, "/aura ticket cancel", "Throw the ticket away"));
 		player.sendSystemMessage(row);
 	}
@@ -559,10 +563,11 @@ public final class Tickets {
 		t.created = System.currentTimeMillis();
 		t.pos = player.level().dimension().location().getPath() + " " + player.getBlockX() + " " + player.getBlockY() + " " + player.getBlockZ();
 		t.eventAt = eventAt;
-		snapshotLog(t);
+		if (eventAt != TicketLogs.NO_TIME) snapshotLog(t);
 		s.tickets.add(t);
 		save();
-		AuraPoints.LOGGER.info("Ticket #{} from {}: {} (happened {})", t.id, t.author, t.title, TIME.format(Instant.ofEpochMilli(eventAt)));
+		AuraPoints.LOGGER.info("Ticket #{} from {}: {} ({})", t.id, t.author, t.title,
+				eventAt == TicketLogs.NO_TIME ? "time doesn't matter" : "happened " + TIME.format(Instant.ofEpochMilli(eventAt)));
 		player.sendSystemMessage(Component.literal("Ticket #" + t.id + " \"" + t.title + "\" sent, thanks! ").withStyle(ChatFormatting.GREEN)
 				.append(Component.literal("Check on it with /aura ticket status.").withStyle(ChatFormatting.GRAY)));
 		MinecraftServer server = player.getServer();
@@ -874,6 +879,8 @@ public final class Tickets {
 			c.append(Component.literal("\nhappened " + TIME.format(Instant.ofEpochMilli(t.eventAt))
 					+ (forReviewer ? (t.log != null ? ", log: logs/" + t.log : ", no log") + (t.logNote != null ? " (" + t.logNote + ")" : "") : ""))
 					.withStyle(ChatFormatting.DARK_GRAY));
+		} else if (t.eventAt == TicketLogs.NO_TIME) {
+			c.append(Component.literal("\ntime: doesn't matter" + (forReviewer ? ", no log" : "")).withStyle(ChatFormatting.DARK_GRAY));
 		}
 		for (Change ch : t.history) {
 			c.append(Component.literal("\n" + verb(ch.state) + " by " + ch.by + ", " + TIME.format(Instant.ofEpochMilli(ch.at))

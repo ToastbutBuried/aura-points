@@ -832,8 +832,8 @@ public final class Mjolnir {
 		if (owner != null && owner.isAlive()) {
 			giveBack(owner, f.stack, f.slot);
 		} else if (owner != null) {
-			// died while it was out: its owner keeps it (back on respawn)
-			MjolnirSummon.keep(owner.getUUID(), f.stack);
+			// died while it was out: it stands up next to where they fell
+			MjolnirSummon.restNearDeath(owner, f.stack);
 		} else {
 			// the owner is gone: it comes down and rests where it was
 			MjolnirSummon.rest((ServerLevel) f.display.level(), BlockPos.containing(f.pos), f.stack);

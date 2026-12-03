@@ -156,9 +156,13 @@ public final class Mage {
 		setMana(p, data, mana(p) + amount);
 	}
 
-	/** True if the spells are free right now: /aura cooldowns off, or the Training Hall with its cooldowns off. */
-	private static boolean free(ServerPlayer p) {
-		return AuraAbilities.cooldownsDisabled(p);
+	/**
+	 * True if the spells are free right now: /aura cooldowns off, the Training Hall with its cooldowns off, or a Wave
+	 * Survival run with the "No cooldowns" twist (5.74.1, ticket #22: mana is the Mage's cooldown).
+	 */
+	public static boolean free(ServerPlayer p) {
+		return AuraAbilities.cooldownsDisabled(p)
+				|| (com.toast.aurapoints.arena.Match.inWaves(p) && com.toast.aurapoints.arena.WaveTwists.noCooldowns(com.toast.aurapoints.arena.Match.waveRun()));
 	}
 
 	/** Spends {@code cost} or says how much is missing (and returns false). */
@@ -1632,28 +1636,59 @@ public final class Mage {
 	}
 
 	// ---------------------------------------------------------------
-	// The staff's light: a vanilla light block (level MAGE_STAFF_LIGHT) at the holder's head, moved as they walk
+	// The staff's light: a vanilla light block (level MAGE_STAFF_LIGHT) at the holder's head, moved as they walk.
+	// Ticket #21 (5.74.1): a holder whose client runs a shader pack gets the shader's own smooth hand light instead
+	// (ApprenticeStaffItem answers Iris' item light question), so no block for them: each move of the block relit the
+	// chunk sections around it and shaders flashed with every step.
 	// ---------------------------------------------------------------
 
 	/** player -> the light block placed for them (level and position). */
 	private static final Map<UUID, Object[]> LIGHTS = new HashMap<>();
+	/** Holders whose client lights the staff itself (shaders on, RiftInputPacket.HAND_LIGHT). */
+	private static final java.util.Set<UUID> SHADER_HANDS = new java.util.HashSet<>();
+	/** The block stays put while the head is this close to its middle (squared): fewer moves, fewer relights. */
+	private static final double LIGHT_STAY_SQ = 1.3 * 1.3;
+	/** An old block still lights the holder from this far (squared) while no new spot is free (tall grass, a doorway). */
+	private static final double LIGHT_KEEP_SQ = 3.0 * 3.0;
+
+	/** The client says whether it draws the staff's light itself (shaders on). */
+	public static void setShaderHand(ServerPlayer p, boolean on) {
+		if (on) SHADER_HANDS.add(p.getUUID());
+		else SHADER_HANDS.remove(p.getUUID());
+	}
+
+	/** DEV: does this holder get a light block (false = their shaders light the staff)? */
+	public static boolean devLightBlockFor(ServerPlayer p) {
+		return !SHADER_HANDS.contains(p.getUUID());
+	}
 
 	private static void tickLights(MinecraftServer server) {
 		int level = Mth.clamp(AuraConfig.MAGE_STAFF_LIGHT, 0, 15);
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-			boolean lit = level > 0 && p.isAlive() && !p.isSpectator() && holdsStaff(p);
+			boolean lit = level > 0 && p.isAlive() && !p.isSpectator() && holdsStaff(p) && !SHADER_HANDS.contains(p.getUUID());
 			Object[] had = LIGHTS.get(p.getUUID());
-			net.minecraft.core.BlockPos want = lit ? net.minecraft.core.BlockPos.containing(p.getEyePosition()) : null;
-			if (had != null && (want == null || had[0] != p.serverLevel() || !had[1].equals(want))) {
+			ServerLevel lv = p.serverLevel();
+			if (had != null && (!lit || had[0] != lv)) {
 				clearLight((ServerLevel) had[0], (net.minecraft.core.BlockPos) had[1]);
 				LIGHTS.remove(p.getUUID());
 				had = null;
 			}
-			if (want == null || had != null) continue;
-			ServerLevel lv = p.serverLevel();
-			// only into air: never replace a block, water or someone else's light
-			if (!lv.isLoaded(want) || !lv.getBlockState(want).isAir()) continue;
+			if (!lit) continue;
+			net.minecraft.world.phys.Vec3 eye = p.getEyePosition();
+			net.minecraft.core.BlockPos old = had == null ? null : (net.minecraft.core.BlockPos) had[1];
+			boolean oldStands = old != null && lv.isLoaded(old) && lv.getBlockState(old).is(Blocks.LIGHT);
+			if (oldStands && net.minecraft.world.phys.Vec3.atCenterOf(old).distanceToSqr(eye) <= LIGHT_STAY_SQ) continue;
+			net.minecraft.core.BlockPos want = lightSpot(lv, eye, p.blockPosition());
+			if (want == null) {
+				// nowhere free right here: the old one keeps lighting them while it is close
+				if (oldStands && net.minecraft.world.phys.Vec3.atCenterOf(old).distanceToSqr(eye) <= LIGHT_KEEP_SQ) continue;
+				if (old != null) clearLight(lv, old);
+				LIGHTS.remove(p.getUUID());
+				continue;
+			}
+			// the new block first, then the old one goes: no dark tick in between
 			lv.setBlock(want, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, level), 2);
+			if (old != null && !old.equals(want)) clearLight(lv, old);
 			LIGHTS.put(p.getUUID(), new Object[]{lv, want});
 		}
 		if (!LIGHTS.isEmpty()) {
@@ -1664,6 +1699,15 @@ public final class Mage {
 				return true;
 			});
 		}
+	}
+
+	/** Where the light may go: the head's block, else the feet's, else just above the head; only into air (never a block, water or someone else's light). */
+	private static net.minecraft.core.BlockPos lightSpot(ServerLevel lv, net.minecraft.world.phys.Vec3 eye, net.minecraft.core.BlockPos feet) {
+		net.minecraft.core.BlockPos head = net.minecraft.core.BlockPos.containing(eye);
+		for (net.minecraft.core.BlockPos at : new net.minecraft.core.BlockPos[]{head, feet, head.above()}) {
+			if (lv.isLoaded(at) && lv.getBlockState(at).isAir()) return at;
+		}
+		return null;
 	}
 
 	/** Takes our light block away again (only if it is still a light block). */
@@ -1735,6 +1779,7 @@ public final class Mage {
 		dropHeld(p);
 		Object[] light = LIGHTS.remove(p.getUUID());
 		if (light != null) clearLight((ServerLevel) light[0], (net.minecraft.core.BlockPos) light[1]);
+		SHADER_HANDS.remove(p.getUUID());
 		BARRIERS.remove(p.getUUID());
 		LAST_SPEND.remove(p.getUUID());
 		LAST_CAST.remove(p.getUUID());
@@ -1754,6 +1799,7 @@ public final class Mage {
 	public static void clearAll() {
 		for (Object[] light : LIGHTS.values()) clearLight((ServerLevel) light[0], (net.minecraft.core.BlockPos) light[1]);
 		LIGHTS.clear();
+		SHADER_HANDS.clear();
 		for (Orb o : ORBS.values()) removeFx(o.ball);
 		for (Shot s : SHOTS) removeFx(s.ball);
 		for (Prism pr : PRISMS.values()) endPrism(null, pr);

@@ -48,8 +48,9 @@ import java.util.UUID;
  * {@link #REST_TAG} that keeps the stack (so it survives restarts). Only its owner lifts it (walk into it); anyone
  * else gets "It won't budge." and a jolt. It twitches toward its owner and hums at the unworthy.</li>
  * <li><b>Summon</b> (Summon key, Thunder only): it rips free and flies in through walls (loaded, same dimension), comes
- * in from the horizon (far / unloaded), or drops out of a lightning bolt (another dimension). Its owner keeps it on
- * death.</li>
+ * in from the horizon (far / unloaded), or drops out of a lightning bolt (another dimension). When its owner
+ * dies it stands up a few blocks from the death point (5.74.1, ticket #20: out of the grave mod's way, never back in the
+ * inventory by magic).</li>
  * </ul>
  */
 public final class MjolnirSummon {
@@ -66,7 +67,7 @@ public final class MjolnirSummon {
 	private static final List<ItemEntity> FALLING = new ArrayList<>();
 	/** Owner -> server tick their summon is ready again. */
 	private static final Map<UUID, Long> READY = new HashMap<>();
-	/** Hammers kept through a death, handed back on respawn. */
+	/** Hammers kept through a death, handed back on respawn: only when no spot near the death point could take one. */
 	private static final Map<UUID, List<ItemStack>> KEPT = new HashMap<>();
 	/** Unworthy holder -> ticks they have held one. */
 	private static final Map<UUID, Integer> UNWORTHY = new HashMap<>();
@@ -488,7 +489,7 @@ public final class MjolnirSummon {
 		owner.displayClientMessage(Component.literal("The sky answers...").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC), true);
 		AuraFx.later(owner.getServer(), 30, () -> {
 			if (owner.isRemoved() || !owner.isAlive()) {
-				keep(owner.getUUID(), stack);
+				restNearDeath(owner, stack);
 				return;
 			}
 			ServerLevel level = owner.serverLevel();
@@ -506,10 +507,13 @@ public final class MjolnirSummon {
 	}
 
 	// ---------------------------------------------------------------
-	// Death: its owner keeps it
+	// Death: it stands up next to where its owner fell
 	// ---------------------------------------------------------------
 
-	/** LivingDrops: the owner's own hammers stay with them (handed back on respawn). */
+	/**
+	 * LivingDrops: the owner's own hammer leaves the drops (so a grave mod never swallows it) and stands up about
+	 * {@link #DEATH_REST_DIST} blocks from the death point.
+	 */
 	public static void onDrops(ServerPlayer player, java.util.Collection<ItemEntity> drops) {
 		for (Iterator<ItemEntity> it = drops.iterator(); it.hasNext(); ) {
 			ItemEntity item = it.next();
@@ -517,9 +521,51 @@ public final class MjolnirSummon {
 			if (!s.is(AuraPoints.MJOLNIR_ITEM.get())) continue;
 			Bond b = bond(s);
 			if (b != null && !b.owner().equals(player.getUUID())) continue; // someone else's: it drops and stands up
-			keep(player.getUUID(), s.copy());
+			restNearDeath(player, s.copy());
 			it.remove();
 		}
+	}
+
+	static final int DEATH_REST_DIST = 3;
+	/** Spots around the death point, about 3 blocks out: the four sides first, then the corners. */
+	private static final int[][] AROUND = {{3, 0}, {-3, 0}, {0, 3}, {0, -3}, {2, 2}, {-2, 2}, {2, -2}, {-2, -2}};
+
+	/**
+	 * Its owner died: the hammer stands up a few blocks from where they fell. Where nothing near can take it (the void,
+	 * sealed in rock) it waits for the respawn as before.
+	 */
+	static void restNearDeath(ServerPlayer owner, ItemStack stack) {
+		BlockPos spot = deathSpot(owner.serverLevel(), owner.blockPosition());
+		if (spot == null) {
+			keep(owner.getUUID(), stack);
+			return;
+		}
+		rest(owner.serverLevel(), spot, stack);
+	}
+
+	/** A free spot about 3 blocks from {@code death} with ground under it (within the 8 blocks {@link #rest} falls), or null. */
+	public static BlockPos deathSpot(ServerLevel level, BlockPos death) {
+		if (death.getY() <= level.getMinBuildHeight() || death.getY() >= level.getMaxBuildHeight()) return null;
+		for (int dy : new int[]{0, 1, -1, 2}) {
+			for (int[] o : AROUND) {
+				BlockPos at = death.offset(o[0], dy, o[1]);
+				if (open(level, at) && open(level, at.above()) && ground(level, at) != null) return at;
+			}
+		}
+		return null;
+	}
+
+	/** Nothing to collide with and no lava. */
+	private static boolean open(ServerLevel level, BlockPos at) {
+		return level.getBlockState(at).getCollisionShape(level, at).isEmpty() && !level.getFluidState(at).is(net.minecraft.tags.FluidTags.LAVA);
+	}
+
+	/** Where {@link #rest} would put it down from {@code at}: the first spot with a solid block under it within 8, or null. */
+	private static BlockPos ground(ServerLevel level, BlockPos at) {
+		for (int i = 0; i <= 8 && at.getY() > level.getMinBuildHeight(); i++, at = at.below()) {
+			if (!level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) return level.getFluidState(at).is(net.minecraft.tags.FluidTags.LAVA) ? null : at;
+		}
+		return null;
 	}
 
 	static void keep(UUID owner, ItemStack stack) {
@@ -559,6 +605,12 @@ public final class MjolnirSummon {
 	public static int devKept(UUID id) {
 		List<ItemStack> k = KEPT.get(id);
 		return k == null ? 0 : k.size();
+	}
+
+	/** DEV: the resting hammer standing on this block, or null. */
+	public static Display.ItemDisplay devRestAt(BlockPos pos) {
+		for (Display.ItemDisplay d : RESTS.values()) if (!d.isRemoved() && d.blockPosition().equals(pos)) return d;
+		return null;
 	}
 
 	/** DEV: how many resting hammers are loaded. */

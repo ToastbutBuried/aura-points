@@ -55,6 +55,24 @@ public class ApprenticeStaffItem extends Item {
 		return UseAnim.NONE;
 	}
 
+	/**
+	 * Shader hand light (ticket #21). Iris mixes its {@code IrisItemLightProvider} into every Item and asks the held
+	 * item for its light; these two methods have the same signatures, so they override Iris' defaults (0 for a non-block
+	 * item) and the shader pack lights the holder's surroundings from the staff, smoothly and per pixel. Without Iris
+	 * nothing calls them, so the mod needs no Iris dependency. The server leaves out its light block for these clients
+	 * (client/HandLight).
+	 */
+	public int getLightEmission(Player player, ItemStack stack) {
+		return net.minecraft.util.Mth.clamp(com.toast.aurapoints.config.AuraConfig.MAGE_STAFF_LIGHT, 0, 15);
+	}
+
+	/** The crystal's colour for packs that tint hand light: azure, a Healer staff's green-gold. */
+	public org.joml.Vector3f getLightColor(Player player, ItemStack stack) {
+		var cmd = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+		return cmd != null && cmd.value() == Mage.staffLook(com.toast.aurapoints.ability.Branch.HEALER)
+				? new org.joml.Vector3f(0.75f, 1.0f, 0.55f) : new org.joml.Vector3f(0.55f, 0.85f, 1.0f);
+	}
+
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag type) {
 		tooltip.add(Component.literal("Right-click: Arcane Bolt. Hold to charge it.").withStyle(ChatFormatting.BLUE));

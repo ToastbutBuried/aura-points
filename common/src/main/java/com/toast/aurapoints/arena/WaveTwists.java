@@ -79,7 +79,7 @@ public final class WaveTwists {
 				case SWARM -> "+" + pct(AuraConfig.WAVES_TWIST_SWARM) + " more mobs per wave. +" + AuraConfig.WAVES_TWIST_HARD_AURA + " Aura a wave.";
 				case SWIFT -> "Mobs +" + pct(AuraConfig.WAVES_TWIST_SWIFT) + " faster. +" + AuraConfig.WAVES_TWIST_HARD_AURA + " Aura a wave.";
 				case BONUS_XP -> "+" + AuraConfig.WAVES_TWIST_XP_BONUS + " Mastery XP for every cleared wave.";
-				case NO_COOLDOWNS -> "Your abilities have no cooldown. Mobs get +" + pct(AuraConfig.WAVES_TWIST_NO_COOLDOWN_HEALTH) + " health.";
+				case NO_COOLDOWNS -> "Your abilities have no cooldown (Mage spells cost no mana). Mobs get +" + pct(AuraConfig.WAVES_TWIST_NO_COOLDOWN_HEALTH) + " health.";
 				case HALF_PAY -> "Aura and XP are paid every 2nd wave only, doubled.";
 			};
 		}

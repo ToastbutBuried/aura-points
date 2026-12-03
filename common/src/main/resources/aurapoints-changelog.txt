@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.1
+- Mjölnir no longer jumps back into your inventory when you die: it stands up in the ground a few blocks from where you fell, clear of your grave. Wave Survival's "No cooldowns" twist now makes Mage spells free too.
+- The staff's light follows you smoothly with shader packs (they light it from your hand now, no more flashing as you walk); without shaders it moves less often. Tickets can answer "when did it happen?" with "doesn't matter".
+
 == 5.74.0
 - Big kills feel big: a player kill, a kill chain (3 mob kills in 6 s) or a wave's last mob narrows the view, greys the screen edges and rings the big kill bell (option Kill flourish).
 - A card on the death screen shows what hit you in your last ten seconds, and a thin line under your ability slots shows your Mastery progress: on a level-up the slots flash and a chord plays.

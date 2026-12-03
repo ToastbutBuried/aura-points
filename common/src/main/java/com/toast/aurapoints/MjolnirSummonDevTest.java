@@ -94,14 +94,22 @@ final class MjolnirSummonDevTest {
 		ItemEntity stale = new ItemEntity(level, base.getX() - 2.5, base.getY() + 3, base.getZ() + 0.5, a.copy());
 		level.addFreshEntity(stale);
 
-		// kept through a death
+		// a death: it leaves the drops (no grave gets it) and stands up 3 blocks from the death point (ticket #20)
 		List<ItemEntity> drops = new ArrayList<>(List.of(new ItemEntity(level, p.getX(), p.getY(), p.getZ(), b.copy()),
 				new ItemEntity(level, p.getX(), p.getY(), p.getZ(), new ItemStack(net.minecraft.world.item.Items.DIRT))));
+		BlockPos spot = MjolnirSummon.deathSpot(level, p.blockPosition());
+		int restsBefore = MjolnirSummon.restCount();
 		MjolnirSummon.onDrops(p, drops);
-		log("death: drops left " + drops.size() + " kept " + MjolnirSummon.devKept(ID) + " (must be 1 1: the dirt drops, the hammer stays)");
+		var deathRest = spot == null ? null : MjolnirSummon.devRestAt(spot);
+		log("death: drops left " + drops.size() + " kept " + MjolnirSummon.devKept(ID) + " rests +" + (MjolnirSummon.restCount() - restsBefore)
+				+ " spot " + (spot == null ? "none" : (spot.getX() - base.getX()) + "," + (spot.getY() - base.getY()) + "," + (spot.getZ() - base.getZ()))
+				+ " stands there " + (deathRest != null) + " (must be 1 0 +1 spot 3,0,0 stands there true: the dirt drops, the hammer stands beside)");
+		if (deathRest != null) deathRest.discard();
 		p.getInventory().clearContent();
 		MjolnirSummon.onRespawn(p);
-		log("respawn: hammer in hand " + p.getMainHandItem().is(AuraPoints.MJOLNIR_ITEM.get()) + " kept " + MjolnirSummon.devKept(ID) + " (must be true 0)");
+		log("respawn: hammer in hand " + p.getMainHandItem().is(AuraPoints.MJOLNIR_ITEM.get()) + " (must be false: it waits where they fell)");
+		// nowhere to stand (deep in the void): it waits for the respawn as before
+		log("void spot: " + MjolnirSummon.deathSpot(level, base.atY(level.getMinBuildHeight() - 10)) + " (must be null)");
 
 		// Unleash prey
 		var zombie = EntityType.ZOMBIE.create(level);

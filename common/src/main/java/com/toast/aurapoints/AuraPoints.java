@@ -866,7 +866,7 @@ public class AuraPoints {
 		public static void onDrops(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingDropsEvent event) {
 			if (event.getEntity() instanceof ServerPlayer player) {
 				AccessorySlots.onDrops(player, event.getDrops());
-				// its owner keeps Mjölnir through a death
+				// the owner's Mjölnir stays out of the drops (and a grave): it stands up next to the death point
 				com.toast.aurapoints.ability.MjolnirSummon.onDrops(player, event.getDrops());
 			}
 		}
