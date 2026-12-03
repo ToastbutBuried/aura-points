@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.13
+- Fixed the /stafflight picker looking blurry with background-blur mods (Blur+): the colour square, hue bar and title are sharp now.
+
 == 5.74.12
 - /stafflight is a real colour picker now: drag in the colour square and the hue bar, type a hex code, use the eyedropper on the world, or click one of your last five colours.
 

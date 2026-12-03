@@ -225,7 +225,9 @@ public class StaffLightScreen extends Screen {
 			g.drawCenteredString(font, hint, width / 2, 6, 0xFFFFFF);
 			return;
 		}
-		renderBackground(g, mouseX, mouseY, partial);
+		// Screen.render draws the (blurred) background itself, first; everything of ours goes on top of it afterwards,
+		// or the second background pass would blur the picker (Blur+ and the vanilla menu blur alike)
+		super.render(g, mouseX, mouseY, partial);
 		g.drawCenteredString(font, title, width / 2, py - 14, 0xFFFFFF);
 		// saturation / value square: one vertical gradient per column
 		int base = Mth.hsvToRgb(hue, 1f, 1f) & 0xFFFFFF;
@@ -247,7 +249,6 @@ public class StaffLightScreen extends Screen {
 		g.renderOutline(hx - 2, hy - 3, 5, HUE_H + 6, 0xFF000000);
 		// "#" before the hex box
 		g.drawString(font, "#", px + 3, py + SQ_H + HUE_H + 18, 0xE0E0E0, false);
-		super.render(g, mouseX, mouseY, partial);
 		// history swatch colours go on top of their buttons
 		int sy = py + SQ_H + HUE_H + 12 + 26;
 		List<Integer> hist = AuraClientConfig.lightHistory();
