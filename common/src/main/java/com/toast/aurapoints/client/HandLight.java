@@ -36,7 +36,12 @@ public final class HandLight {
 	private static Method inUse = null;
 
 	/** Emitter id of the pack's "strong white light" (Photon / Complementary: item.10032 = sea_lantern nether_star). */
-	private static final int EMITTER_ID = 10032;
+	/** Pack ids: 10032 strong white, 10033 medium white, 10034 weak white (Photon / Complementary item.properties). */
+	private static int emitterId() {
+		return 10031 + com.toast.aurapoints.config.AuraClientConfig.SHADER_STAFF_STRENGTH.get();
+	}
+
+	private static int injectedId = 0;
 	private static Object injectedInto = null;
 	private static boolean injectOk = false;
 	private static boolean warned = false;
@@ -102,8 +107,9 @@ public final class HandLight {
 				return;
 			}
 			Object idMap = pack.get().getClass().getMethod("getIdMap").invoke(pack.get());
-			if (idMap == injectedInto) return;
-			injectedInto = idMap; // one try per loaded pack, a failure below is not retried every second
+			if (idMap == injectedInto && injectedId == emitterId()) return;
+			injectedInto = idMap;
+			injectedId = emitterId(); // one try per loaded pack, a failure below is not retried every second
 			Object items = idMap.getClass().getMethod("getItemIdMap").invoke(idMap);
 			items = unwrap(items);
 			if (!(items instanceof java.util.Map<?, ?>)) {
@@ -113,9 +119,9 @@ public final class HandLight {
 			Object key = Class.forName("net.irisshaders.iris.shaderpack.materialmap.NamespacedId")
 					.getConstructor(String.class, String.class).newInstance("aurapoints", "apprentice_wand");
 			java.util.Map<Object, Object> map = (java.util.Map<Object, Object>) items;
-			if (!map.containsKey(key)) map.put(key, EMITTER_ID);
+			map.put(key, emitterId());
 			injectOk = true;
-			com.mojang.logging.LogUtils.getLogger().info("[aurapoints] staff added to the shader pack's item list (id {})", EMITTER_ID);
+			com.mojang.logging.LogUtils.getLogger().info("[aurapoints] staff added to the shader pack's item list (id {})", emitterId());
 		} catch (Throwable t) {
 			injectOk = false;
 			com.mojang.logging.LogUtils.getLogger().warn("[aurapoints] staff hand-light hook failed", t);

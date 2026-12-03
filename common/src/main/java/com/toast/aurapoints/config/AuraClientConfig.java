@@ -50,6 +50,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
+	public static final ModConfigSpec.IntValue SHADER_STAFF_STRENGTH;
 
 	// sound
 	public static final ModConfigSpec.DoubleValue ABILITY_VOLUME, KILL_BELL_VOLUME;
@@ -269,6 +270,10 @@ public final class AuraClientConfig {
 						"The mod adds the staff to the pack's light list at runtime. Some packs may flash or show no light: then turn this off.")
 				.translation("aurapoints.configuration.shaderStaffLight")
 				.define("shaderStaffLight", true);
+		SHADER_STAFF_STRENGTH = b.comment("How strong the shader pack's light from the staff is: 1 = strong, 2 = medium, 3 = weak.",
+						"Lower it if the staff in your hand looks blown out white.")
+				.translation("aurapoints.configuration.shaderStaffStrength")
+				.defineInRange("shaderStaffStrength", 2, 1, 3);
 		STUNT_POPUPS = b.comment("Show a stunt's name on screen when you pull one off.")
 				.translation("aurapoints.configuration.stuntPopups")
 				.define("stuntPopups", true);
