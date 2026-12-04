@@ -67,8 +67,6 @@ public final class MjolnirSummon {
 	private static final List<ItemEntity> FALLING = new ArrayList<>();
 	/** Owner -> server tick their summon is ready again. */
 	private static final Map<UUID, Long> READY = new HashMap<>();
-	/** Hammers kept through a death, handed back on respawn: only when no spot near the death point could take one. */
-	private static final Map<UUID, List<ItemStack>> KEPT = new HashMap<>();
 	/** Unworthy holder -> ticks they have held one. */
 	private static final Map<UUID, Integer> UNWORTHY = new HashMap<>();
 	/** Rate limits for the little touches: display or player id -> next tick it may speak again. */
@@ -537,7 +535,7 @@ public final class MjolnirSummon {
 	static void restNearDeath(ServerPlayer owner, ItemStack stack) {
 		BlockPos spot = deathSpot(owner.serverLevel(), owner.blockPosition());
 		if (spot == null) {
-			keep(owner.getUUID(), stack);
+			keep(owner, stack);
 			return;
 		}
 		rest(owner.serverLevel(), spot, stack);
@@ -568,14 +566,25 @@ public final class MjolnirSummon {
 		return null;
 	}
 
-	static void keep(UUID owner, ItemStack stack) {
-		KEPT.computeIfAbsent(owner, k -> new ArrayList<>()).add(stack);
+	/** Kept for the respawn in the saved player data (a restart before the respawn must not lose it). */
+	static void keep(ServerPlayer owner, ItemStack stack) {
+		AuraPlayerData d = data(owner.getServer(), owner.getUUID());
+		if (d.mjolnirKept == null) d.mjolnirKept = new net.minecraft.nbt.ListTag();
+		d.mjolnirKept.add(stack.save(owner.registryAccess()));
+		AuraState.get(owner.getServer()).markDirty();
 	}
 
+	/** Respawned, or logged in alive (they left while it was on its way): the kept hammers come back. */
 	public static void onRespawn(ServerPlayer player) {
-		List<ItemStack> kept = KEPT.remove(player.getUUID());
-		if (kept == null) return;
-		for (ItemStack s : kept) Mjolnir.giveBack(player, s, player.getInventory().selected);
+		if (!player.isAlive()) return;
+		AuraPlayerData d = data(player.getServer(), player.getUUID());
+		if (d.mjolnirKept == null) return;
+		net.minecraft.nbt.ListTag kept = d.mjolnirKept;
+		d.mjolnirKept = null;
+		AuraState.get(player.getServer()).markDirty();
+		for (int i = 0; i < kept.size(); i++) {
+			ItemStack.parse(player.registryAccess(), kept.getCompound(i)).ifPresent(s -> Mjolnir.giveBack(player, s, player.getInventory().selected));
+		}
 	}
 
 	public static void onLogout(ServerPlayer player) {
@@ -601,9 +610,14 @@ public final class MjolnirSummon {
 		summon(player, data(player.getServer(), player.getUUID()));
 	}
 
+	/** DEV: keep a hammer for the respawn, as a death with nowhere to stand does. */
+	public static void devKeep(ServerPlayer owner, ItemStack stack) {
+		keep(owner, stack);
+	}
+
 	/** DEV: hammers kept for this player's respawn. */
-	public static int devKept(UUID id) {
-		List<ItemStack> k = KEPT.get(id);
+	public static int devKept(MinecraftServer server, UUID id) {
+		net.minecraft.nbt.ListTag k = data(server, id).mjolnirKept;
 		return k == null ? 0 : k.size();
 	}
 

@@ -138,6 +138,8 @@ public class AuraPlayerData {
 	public java.util.UUID mjolnirId = null;
 	public int mjolnirGen = 0;
 	public int mjolnirKind = 0;
+	/** Hammers kept through a death with nowhere near to stand (void, sealed in rock), saved item tags: handed back on respawn or login (5.74.14). */
+	public net.minecraft.nbt.ListTag mjolnirKept = null;
 	public String mjolnirDim = "";
 	public long mjolnirPos = 0;
 
@@ -166,6 +168,7 @@ public class AuraPlayerData {
 		if (mageLevel > 1) nbt.putInt("mageLevel", mageLevel);
 		if (mageXp > 0) nbt.putDouble("mageXp", mageXp);
 		if (mageWandGiven) nbt.putBoolean("mageWandGiven", true);
+		if (mjolnirKept != null && !mjolnirKept.isEmpty()) nbt.put("mjolnirKept", mjolnirKept);
 		if (mjolnirId != null) {
 			CompoundTag mj = new CompoundTag();
 			mj.putUUID("id", mjolnirId);
@@ -286,6 +289,7 @@ public class AuraPlayerData {
 		data.mageLevel = Math.max(1, nbt.getInt("mageLevel"));
 		data.mageXp = nbt.getDouble("mageXp");
 		data.mageWandGiven = nbt.getBoolean("mageWandGiven");
+		if (nbt.contains("mjolnirKept")) data.mjolnirKept = nbt.getList("mjolnirKept", net.minecraft.nbt.Tag.TAG_COMPOUND);
 		if (nbt.contains("mjolnir")) {
 			CompoundTag mj = nbt.getCompound("mjolnir");
 			if (mj.hasUUID("id")) data.mjolnirId = mj.getUUID("id");

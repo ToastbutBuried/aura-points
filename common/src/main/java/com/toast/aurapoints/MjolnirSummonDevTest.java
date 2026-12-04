@@ -101,7 +101,7 @@ final class MjolnirSummonDevTest {
 		int restsBefore = MjolnirSummon.restCount();
 		MjolnirSummon.onDrops(p, drops);
 		var deathRest = spot == null ? null : MjolnirSummon.devRestAt(spot);
-		log("death: drops left " + drops.size() + " kept " + MjolnirSummon.devKept(ID) + " rests +" + (MjolnirSummon.restCount() - restsBefore)
+		log("death: drops left " + drops.size() + " kept " + MjolnirSummon.devKept(server, ID) + " rests +" + (MjolnirSummon.restCount() - restsBefore)
 				+ " spot " + (spot == null ? "none" : (spot.getX() - base.getX()) + "," + (spot.getY() - base.getY()) + "," + (spot.getZ() - base.getZ()))
 				+ " stands there " + (deathRest != null) + " (must be 1 0 +1 spot 3,0,0 stands there true: the dirt drops, the hammer stands beside)");
 		if (deathRest != null) deathRest.discard();
@@ -110,6 +110,14 @@ final class MjolnirSummonDevTest {
 		log("respawn: hammer in hand " + p.getMainHandItem().is(AuraPoints.MJOLNIR_ITEM.get()) + " (must be false: it waits where they fell)");
 		// nowhere to stand (deep in the void): it waits for the respawn as before
 		log("void spot: " + MjolnirSummon.deathSpot(level, base.atY(level.getMinBuildHeight() - 10)) + " (must be null)");
+		// kept in the saved player data (5.74.14: a restart before the respawn lost it), back on respawn
+		MjolnirSummon.devKeep(p, b.copy());
+		int keptSaved = MjolnirSummon.devKept(server, ID);
+		p.getInventory().clearContent();
+		MjolnirSummon.onRespawn(p);
+		log("kept: saved " + keptSaved + " back in hand " + p.getMainHandItem().is(AuraPoints.MJOLNIR_ITEM.get()) + " left " + MjolnirSummon.devKept(server, ID)
+				+ " (must be 1 true 0)");
+		p.getInventory().clearContent();
 
 		// Unleash prey
 		var zombie = EntityType.ZOMBIE.create(level);

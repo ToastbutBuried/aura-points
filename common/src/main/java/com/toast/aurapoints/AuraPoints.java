@@ -1280,6 +1280,7 @@ public class AuraPoints {
 			}
 			com.toast.aurapoints.network.NetworkHandler.syncOwned(player, data);
 			Changelog.onLogin(player, data);
+			com.toast.aurapoints.ability.MjolnirSummon.onRespawn(player); // a hammer kept while they were away
 			if (!data.bookGiven) {
 				data.bookGiven = true;
 				state.markDirty();
