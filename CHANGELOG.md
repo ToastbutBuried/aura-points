@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.74.13)
+# Aura Points – Changelog (4.10 → 5.74.14)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.74.14
+- Mage: Arcane Barrier's spell book now really opens on your palms, turns a page and claps shut between your hands. On the Clean HUD, Mage runes drift round your ready slots at random and a ready Ultimate's gold ring splashes now and then.
+- Fixes: the admin commands /aura set, /aura mana and /aura touched need op again (anyone could use them); the staff's light no longer leaves stray light blocks behind; a Totem of Undying save no longer counts as a kill; a Mjölnir waiting for your respawn survives a server restart; small death recap and kill flourish fixes.
 
 ## 5.74.13
 - Fixed the /stafflight picker looking blurry with background-blur mods (Blur+): the colour square, hue bar and title are sharp now.

@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.14
+- Mage: Arcane Barrier's spell book now really opens on your palms, turns a page and claps shut between your hands. On the Clean HUD, Mage runes drift round your ready slots at random and a ready Ultimate's gold ring splashes now and then.
+- Fixes: the admin commands /aura set, /aura mana and /aura touched need op again (anyone could use them); the staff's light no longer leaves stray light blocks behind; a Totem of Undying save no longer counts as a kill; a Mjölnir waiting for your respawn survives a server restart; small death recap and kill flourish fixes.
+
 == 5.74.13
 - Fixed the /stafflight picker looking blurry with background-blur mods (Blur+): the colour square, hue bar and title are sharp now.
 
