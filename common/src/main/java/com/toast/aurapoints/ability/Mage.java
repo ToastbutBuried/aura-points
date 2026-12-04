@@ -940,7 +940,8 @@ public final class Mage {
 	/**
 	 * The barrier's spell book (5.75): two covers hinged on the spine and one loose page, each an item display that
 	 * RIDES the caster, so every client (the caster too) places it from the player's own smoothed position - no lag
-	 * behind a walking player. The pose lives in the displays' transformation (body yaw, tilt, hinge angles, spot in
+	 * behind a walking player. The pose lives in the displays' transformation (HEAD yaw - the server's body yaw is not
+	 * the client's, so client/CastFacing turns the body to the head during the move - tilt, hinge angles, spot in
 	 * the hands), sent one tick ahead with a one-tick blend, so the cover swing is smooth and lands with the arms
 	 * (AuraGestures GESTURE_MAGE 2, keyed to the same ticks): it falls open on the palms, a page turns, the hands clap
 	 * it shut at SHUT_AT, it sinks into the palms and is gone at GONE_AT.
@@ -1019,7 +1020,7 @@ public final class Mage {
 	/** The book's middle in the world (for particles and sounds). */
 	private static Vec3 bookCenter(ServerPlayer p, float t) {
 		float[] s = bookSpine(t);
-		float yaw = p.yBodyRot * Mth.DEG_TO_RAD;
+		float yaw = p.getYHeadRot() * Mth.DEG_TO_RAD; // head, not body: see client/CastFacing
 		float sc = p.getScale();
 		boolean shut = t >= BOOK_SHUT_AT;
 		double up = s[0] * sc + (shut ? 0.16 * sc : 0) - (SEAT * sc - p.getBbHeight());
@@ -1035,7 +1036,7 @@ public final class Mage {
 		float sc = p.getScale();
 		float[] s = bookSpine(t);
 		float hinge = bookHinge(t), size = bookScale(t) * sc;
-		Quaternionf body = new Quaternionf().rotationY(-p.yBodyRot * Mth.DEG_TO_RAD);
+		Quaternionf body = new Quaternionf().rotationY(-p.getYHeadRot() * Mth.DEG_TO_RAD); // the client turns the body to it (CastFacing)
 		Vector3f spine = body.transform(new Vector3f(0, 0, s[1])).add(0, s[0] - SEAT, 0).mul(sc);
 		Quaternionf tilted = new Quaternionf(body).rotateX(s[2]);
 		poseFx(b.right, spine, new Quaternionf(tilted).rotateZ(-hinge), size, blend);
