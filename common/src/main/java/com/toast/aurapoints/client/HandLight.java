@@ -54,6 +54,8 @@ public final class HandLight {
 	private static Object injectedInto = null;
 	private static boolean injectOk = false;
 	private static boolean warned = false;
+	/** The hook threw (an Iris version it doesn't fit): logged once, not tried again this session (it ran every 10 ticks). */
+	private static boolean hookBroken = false;
 
 	@SubscribeEvent
 	public static void onClientTick(ClientTickEvent.Post event) {
@@ -113,6 +115,7 @@ public final class HandLight {
 	 */
 	@SuppressWarnings("unchecked")
 	private static void inject() {
+		if (hookBroken) return;
 		try {
 			Class<?> irisCls = Class.forName("net.irisshaders.iris.Iris");
 			java.util.Optional<?> pack = (java.util.Optional<?>) irisCls.getMethod("getCurrentPack").invoke(null);
@@ -138,7 +141,8 @@ public final class HandLight {
 			com.mojang.logging.LogUtils.getLogger().info("[aurapoints] staff added to the shader pack's item list (id {})", emitterId());
 		} catch (Throwable t) {
 			injectOk = false;
-			com.mojang.logging.LogUtils.getLogger().warn("[aurapoints] staff hand-light hook failed", t);
+			hookBroken = true;
+			com.mojang.logging.LogUtils.getLogger().warn("[aurapoints] staff hand-light hook failed (not retried this session)", t);
 		}
 	}
 
