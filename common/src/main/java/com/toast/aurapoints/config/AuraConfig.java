@@ -2088,7 +2088,7 @@ public final class AuraConfig {
 	public static double MAGE_FOCUS_REGEN_FACTOR = 2.0;
 	public static int MAGE_FOCUS_DELAY_TICKS = 20;
 	public static double MAGE_FOCUS_XP_PER_SECOND = 0.5;
-	/** The Apprentice Staff lights up around whoever holds it (0 = off, 14 = a torch). */
+	/** The Apprentice Staff lights up around whoever holds it (0 = off, 14 = a torch). Also the cap for a player's own /stafflight level. */
 	public static int MAGE_STAFF_LIGHT = 14;
 	/** The shortest gap between two Mage casts (no cooldowns, but no double fire either). */
 	public static int MAGE_CAST_DELAY_TICKS = 6;

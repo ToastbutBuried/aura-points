@@ -1746,7 +1746,8 @@ public final class Mage {
 		tickLateClear(server.getTickCount());
 		int serverLevel = Mth.clamp(AuraConfig.MAGE_STAFF_LIGHT, 0, 15);
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-			int level = OWN_LEVEL.getOrDefault(p.getUUID(), serverLevel);
+			// a player's own level only dims it: the server's value is the cap, and 0 is off for everyone
+			int level = Math.min(OWN_LEVEL.getOrDefault(p.getUUID(), serverLevel), serverLevel);
 			boolean lit = level > 0 && p.isAlive() && !p.isSpectator() && holdsStaff(p) && !SHADER_HANDS.contains(p.getUUID());
 			Object[] had = LIGHTS.get(p.getUUID());
 			ServerLevel lv = p.serverLevel();

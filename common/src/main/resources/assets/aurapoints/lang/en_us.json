@@ -137,7 +137,7 @@
   "aurapoints.configuration.shaderStaffBrightness": "Shader staff light brightness",
   "aurapoints.configuration.shaderStaffBrightness.tooltip": "1-15. Photon-style packs only have strong, medium and weak for white and gold.",
   "aurapoints.configuration.staffBlockLight": "Staff light without shaders",
-  "aurapoints.configuration.staffBlockLight.tooltip": "-1 = the server's setting, 0 = off, 1-15 = level. The light is a block at your head, so everyone near you sees it.",
+  "aurapoints.configuration.staffBlockLight.tooltip": "-1 = the server's setting, 0 = off, 1-15 = level (never above the server's setting). The light is a block at your head, so everyone near you sees it.",
   "key.aurapoints.staff_light": "Staff light settings",
   "aurapoints.shaders.warning": "\u26a0 Shaders detected: the staff's light now comes from your shader pack (Aura Points adds the staff to its light list). Your shader pack has to support this: some packs flash, show another colour or no light. Colours: Aura Points client settings. If it does not work, turn off \"Shader staff light\" in the Aura Points client settings. (Hand light hook: %s)",
   "aurapoints.configuration.killFlourish": "Kill flourish",

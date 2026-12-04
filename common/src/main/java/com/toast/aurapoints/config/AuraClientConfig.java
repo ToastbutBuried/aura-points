@@ -325,7 +325,7 @@ public final class AuraClientConfig {
 						"directly; Photon only has strong, medium and weak for white and gold, so it picks one of them.")
 				.translation("aurapoints.configuration.shaderStaffBrightness")
 				.defineInRange("shaderStaffBrightness", 14, 1, 15);
-		STAFF_BLOCK_LIGHT = b.comment("The staff's light without a shader pack (the normal light block): -1 = the server's setting, 0 = off, 1-15 = level.",
+		STAFF_BLOCK_LIGHT = b.comment("The staff's light without a shader pack (the normal light block): -1 = the server's setting, 0 = off, 1-15 = level (never above the server's setting).",
 						"The light is a block at your head, so everyone near you sees this level.")
 				.translation("aurapoints.configuration.staffBlockLight")
 				.defineInRange("staffBlockLight", -1, -1, 15);
