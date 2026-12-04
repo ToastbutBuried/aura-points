@@ -90,7 +90,7 @@ public final class Mage {
 		};
 	}
 	/** custom_model_data of the mage_fx item: the orb, the wisp, the prism. */
-	public static final int FX_ORB = 1, FX_WISP = 2, FX_PRISM = 3, FX_BOOK_OPEN = 4, FX_BOOK_CLOSED = 5, FX_RAY_DISC = 6, FX_RAY_COLUMN = 7,
+	public static final int FX_ORB = 1, FX_WISP = 2, FX_PRISM = 3, FX_BOOK_HALF = 4, FX_BOOK_PAGE = 5, FX_RAY_DISC = 6, FX_RAY_COLUMN = 7,
 			FX_BLOOM = 8, FX_SANCTUM_DISC = 9, FX_SANCTUM_COLUMN = 10;
 
 	private static final ResourceLocation PRISM_SLOW = ResourceLocation.fromNamespaceAndPath("aurapoints", "mage_prism");
@@ -911,10 +911,8 @@ public final class Mage {
 		p.setAbsorptionAmount(Math.max(before, amount));
 		BARRIERS.put(p.getUUID(), now + ticks);
 		ServerLevel level = p.serverLevel();
-		// a spell book appears open in the hands (no fade-in), snaps shut a moment later, then is gone
-		Book old = BOOKS.remove(p.getUUID());
-		if (old != null) removeFx(old.d);
-		BOOKS.put(p.getUUID(), new Book(fx(level, bookSpot(p), FX_BOOK_OPEN, 0.8f)));
+		// a spell book pops open on the palms (no fade-in), a page turns, the hands clap it shut, it sinks away
+		spawnBook(p);
 		sound(level, p.position(), AuraSounds.BOOK_PAGE_TURN.value(), 1.0f, 1.2f);
 		float boost = AuraFx.boost;
 		AuraFx.boost = Mastery.particleBoost(p);
@@ -939,24 +937,149 @@ public final class Mage {
 		return true;
 	}
 
-	/** The barrier's spell book: open in the hands, shut at CLOSE_AT, gone at GONE_AT. */
+	/**
+	 * The barrier's spell book (5.75): two covers hinged on the spine and one loose page, each an item display that
+	 * RIDES the caster, so every client (the caster too) places it from the player's own smoothed position - no lag
+	 * behind a walking player. The pose lives in the displays' transformation (body yaw, tilt, hinge angles, spot in
+	 * the hands), sent one tick ahead with a one-tick blend, so the cover swing is smooth and lands with the arms
+	 * (AuraGestures GESTURE_MAGE 2, keyed to the same ticks): it falls open on the palms, a page turns, the hands clap
+	 * it shut at SHUT_AT, it sinks into the palms and is gone at GONE_AT.
+	 */
 	private static final class Book {
-		final Display.ItemDisplay d;
+		final Display.ItemDisplay left, right;
+		Display.ItemDisplay page;
 		int t;
 
-		Book(Display.ItemDisplay d) {
-			this.d = d;
+		Book(Display.ItemDisplay left, Display.ItemDisplay right, Display.ItemDisplay page) {
+			this.left = left;
+			this.right = right;
+			this.page = page;
+		}
+
+		boolean broken() {
+			return left.isRemoved() || right.isRemoved();
+		}
+
+		void remove() {
+			removeFx(left);
+			removeFx(right);
+			removeFx(page);
+			page = null;
 		}
 	}
 
-	private static final int BOOK_CLOSE_AT = 7, BOOK_GONE_AT = 12;
+	private static final int BOOK_OPEN_AT = 3, BOOK_PAGE_AT = 7, BOOK_SHUT_FROM = 7, BOOK_SHUT_AT = 9, BOOK_FADE_FROM = 11, BOOK_GONE_AT = 15;
+	/** Hinge angles (radians from flat): how far it is open when it appears, lying open (a shallow V), shut. */
+	private static final float BOOK_POP = 0.95f, BOOK_FLAT = 0.18f, BOOK_SHUT = Mth.HALF_PI, BOOK_SCALE = 0.8f;
+	/** The passenger seat on a standing player (Player.STANDING_DIMENSIONS height); crouching lowers the seat 0.3, the hands 0.31. */
+	private static final float SEAT = 1.8f;
 	private static final Map<UUID, Book> BOOKS = new HashMap<>();
 
-	/** In front of the chest, between the hands (both forearms come forward for it). */
-	private static Vec3 bookSpot(ServerPlayer p) {
-		float yaw = p.getYRot() * Mth.DEG_TO_RAD;
-		Vec3 flat = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-		return p.position().add(0, p.isShiftKeyDown() ? 1.0 : 1.2, 0).add(flat.scale(0.62));
+	private static float ease(float t, float t0, float t1) {
+		return Mth.clamp((t - t0) / (t1 - t0), 0f, 1f);
+	}
+
+	private static float smooth(float e) {
+		return e * e * (3 - 2 * e);
+	}
+
+	/** Hinge angle at tick t: pops open, lies open on the palms, then snaps shut (accelerating into the clap). */
+	private static float bookHinge(float t) {
+		if (t < BOOK_OPEN_AT) {
+			float e = ease(t, 0, BOOK_OPEN_AT);
+			return Mth.lerp(1 - (1 - e) * (1 - e), BOOK_POP, BOOK_FLAT);
+		}
+		float e = ease(t, BOOK_SHUT_FROM, BOOK_SHUT_AT);
+		return Mth.lerp(e * e, BOOK_FLAT, BOOK_SHUT);
+	}
+
+	/**
+	 * Where the spine sits at tick t, relative to the feet in body space {up, forward}, and the tilt (face turned away
+	 * from the reader, like the forearms under it). Measured from the arm pose (ArmPose math): open on top of the
+	 * hands (arms at x -1.3, hand tops 1.21 up, 0.63 out), shut standing on its spine between the palms (x -1.45).
+	 */
+	private static float[] bookSpine(float t) {
+		float shut = smooth(ease(t, BOOK_SHUT_FROM, BOOK_SHUT_AT));
+		float lift = ease(t, BOOK_FADE_FROM, BOOK_GONE_AT);
+		lift = 1 - (1 - lift) * (1 - lift);
+		return new float[]{Mth.lerp(shut, 1.22f, 1.11f) + 0.12f * lift, Mth.lerp(shut, 0.63f, 0.6f), Mth.lerp(shut, 0.3f, 0.12f)};
+	}
+
+	private static float bookScale(float t) {
+		float e = ease(t, BOOK_FADE_FROM, BOOK_GONE_AT);
+		return BOOK_SCALE * Math.max(0.01f, 1 - e * e); // never a zero matrix (NaN normals)
+	}
+
+	/** The loose page: lies on the right half, then turns over onto the left one (just above it). */
+	private static float bookPage(float t) {
+		if (t <= BOOK_OPEN_AT) return bookHinge(t);
+		return Mth.lerp(smooth(ease(t, BOOK_OPEN_AT, BOOK_PAGE_AT)), BOOK_FLAT, Mth.PI - BOOK_FLAT - 0.06f);
+	}
+
+	/** The book's middle in the world (for particles and sounds). */
+	private static Vec3 bookCenter(ServerPlayer p, float t) {
+		float[] s = bookSpine(t);
+		float yaw = p.yBodyRot * Mth.DEG_TO_RAD;
+		float sc = p.getScale();
+		boolean shut = t >= BOOK_SHUT_AT;
+		double up = s[0] * sc + (shut ? 0.16 * sc : 0) - (SEAT * sc - p.getBbHeight());
+		return p.position().add(-Mth.sin(yaw) * s[1] * sc, up, Mth.cos(yaw) * s[1] * sc);
+	}
+
+	/**
+	 * Sets every piece's transformation for tick t, blended over {@code blend} ticks. The displays sit on the player's
+	 * passenger seat; the item renderer turns the model half a turn first, so the half model (built to +x) lies to the
+	 * player's right and the left one is the same model turned round.
+	 */
+	private static void poseBook(Book b, ServerPlayer p, float t, int blend) {
+		float sc = p.getScale();
+		float[] s = bookSpine(t);
+		float hinge = bookHinge(t), size = bookScale(t) * sc;
+		Quaternionf body = new Quaternionf().rotationY(-p.yBodyRot * Mth.DEG_TO_RAD);
+		Vector3f spine = body.transform(new Vector3f(0, 0, s[1])).add(0, s[0] - SEAT, 0).mul(sc);
+		Quaternionf tilted = new Quaternionf(body).rotateX(s[2]);
+		poseFx(b.right, spine, new Quaternionf(tilted).rotateZ(-hinge), size, blend);
+		poseFx(b.left, spine, new Quaternionf(tilted).rotateZ(hinge).rotateY(Mth.PI), size, blend);
+		if (b.page != null) poseFx(b.page, spine, new Quaternionf(tilted).rotateZ(-bookPage(t)), size, blend);
+	}
+
+	private static void poseFx(Display.ItemDisplay d, Vector3f at, Quaternionf turn, float scale, int blend) {
+		DisplayAccessor acc = (DisplayAccessor) d;
+		acc.aurapoints$setTransformation(new Transformation(new Vector3f(at), turn, new Vector3f(scale), null));
+		acc.aurapoints$setInterpolationDuration(blend);
+		d.getEntityData().set(DisplayAccessor.aurapoints$startDelta(), 0, true);
+	}
+
+	/** A book piece on the player's passenger seat (riding them when it can; tickBooks places it otherwise). */
+	private static Display.ItemDisplay bookPiece(ServerPlayer p, int model) {
+		Display.ItemDisplay d = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, p.serverLevel());
+		Vec3 seat = p.position().add(0, p.getBbHeight(), 0);
+		d.setPos(seat.x, seat.y, seat.z);
+		ItemStack stack = new ItemStack(com.toast.aurapoints.AuraPoints.MAGE_FX.get());
+		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(model));
+		((ItemDisplayAccessor) d).aurapoints$setItemStack(stack);
+		((ItemDisplayAccessor) d).aurapoints$setItemTransform(ItemDisplayContext.FIXED);
+		DisplayAccessor acc = (DisplayAccessor) d;
+		acc.aurapoints$setViewRange(2.0f);
+		acc.aurapoints$setBrightnessOverride(new Brightness(15, 15));
+		d.addTag(TAG);
+		// mounted BEFORE it is added, so the first packets every client gets (the caster's included: vanilla never tells
+		// a player about its own passengers later) already have it riding
+		d.startRiding(p, true);
+		LIVE.add(d.getUUID());
+		return d;
+	}
+
+	private static void spawnBook(ServerPlayer p) {
+		Book old = BOOKS.remove(p.getUUID());
+		if (old != null) old.remove();
+		Book b = new Book(bookPiece(p, FX_BOOK_HALF), bookPiece(p, FX_BOOK_HALF), bookPiece(p, FX_BOOK_PAGE));
+		poseBook(b, p, 0, 0);
+		ServerLevel level = p.serverLevel();
+		level.addFreshEntity(b.left);
+		level.addFreshEntity(b.right);
+		level.addFreshEntity(b.page);
+		BOOKS.put(p.getUUID(), b);
 	}
 
 	private static void tickBooks(MinecraftServer server) {
@@ -966,28 +1089,40 @@ public final class Mage {
 			var e = it.next();
 			Book b = e.getValue();
 			ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
-			if (p == null || !p.isAlive() || ++b.t >= BOOK_GONE_AT || b.d.isRemoved()) {
-				if (p != null && !b.d.isRemoved()) {
-					Vec3 at = b.d.position();
-					AuraFx.particles(p.serverLevel(), AuraFx.dust(PALE, 0.7f), at.x, at.y, at.z, 8, 0.15, 0.1, 0.15, 0);
+			if (p == null || !p.isAlive() || ++b.t > BOOK_GONE_AT || b.broken() || b.left.level() != p.level()) {
+				if (p != null && p.isAlive() && !b.broken() && b.left.level() == p.level()) {
+					Vec3 at = bookCenter(p, BOOK_GONE_AT);
+					AuraFx.particles(p.serverLevel(), AuraFx.dust(PALE, 0.7f), at.x, at.y, at.z, 10, 0.12, 0.12, 0.12, 0);
+					AuraFx.particles(p.serverLevel(), ParticleTypes.ENCHANT, at.x, at.y, at.z, 8, 0.1, 0.1, 0.1, 0.5);
 				}
-				removeFx(b.d);
+				b.remove();
 				it.remove();
 				continue;
 			}
-			Vec3 at = bookSpot(p);
-			b.d.setPos(at.x, at.y, at.z);
-			// facing the reader, tipped up toward them
-			b.d.setYRot(p.getYRot() + 180);
-			b.d.setXRot(-35);
-			if (b.t == BOOK_CLOSE_AT) {
-				ItemStack closed = new ItemStack(com.toast.aurapoints.AuraPoints.MAGE_FX.get());
-				closed.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(FX_BOOK_CLOSED));
-				((ItemDisplayAccessor) b.d).aurapoints$setItemStack(closed);
-				ServerLevel level = p.serverLevel();
+			// another mod refused the ride: carry it by hand (one tick behind, like any moved display)
+			for (Display.ItemDisplay d : new Display.ItemDisplay[]{b.left, b.right, b.page}) {
+				if (d == null || d.getVehicle() == p) continue;
+				((DisplayAccessor) d).aurapoints$setPosRotInterpolationDuration(1);
+				d.setPos(p.getX(), p.getY() + p.getBbHeight(), p.getZ());
+			}
+			// b.t = this server tick + 1 (the spawn tick is 0); a client shows server tick k at its time k, so aiming at
+			// pose b.t, blended over one tick, has the book exactly where the arms are; events fire at b.t == time + 1
+			poseBook(b, p, b.t, 1);
+			ServerLevel level = p.serverLevel();
+			if (b.t == BOOK_OPEN_AT + 1) {
+				sound(level, bookCenter(p, BOOK_OPEN_AT), AuraSounds.BOOK_PAGE_TURN.value(), 0.6f, 1.5f);
+			}
+			if (b.t == BOOK_PAGE_AT + 2 && b.page != null) {
+				// landed on the left half: the half's own pages carry on from here
+				removeFx(b.page);
+				b.page = null;
+			}
+			if (b.t == BOOK_SHUT_AT + 1) {
+				Vec3 at = bookCenter(p, BOOK_SHUT_AT);
 				sound(level, at, AuraSounds.BOOK_PAGE_TURN.value(), 1.2f, 0.7f);
 				sound(level, at, AuraSounds.AMETHYST_BLOCK_HIT.value(), 1.2f, 1.6f);
-				AuraFx.particles(level, ParticleTypes.ENCHANT, at.x, at.y + 0.1, at.z, 12, 0.15, 0.1, 0.15, 0.4);
+				AuraFx.particles(level, ParticleTypes.ENCHANT, at.x, at.y, at.z, 12, 0.12, 0.12, 0.12, 0.4);
+				AuraFx.particles(level, AuraFx.dust(VIOLET, 0.6f), at.x, at.y, at.z, 6, 0.1, 0.15, 0.1, 0);
 			}
 		}
 	}
@@ -1897,7 +2032,7 @@ public final class Mage {
 		for (Shot s : SHOTS) removeFx(s.ball);
 		for (Prism pr : PRISMS.values()) endPrism(null, pr);
 		for (Wisp w : WISPS) removeFx(w.d);
-		for (Book b : BOOKS.values()) removeFx(b.d);
+		for (Book b : BOOKS.values()) b.remove();
 		BOOKS.clear();
 		for (Display.ItemDisplay d : DISCS.keySet()) removeFx(d);
 		DISCS.clear();

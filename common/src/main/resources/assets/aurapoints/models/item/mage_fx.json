@@ -26,13 +26,13 @@
    "predicate": {
     "custom_model_data": 4
    },
-   "model": "aurapoints:item/spell_book_open"
+   "model": "aurapoints:item/spell_book_half"
   },
   {
    "predicate": {
     "custom_model_data": 5
    },
-   "model": "aurapoints:item/spell_book_closed"
+   "model": "aurapoints:item/spell_book_page"
   },
   {
    "predicate": {
