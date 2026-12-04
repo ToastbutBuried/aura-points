@@ -91,6 +91,21 @@ public final class CommandRules {
 		return o.isEmpty() ? player.hasPermissions(4) : listed(o, player);
 	}
 
+	/**
+	 * A command's own requirement from the code (".requires(op 2)", owner only) for commands without a DEFAULTS rule: the
+	 * file can tighten it but never open it (5.74.14: /aura set, mana, touched and rift skip were written as opLevel 0
+	 * and so open to everyone). Commands in DEFAULTS stay fully up to the file, as before.
+	 */
+	private static final Map<String, Predicate<CommandSourceStack>> OWN = new java.util.HashMap<>();
+
+	/** The requirement this class puts on a node (never taken as a node's own requirement on a second pass). */
+	private record Hooked(String key) implements Predicate<CommandSourceStack> {
+		@Override
+		public boolean test(CommandSourceStack src) {
+			return allows(key, src);
+		}
+	}
+
 	/** Every command key the last registration found, in tree order (what the file lists). */
 	private static final Set<String> KNOWN = new LinkedHashSet<>();
 
@@ -117,6 +132,8 @@ public final class CommandRules {
 		// the owner in game, or the server console / rcon
 		boolean owner = player == null ? src.getEntity() == null && src.hasPermission(4) : AuraCommand.isOwner(player);
 		if (r.ownerOnly() || ALWAYS_OWNER.contains(key)) return owner;
+		Predicate<CommandSourceStack> own = OWN.get(key);
+		if (own != null && !owner && !own.test(src)) return false;
 		return owner || src.hasPermission(r.opLevel());
 	}
 
@@ -144,6 +161,7 @@ public final class CommandRules {
 		}
 		Predicate<CommandSourceStack> open = Commands.literal("x").build().getRequirement();
 		KNOWN.clear();
+		OWN.clear();
 		for (String root : ROOTS) {
 			CommandNode<CommandSourceStack> node = dispatcher.getRoot().getChild(root);
 			if (node != null) hook(node, root, 1, open);
@@ -156,8 +174,10 @@ public final class CommandRules {
 		if (node.getRedirect() == null || node instanceof LiteralCommandNode) {
 			if (depth <= 2 || node.getRequirement() != open || DEFAULTS.containsKey(key)) {
 				KNOWN.add(key);
+				Predicate<CommandSourceStack> had = node.getRequirement();
+				if (had != open && !(had instanceof Hooked) && !DEFAULTS.containsKey(key)) OWN.put(key, had);
 				try {
-					requirementField.set(node, (Predicate<CommandSourceStack>) src -> allows(key, src));
+					requirementField.set(node, new Hooked(key));
 				} catch (IllegalAccessException e) {
 					AuraPoints.LOGGER.error("Can't set the requirement of /{}", key, e);
 				}
@@ -226,7 +246,8 @@ public final class CommandRules {
 		// read before the commands were registered: take the file's keys as they are
 		if (KNOWN.isEmpty()) for (String k : commands.keySet()) if (!keys.contains(k)) keys.add(k);
 		for (String key : keys) {
-			Rule def = DEFAULTS.getOrDefault(key, new Rule(true, 0, false, Set.of()));
+			// a command with its own requirement in the code is listed as op 2 (OWN keeps the real floor)
+			Rule def = DEFAULTS.getOrDefault(key, new Rule(true, OWN.containsKey(key) ? 2 : 0, false, Set.of()));
 			JsonObject entry = commands.has(key) && commands.get(key).isJsonObject() ? commands.getAsJsonObject(key) : new JsonObject();
 			if (!commands.has(key)) rewrite = true;
 			boolean enabled = bool(entry, "enabled", def.enabled(), key, report);
