@@ -89,7 +89,7 @@ public final class ScreenFx {
 				hitAt = now;
 				if (kill) {
 					killAt = now;
-					killBig = big;
+					killBig = big || now - flourishAt < 200; // keep the flourish's double ring (its DAMAGE packet came first)
 				}
 				// a kill the flourish already rang for (its DAMAGE packet comes first): no second bell
 				if (AuraClientConfig.HIT_SOUND.get() && !(kill && now - flourishAt < 200)) {
