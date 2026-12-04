@@ -1870,6 +1870,9 @@ public final class Mage {
 	public static void clearAll() {
 		for (Object[] light : LIGHTS.values()) clearLight((ServerLevel) light[0], (net.minecraft.core.BlockPos) light[1]);
 		LIGHTS.clear();
+		// old blocks still waiting for their late clear would be saved into the world
+		for (Object[] e : LATE_CLEAR) clearLight((ServerLevel) e[0], (net.minecraft.core.BlockPos) e[1]);
+		LATE_CLEAR.clear();
 		SHADER_HANDS.clear();
 		OWN_LEVEL.clear();
 		for (Orb o : ORBS.values()) removeFx(o.ball);
