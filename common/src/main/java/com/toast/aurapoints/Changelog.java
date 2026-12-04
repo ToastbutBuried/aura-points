@@ -187,6 +187,9 @@ public final class Changelog {
 
 	public static void onLogout(ServerPlayer player) { PENDING.remove(player.getUUID()); }
 
+	/** Server stop: a line held back in one singleplayer world must not show up in the next. */
+	public static void clear() { PENDING.clear(); }
+
 	private static void sendLine(ServerPlayer player) {
 		String newest = newest();
 		player.sendSystemMessage(Component.literal("✦ Aura Points was updated to " + newest + " - ").withStyle(ChatFormatting.GOLD)

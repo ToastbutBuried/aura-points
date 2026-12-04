@@ -815,6 +815,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Ultimates.clearAll(event.getServer());
 			com.toast.aurapoints.ability.Light.clearAll();
 			com.toast.aurapoints.ability.Mage.clearAll();
+			Changelog.clear();
 			com.toast.aurapoints.ability.Blood.clearAll();
 			com.toast.aurapoints.ability.VoidAura.clearAll();
 			com.toast.aurapoints.ability.Earth.clearAll();
@@ -894,6 +895,7 @@ public class AuraPoints {
 		public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
 			DeathRecap.forget(event.getEntity().getUUID());
 			if (event.getEntity() instanceof ServerPlayer player) {
+				Changelog.onLogout(player);
 				com.toast.aurapoints.arena.Arena.onLogout(player);
 				com.toast.aurapoints.ability.IdleAnimations.forget(player);
 				com.toast.aurapoints.ability.Nightstalker.forget(player);
