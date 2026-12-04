@@ -46,6 +46,7 @@ final class CleanHud {
 		flareAt = 0;
 		CleanExtras.clear();
 		CleanMana.clear();
+		HudMotes.clear();
 	}
 
 	/** Slot width of a Clean panel: no label to make room for. */
@@ -149,10 +150,14 @@ final class CleanHud {
 			}
 			float ring = cooling ? 0.35f : calm ? 0.95f : 0.75f + 0.25f * Mth.sin(now / 250f);
 			roundOutline(g, -11, -11, 22, 22, HudColors.argb(ring, GOLD));
-			if (ready && !calm) roundOutline(g, -12, -12, 24, 24, HudColors.argb(0.25f + 0.2f * Mth.sin(now / 250f), GOLD));
+			if (ready && !calm) {
+				roundOutline(g, -12, -12, 24, 24, HudColors.argb(0.25f + 0.2f * Mth.sin(now / 250f), GOLD));
+				// now and then the gold splashes a few droplets off the ring (random, never a loop)
+				HudMotes.splash(g, ability, GOLD, now);
+			}
 		}
 		// a small motion in the aura's own style while ready
-		if (ready && !calm && ability != Ability.ICE_SHELL) AuraIdle.draw(g, aura, auraRgb, now, index);
+		if (ready && !calm && ability != Ability.ICE_SHELL) AuraIdle.draw(g, aura, ability, auraRgb, now, index);
 
 		// the icon (a handheld shows the item in hand)
 		g.renderItem(com.toast.aurapoints.ability.Handhelds.auraOf(ability) != null ? mc.player.getMainHandItem() : ClientAuraHud.icon(ability), -8, -8);

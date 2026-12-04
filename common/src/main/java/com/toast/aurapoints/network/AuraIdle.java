@@ -1,5 +1,6 @@
 package com.toast.aurapoints.network;
 
+import com.toast.aurapoints.ability.AuraAbilities.Ability;
 import com.toast.aurapoints.ability.AuraType;
 import com.toast.aurapoints.client.HudColors;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,7 +15,7 @@ final class AuraIdle {
 	private AuraIdle() {
 	}
 
-	static void draw(GuiGraphics g, AuraType aura, int rgb, long now, int index) {
+	static void draw(GuiGraphics g, AuraType aura, Ability ability, int rgb, long now, int index) {
 		if (aura == null) return;
 		float t = now / 1000f + index * 0.37f;
 		switch (aura) {
@@ -67,13 +68,8 @@ final class AuraIdle {
 					g.fill(x - r, y - r, x + r, y + r, HudColors.argb(0.35f * (1 - ph), 0x1E0C30));
 				}
 			}
-			case MAGE, RESONANCE -> {
-				// two runes orbiting the slot
-				for (int k = 0; k < 2; k++) {
-					double a = t * 1.3 + k * Math.PI;
-					dot(g, (int) Math.floor(Math.cos(a) * 11.5), (int) Math.floor(Math.sin(a) * 11.5), HudColors.argb(0.85f, HudColors.mix(rgb, 0xFFFFFF, 0.55f)));
-				}
-			}
+			// runes drifting round the slot: how many, where and which way change at random (5.75, no loop)
+			case MAGE, RESONANCE -> HudMotes.runes(g, ability, rgb, now);
 			case BLOOD -> {
 				// a heartbeat: lub-dub, then rest
 				float ph = frac(t / 1.1f);
