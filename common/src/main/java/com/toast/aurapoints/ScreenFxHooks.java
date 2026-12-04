@@ -74,7 +74,8 @@ public final class ScreenFxHooks {
 		boolean ability = abilityVictim == victim && abilityTick == victim.level().getGameTime();
 		if (ability) abilityVictim = null;
 		Entity direct = source.getDirectEntity();
-		boolean kill = victim.isDeadOrDying();
+		// vanilla checks the Totem of Undying only after this event: a held totem saves them, no kill
+		boolean kill = victim.isDeadOrDying() && !holdsTotem(victim);
 		// the kill flourish's cases: a kill inside a kill chain, the last mob of a wave
 		int killFlags = 0;
 		if (kill && !(victim instanceof Player)) {
@@ -87,8 +88,12 @@ public final class ScreenFxHooks {
 						| (!ability && direct == attacker && meleeCrit(attacker) ? com.toast.aurapoints.ability.ImpactFeel.FLAG_CRIT : 0)));
 		boolean projectile = direct != null && direct != attacker && !(direct instanceof AbstractArrow);
 		if (!ability && !projectile) return;
-		int flags = (victim.isDeadOrDying() ? 1 : 0) | (victim instanceof Player ? 2 : 0);
+		int flags = (kill ? 1 : 0) | (victim instanceof Player ? 2 : 0);
 		NetworkHandler.sendFx(attacker, FxPacket.HIT, flags, "");
+	}
+
+	private static boolean holdsTotem(LivingEntity e) {
+		return e.getMainHandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING) || e.getOffhandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING);
 	}
 
 	/** Counts a mob kill; true when it makes (or continues) a kill chain. */
