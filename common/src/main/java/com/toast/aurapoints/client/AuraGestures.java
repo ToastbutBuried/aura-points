@@ -113,7 +113,9 @@ final class AuraGestures {
 			return switch (variant) {
 				case 0 -> new B[]{brest(0), b(2, 0.05f, 0.1f, 0, 0.2f, 0), brest(11)};
 				case 1 -> new B[]{brest(0), b(2, -0.12f, -0.25f, 0, 0, 0), b(4, 0.2f, 0.2f, 0.03f, 0.35f, 0), b(9, 0.15f, 0.15f, 0.02f, 0.35f, 0), brest(14)};
-				case 2 -> new B[]{b(0, 0.06f, 0, 0, 0, 0.05f), b(7, 0.08f, 0, 0.01f, 0, 0.05f), b(9, 0.1f, 0, 0.02f, 0, 0.05f), b(13, 0.09f, 0, 0.02f, 0, 0.05f), brest(19)};
+				// Arcane Barrier (5.74.16): lean only, no stride/spread, so the keys never plant the legs - walking and
+				// jumping keep their own leg swing while the book is held
+				case 2 -> new B[]{b(0, 0.06f, 0, 0, 0, 0), b(7, 0.08f, 0, 0.01f, 0, 0), b(9, 0.1f, 0, 0.02f, 0, 0), b(13, 0.09f, 0, 0.02f, 0, 0), brest(19)};
 				case 3 -> new B[]{brest(0), b(3, -0.15f, 0, 0, 0, 0.1f), b(6, -0.18f, 0, 0, 0, 0.1f), b(9, 0.25f, 0.1f, 0.05f, 0.3f, 0), b(13, 0.2f, 0.1f, 0.04f, 0.3f, 0), brest(18)};
 				case 4 -> new B[]{b(0, -0.1f, 0, 0, 0, 0.05f), b(2, -0.15f, -0.2f, 0, 0, 0.05f), b(5, 0.25f, 0.2f, 0.04f, 0.35f, 0), b(9, 0.2f, 0.15f, 0.03f, 0.35f, 0), brest(14)};
 				case 5 -> new B[]{brest(0), b(3, -0.15f, 0, 0, 0, 0.12f), b(6, -0.2f, 0, 0, 0, 0.12f), b(9, 0.15f, 0, 0.03f, 0.3f, 0), b(12, 0.12f, 0, 0.02f, 0.3f, 0)};

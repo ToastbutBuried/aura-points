@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.16
+- Mage: casting Arcane Barrier while walking or jumping no longer freezes your legs.
+
 == 5.74.15
 - Mage: Arcane Barrier's spell book no longer floats off to one side after you walked: you square up to where you look as you cast, and the book sits on your palms.
 
