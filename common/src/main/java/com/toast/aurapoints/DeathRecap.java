@@ -40,7 +40,7 @@ public final class DeathRecap {
 		Entity by = source.getEntity(), direct = source.getDirectEntity();
 		char kind;
 		if (ScreenFxHooks.isAbilityHit(victim)) kind = 'a';
-		else if (by == null) kind = 'w';
+		else if (!(by instanceof LivingEntity)) kind = 'w'; // nobody, or a thing: a falling anvil or dripstone, an end crystal
 		else if (direct != null && direct != by) kind = 'p';
 		else kind = 'm';
 		String who;

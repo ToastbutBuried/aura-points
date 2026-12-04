@@ -75,7 +75,11 @@ public final class DeathRecapCard {
 			case "flyIntoWall" -> "A wall";
 			case "sweetBerryBush" -> "Berry bush";
 			case "lightningBolt" -> "Lightning";
-			default -> msgId.isEmpty() ? "Something" : Character.toUpperCase(msgId.charAt(0)) + msgId.substring(1);
+			case "anvil" -> "Falling anvil";
+			case "fallingStalactite", "stalagmite" -> "Dripstone";
+			case "fallingBlock" -> "Falling block";
+			// "someThing" -> "Some thing"
+			default -> msgId.isEmpty() ? "Something" : Character.toUpperCase(msgId.charAt(0)) + msgId.substring(1).replaceAll("([A-Z])", " $1").toLowerCase(java.util.Locale.ROOT);
 		};
 	}
 
