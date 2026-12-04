@@ -1711,8 +1711,21 @@ public final class Mage {
 	private static final List<Object[]> LATE_CLEAR = new ArrayList<>();
 	private static final int LIGHT_OVERLAP_TICKS = 12;
 
-	private static void lateClear(ServerLevel lv, net.minecraft.core.BlockPos old, long now) {
-		LATE_CLEAR.add(new Object[]{lv, old, now + LIGHT_OVERLAP_TICKS});
+	/** A jump this far (squared: a teleport) clears the old block at once: its chunk may unload before the late clear. */
+	private static final double LIGHT_JUMP_SQ = 16.0 * 16.0;
+
+	private static void lateClear(ServerLevel lv, net.minecraft.core.BlockPos old, long now, UUID holder) {
+		LATE_CLEAR.add(new Object[]{lv, old, now + LIGHT_OVERLAP_TICKS, holder});
+	}
+
+	/** Clears this holder's old blocks now (logout: the chunk may unload before the late clear, leaving the block for good). */
+	private static void flushLateClear(UUID holder) {
+		for (var it = LATE_CLEAR.iterator(); it.hasNext();) {
+			Object[] e = it.next();
+			if (!holder.equals(e[3])) continue;
+			it.remove();
+			clearLight((ServerLevel) e[0], (net.minecraft.core.BlockPos) e[1]);
+		}
 	}
 
 	private static void tickLateClear(long now) {
@@ -1758,7 +1771,10 @@ public final class Mage {
 			}
 			// the new block first, then the old one goes: no dark tick in between
 			lv.setBlock(want, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, level), 2);
-			if (old != null && !old.equals(want)) lateClear(lv, old, server.getTickCount());
+			if (old != null && !old.equals(want)) {
+				if (old.distSqr(want) > LIGHT_JUMP_SQ) clearLight(lv, old);
+				else lateClear(lv, old, server.getTickCount(), p.getUUID());
+			}
 			LIGHTS.put(p.getUUID(), new Object[]{lv, want});
 		}
 		if (!LIGHTS.isEmpty()) {
@@ -1849,6 +1865,7 @@ public final class Mage {
 		dropHeld(p);
 		Object[] light = LIGHTS.remove(p.getUUID());
 		if (light != null) clearLight((ServerLevel) light[0], (net.minecraft.core.BlockPos) light[1]);
+		flushLateClear(p.getUUID());
 		SHADER_HANDS.remove(p.getUUID());
 		OWN_LEVEL.remove(p.getUUID());
 		BARRIERS.remove(p.getUUID());
