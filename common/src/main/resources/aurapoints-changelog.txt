@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.74.17
+- Clean HUD: the ability rings and the crosshair pips are now evenly round on every side.
+
 == 5.74.16
 - Mage: casting Arcane Barrier while walking or jumping no longer freezes your legs.
 

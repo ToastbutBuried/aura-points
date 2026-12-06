@@ -134,7 +134,7 @@ public final class CleanExtras {
 			g.pose().translate(CleanHud.PAD + 3 + k * 12, -7, 0);
 			g.pose().scale(pop, pop, 1);
 			CleanHud.round(g, -5, -5, 10, 10, 0x990A0A14);
-			CleanHud.arc(g, -0.5f, -0.5f, 4.5f, left, HudColors.argb(0.95f, b.rgb));
+			CleanHud.arc(g, 0, 0, 4.5f, left, HudColors.argb(0.95f, b.rgb));
 			CleanHud.small(g, font, b.label, 0, -2, 0.5f, 0xFF000000 | b.rgb);
 			g.pose().popPose();
 		}
@@ -232,17 +232,26 @@ public final class CleanExtras {
 	// The crosshair pips (Clean): thin arc segments under the crosshair
 	// ---------------------------------------------------------------
 
+	/** Pixels per crosshair pip and between two (both odd: the row is then the same left and right for any count). */
+	private static final int PIP = 5, PIP_GAP = 1;
+
 	/**
 	 * One short curved segment per ability on an arc under the crosshair (outside the charge ring): a dim track that
 	 * fills along its length while cooling down (brighter in the last 20 %), a full bright segment when ready that
 	 * flashes white and pops out a pixel as it comes back. The Ultimate is gold; a Mage spell short of mana fills blue.
+	 * 5.74.17: the segments are cut from the same mirrored circle as the charge ring, each exactly {@link #PIP} pixels
+	 * long, centred under the crosshair, so the row is round and even instead of lumpy.
 	 */
 	static void pips(GuiGraphics g, List<Ability> abilities, boolean flying, int rgb, long now) {
 		boolean calm = CleanHud.calm();
 		float cx = crossX(g), cy = crossY(g);
 		int n = abilities.size();
-		double span = Math.toRadians(18), gap = Math.toRadians(6);
-		double total = n * span + (n - 1) * gap, start = Math.PI / 2 + total / 2;
+		int[] ring = CleanHud.ringPath(cx, cy, 13);
+		int len = ring.length / 2, bottom = 0;
+		for (int k = 1; k < len; k++) if (ring[2 * k + 1] > ring[2 * bottom + 1] || ring[2 * k + 1] == ring[2 * bottom + 1]
+				&& Math.abs(ring[2 * k] + 0.5f - cx) < Math.abs(ring[2 * bottom] + 0.5f - cx)) bottom = k;
+		// clockwise runs right to left along the bottom: slot 1 (on the left, as on the HUD) starts furthest round
+		int left = bottom + (n * PIP + (n - 1) * PIP_GAP) / 2;
 		for (int i = 0; i < n; i++) {
 			Ability a = abilities.get(i);
 			boolean flight = flying && ClientAuraState.hasFlightVersion(a);
@@ -253,41 +262,41 @@ public final class CleanExtras {
 			float fill = a == Ability.BLOOD_MOON ? ClientAuraState.bloodMoonFill() : 1f;
 			int cost = ClientAuraState.mana >= 0 ? ClientAuraState.manaCost(a) : 0;
 			if (cost > 0) fill = Math.min(1f, ClientAuraState.mana / cost);
-			// the segment runs right to left under the crosshair (slot 1 on the left, as on the HUD)
-			double from = start - i * (span + gap), to = from - span;
-			float r = 13f;
+			int first = left - i * (PIP + PIP_GAP);
 			if (cooling || fill < 1f) {
 				float done = cooling ? 1f - (cd[1] - now) / (float) Math.max(1, cd[1] - cd[0]) : fill;
 				float ramp = cooling && done > 0.8f ? (done - 0.8f) / 0.2f : 0f;
 				int lit = cooling ? HudColors.argb(0.5f + 0.4f * ramp, HudColors.mix(col, 0xFFFFFF, 0.2f + 0.4f * ramp))
 						: HudColors.argb(0.7f, cost > 0 ? 0x5A78FF : 0xC01020);
-				segment(g, cx, cy, r, from, to, 1f, 0x40A0A0B0);
-				segment(g, cx, cy, r, from, to, done, lit);
+				segment(g, ring, cx, cy, first, PIP, 0, 0x40A0A0B0);
+				segment(g, ring, cx, cy, first, PIP * Mth.clamp(done, 0f, 1f), 0, lit);
 			} else {
 				Long readyAt = ClientCooldowns.readyAt(a, flight);
 				float flare = readyAt == null || calm ? 0f : Math.max(0f, 1f - (now - readyAt) / 450f);
-				float pop = flare > 0 ? (float) Math.sin(flare * Math.PI) : 0f;
+				int pop = flare > 0 ? Math.round((float) Math.sin(flare * Math.PI)) : 0;
 				int c = HudColors.argb(0.95f, HudColors.mix(col, 0xFFFFFF, flare * 0.8f));
-				segment(g, cx, cy, r + pop, from, to, 1f, c);
-				if (flare > 0.3f) segment(g, cx, cy, r + 1 + pop, from, to, 1f, HudColors.argb(flare * 0.6f, 0xFFFFFF));
+				segment(g, ring, cx, cy, first, PIP, pop, c);
+				if (flare > 0.3f) segment(g, ring, cx, cy, first, PIP, pop + 1, HudColors.argb(flare * 0.6f, 0xFFFFFF));
 			}
 		}
 	}
 
-	/** Pixels along an arc of radius {@code r} from angle {@code from} toward {@code to}, the first {@code frac} of it. */
-	private static void segment(GuiGraphics g, float cx, float cy, float r, double from, double to, float frac, int color) {
-		if (frac <= 0) return;
-		double len = Math.abs(to - from) * r;
-		int steps = Math.max(2, (int) Math.ceil(len * 2));
-		int n = Math.round(steps * Math.min(1f, frac));
-		int lastX = Integer.MIN_VALUE, lastY = Integer.MIN_VALUE;
-		for (int k = 0; k <= n && k <= steps; k++) {
-			double a = from + (to - from) * k / steps;
-			int px = (int) Math.floor(cx + Math.cos(a) * r), py = (int) Math.floor(cy + Math.sin(a) * r);
-			if (px == lastX && py == lastY) continue;
-			lastX = px;
-			lastY = py;
-			g.fill(px, py, px + 1, py + 1, color);
+	/**
+	 * {@code amount} pixels of the ring path going back from index {@code first} (left to right along the bottom), a
+	 * part pixel at the end drawn faint, each pushed {@code push} pixels outward from the centre.
+	 */
+	private static void segment(GuiGraphics g, int[] ring, float cx, float cy, int first, float amount, int push, int color) {
+		int len = ring.length / 2;
+		for (int k = 0; k < amount; k++) {
+			int j = Math.floorMod(first - k, len), x = ring[2 * j], y = ring[2 * j + 1];
+			if (push != 0) {
+				double dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.max(1e-6, Math.sqrt(dx * dx + dy * dy));
+				x += (int) Math.round(dx / d * push);
+				y += (int) Math.round(dy / d * push);
+			}
+			float part = Math.min(1f, amount - k);
+			int c = part >= 1f ? color : ((int) ((color >>> 24) * part) << 24) | (color & 0xFFFFFF);
+			g.fill(x, y, x + 1, y + 1, c);
 		}
 	}
 
@@ -313,9 +322,9 @@ public final class CleanExtras {
 			CleanHud.arc(g, cx, cy, 10, charge, full ? 0xF2FFFFFF : HudColors.argb(0.95f, HudColors.mix(rgb, 0xFFFFFF, 0.35f)));
 			// the ready notch of the charge bar (Fire Bending & co): where it can be let go
 			if (ClientAuraState.fireBending && ClientAuraState.fireReadyAt > 0 && ClientAuraState.fireReadyAt < 1) {
-				double a = -Math.PI / 2 + ClientAuraState.fireReadyAt * Math.PI * 2;
-				int px = (int) Math.floor(cx + Math.cos(a) * 12), py = (int) Math.floor(cy + Math.sin(a) * 12);
-				g.fill(px, py, px + 1, py + 1, 0xFFFFFFFF);
+				int[] notch = CleanHud.ringPath(cx, cy, 12);
+				int j = Math.floorMod(Math.round(ClientAuraState.fireReadyAt * notch.length / 2), notch.length / 2);
+				g.fill(notch[2 * j], notch[2 * j + 1], notch[2 * j] + 1, notch[2 * j + 1] + 1, 0xFFFFFFFF);
 			}
 			if (full && !calm) {
 				// it hums: a white ring ticks outward twice a second

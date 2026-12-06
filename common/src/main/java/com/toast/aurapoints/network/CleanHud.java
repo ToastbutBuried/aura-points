@@ -295,8 +295,7 @@ final class CleanHud {
 
 	/**
 	 * Part of a circle, clockwise from 12 o'clock over {@code frac} of a turn. The ring and every arc of the same
-	 * size walk the same pixel path (dense samples, no repeats, corners cut to a thin line), so a filling arc covers
-	 * its track pixel for pixel: no holes and no dim track pixels peeking between lit ones.
+	 * size walk the same pixel path, so a filling arc covers its track pixel for pixel.
 	 */
 	static void arc(GuiGraphics g, float cx, float cy, float r, float frac, int color) {
 		int[] path = ringPath(cx, cy, r);
@@ -304,28 +303,61 @@ final class CleanHud {
 		for (int k = 0; k < n; k++) g.fill(path[2 * k], path[2 * k + 1], path[2 * k] + 1, path[2 * k + 1] + 1, color);
 	}
 
-	/** The pixels of a circle in order, clockwise from 12 o'clock, as x0,y0,x1,y1... (8-connected, one pixel thin). */
-	private static int[] ringPath(float cx, float cy, float r) {
-		int steps = Math.max(64, (int) Math.ceil(r * Math.PI * 8));
-		int[] xs = new int[steps], ys = new int[steps];
-		int n = 0;
-		for (int k = 0; k < steps; k++) {
-			double a = -Math.PI / 2 + k * Math.PI * 2 / steps;
-			int px = (int) Math.floor(cx + Math.cos(a) * r), py = (int) Math.floor(cy + Math.sin(a) * r);
-			if (n > 0 && xs[n - 1] == px && ys[n - 1] == py) continue;
-			// the one before last already touches this pixel: the last was a corner, cut it
-			if (n >= 2 && Math.abs(xs[n - 2] - px) <= 1 && Math.abs(ys[n - 2] - py) <= 1) n--;
-			xs[n] = px;
-			ys[n] = py;
-			n++;
+	/** Ring shapes by radius (in half pixels; negative = centred on a pixel corner) as offsets, see ringOffsets. */
+	private static final Map<Integer, int[]> RINGS = new java.util.HashMap<>();
+
+	/**
+	 * The pixels of a circle in order, clockwise from 12 o'clock, as x0,y0,x1,y1... (5.74.17: one eighth is worked
+	 * out and mirrored into the other seven, so the circle is the same on every side; before, each point was floored
+	 * on its own and the right and bottom came out flatter than the left and top). Centred on a pixel's middle
+	 * ({@code cx} at .5) it has one top, bottom and side pixel; centred on a pixel corner, a matching pair of each.
+	 * The radius snaps to half pixels.
+	 */
+	static int[] ringPath(float cx, float cy, float r) {
+		boolean corner = Math.abs(cx - Mth.floor(cx) - 0.5f) > 0.25f;
+		int halves = Math.max(1, Math.round(r * 2));
+		int[] off = RINGS.computeIfAbsent(corner ? -halves : halves, k -> ringOffsets(corner, halves / 2.0));
+		// the pixel holding the centre, or the one right/below the corner it sits on
+		int ox = corner ? Math.round(cx) : Mth.floor(cx), oy = corner ? Math.round(cy) : Mth.floor(cy);
+		int[] out = new int[off.length];
+		for (int k = 0; k < off.length; k += 2) {
+			out[k] = ox + off[k];
+			out[k + 1] = oy + off[k + 1];
 		}
-		// closing the loop: no repeat of the first pixel, no corner where the end meets it
-		while (n > 1 && xs[n - 1] == xs[0] && ys[n - 1] == ys[0]) n--;
-		if (n > 2 && Math.abs(xs[n - 2] - xs[0]) <= 1 && Math.abs(ys[n - 2] - ys[0]) <= 1) n--;
-		int[] out = new int[n * 2];
-		for (int k = 0; k < n; k++) {
-			out[2 * k] = xs[k];
-			out[2 * k + 1] = ys[k];
+		return out;
+	}
+
+	/**
+	 * A circle's pixels as offsets from the centre pixel, clockwise from 12 o'clock. Walks the eighth from 12 to half
+	 * past one: one pixel across per step and at most one down, so the line stays one pixel thin with no doubled
+	 * corners, each pixel the one nearest the true circle (a tie goes inward). Then mirrors it eight ways.
+	 */
+	static int[] ringOffsets(boolean corner, double r) {
+		double h = corner ? 0.5 : 0;
+		java.util.List<double[]> pts = new java.util.ArrayList<>();
+		java.util.Set<Long> seen = new java.util.HashSet<>();
+		for (int i = 0; ; i++) {
+			double u = i + h;
+			double v = Math.ceil(Math.sqrt(Math.max(0, r * r - u * u)) - h - 0.5) + h;
+			if (v < u) break;
+			for (int sx = -1; sx <= 1; sx += 2) {
+				for (int sy = -1; sy <= 1; sy += 2) {
+					for (double[] p : new double[][] { { sx * u, sy * v }, { sx * v, sy * u } }) {
+						int dx = (int) Math.floor(p[0]), dy = (int) Math.floor(p[1]);
+						if (seen.add(((long) dx << 32) ^ (dy & 0xFFFFFFFFL))) pts.add(new double[] { p[0], p[1], dx, dy });
+					}
+				}
+			}
+		}
+		// clockwise from straight up (screen y points down)
+		pts.sort(java.util.Comparator.comparingDouble(p -> {
+			double a = Math.atan2(p[0], -p[1]);
+			return a < 0 ? a + Math.PI * 2 : a;
+		}));
+		int[] out = new int[pts.size() * 2];
+		for (int k = 0; k < pts.size(); k++) {
+			out[2 * k] = (int) pts.get(k)[2];
+			out[2 * k + 1] = (int) pts.get(k)[3];
 		}
 		return out;
 	}
