@@ -38,7 +38,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.IntValue MANA_OFFSET_X, MANA_OFFSET_Y;
 	public static final ModConfigSpec.DoubleValue MANA_SCALE;
 	public static final ModConfigSpec.IntValue HUD_FADE_IDLE;
-	public static final ModConfigSpec.BooleanValue MASTERY_LINE;
+	public static final ModConfigSpec.BooleanValue MASTERY_LINE, TRIAL_HUD;
 
 	// feedback
 	public static final ModConfigSpec.BooleanValue HIT_CONFIRM, DAMAGE_NUMBERS, STUNT_POPUPS, POINTS_TOAST, ROLL_REEL, STATUS_OVERLAYS, KEYBIND_WARNING;
@@ -46,6 +46,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.BooleanValue DRAGON_SHADER_SUPPORT, DRAGON_HIDE_FIRST_PERSON;
 	public static final ModConfigSpec.BooleanValue FOV_KICK, REDUCED_MOTION;
 	public static final ModConfigSpec.EnumValue<Shimmer> AURA_SHIMMER;
+	public static final ModConfigSpec.EnumValue<IdleBreathing> IDLE_BREATHING;
 	public static final ModConfigSpec.EnumValue<EffectLevel> EFFECT_LEVEL;
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
@@ -191,6 +192,13 @@ public final class AuraClientConfig {
 		}
 	}
 
+	/** Idle aura breathing (5.75): nothing, the shimmer swelling only, or the shimmer plus a small chest and shoulder rise (Mastery III+). */
+	public enum IdleBreathing {
+		OFF,
+		PARTICLES,
+		FULL
+	}
+
 	public enum Shimmer {
 		OFF,
 		/** other players only */
@@ -232,6 +240,9 @@ public final class AuraClientConfig {
 		MASTERY_LINE = b.comment("A thin line under the ability slots shows how far your aura's Mastery is to the next level; on a level-up the slots flash and a chord plays.")
 				.translation("aurapoints.configuration.masteryLine")
 				.define("masteryLine", true);
+		TRIAL_HUD = b.comment("In a rift trial, a small panel under the boss bar shows your strikes, the Rings timer, the stages and your role (Seer, Walker, the bells you hear).")
+				.translation("aurapoints.configuration.trialHud")
+				.define("trialHud", true);
 		HUD_LABEL = b.comment("Show the aura's name above the panel.")
 				.translation("aurapoints.configuration.hudLabel")
 				.define("label", true);
@@ -389,6 +400,10 @@ public final class AuraClientConfig {
 		SHIMMER_DENSITY = b.comment("How many shimmer particles (1.0 = normal).")
 				.translation("aurapoints.configuration.shimmerDensity")
 				.defineInRange("shimmerDensity", 1.0, 0.1, 2.0);
+		IDLE_BREATHING = b.comment("Idle aura breathing: a player standing still breathes with their aura, stronger with Mastery.",
+						"OFF, PARTICLES (the shimmer swells and fades), or FULL (plus a small chest and shoulder rise from Mastery III; reduced motion keeps only the particles).")
+				.translation("aurapoints.configuration.idleBreathing")
+				.defineEnum("idleBreathing", IdleBreathing.FULL);
 		AURA_TRAILS = b
 				.comment("A soft trail in their aura's style behind sprinting players.")
 				.translation("aurapoints.configuration.auraTrails")

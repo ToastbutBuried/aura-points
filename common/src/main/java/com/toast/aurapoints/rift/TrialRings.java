@@ -142,7 +142,7 @@ final class TrialRings extends Trials.Trial {
 	private final Map<UUID, Flyer> flyers = new HashMap<>();
 	private final List<Gust> gusts = new ArrayList<>();
 	private boolean attempt, hazard, targetCalled;
-	private long attemptEnd, hudMute, nextGust;
+	private long attemptEnd, attemptTicks, hudMute, nextGust;
 	private int score, target;
 
 	TrialRings(Rifts.Run run, int index) {
@@ -918,7 +918,8 @@ final class TrialRings extends Trials.Trial {
 			score = 0;
 			targetCalled = false;
 			target = computeTarget();
-			attemptEnd = now + seconds() * 20L;
+			attemptTicks = seconds() * 20L;
+			attemptEnd = now + attemptTicks;
 			nextGust = now + 60;
 			for (Ring g : rings) {
 				g.taken = false;
@@ -1156,6 +1157,11 @@ final class TrialRings extends Trials.Trial {
 		for (ServerPlayer q : here) if (flyers.containsKey(q.getUUID()) && q.onGround()) endFlight(q, false);
 	}
 
+	@Override
+	int[] hudTimer(long now) {
+		return attempt && !solved ? new int[] {(int) Math.max(0, attemptEnd - now), (int) attemptTicks} : null;
+	}
+
 	private void hud(List<ServerPlayer> here, long now) {
 		if (solved) return;
 		if (attempt) {
@@ -1391,6 +1397,11 @@ final class TrialRings extends Trials.Trial {
 	private int devAt;
 
 	/** Dev: hangs {@code p} in front of the next ring, a bonus ring and an updraft in turn, looking at it. */
+	/** DEV: right-clicks the launch stone for {@code p}: an attempt starts (5.75 trial HUD playtests). */
+	void devAttempt(ServerPlayer p) {
+		use((net.minecraft.server.level.ServerLevel) p.level(), p, launchStone());
+	}
+
 	void devLook(ServerPlayer p) {
 		Ring bonus = null;
 		for (Ring g : rings) if (g.bonus) bonus = g;

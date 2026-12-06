@@ -147,6 +147,7 @@ public final class ScreenFx {
 			case FxPacket.PORTAL -> StatusOverlays.portal(p.value(), p.text());
 			case FxPacket.RIFT_CAM -> RiftCamera.onPacket(p.value(), p.text());
 			case FxPacket.SKILL_CHECK -> SkillCheckHud.onPacket(p.value(), p.text());
+			case FxPacket.TRIAL_HUD -> com.toast.aurapoints.network.TrialHud.onPacket(p.value(), p.text());
 			case FxPacket.RIFT_SKY -> RiftSky.set(p.text());
 			case FxPacket.RIFT_MUSIC -> AuraMusic.onPacket(p.value(), p.text());
 			default -> {

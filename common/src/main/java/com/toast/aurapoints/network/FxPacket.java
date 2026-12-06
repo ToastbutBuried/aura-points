@@ -71,6 +71,13 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	/** Mastery progress (5.74, client/MasteryFeel): value = permille to the next level (1000 at V), text = "level;aura id" (aura empty = none). Older clients ignore it. */
 	public static final byte MASTERY = 19;
 
+	/**
+	 * The rift trial HUD (5.75, client/TrialHud, rift/Trials): value 0 = hide, 1 = show; text = "rgb US strikes US timer
+	 * ticks left US timer ticks in all US stages done US stages US role" (role: seer, walker, hear:&lt;bell mask&gt; or empty).
+	 * Sent again at least once a second; the client hides it after 3 s without one. Older clients ignore it.
+	 */
+	public static final byte TRIAL_HUD = 20;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

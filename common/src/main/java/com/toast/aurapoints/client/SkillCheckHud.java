@@ -1,6 +1,7 @@
 package com.toast.aurapoints.client;
 
 import com.toast.aurapoints.network.RiftInputPacket;
+import com.toast.aurapoints.network.TrialHud;
 import com.toast.aurapoints.rift.SkillChecks;
 import com.toast.aurapoints.shim.api.distmarker.Dist;
 import com.toast.aurapoints.shim.bus.api.SubscribeEvent;
@@ -12,7 +13,6 @@ import com.toast.aurapoints.shim.neoforge.network.PacketDistributor;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -104,29 +104,33 @@ public final class SkillCheckHud {
 		event.registerAboveAll(ResourceLocation.fromNamespaceAndPath("aurapoints", "skill_check"), SkillCheckHud::render);
 	}
 
+	/** 5.75: the Clean HUD's look (TrialHud's backing and small text), like the trial panel above it. */
 	private static void render(GuiGraphics g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || (!active && flash <= 0)) return;
+		if (mc.player == null || mc.options.hideGui || (!active && flash <= 0)) return;
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		int x = (g.guiWidth() - W) / 2, y = g.guiHeight() / 2 + 34;
-		int edge = 0xFF000000 | (active ? 0xE8E8F0 : flashKind == SkillChecks.GOOD ? 0x6CFF8A : 0xFF5A5A);
-		g.fill(x - 2, y - 2, x + W + 2, y + H + 2, edge);
-		g.fill(x - 1, y - 1, x + W + 1, y + H + 1, 0xF0101018);
+		int result = flashKind == SkillChecks.GOOD ? 0xFF6CFF8A : 0xFFFF5A5A;
+		TrialHud.backing(g, x - 3, y - 3, W + 6, H + 6);
+		if (!active) TrialHud.outline(g, x - 3, y - 3, W + 6, H + 6, result);
+		g.fill(x, y, x + W, y + H, 0x60000008);
 		int z0 = x + Math.round(lo * W), z1 = x + Math.round(hi * W);
-		g.fill(z0, y, z1, y + H, 0xFF3C8F52);
+		g.fill(z0, y, z1, y + H, 0x70B8FFC8);
 		g.fill(z0, y, z0 + 1, y + H, 0xFFB8FFC8);
 		g.fill(z1 - 1, y, z1, y + H, 0xFFB8FFC8);
+		float cx = g.guiWidth() / 2f;
 		if (active) {
 			double v = fill(partial);
 			int fx = x + (int) Math.round(v * W);
 			boolean in = v >= lo && v <= hi;
 			g.fill(x, y + 2, fx, y + H - 2, 0xD0000000 | (in ? 0xB8FFC8 : rgb));
-			g.fill(fx - 1, y - 3, fx + 1, y + H + 3, 0xFFFFFFFF);
-			g.drawCenteredString(mc.font, Component.literal(label), g.guiWidth() / 2, y - 14, 0xFFFFFF);
-			g.drawCenteredString(mc.font, Component.literal(in ? "Let go!" : "Hold ").append(in ? Component.empty() : mc.options.keyUse.getTranslatedKeyMessage()).append(in ? "" : ", let go in the green"), g.guiWidth() / 2, y + H + 5, in ? 0x9CFFB0 : 0xC0C0C8);
+			g.fill(fx - 1, y - 2, fx + 1, y + H + 2, 0xFFFFFFFF);
+			TrialHud.text(g, mc.font, label, cx, y - 11, 0.75f, 0xFFFFFFFF);
+			String hint = in ? "Let go!" : "Hold " + mc.options.keyUse.getTranslatedKeyMessage().getString() + ", let go in the green";
+			TrialHud.text(g, mc.font, hint, cx, y + H + 5, 0.75f, in ? 0xFF9CFFB0 : 0xFFC0C0C8);
 		} else {
 			String s = flashKind == SkillChecks.GOOD ? "Good!" : flashKind == SkillChecks.EARLY ? "Too early" : flashKind == SkillChecks.LATE ? "Too late" : "";
-			g.drawCenteredString(mc.font, Component.literal(s), g.guiWidth() / 2, y + H + 5, edge);
+			TrialHud.text(g, mc.font, s, cx, y + H + 5, 0.75f, result);
 		}
 	}
 }

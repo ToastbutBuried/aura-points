@@ -149,6 +149,19 @@ public final class DevShowcaseClient {
 				mc.player.connection.sendCommand(cmds[i]);
 			}
 		}
+		// -Daurapoints.trialhuddemo=true: the trial HUD (5.75) fed on the client, one state every 4 s from tick 100:
+		// Echoes Seer 1 strike, Echoes Walker, Bells hearing Blue + Gold, Rings 12 s then 4 s, then the skill check bar (hold Use via keyplan)
+		if (Boolean.getBoolean("aurapoints.trialhuddemo") && ticksIn >= 100) {
+			String[] states = {"6CD96C\u001F1\u001F0\u001F0\u001F1\u001F3\u001Fseer", "6CD96C\u001F2\u001F0\u001F0\u001F2\u001F3\u001Fwalker",
+					"F2C43A\u001F0\u001F0\u001F0\u001F0\u001F3\u001Fhear:5", "5A8CFF\u001F1\u001F240\u001F2400\u001F0\u001F0\u001F", "5A8CFF\u001F2\u001F80\u001F2400\u001F0\u001F0\u001F",
+					"FF8A2A\u001F0\u001F0\u001F0\u001F0\u001F0\u001F"};
+			int k = Math.min(states.length - 1, (ticksIn - 100) / 80);
+			if ((ticksIn - 100) % 10 == 0) com.toast.aurapoints.network.TrialHud.onPacket(1, states[k]);
+			if (ticksIn == 100 + 80 * (states.length - 1) + 10) {
+				com.toast.aurapoints.AuraPoints.LOGGER.info("[trialhuddemo] skill check");
+				SkillCheckHud.onPacket(200, "999\u001F6CD96C\u001F0.600\u001F0.760\u001FMend the seal");
+			}
+		}
 		// -Daurapoints.clientshots=<ticks,...>: shots from the front at those ticks (after a clientcmd, say)
 		for (String at : System.getProperty("aurapoints.clientshots", "").split(",")) {
 			if (at.isEmpty()) continue;

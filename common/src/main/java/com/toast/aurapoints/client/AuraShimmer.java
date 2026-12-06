@@ -55,7 +55,7 @@ public final class AuraShimmer {
 			if (aura == null || p.isSpectator() || p.isInvisible() || p.isDiscrete() || ClientAuraState.isCloaked(p.getId())) continue;
 			if (p.distanceToSqr(mc.player) > RANGE_SQ) continue;
 
-			long[] seen = SEEN.computeIfAbsent(p.getId(), k -> new long[]{-1, 0});
+			long[] seen = SEEN.computeIfAbsent(p.getId(), k -> new long[]{-1, 0, Long.MIN_VALUE});
 			long[] pose = ClientAuraState.bendState(p.getId());
 			if (pose != null && pose[1] != seen[0]) {
 				seen[0] = pose[1];
@@ -63,6 +63,19 @@ public final class AuraShimmer {
 			}
 			boolean burst = now - seen[1] < BURST_MILLIS;
 			float rate = (burst ? 1.4f : 0.18f) * density;
+			// idle aura breathing (5.75, Z6): the glow swells and fades on a slow breath, fuller with Mastery;
+			// from Mastery III a soft ring rises off a player standing still at the top of each breath
+			if (!burst && BreathingAnimation.particlesOn()) {
+				int mastery = ClientAuraState.playerMastery(p.getId());
+				float time = mc.level.getGameTime();
+				rate *= (0.35f + 0.65f * BreathingAnimation.breath(p.getId(), time)) * (1f + 0.3f * Math.min(5, mastery));
+				long cycle = (long) Math.floor(time / BreathingAnimation.PERIOD + p.getId() * 0.618034f - 0.5f);
+				boolean still = (p.getX() - p.xo) * (p.getX() - p.xo) + (p.getZ() - p.zo) * (p.getZ() - p.zo) < 1.0e-4 && p.onGround();
+				if (cycle != seen[2]) {
+					if (seen[2] != Long.MIN_VALUE && mastery >= 3 && still) breathRing(mc, p, aura, mastery, density, r);
+					seen[2] = cycle;
+				}
+			}
 			int count = (int) rate + (r.nextFloat() < rate - (int) rate ? 1 : 0);
 			for (int i = 0; i < count; i++) {
 				double a = r.nextDouble() * Math.PI * 2;
@@ -75,6 +88,18 @@ public final class AuraShimmer {
 			}
 		}
 		if (SEEN.size() > 64) SEEN.keySet().removeIf(id -> mc.level.getEntity(id) == null);
+	}
+
+	/** A ring of the aura's glow round the waist, drifting up: one breath out (more motes at higher Mastery). */
+	private static void breathRing(Minecraft mc, AbstractClientPlayer p, AuraType aura, int mastery, float density, RandomSource r) {
+		int n = Math.max(4, Math.round((6 + 2 * (Math.min(5, mastery) - 3)) * density));
+		double y = p.getY() + p.getBbHeight() * 0.45, rad = p.getBbWidth() * 0.9;
+		double off = r.nextDouble() * Math.PI * 2;
+		for (int i = 0; i < n; i++) {
+			double a = off + i * Math.PI * 2 / n;
+			mc.level.addParticle(glow(aura, r), p.getX() + Math.cos(a) * rad, y, p.getZ() + Math.sin(a) * rad,
+					Math.cos(a) * 0.012, 0.03, Math.sin(a) * 0.012);
+		}
 	}
 
 	private static ParticleOptions glow(AuraType aura, RandomSource r) {

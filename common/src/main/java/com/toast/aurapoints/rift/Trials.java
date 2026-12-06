@@ -28,8 +28,10 @@ import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -350,6 +352,47 @@ final class Trials {
 		void release(ServerPlayer p) {
 		}
 
+		// --- the trial HUD (5.75, Z3: client/TrialHud, FxPacket.TRIAL_HUD)
+
+		/** The last HUD line sent to each player inside, so it only goes out again when it changed (or once a second). */
+		private final Map<UUID, String> hudSent = new HashMap<>();
+
+		/** A running timer for the HUD ring: {ticks left, ticks in all}, or null for none. */
+		int[] hudTimer(long now) {
+			return null;
+		}
+
+		/** Stage dots: {stages done, stages in all}, or null for none. */
+		int[] hudStages() {
+			return null;
+		}
+
+		/** This player's role line: "seer", "walker", "hear:<bell mask>", or null for none. */
+		String hudRole(ServerPlayer p) {
+			return null;
+		}
+
+		/** Sends the HUD line to everyone inside: on a change at once, else once a second (the client hides it after 3 s without one). */
+		private void sendHud(ServerLevel level, List<ServerPlayer> players, long now) {
+			if (solved) return;
+			int[] timer = hudTimer(now), stages = hudStages();
+			for (ServerPlayer p : players) {
+				if (com.toast.aurapoints.shim.Platform.get().isFakePlayer(p)) continue;
+				String role = hudRole(p);
+				String line = String.format(java.util.Locale.ROOT, "%06X\u001F%d\u001F%d\u001F%d\u001F%d\u001F%d\u001F%s", rgb & 0xFFFFFF, strikes,
+						timer == null ? 0 : timer[0], timer == null ? 0 : timer[1], stages == null ? 0 : stages[0], stages == null ? 0 : stages[1], role == null ? "" : role);
+				if (line.equals(hudSent.get(p.getUUID())) && now % 20 != 0) continue;
+				hudSent.put(p.getUUID(), line);
+				com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.TRIAL_HUD, 1, line);
+			}
+		}
+
+		/** Takes the HUD away from one player (they left, or the trial is solved). */
+		private void hideHud(ServerPlayer p) {
+			if (hudSent.remove(p.getUUID()) != null && !com.toast.aurapoints.shim.Platform.get().isFakePlayer(p))
+				com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.TRIAL_HUD, 0, "");
+		}
+
 		/** The camera intro the first time someone enters the arena; null = the default flyover. */
 		RiftCam intro() {
 			return null;
@@ -451,7 +494,10 @@ final class Trials {
 			for (UUID id : inside) if (!nowIn.contains(id)) {
 				ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
 				if (p == null) p = Rifts.TEST_PLAYERS.get(id);
-				if (p != null) release(p);
+				if (p != null) {
+					release(p);
+					hideHud(p);
+				} else hudSent.remove(id);
 			}
 			inside.clear();
 			inside.addAll(nowIn);
@@ -473,6 +519,9 @@ final class Trials {
 				begin(level, arena);
 			}
 			if (started) tick(level, arena, now);
+			List<ServerPlayer> all = new ArrayList<>(wing);
+			all.addAll(arena);
+			if (started) sendHud(level, all, now);
 		}
 
 		/** A slow pass from behind the way back, up over the arena's middle, then home. */
@@ -517,6 +566,11 @@ final class Trials {
 		void solve(ServerLevel level, Vec3 at) {
 			if (solved) return;
 			solved = true;
+			for (UUID id : new ArrayList<>(hudSent.keySet())) {
+				ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+				if (p != null) hideHud(p);
+				else hudSent.remove(id);
+			}
 			if (at != null) {
 				List<ServerPlayer> here = new ArrayList<>();
 				for (UUID id : inside) {

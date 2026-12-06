@@ -373,7 +373,8 @@ public final class AuraBook {
 				rollLore.add(text("Your first roll is free.", ChatFormatting.GRAY));
 			}
 			rollLore.add(text("Click: see every aura", ChatFormatting.YELLOW));
-			slots[ROLL] = icon(Items.AMETHYST_SHARD, text(data.freeRollUsed ? "Reroll or switch" : "Roll your aura", ChatFormatting.GREEN), rollLore, !data.freeRollUsed);
+			// 5.75: a nether star (a new fate); the amethyst shard stays Mage's, the recovery compass is Branches
+			slots[ROLL] = icon(Items.NETHER_STAR, text(data.freeRollUsed ? "Reroll or switch" : "Roll your aura", ChatFormatting.GREEN), rollLore, !data.freeRollUsed);
 			slots[SKILLS] = icon(Items.EXPERIENCE_BOTTLE, text("Skill points", ChatFormatting.LIGHT_PURPLE), List.of(
 					text("Next point: " + AuraCurrency.nextSkillPointCost(data) + " Aura", ChatFormatting.GRAY),
 					text("Click: buy points for the skill trees", ChatFormatting.YELLOW)), false);

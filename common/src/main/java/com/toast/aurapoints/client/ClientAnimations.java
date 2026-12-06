@@ -15,11 +15,14 @@ public final class ClientAnimations {
 	}
 
 	public static final ResourceLocation BENDING = ResourceLocation.fromNamespaceAndPath("aurapoints", "fire_bending");
+	public static final ResourceLocation BREATHING = ResourceLocation.fromNamespaceAndPath("aurapoints", "breathing");
 
 	@SubscribeEvent
 	public static void onClientSetup(FMLClientSetupEvent event) {
 		// high priority: drawn over most other animations while bending
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(BENDING, 1000, BendingAnimation::new);
+		// low priority: idle aura breathing (5.75) under everything else
+		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(BREATHING, 100, BreathingAnimation::new);
 		// the client settings get the NeoForge config screen (Mods > Aura Points > Config)
 		event.enqueueWork(() -> com.toast.aurapoints.shim.ClientPlatform.get().registerConfigScreen());
 		// menu icons (5.71.2): vanilla items, or the mod's drawn ones with the client option reworkedIcons

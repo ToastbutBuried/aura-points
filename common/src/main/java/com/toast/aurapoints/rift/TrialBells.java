@@ -349,6 +349,18 @@ final class TrialBells extends Trials.Trial {
 		return dev ? 2 : tier >= 3 ? 18 : 24;
 	}
 
+	@Override
+	int[] hudStages() {
+		return new int[] {Math.min(round, rounds), rounds};
+	}
+
+	/** The bells you hear this playback, only when they are split (two or more players). */
+	@Override
+	String hudRole(ServerPlayer p) {
+		Integer mask = hears.get(p.getUUID());
+		return mask == null || hears.size() < 2 ? null : "hear:" + mask;
+	}
+
 	/** Hands the bells out for a playback: alone you hear all four, else they are split (and rotate every round). */
 	private void assign(List<ServerPlayer> here) {
 		hears.clear();

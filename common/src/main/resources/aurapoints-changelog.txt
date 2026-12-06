@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.75.0
+- Rift trials: a small panel under the boss bar shows your strikes, the Rings timer, the stages and your role (Seer, Walker, the bells you hear); the skill check bar matches it.
+- Standing still, players breathe with their aura (stronger with Mastery), and all ability icons are redrawn in a cleaner vanilla style.
+
 == 5.74.17
 - Clean HUD: the ability rings and the crosshair pips are now evenly round on every side.
 

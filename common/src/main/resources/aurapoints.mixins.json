@@ -32,7 +32,8 @@
     "GameRendererInvoker",
     "ItemPropertiesInvoker",
     "ItemInHandRendererMixin",
-    "DeathScreenMixin"
+    "DeathScreenMixin",
+    "BossHealthOverlayAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

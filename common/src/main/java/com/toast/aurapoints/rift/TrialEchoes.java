@@ -307,6 +307,18 @@ final class TrialEchoes extends Trials.Trial {
 				.cut(36, DigDecor.v(this, PLINTH_F - 12, 0, 6), DigDecor.v(this, 51, 0, 6)).key(80, DigDecor.v(this, PLINTH_F - 5, 0, 5), DigDecor.v(this, 51, 0, 5));
 	}
 
+	@Override
+	int[] hudStages() {
+		return new int[] {Math.min(stage, 3), 3};
+	}
+
+	/** Seer or Walker, only when there is a Seer (two or more players). */
+	@Override
+	String hudRole(ServerPlayer p) {
+		if (seer == null || lastHere.size() < 2) return null;
+		return p.getUUID().equals(seer) ? "seer" : "walker";
+	}
+
 	/** A Seer's perch beside stage s: a railed balcony on a pillar, with a canopy, a lantern and a banner. */
 	private void perch(ServerLevel level, RandomSource r, int s) {
 		int pf = PERCH_F[s], dy = PERCH_DY;

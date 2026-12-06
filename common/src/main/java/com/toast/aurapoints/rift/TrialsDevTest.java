@@ -220,6 +220,38 @@ public final class TrialsDevTest {
 					Vec3 g = Vec3.atBottomCenterOf(t.arena(-t.arenaHalf() / 3, 0, 10));
 					p.teleportTo((ServerLevel) p.level(), g.x, g.y, g.z, t.forwardYaw(), 16f);
 				}
+				case "arena0", "arena1", "arena2", "arena3" -> {
+					// the middle of trial n's arena, so it starts (5.75 trial HUD playtests)
+					Rifts.Run run = Rifts.runOf(p);
+					if (run == null) return 0;
+					Trials.Trial t = run.trials[what.charAt(5) - '0'];
+					Vec3 g = Vec3.atBottomCenterOf(t.arena(-t.arenaHalf() / 2, 0, 1));
+					p.teleportTo((ServerLevel) p.level(), g.x, g.y, g.z, t.forwardYaw(), 0f);
+				}
+				case "strike0", "strike1", "strike2", "strike3" -> {
+					// one mistake in trial n (the strike ladder, HUD skulls)
+					Rifts.Run run = Rifts.runOf(p);
+					if (run == null) return 0;
+					run.trials[what.charAt(6) - '0'].strike((ServerLevel) p.level(), p, p.position(), List.of(p));
+				}
+				case "stage0", "stage1", "stage2", "stage3" -> {
+					// trial n one stage (Echoes) or round (Bells) further, for the HUD dots only
+					Rifts.Run run = Rifts.runOf(p);
+					if (run == null) return 0;
+					Trials.Trial t = run.trials[what.charAt(5) - '0'];
+					if (t instanceof TrialEchoes e) e.stage = Math.min(2, e.stage + 1);
+					else if (t instanceof TrialBells b) b.round = Math.min(b.rounds - 1, b.round + 1);
+				}
+				case "check" -> {
+					RiftCam.forget(p.getUUID());
+					com.toast.aurapoints.AuraPoints.LOGGER.info("[trialtest] check started {} busy {} cam {}",
+						SkillChecks.start(p, "Mend the seal", 0x6CD96C, 0, p.position(), false, () -> true, r -> com.toast.aurapoints.AuraPoints.LOGGER.info("[trialtest] check result {}", r)),
+						SkillChecks.busy(p), RiftCam.watching(p));
+				}
+				case "attempt0" -> {
+					Rifts.Run run = Rifts.runOf(p);
+					if (run != null && run.trials[0] instanceof TrialRings t) t.devAttempt(p);
+				}
 				case "vote" -> Rifts.devVote(p, 2);
 				case "votemedium" -> Rifts.devVote(p, 1);
 				case "time125" -> Rifts.devTimeLeft(p, 125);
