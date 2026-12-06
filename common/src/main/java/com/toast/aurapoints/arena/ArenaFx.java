@@ -246,7 +246,7 @@ public final class ArenaFx {
 		};
 	}
 
-	static int rgbOf(AuraType aura) {
+	public static int rgbOf(AuraType aura) {
 		int i = colorOf(aura);
 		return i < 0 ? (aura == null ? 0xFFFFFF : AuraLabel.accent(aura)) : RGB[i];
 	}

@@ -130,6 +130,12 @@ public final class AuraReset {
 				java.util.Arrays.fill(data.weeklyBase, 0);
 				data.weeklyCompleted = 0;
 				data.weeklyFullWeeks = 0;
+				data.recapWeek = Long.MIN_VALUE;
+				data.recapLastWeek = Long.MIN_VALUE;
+				java.util.Arrays.fill(data.recap, 0);
+				java.util.Arrays.fill(data.recapLast, 0);
+				data.recapLastDone = 0;
+				data.recapPending = false;
 				data.trainerDay = Long.MIN_VALUE;
 				data.trainerAura = "";
 				data.trainerDone = 0;

@@ -38,7 +38,7 @@ public final class AuraTrail {
 	public static void onClientTick(ClientTickEvent.Post event) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.isPaused() || !AuraClientConfig.AURA_TRAILS.get()
-				|| AuraClientConfig.EFFECT_LEVEL.get() == AuraClientConfig.EffectLevel.MINIMAL) return;
+				|| AuraClientConfig.effectLevel() == AuraClientConfig.EffectLevel.MINIMAL) return;
 		Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
 		for (AbstractClientPlayer p : mc.level.players()) {
 			if (!p.isSprinting() || !p.onGround() || p.isInvisible() || p.isSpectator() || p.isSwimming()) continue;

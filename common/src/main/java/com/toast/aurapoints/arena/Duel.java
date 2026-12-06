@@ -64,6 +64,9 @@ public final class Duel {
 		/** VOTE: each fighter's pick (a random pick = no preference), and who has answered. */
 		final Map<UUID, RingLayout> votes = new HashMap<>();
 		final java.util.Set<UUID> voted = new java.util.HashSet<>();
+		/** The end card's tallies (5.76 W3), index 0 = side a, 1 = side b: damage dealt to the other, hits, chains, reactions. */
+		final float[] damage = new float[2];
+		final int[] hits = new int[2], chains = new int[2], reactions = new int[2];
 
 		Match(ServerPlayer a, ServerPlayer b, int rounds, int wager) {
 			this.a = a.getUUID();
@@ -80,6 +83,10 @@ public final class Duel {
 
 		UUID other(UUID id) {
 			return a.equals(id) ? b : a;
+		}
+
+		int side(UUID id) {
+			return a.equals(id) ? 0 : 1;
 		}
 
 		String score() {
@@ -258,6 +265,75 @@ public final class Duel {
 							.withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("Forfeit and go back to where you were before the arena"))))));
 		}
 		ArenaFx.sound(arena, ringCentre(), AuraSounds.RAID_HORN.value(), 2f, 0.9f);
+		// W3: the clash banner (client option duelCards)
+		String banner = bannerSide(a) + RS + bannerSide(b);
+		for (ServerPlayer p : cardViewers(server, m)) com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.DUEL_CARD, 1, banner);
+	}
+
+	// ---------------------------------------------------------------
+	// Duel cards (5.76 W3): the clash banner at the intro, the stats card at the end (FxPacket.DUEL_CARD)
+	// ---------------------------------------------------------------
+
+	private static final char RS = '\u001E', US = '\u001F';
+
+	private static String bannerSide(ServerPlayer p) {
+		AuraType aura = AuraState.get(p.getServer()).getOrCreate(p.getUUID()).aura;
+		return p.getGameProfile().getName() + US + Integer.toHexString(ArenaFx.rgbOf(aura)) + US + (aura == null ? "" : aura.id());
+	}
+
+	/** Both fighters (online, real) and everyone watching. */
+	private static List<ServerPlayer> cardViewers(MinecraftServer server, Match m) {
+		List<ServerPlayer> out = new ArrayList<>();
+		for (UUID id : new UUID[]{m.a, m.b}) {
+			ServerPlayer p = player(server, id);
+			if (p != null && realPlayer(p)) out.add(p);
+		}
+		out.addAll(Spectate.watchers(server));
+		return out;
+	}
+
+	/** A fighter hit the other one (AuraPoints.onPostDamage). */
+	public static void onDamage(ServerPlayer attacker, Entity victim, float amount) {
+		Match m = current;
+		if (m == null || amount <= 0 || !(victim instanceof ServerPlayer v) || attacker == v || m.phase != Phase.FIGHT
+				|| !m.has(attacker.getUUID()) || !m.has(v.getUUID())) return;
+		int s = m.side(attacker.getUUID());
+		m.damage[s] += amount;
+		m.hits[s]++;
+	}
+
+	/** A fighter pulled off an ability chain (Chains.use). */
+	public static void onChain(ServerPlayer p) {
+		Match m = current;
+		if (m != null && m.phase == Phase.FIGHT && m.has(p.getUUID())) m.chains[m.side(p.getUUID())]++;
+	}
+
+	/** A fighter set off an elemental reaction (Reactions.feedback). */
+	public static void onReaction(ServerPlayer p) {
+		Match m = current;
+		if (m != null && m.phase == Phase.FIGHT && m.has(p.getUUID())) m.reactions[m.side(p.getUUID())]++;
+	}
+
+	private static String cardSide(MinecraftServer server, Match m, int s) {
+		UUID id = s == 0 ? m.a : m.b;
+		AuraType aura = AuraState.get(server).getOrCreate(id).aura;
+		return (s == 0 ? m.nameA : m.nameB) + US + Integer.toHexString(ArenaFx.rgbOf(aura)) + US + Math.round(m.damage[s] * 10) + US + m.hits[s]
+				+ US + m.chains[s] + US + m.reactions[s] + US + (s == 0 ? m.winsA : m.winsB);
+	}
+
+	/** The end card to both fighters and the watchers, plus one chat line to the fighters. */
+	private static void sendEndCard(MinecraftServer server, Match m, ServerPlayer winner) {
+		String win = winner == null ? "" : m.a.equals(winner.getUUID()) ? "a" : m.b.equals(winner.getUUID()) ? "b" : "";
+		String text = cardSide(server, m, 0) + RS + cardSide(server, m, 1) + RS + win;
+		List<ServerPlayer> viewers = cardViewers(server, m);
+		for (ServerPlayer p : viewers) com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.DUEL_CARD, 2, text);
+		Component line = Component.literal("⚔ Duel stats: ").withStyle(ChatFormatting.GOLD).append(statLine(m, 0)).append(Component.literal("  |  ").withStyle(ChatFormatting.DARK_GRAY)).append(statLine(m, 1));
+		for (ServerPlayer p : viewers) if (m.has(p.getUUID())) p.sendSystemMessage(line);
+	}
+
+	private static Component statLine(Match m, int s) {
+		return Component.literal((s == 0 ? m.nameA : m.nameB) + " ").withStyle(ChatFormatting.WHITE)
+				.append(Component.literal(String.format(java.util.Locale.ROOT, "%.1f dmg · %d hits · %d chains · %d reactions", m.damage[s], m.hits[s], m.chains[s], m.reactions[s])).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** "Name" in their aura's color. */
@@ -478,6 +554,7 @@ public final class Duel {
 		if (m == null) return;
 		endCamera(server, m);
 		RingPillars.stop();
+		sendEndCard(server, m, winner);
 		Spectate.duelOver(server);
 		int prize = Math.max(0, AuraConfig.DUEL_PRIZE_AURA) + m.wager * 2;
 		String result = forfeit == null ? m.score() : (loser != null ? loser.getGameProfile().getName() : "their opponent") + " " + forfeit;

@@ -44,6 +44,7 @@ public final class AuraCurrency {
 	}
 
 	public static void add(ServerPlayer player, int amount) {
+		com.toast.aurapoints.cosmetic.WeeklyRecap.add(player, com.toast.aurapoints.cosmetic.WeeklyRecap.AURA, amount);
 		// saturating: a huge /aura give can't wrap a balance around to negative
 		set(player, (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, (long) get(player) + amount)));
 	}

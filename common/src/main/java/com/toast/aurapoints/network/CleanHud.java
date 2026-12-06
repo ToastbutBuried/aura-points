@@ -198,6 +198,12 @@ final class CleanHud {
 			}
 		}
 		if (denied > 0) roundOutline(g, -11, -11, 22, 22, HudColors.argb(denied, HudColors.denied()));
+		// W4: a press the cast buffer held just went off: a quick white flash
+		float buffered = ClientCooldowns.bufferedFlash(ability, now);
+		if (buffered > 0) {
+			round(g, -10, -10, 20, 20, HudColors.argb(0.5f * buffered, 0xFFFFFF));
+			roundOutline(g, -12, -12, 24, 24, HudColors.argb(buffered, HudColors.mix(rgb, 0xFFFFFF, 0.6f)));
+		}
 		// the ring bursting out as it comes back
 		if (popping && !calm) {
 			float t = (now - readyAt) / (float) POP_MILLIS, e = 1 - (1 - t) * (1 - t) * (1 - t);
@@ -210,6 +216,8 @@ final class CleanHud {
 		}
 		// the chain's next link
 		CleanExtras.chainMark(g, ability, now);
+		// W2: an ally's combo zone in reach that this ability can set off
+		ComboPrompt.mark(g, ability, 0, 0, 11, cooling, now);
 		// Wind's launch recharging on its own: a thin strip along the bottom
 		if (!flight) {
 			long[] launch = ClientAuraState.cooldown(ability, AuraAbilities.Slot.LAUNCH);

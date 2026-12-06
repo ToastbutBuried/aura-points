@@ -78,6 +78,35 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte TRIAL_HUD = 20;
 
+	/**
+	 * Party frames (5.76 W1, ability/PartyHud -> network/PartyFrames): value 0 = hide, 1 = show; text = one entry per
+	 * ally (max 4), entries split by RS (U+001E), fields by US (U+001F): "name US rgb hex US health tenths US max health
+	 * tenths US ultimate (0 none, 1 cooling, 2 ready, 3 running) US flags (1 other dimension, 2 down)". Sent every
+	 * 10 ticks while there are allies; the client hides it after 3 s without one. Older clients ignore it.
+	 */
+	public static final byte PARTY_HUD = 21;
+
+	/**
+	 * Combo prompt (5.76 W2, ability/Combos.prompt -> network/ComboPrompt): value = bit mask of the Ability key slots
+	 * (bit 0 = Ability 1) whose ability can set off an ally's combo zone in reach now, 0 = none; text = the combo's
+	 * colour hex. Sent on change and again every second while not 0. Older clients ignore it.
+	 */
+	public static final byte COMBO_PROMPT = 22;
+
+	/**
+	 * Duel cards (5.76 W3, arena/Duel -> client/DuelCards): value 1 = the intro banner, text = "name US rgb hex US aura
+	 * id" for side A, RS, the same for side B; value 2 = the end card, text = per side (A, RS, B) "name US rgb hex US
+	 * damage tenths US hits US chains US reactions US rounds won", then RS + the winner's side ("a"/"b"/""). Older clients ignore it.
+	 */
+	public static final byte DUEL_CARD = 23;
+
+	/**
+	 * Weekly recap (5.76 W8, cosmetic/WeeklyRecap -> client/WeeklyRecapCard): text = "key=value" pairs split by US
+	 * (casts, chains, kills, dps tenths, aura, mxp, reactions, combos, weekly done, weekly all 0/1, week = its Monday
+	 * as yyyy-mm-dd). Sent once on the first login of a new week. Older clients ignore it.
+	 */
+	public static final byte WEEKLY_RECAP = 24;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

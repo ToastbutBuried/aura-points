@@ -59,6 +59,7 @@ public final class Mastery {
 	public static void addXp(ServerPlayer player, int amount) {
 		if (!AuraConfig.MASTERY_ENABLED || amount <= 0 || player.getServer() == null) return;
 		AuraType aura = AuraState.get(player.getServer()).getOrCreate(player.getUUID()).aura;
+		if (aura != null) com.toast.aurapoints.cosmetic.WeeklyRecap.add(player, com.toast.aurapoints.cosmetic.WeeklyRecap.MXP, amount);
 		ResourceLocation stat = aura == null ? null : AuraStats.mastery(aura);
 		if (stat != null) player.awardStat(stat, amount);
 	}

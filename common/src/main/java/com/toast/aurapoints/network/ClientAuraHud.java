@@ -575,6 +575,14 @@ public final class ClientAuraHud {
 				g.fill(x0 + 1, y0 + 1, x0 + SLOT - 1, y0 + SLOT - 1, (a << 24) | rgb);
 			}
 		}
+		// W2: an ally's combo zone in reach that this ability can set off
+		ComboPrompt.mark(g, ability, SLOT / 2, SLOT / 2, SLOT / 2, cooling, now);
+		// W4: a press the cast buffer held just went off: a quick white flash
+		float bufferedFlash = ClientCooldowns.bufferedFlash(ability, now);
+		if (bufferedFlash > 0) {
+			g.fill(x0 + 1, y0 + 1, x0 + SLOT - 1, y0 + SLOT - 1, HudColors.argb(0.5f * bufferedFlash, 0xFFFFFF));
+			g.renderOutline(x0, y0, SLOT, SLOT, HudColors.argb(bufferedFlash, 0xFFFFFF));
+		}
 		if (deniedFlash > 0) {
 			int red = HudColors.denied();
 			g.fill(x0 + 1, y0 + 1, x0 + SLOT - 1, y0 + SLOT - 1, HudColors.argb(0.45f * deniedFlash, red));

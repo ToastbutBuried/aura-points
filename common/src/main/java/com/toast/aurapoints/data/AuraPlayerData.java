@@ -114,6 +114,11 @@ public class AuraPlayerData {
 	/** Lifetime: weekly challenges finished, and weeks with all three done. */
 	public int weeklyCompleted = 0;
 	public int weeklyFullWeeks = 0;
+	/** Weekly recap (5.76 W8, cosmetic/WeeklyRecap): this week's counters (the week = its Monday's epoch day), and last week's to show. */
+	public long recapWeek = Long.MIN_VALUE, recapLastWeek = Long.MIN_VALUE;
+	public final int[] recap = new int[com.toast.aurapoints.cosmetic.WeeklyRecap.COUNT], recapLast = new int[com.toast.aurapoints.cosmetic.WeeklyRecap.COUNT];
+	public int recapLastDone = 0;
+	public boolean recapPending = false;
 
 	/** Aura Book tutorial (menu/Tutorial): OFFER 0, STARTED 1, DONE 2, DISMISSED 3, and the current step. */
 	public int tutorialState = 0;
@@ -237,6 +242,14 @@ public class AuraPlayerData {
 		weekly.putInt("completed", weeklyCompleted);
 		weekly.putInt("fullWeeks", weeklyFullWeeks);
 		nbt.put("weekly", weekly);
+		CompoundTag recapTag = new CompoundTag();
+		recapTag.putLong("week", recapWeek);
+		recapTag.putIntArray("counts", recap);
+		recapTag.putLong("lastWeek", recapLastWeek);
+		recapTag.putIntArray("last", recapLast);
+		recapTag.putInt("lastDone", recapLastDone);
+		recapTag.putBoolean("pending", recapPending);
+		nbt.put("recap", recapTag);
 		CompoundTag lo = new CompoundTag();
 		for (var e : loadouts.entrySet()) {
 			if (e.getValue().isEmpty()) continue;
@@ -355,6 +368,16 @@ public class AuraPlayerData {
 			System.arraycopy(base, 0, data.weeklyBase, 0, Math.min(base.length, data.weeklyBase.length));
 			data.weeklyCompleted = weekly.getInt("completed");
 			data.weeklyFullWeeks = weekly.getInt("fullWeeks");
+		}
+		if (nbt.contains("recap")) {
+			CompoundTag recapTag = nbt.getCompound("recap");
+			data.recapWeek = recapTag.getLong("week");
+			data.recapLastWeek = recapTag.getLong("lastWeek");
+			int[] counts = recapTag.getIntArray("counts"), last = recapTag.getIntArray("last");
+			System.arraycopy(counts, 0, data.recap, 0, Math.min(counts.length, data.recap.length));
+			System.arraycopy(last, 0, data.recapLast, 0, Math.min(last.length, data.recapLast.length));
+			data.recapLastDone = recapTag.getInt("lastDone");
+			data.recapPending = recapTag.getBoolean("pending");
 		}
 		var ownedList = nbt.getList("owned", net.minecraft.nbt.Tag.TAG_STRING);
 		for (int i = 0; i < ownedList.size(); i++) {

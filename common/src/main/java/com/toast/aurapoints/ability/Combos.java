@@ -6,6 +6,7 @@ import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.data.AuraState;
 import com.toast.aurapoints.network.FxPacket;
 import com.toast.aurapoints.network.NetworkHandler;
+import com.toast.aurapoints.ability.AuraAbilities.Ability;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -303,6 +304,7 @@ public final class Combos {
 			if (!AuraFx.alive(p)) continue;
 			// counted in the arena too (Wave Survival is where teams fight together): straight to the stat
 			if (stat != null) p.awardStat(stat, 1);
+			com.toast.aurapoints.cosmetic.WeeklyRecap.add(p, com.toast.aurapoints.cosmetic.WeeklyRecap.COMBOS, 1);
 			if (AuraAbilities.progressPaused(p)) continue;
 			Long ready = REWARD_READY.get(p.getUUID());
 			if (ready == null || ready <= now) {
@@ -627,9 +629,67 @@ public final class Combos {
 			}
 		}
 		if (!REWARD_READY.isEmpty() && now % 200 == 0) REWARD_READY.values().removeIf(t -> t <= now);
+		if (now % 5 == 0) prompt(server, now);
+	}
+
+	// ---------------------------------------------------------------
+	// Combo prompt (5.76 W2)
+	// ---------------------------------------------------------------
+
+	/** The abilities that set combos off (the ones calling at/pass), so the prompt marks the right slot. */
+	static final Set<Ability> TRIGGERS = java.util.EnumSet.of(Ability.DASH, Ability.SUPER_WIND_CHARGE, Ability.THUNDERBOLT, Ability.CHIDORI,
+			Ability.ICE_SPIKE, Ability.QUAKE, Ability.FIREBALL, Ability.FIRE_BENDING, Ability.HEAT_WAVE, Ability.PRISM_BEAM);
+	/** How far past a zone's edge a trigger still counts as "in reach" for the prompt (most triggers fly or rush). */
+	static final double PROMPT_REACH = 12;
+	/** The last mask sent to each player (so it only goes out on change, plus once a second while lit). */
+	private static final Map<UUID, Integer> PROMPTED = new HashMap<>();
+
+	/** Every 5 ticks: which of each player's Ability keys can set off an ally's zone in reach (FxPacket.COMBO_PROMPT). */
+	static void prompt(MinecraftServer server, long now) {
+		if (ZONES.isEmpty() && PROMPTED.isEmpty()) return;
+		AuraState state = AuraState.get(server);
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			int[] mr = promptMask(server, p, state.getOrCreate(p.getUUID()), now);
+			int mask = mr[0], rgb = mr[1];
+			Integer last = PROMPTED.get(p.getUUID());
+			if (mask == 0) {
+				if (last != null) {
+					PROMPTED.remove(p.getUUID());
+					NetworkHandler.sendFx(p, FxPacket.COMBO_PROMPT, 0, "");
+				}
+			} else if (last == null || last != mask || now % 20 == 0) {
+				PROMPTED.put(p.getUUID(), mask);
+				NetworkHandler.sendFx(p, FxPacket.COMBO_PROMPT, mask, Integer.toHexString(rgb));
+			}
+		}
+		PROMPTED.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+	}
+
+	/** {key slot mask, combo rgb} for one player: which Ability keys can set off an ally's zone in reach now (public for /auradev w76). */
+	public static int[] promptMask(MinecraftServer server, ServerPlayer p, com.toast.aurapoints.data.AuraPlayerData data, long now) {
+		if (data.aura == null || ZONES.isEmpty() || p.isSpectator()) return new int[]{0, 0};
+		Combo best = null;
+		double bestD = Double.MAX_VALUE;
+		for (Zone z : ZONES) {
+			if (z.gone || z.until <= now || z.level != p.serverLevel() || z.owner.equals(p.getUUID())) continue;
+			Combo combo = Combo.of(z.kind, data.aura);
+			if (combo == null || !combo.enabled()) continue;
+			double d = z.center.get().distanceTo(p.position()) - z.radius;
+			if (d > PROMPT_REACH || d >= bestD) continue;
+			ServerPlayer owner = player(server, z.owner);
+			if (owner == null || !Allies.allied(owner, p)) continue;
+			best = combo;
+			bestD = d;
+		}
+		if (best == null) return new int[]{0, 0};
+		int mask = 0;
+		List<Ability> keys = Loadouts.keySlots(data);
+		for (int i = 0; i < keys.size(); i++) if (TRIGGERS.contains(keys.get(i)) && AuraAbilities.hasAbility(data, keys.get(i))) mask |= 1 << i;
+		return new int[]{mask, best.rgb};
 	}
 
 	public static void clearAll() {
+		PROMPTED.clear();
 		ZONES.clear();
 		EFFECTS.clear();
 		REWARD_READY.clear();

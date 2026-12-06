@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.75.0)
+# Aura Points – Changelog (4.10 → 5.76.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.76.0
+- Team play: party frames on the left show your allies' health and a dot when their Ultimate is ready, and a slot lights up when it can set off an ally's combo zone near you.
+- An ability pressed just before its cooldown ends now fires the moment it's ready; duels open with a clash banner and end on a stats card; a weekly recap card greets you each Monday; effects step down by themselves when FPS drops (each one has an option).
 
 ## 5.75.0
 - Rift trials: a small panel under the boss bar shows your strikes, the Rings timer, the stages and your role (Seer, Walker, the bells you hear); the skill check bar matches it.

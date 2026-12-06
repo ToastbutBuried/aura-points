@@ -150,6 +150,7 @@ public final class Weekly {
 		AuraPlayerData data = data(player);
 		long week = week();
 		if (data.weeklyWeek != week || data.weeklySeed != AuraConfig.WEEKLY_SEED) {
+			WeeklyRecap.beforeWeeklyReset(data); // the recap reads last week's done bits first
 			data.weeklyWeek = week;
 			data.weeklySeed = AuraConfig.WEEKLY_SEED;
 			data.weeklyDone = 0;
@@ -219,6 +220,7 @@ public final class Weekly {
 	}
 
 	public static void onDps(ServerPlayer player, double dps) {
+		WeeklyRecap.dps(player, dps);
 		count(player, Type.DPS, (int) Math.floor(dps), true, null);
 	}
 

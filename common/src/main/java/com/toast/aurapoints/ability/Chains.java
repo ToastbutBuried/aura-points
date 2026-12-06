@@ -204,6 +204,8 @@ public final class Chains {
 		st.activeUntil = now + link.lastsTicks();
 		st.hitsLeft = AuraConfig.CHAINS_MAX_HITS;
 		AuraStats.add(player, AuraStats.CHAINS, 1);
+		com.toast.aurapoints.arena.Duel.onChain(player);
+		com.toast.aurapoints.cosmetic.WeeklyRecap.add(player, com.toast.aurapoints.cosmetic.WeeklyRecap.CHAINS, 1);
 		com.toast.aurapoints.arena.AuraTrial.onChain(player, link);
 		com.toast.aurapoints.arena.ComboTrainer.onChain(player, link, st.streak);
 		castEffect(player, st, link, ability, now);

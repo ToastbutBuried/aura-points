@@ -379,6 +379,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Casts.tickAll(server);
 			com.toast.aurapoints.ability.TouchedMobs.tickAll(server);
 			com.toast.aurapoints.cosmetic.Weekly.tick(server);
+			com.toast.aurapoints.ability.PartyHud.tick(server);
 
 			AuraState state = AuraState.get(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -898,6 +899,7 @@ public class AuraPoints {
 				Changelog.onLogout(player);
 				com.toast.aurapoints.arena.Arena.onLogout(player);
 				com.toast.aurapoints.ability.IdleAnimations.forget(player);
+				com.toast.aurapoints.ability.PartyHud.onLogout(player);
 				com.toast.aurapoints.ability.Nightstalker.forget(player);
 				com.toast.aurapoints.ability.Chains.forget(player.getUUID());
 				com.toast.aurapoints.ability.CombatTag.forget(player.getUUID());
@@ -1070,6 +1072,7 @@ public class AuraPoints {
 			// the death recap keeps a player's last hits (before the hit confirm uses up the ability mark)
 			if (event.getEntity() instanceof ServerPlayer recapVictim) DeathRecap.onHurt(recapVictim, event.getSource(), event.getNewDamage());
 			com.toast.aurapoints.arena.TrainingDummy.onDamaged(event.getEntity(), event.getSource(), event.getNewDamage());
+			if (event.getSource().getEntity() instanceof ServerPlayer duelHitter) com.toast.aurapoints.arena.Duel.onDamage(duelHitter, event.getEntity(), event.getNewDamage());
 			// a hit breaks an Ice Spike freeze, whoever dealt it (even one an Ice Shell soaked up)
 			com.toast.aurapoints.ability.IceSpike.onDamaged(event.getEntity(), event.getSource());
 			// fighting is loud (Resonance): for whoever got hit and whoever hit them
@@ -1165,6 +1168,10 @@ public class AuraPoints {
 			if (event.getSource().getEntity() instanceof ServerPlayer fxKiller && fxKiller != dead && dead instanceof net.minecraft.world.entity.LivingEntity fxDead) {
 				com.toast.aurapoints.cosmetic.Cosmetics.onKill(fxKiller, fxDead);
 			}
+			// the weekly recap's kills (5.76)
+			if (event.getSource().getEntity() instanceof ServerPlayer recapKiller && recapKiller != dead && dead instanceof net.minecraft.world.entity.LivingEntity) {
+				com.toast.aurapoints.cosmetic.WeeklyRecap.add(recapKiller, com.toast.aurapoints.cosmetic.WeeklyRecap.KILLS, 1);
+			}
 			// a mob killed near a Mage may leave mana wisps
 			if (dead instanceof net.minecraft.world.entity.LivingEntity wispDead) com.toast.aurapoints.ability.Mage.onDeath(wispDead);
 			// an aura-touched mob pays its killer
@@ -1245,6 +1252,7 @@ public class AuraPoints {
 			com.toast.aurapoints.rift.Rifts.onLogin(player);
 			com.toast.aurapoints.ability.Ultimates.onLogin(player);
 			Tickets.onLogin(player);
+			com.toast.aurapoints.cosmetic.WeeklyRecap.onLogin(player);
 
 			if (data.wipeVersion < AuraConfig.WIPE_VERSION) {
 				AuraReset.wipe(player, data);

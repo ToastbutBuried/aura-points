@@ -305,6 +305,84 @@ final class DevTest {
 			AuraPoints.LOGGER.info("[auradev] weekly board: {}", com.toast.aurapoints.cosmetic.Weekly.board().getString().replace("\n", " | "));
 			return 1;
 		})));
+		// /auradev w76: 5.76 W-list server logic (weekly recap rollover, combo prompt mask, party Ultimate states)
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("w76").executes(ctx -> {
+			var server = ctx.getSource().getServer();
+			ServerLevel level = server.overworld();
+			var state = com.toast.aurapoints.data.AuraState.get(server);
+			// W8: a week with counts rolls into the recap, an empty one shows nothing, a second roll changes nothing
+			net.minecraft.server.level.ServerPlayer r = FakePlayerFactory.get(level, new GameProfile(UUID.fromString("41C82C87-7AfB-4024-BA57-13D2C99CA076"), "[Recap]"));
+			var rd = state.getOrCreate(r.getUUID());
+			long week = com.toast.aurapoints.cosmetic.Weekly.week();
+			rd.recapWeek = week - 7;
+			rd.recapPending = false;
+			java.util.Arrays.fill(rd.recap, 0);
+			rd.recap[com.toast.aurapoints.cosmetic.WeeklyRecap.CASTS] = 5;
+			rd.recap[com.toast.aurapoints.cosmetic.WeeklyRecap.DPS_TENTHS] = 123;
+			rd.weeklyWeek = week - 7;
+			rd.weeklyDone = 0b111;
+			com.toast.aurapoints.cosmetic.WeeklyRecap.roll(rd);
+			AuraPoints.LOGGER.info("[auradev] w76 recap roll: pending={} (must be true) lastCasts5={} (must be true) lastDps123={} (must be true) done3={} (must be true) countsReset={} (must be true)",
+					rd.recapPending, rd.recapLast[0] == 5, rd.recapLast[com.toast.aurapoints.cosmetic.WeeklyRecap.DPS_TENTHS] == 123, rd.recapLastDone == 3,
+					rd.recap[0] == 0 && rd.recapWeek == week);
+			rd.recapPending = false;
+			com.toast.aurapoints.cosmetic.WeeklyRecap.roll(rd);
+			AuraPoints.LOGGER.info("[auradev] w76 recap same week: pending={} (must be false)", rd.recapPending);
+			rd.recapWeek = week - 7;
+			java.util.Arrays.fill(rd.recap, 0);
+			rd.weeklyWeek = week - 14;
+			com.toast.aurapoints.cosmetic.WeeklyRecap.roll(rd);
+			AuraPoints.LOGGER.info("[auradev] w76 recap empty week: pending={} (must be false)", rd.recapPending);
+			// W2: a Fire zone of ally A; Wind ally B near it gets a mask, B far / stranger C / B with a wrong aura get none
+			net.minecraft.server.level.ServerPlayer a = FakePlayerFactory.get(level, new GameProfile(UUID.fromString("41C82C87-7AfB-4024-BA57-13D2C99CA001"), "[ComboA]"));
+			net.minecraft.server.level.ServerPlayer b = FakePlayerFactory.get(level, new GameProfile(UUID.fromString("41C82C87-7AfB-4024-BA57-13D2C99CA002"), "[ComboB]"));
+			net.minecraft.server.level.ServerPlayer c = FakePlayerFactory.get(level, new GameProfile(UUID.fromString("41C82C87-7AfB-4024-BA57-13D2C99CA003"), "[ComboC]"));
+			for (var f : java.util.List.of(a, b, c)) com.toast.aurapoints.ability.Combos.TEST_PLAYERS.put(f.getUUID(), f);
+			com.toast.aurapoints.ability.Allies.TEST_PARTY.add(a.getUUID());
+			com.toast.aurapoints.ability.Allies.TEST_PARTY.add(b.getUUID());
+			com.toast.aurapoints.ability.Allies.TEST_PARTY.remove(c.getUUID());
+			var wind = com.toast.aurapoints.ability.AuraType.WIND;
+			state.getOrCreate(a.getUUID()).aura = com.toast.aurapoints.ability.AuraType.FIRE;
+			for (var f : java.util.List.of(b, c)) {
+				var d = state.getOrCreate(f.getUUID());
+				d.aura = wind;
+				d.owned.addAll(wind.abilities);
+			}
+			net.minecraft.world.phys.Vec3 at = new net.minecraft.world.phys.Vec3(0.5, 100, 0.5);
+			a.moveTo(at.x, at.y, at.z, 0f, 0f);
+			b.moveTo(at.x + 6, at.y, at.z, 0f, 0f);
+			c.moveTo(at.x + 6, at.y, at.z, 0f, 0f);
+			var zone = com.toast.aurapoints.ability.Combos.zone(a, com.toast.aurapoints.ability.Combos.Kind.FIRE, at, 3.0, 100, null, false);
+			long now = server.getTickCount();
+			var bd = state.getOrCreate(b.getUUID());
+			int near = com.toast.aurapoints.ability.Combos.promptMask(server, b, bd, now)[0];
+			int stranger = com.toast.aurapoints.ability.Combos.promptMask(server, c, state.getOrCreate(c.getUUID()), now)[0];
+			java.util.List<com.toast.aurapoints.ability.AuraAbilities.Ability> keys = com.toast.aurapoints.ability.Loadouts.keySlots(bd);
+			int dash = keys.indexOf(com.toast.aurapoints.ability.AuraAbilities.Ability.DASH);
+			b.moveTo(at.x + 40, at.y, at.z, 0f, 0f);
+			int far = com.toast.aurapoints.ability.Combos.promptMask(server, b, bd, now)[0];
+			b.moveTo(at.x + 6, at.y, at.z, 0f, 0f);
+			bd.aura = com.toast.aurapoints.ability.AuraType.SHADOW;
+			int wrong = com.toast.aurapoints.ability.Combos.promptMask(server, b, bd, now)[0];
+			bd.aura = wind;
+			AuraPoints.LOGGER.info("[auradev] w76 prompt: keys={} near={} dashLit={} (must be true) stranger0={} (must be true) far0={} (must be true) wrongAura0={} (must be true)",
+					keys, Integer.toBinaryString(near), dash >= 0 && (near & 1 << dash) != 0, stranger == 0, far == 0, wrong == 0);
+			if (zone != null) zone.end();
+			// W1: the Ultimate dot: none until awakened, ready once awakened
+			var ad = state.getOrCreate(a.getUUID());
+			ad.awakened.remove(ad.aura);
+			int none = com.toast.aurapoints.ability.PartyHud.ultimate(a, ad, now);
+			ad.awakened.add(ad.aura);
+			ad.owned.addAll(ad.aura.abilities);
+			int ready = com.toast.aurapoints.ability.PartyHud.ultimate(a, ad, now);
+			AuraPoints.LOGGER.info("[auradev] w76 party ult: notAwakened0={} (must be true) awakened={} (2 = ready, 1 = cooling with cooldowns on)", none == 0, ready);
+			return 1;
+		})));
+		// /auradev w76show [what]: the 5.76 visuals on you (playtest screenshots): party frames + combo prompt for 20 s,
+		// the duel banner at once, the end card at +2.5 s, the weekly recap card at +9 s (what = party|prompt|banner|card|recap|all)
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("w76show").executes(ctx -> w76show(ctx.getSource().getPlayerOrException(), "all"))
+				.then(Commands.argument("what", com.mojang.brigadier.arguments.StringArgumentType.word())
+						.executes(ctx -> w76show(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "what"))))));
 		// /auradev tickets56: Nightstalker's bonus per light level, and the aura_mastery scoreboards after /aura mastery set
 		dispatcher.register(Commands.literal("auradev").then(Commands.literal("tickets56").executes(ctx -> {
 			var server = ctx.getSource().getServer();
@@ -956,5 +1034,46 @@ final class DevTest {
 
 	private static void log(String what) {
 		AuraPoints.LOGGER.info("[masterytest] {}", what);
+	}
+
+	/** /auradev w76show: the 5.76 visuals on a real player, made-up numbers (nothing is changed on the server). */
+	private static int w76show(net.minecraft.server.level.ServerPlayer p, String what) {
+		var server = p.getServer();
+		boolean all = what.equals("all");
+		char rs = '\u001E', us = '\u001F';
+		if (all || what.equals("party") || what.equals("prompt")) {
+			String party = "Steve" + us + "ff7a1f" + us + "200" + us + "200" + us + "2" + us + "0" + rs
+					+ "Alexandria_Long" + us + "7fc8ff" + us + "64" + us + "200" + us + "1" + us + "0" + rs
+					+ "Kai" + us + "6cd96c" + us + "150" + us + "200" + us + "3" + us + "1" + rs
+					+ "Mo" + us + "a8e4ff" + us + "0" + us + "200" + us + "0" + us + "2";
+			for (int t = 0; t <= 400; t += 10) {
+				final int tt = t;
+				com.toast.aurapoints.ability.AuraFx.later(server, t, () -> {
+					if (!com.toast.aurapoints.ability.AuraFx.alive(p)) return;
+					if (all || what.equals("party")) {
+						// Alexandria loses health over time so the "just lost" part shows
+						String hurt = party.replace("Alexandria_Long" + us + "7fc8ff" + us + "64", "Alexandria_Long" + us + "7fc8ff" + us + Math.max(10, 180 - tt / 2));
+						com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.PARTY_HUD, 1, hurt);
+					}
+					if (all || what.equals("prompt")) com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.COMBO_PROMPT, 0b011, "ff7a1f");
+				});
+			}
+		}
+		if (all || what.equals("banner")) {
+			com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.DUEL_CARD, 1,
+					p.getGameProfile().getName() + us + "ff7a1f" + us + "fire" + rs + "Rival" + us + "7fc8ff" + us + "thunder");
+		}
+		if (all || what.equals("card")) {
+			com.toast.aurapoints.ability.AuraFx.later(server, all ? 50 : 0, () -> com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.DUEL_CARD, 2,
+					p.getGameProfile().getName() + us + "ff7a1f" + us + "623" + us + "14" + us + "3" + us + "2" + us + "2" + rs
+							+ "Rival" + us + "7fc8ff" + us + "418" + us + "11" + us + "1" + us + "4" + us + "1" + rs + "a"));
+		}
+		if (all || what.equals("recap")) {
+			com.toast.aurapoints.ability.AuraFx.later(server, all ? 180 : 0, () -> com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.WEEKLY_RECAP, 1,
+					"casts=412" + us + "chains=37" + us + "kills=158" + us + "aura=0" + us + "mxp=2350" + us + "reactions=21" + us + "combos=4" + us + "dps=146"
+							+ us + "weekly=3" + us + "all=1" + us + "week=2026-11-30"));
+		}
+		if (what.equals("real")) com.toast.aurapoints.cosmetic.WeeklyRecap.devShow(p);
+		return 1;
 	}
 }

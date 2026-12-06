@@ -160,6 +160,7 @@ public final class AuraHooks {
 		com.toast.aurapoints.ability.IdleAnimations.markActive(player);
 		com.toast.aurapoints.ability.Mastery.onAbilityUsed(player);
 		com.toast.aurapoints.ability.AuraStats.used(player, ability);
+		com.toast.aurapoints.cosmetic.WeeklyRecap.add(player, com.toast.aurapoints.cosmetic.WeeklyRecap.CASTS, 1);
 		com.toast.aurapoints.arena.Drill.onAbilityUsed(player);
 		com.toast.aurapoints.ability.Chains.onUsed(player, ability);
 		if (com.toast.aurapoints.ability.AuraAbilities.cooldownsDisabled(player)) com.toast.aurapoints.arena.TrainingHall.markFreeUse(player);

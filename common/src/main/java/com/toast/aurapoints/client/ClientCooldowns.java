@@ -64,6 +64,7 @@ public final class ClientCooldowns {
 		READY_AT_FLIGHT.clear();
 		PRESSED_AT.clear();
 		DENIED_AT.clear();
+		BUFFERED_AT.clear();
 		TICKED.clear();
 		shellWasWhole = true;
 	}
@@ -121,7 +122,6 @@ public final class ClientCooldowns {
 		return i < 0 ? 1.0f : SLOT_PITCH[Math.min(i, SLOT_PITCH.length - 1)];
 	}
 
-	/** An Ability key went down (ClientKeyHandler): punch the slot, or shake it if it's still cooling down. */
 	/** When a Mage spell was last refused for lack of mana (the mana bar flashes). */
 	private static Long lastManaDenied = null;
 
@@ -129,11 +129,34 @@ public final class ClientCooldowns {
 		return lastManaDenied;
 	}
 
+	/** W4 cast buffer: when a held press went off (the slot flashes white). */
+	private static final Map<Ability, Long> BUFFERED_AT = new EnumMap<>(Ability.class);
+
+	/** How bright the buffered-cast flash is now, 1 -> 0 over 250 ms. */
+	public static float bufferedFlash(Ability ability, long now) {
+		Long at = BUFFERED_AT.get(ability);
+		return at == null || now - at >= 250 ? 0f : 1f - (now - at) / 250f;
+	}
+
+	/** A press was held by the cast buffer: no "not ready" buzz, just a small punch so it feels taken. */
+	public static void onBuffered(Ability ability) {
+		PRESSED_AT.put(ability, System.currentTimeMillis());
+	}
+
+	/** The held press was sent now that the cooldown is over. */
+	public static void onBufferedCast(Ability ability, long now) {
+		PRESSED_AT.put(ability, now);
+		BUFFERED_AT.put(ability, now);
+	}
+
+	/** An Ability key went down (ClientKeyHandler): punch the slot, or shake it if it's still cooling down. */
 	public static void onKeyPressed(int index) {
 		AuraType aura = ClientAuraState.aura;
 		Minecraft mc = Minecraft.getInstance();
 		if (aura == null || mc.player == null) return;
-		Ability ability = aura.slot(index, ClientAuraState.branch);
+		// the loadout's order, not the aura's (5.76: before this the punch/shake landed on the wrong slot with a reordered loadout)
+		java.util.List<Ability> slots = ClientAuraState.keySlots();
+		Ability ability = index >= 0 && index < slots.size() ? slots.get(index) : null;
 		if (ability == null || !ClientAuraState.isOwned(ability) || ClientAuraState.isDisabled(ability)) return;
 		boolean flight = mc.player.isFallFlying() && ClientAuraState.hasFlightVersion(ability);
 		long[] cd = ClientAuraState.cooldown(ability, flight ? AuraAbilities.Slot.FLIGHT : null);

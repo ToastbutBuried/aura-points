@@ -76,7 +76,7 @@ public final class StormFx {
 	private static final float[][] DROPS = new float[22][4]; // x, y, size, speed (screen fractions)
 
 	private static float level() {
-		return switch (AuraClientConfig.EFFECT_LEVEL.get()) {
+		return switch (AuraClientConfig.effectLevel()) {
 			case MINIMAL -> 0.25f;
 			case REDUCED -> 0.6f;
 			default -> 1f;

@@ -148,6 +148,10 @@ public final class ScreenFx {
 			case FxPacket.RIFT_CAM -> RiftCamera.onPacket(p.value(), p.text());
 			case FxPacket.SKILL_CHECK -> SkillCheckHud.onPacket(p.value(), p.text());
 			case FxPacket.TRIAL_HUD -> com.toast.aurapoints.network.TrialHud.onPacket(p.value(), p.text());
+			case FxPacket.COMBO_PROMPT -> com.toast.aurapoints.network.ComboPrompt.onPacket(p.value(), p.text());
+			case FxPacket.DUEL_CARD -> com.toast.aurapoints.network.DuelCards.onPacket(p.value(), p.text());
+			case FxPacket.WEEKLY_RECAP -> com.toast.aurapoints.network.WeeklyRecapCard.onPacket(p.text());
+			case FxPacket.PARTY_HUD -> com.toast.aurapoints.network.PartyFrames.onPacket(p.value(), p.text());
 			case FxPacket.RIFT_SKY -> RiftSky.set(p.text());
 			case FxPacket.RIFT_MUSIC -> AuraMusic.onPacket(p.value(), p.text());
 			default -> {

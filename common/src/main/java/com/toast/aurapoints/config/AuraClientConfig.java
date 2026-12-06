@@ -51,6 +51,8 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
+	/** 5.76 W-list: cast buffer (W4), auto performance (W6), party HUD (W1), combo prompt (W2), duel cards (W3), weekly recap (W8). */
+	public static final ModConfigSpec.BooleanValue CAST_BUFFER, AUTO_PERFORMANCE, PARTY_HUD, COMBO_PROMPT, DUEL_CARDS, WEEKLY_RECAP;
 	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB, STAFF_LIGHT_HISTORY;
 	public static final ModConfigSpec.IntValue SHADER_STAFF_BRIGHTNESS, STAFF_BLOCK_LIGHT;
 
@@ -243,6 +245,15 @@ public final class AuraClientConfig {
 		TRIAL_HUD = b.comment("In a rift trial, a small panel under the boss bar shows your strikes, the Rings timer, the stages and your role (Seer, Walker, the bells you hear).")
 				.translation("aurapoints.configuration.trialHud")
 				.define("trialHud", true);
+		PARTY_HUD = b.comment("Small frames for your FTB party members on the left edge of the screen: aura colour, health and a dot when their Ultimate is ready.")
+				.translation("aurapoints.configuration.partyHud")
+				.define("partyHud", true);
+		COMBO_PROMPT = b.comment("When an ally's combo zone is near and one of your abilities can set it off, that ability's slot shows a small combo mark.")
+				.translation("aurapoints.configuration.comboPrompt")
+				.define("comboPrompt", true);
+		WEEKLY_RECAP = b.comment("On your first login of a new week (Monday 00:00 server time), a card shows what you did last week.")
+				.translation("aurapoints.configuration.weeklyRecap")
+				.define("weeklyRecap", true);
 		HUD_LABEL = b.comment("Show the aura's name above the panel.")
 				.translation("aurapoints.configuration.hudLabel")
 				.define("label", true);
@@ -317,6 +328,12 @@ public final class AuraClientConfig {
 		DEATH_RECAP = b.comment("After you die, a card on the death screen shows what hit you in your last ten seconds.")
 				.translation("aurapoints.configuration.deathRecap")
 				.define("deathRecap", true);
+		CAST_BUFFER = b.comment("An ability key pressed in the last 0.2 seconds of its cooldown is held and cast the moment it is ready.")
+				.translation("aurapoints.configuration.castBuffer")
+				.define("castBuffer", true);
+		DUEL_CARDS = b.comment("Duels: a banner of both auras clashing at the start, and a card with damage, chains and reactions at the end.")
+				.translation("aurapoints.configuration.duelCards")
+				.define("duelCards", true);
 		SHADER_HAND_LIGHT = b.comment("With a shader pack (Iris), the pack lights the staff from your hand instead of the mod's moving light block.",
 						"The mod adds the staff to the pack's light list at runtime. Some packs may flash or show no light: then turn this off.")
 				.translation("aurapoints.configuration.shaderStaffLight")
@@ -393,6 +410,10 @@ public final class AuraClientConfig {
 						"or MINIMAL (a sixth of them, no shimmer, no sprint trails). Only changes what you see; vanilla particles the server sends are thinned too.")
 				.translation("aurapoints.configuration.effectLevel")
 				.defineEnum("effectLevel", EffectLevel.FULL);
+		AUTO_PERFORMANCE = b.comment("When your FPS stays under 40, effects step down a level (Full, Reduced, Minimal) until it is back over 55.",
+						"Never goes above the Effect level you picked.")
+				.translation("aurapoints.configuration.autoPerformance")
+				.define("autoPerformance", true);
 		AURA_SHIMMER = b.comment("A faint glow of particles around players in their aura's color, stronger right after they cast:",
 						"OFF, OTHERS (other players), or ALL (you too, in third person).")
 				.translation("aurapoints.configuration.auraShimmer")
@@ -503,9 +524,19 @@ public final class AuraClientConfig {
 		SPEC = b.build();
 	}
 
+	/** Auto performance (W6, client/AutoPerformance): how many levels the picked effect level is lowered right now. */
+	public static volatile int autoDrop = 0;
+
+	/** The effect level in use: the one picked, lowered by auto performance while the FPS is low. */
+	public static EffectLevel effectLevel() {
+		EffectLevel picked = EFFECT_LEVEL.get();
+		int drop = AUTO_PERFORMANCE.get() ? autoDrop : 0;
+		return EffectLevel.values()[Math.min(EffectLevel.values().length - 1, picked.ordinal() + Math.max(0, drop))];
+	}
+
 	/** The effect level's particle share (1 = everything). */
 	public static float effectKeep() {
-		return EFFECT_LEVEL.get().keep;
+		return effectLevel().keep;
 	}
 
 	/** Reduced motion on: no shakes, punches, slides or flashing extras. */

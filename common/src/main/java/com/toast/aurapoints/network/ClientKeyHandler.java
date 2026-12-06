@@ -41,6 +41,15 @@ public final class ClientKeyHandler {
 			"key.aurapoints.mjolnirunleash", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.aurapoints");
 	private static boolean unleashWasDown = false;
 	private static boolean jumpWasDown = false;
+	/**
+	 * Cast buffer (5.76 W4, option combat.castBuffer): an Ability key pressed in the last {@link #BUFFER_MILLIS} of its
+	 * cooldown is not sent yet. BUFFERED[i] = when that cooldown ends (0 = nothing held); it is sent on the first tick
+	 * after, and a release that came in between is sent right behind it (a tap). Dropped if the cooldown moved on.
+	 */
+	public static final long BUFFER_MILLIS = 200;
+	private static final long[] BUFFERED = new long[com.toast.aurapoints.ability.AuraType.KEY_SLOTS];
+	private static final com.toast.aurapoints.ability.AuraAbilities.Ability[] BUFFERED_ABILITY = new com.toast.aurapoints.ability.AuraAbilities.Ability[BUFFERED.length];
+	private static final boolean[] RELEASED_WHILE_BUFFERED = new boolean[BUFFERED.length];
 	/** Left mouse as last reported to the server (only while Mjölnir is held: it keeps the hammer flight going). */
 	private static boolean attackWasDown = false;
 
@@ -68,14 +77,23 @@ public final class ClientKeyHandler {
 		Minecraft client = Minecraft.getInstance();
 		boolean inGame = client.player != null && client.screen == null;
 
+		long now = System.currentTimeMillis();
 		for (int i = 0; i < KEYS.length; i++) {
 			boolean down = inGame && com.toast.aurapoints.shim.ClientPlatform.get().isKeyDown(KEYS[i]);
 			if (down == WAS_DOWN[i]) continue;
 			WAS_DOWN[i] = down;
 			if (client.player == null) continue;
+			if (i < BUFFERED.length) {
+				if (!down && BUFFERED[i] != 0) {
+					RELEASED_WHILE_BUFFERED[i] = true; // sent behind the buffered press
+					continue;
+				}
+				if (down && buffer(i, now)) continue;
+			}
 			PacketDistributor.sendToServer(new AbilityKeyPacket(i, down));
 			if (down && i < com.toast.aurapoints.ability.AuraType.KEY_SLOTS) com.toast.aurapoints.client.ClientCooldowns.onKeyPressed(i);
 		}
+		flushBuffered(client, now);
 
 		boolean summon = inGame && com.toast.aurapoints.shim.ClientPlatform.get().isKeyDown(SUMMON);
 		if (summon != summonWasDown) {
@@ -95,6 +113,46 @@ public final class ClientKeyHandler {
 		if (attack != attackWasDown) {
 			attackWasDown = attack;
 			if (client.player != null) PacketDistributor.sendToServer(new AbilityKeyPacket(AbilityKeyPacket.MJOLNIR_ATTACK_HELD, attack));
+		}
+	}
+
+	/** W4: holds a press that came within BUFFER_MILLIS of its slot's cooldown end. True = held, send nothing now. */
+	private static boolean buffer(int i, long now) {
+		if (!com.toast.aurapoints.config.AuraClientConfig.CAST_BUFFER.get() || ClientAuraState.aura == com.toast.aurapoints.ability.AuraType.MAGE) return false; // Mage pays mana, no cooldowns
+		var slots = ClientAuraState.keySlots();
+		var ability = i < slots.size() ? slots.get(i) : null;
+		Minecraft mc = Minecraft.getInstance();
+		if (ability == null || mc.player == null || !ClientAuraState.isOwned(ability) || ClientAuraState.isDisabled(ability)) return false;
+		boolean flight = mc.player.isFallFlying() && ClientAuraState.hasFlightVersion(ability);
+		long[] cd = ClientAuraState.cooldown(ability, flight ? AuraAbilities.Slot.FLIGHT : null);
+		if (cd == null || cd[1] <= now || cd[1] - now > BUFFER_MILLIS) return false;
+		BUFFERED[i] = cd[1];
+		BUFFERED_ABILITY[i] = ability;
+		RELEASED_WHILE_BUFFERED[i] = false;
+		com.toast.aurapoints.client.ClientCooldowns.onBuffered(ability);
+		return true;
+	}
+
+	/** W4: sends each held press once its cooldown is over (and the release behind it if the key went up meanwhile). */
+	private static void flushBuffered(Minecraft client, long now) {
+		for (int i = 0; i < BUFFERED.length; i++) {
+			if (BUFFERED[i] == 0 || now < BUFFERED[i]) continue;
+			var ability = BUFFERED_ABILITY[i];
+			boolean released = RELEASED_WHILE_BUFFERED[i];
+			BUFFERED[i] = 0;
+			BUFFERED_ABILITY[i] = null;
+			RELEASED_WHILE_BUFFERED[i] = false;
+			// the slot changed (aura/loadout switch) or a new cooldown came in: drop it, and let a key still down stay down
+			var slots = ClientAuraState.keySlots();
+			boolean same = i < slots.size() && slots.get(i) == ability;
+			long[] cd = ability == null ? null : ClientAuraState.cooldown(ability, null);
+			if (client.player == null || !same || cd != null && cd[1] > now + 50) {
+				if (!released && WAS_DOWN[i]) WAS_DOWN[i] = false; // a key still held counts as a fresh press next tick
+				continue;
+			}
+			PacketDistributor.sendToServer(new AbilityKeyPacket(i, true));
+			com.toast.aurapoints.client.ClientCooldowns.onBufferedCast(ability, now);
+			if (released) PacketDistributor.sendToServer(new AbilityKeyPacket(i, false));
 		}
 	}
 

@@ -63,6 +63,16 @@ public final class Spectate {
 		if (player.getCamera() != player && !com.toast.aurapoints.shim.Platform.get().isFakePlayer(player)) player.setCamera(player);
 	}
 
+	/** Everyone watching who is online (the duel cards go to them too, 5.76). */
+	static java.util.List<ServerPlayer> watchers(MinecraftServer server) {
+		java.util.List<ServerPlayer> out = new java.util.ArrayList<>();
+		for (UUID id : WATCHING) {
+			ServerPlayer p = server.getPlayerList().getPlayer(id);
+			if (p != null) out.add(p);
+		}
+		return out;
+	}
+
 	/** Logged out or left the dimension. */
 	static void forget(ServerPlayer player) {
 		WATCHING.remove(player.getUUID());
