@@ -1,8 +1,8 @@
 {
-  "version": "5.79.3",
-  "file": "aura-points-fabric-5.79.3.jar",
-  "url": "https://github.com/ToastbutBuried/aura-points/releases/download/v5.79.3/aura-points-fabric-5.79.3.jar",
-  "sha256": "f9f9a96b4af67718e872c25fb91cd59f8713c56ab22f5d523173670619969a66",
+  "version": "5.79.4",
+  "file": "aura-points-fabric-5.79.4.jar",
+  "url": "https://github.com/ToastbutBuried/aura-points/releases/download/v5.79.4/aura-points-fabric-5.79.4.jar",
+  "sha256": "f07c25642bdb47b717b4a72c7daf56a58b48b6474563a7cce1b74ae337b0fbc8",
   "loader": "fabric",
   "minecraft": "1.21.1",
   "loader_version": "0.20.1",
