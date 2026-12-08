@@ -278,10 +278,12 @@ public final class Chronomancer {
 		if (s.t > Math.min(s.endAt, max)) return false;
 		if (!Mage.drainFlat(p, AuraConfig.MAGE_CHRONO_SKIP_DRAIN)) return false;
 		UUID id = p.getUUID();
-		// strain builds while it runs; from HURT_AT on it hurts at once and then every second, and that can kill (Toast 2026-12-08)
-		float strain = Math.min(1f, STRAIN.getOrDefault(id, 0f) + 1f / Math.max(1, AuraConfig.MAGE_CHRONO_STRAIN_FILL_TICKS));
+		// strain builds while it runs; from HURT_AT on it hurts at once and then every second, and that can kill (Toast 2026-12-08).
+		// Cooldowns off (/aura cooldowns off, or the arena's free cooldowns): no wear at all, no strain and no slow after (5.79.2)
+		boolean free = AuraAbilities.cooldownsDisabled(p);
+		float strain = free ? STRAIN.getOrDefault(id, 0f) : Math.min(1f, STRAIN.getOrDefault(id, 0f) + 1f / Math.max(1, AuraConfig.MAGE_CHRONO_STRAIN_FILL_TICKS));
 		STRAIN.put(id, strain);
-		boolean hurts = strain >= Math.min(1f, AuraConfig.MAGE_CHRONO_STRAIN_HURT_AT) - 1.0e-6f;
+		boolean hurts = !free && strain >= Math.min(1f, AuraConfig.MAGE_CHRONO_STRAIN_HURT_AT) - 1.0e-6f;
 		if (!hurts) s.hurtAt = 0;
 		else if (s.hurtAt == 0) s.hurtAt = s.t;
 		if (hurts && s.t >= s.hurtAt && AuraConfig.MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND > 0) {
@@ -326,7 +328,8 @@ public final class Chronomancer {
 		TimeScale.clearKey("skip:" + p.getUUID());
 		boolean full = s.t >= Math.max(1, AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS);
 		int after = full ? AuraConfig.MAGE_CHRONO_SKIP_AFTER_FULL_TICKS : AuraConfig.MAGE_CHRONO_SKIP_AFTER_TICKS;
-		if (p.isAlive() && after > 0) TimeScale.slow(p, "after", AuraConfig.MAGE_CHRONO_SKIP_AFTER_SCALE, after, p, false);
+		// no slow after it with cooldowns off (5.79.2, like the strain)
+		if (p.isAlive() && after > 0 && !AuraAbilities.cooldownsDisabled(p)) TimeScale.slow(p, "after", AuraConfig.MAGE_CHRONO_SKIP_AFTER_SCALE, after, p, false);
 		if (p.isAlive()) {
 			ServerLevel level = p.serverLevel();
 			Vec3 c = AuraFx.chest(p);

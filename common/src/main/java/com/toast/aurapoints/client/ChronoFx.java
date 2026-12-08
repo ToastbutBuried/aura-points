@@ -35,7 +35,8 @@ import java.util.Map;
  * <li>Your own Time Skip: a teal tint and rim; past half strain the screen glitches with bars (reduced motion: a steady
  * red rim). World sounds play lower and quieter (ClientSounds.onPlaySound asks {@link #muffling}).</li>
  * <li>Anyone's Time Skip: coloured afterimages, the player model drawn at its pose of a moment ago, solid (no
- * half-transparency, shader packs), each older one in the next colour, cyan to violet.</li>
+ * half-transparency, shader packs), each older one in the next colour, cyan to violet. Your own in first person only
+ * with effects.chronoAfterimagesFirstPerson, and never where they would block the view ({@link #blocksView}).</li>
  * <li>A Stopped Clock near you: a short amber pulse on the rim.</li>
  * </ul>
  * Options effects.timeSkipScreen, effects.chronoAfterimages, sound.timeSkipMuffle.
@@ -181,12 +182,14 @@ public final class ChronoFx {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		Vec3 cam = event.getCamera().getPosition();
+		Vec3 look = new Vec3(event.getCamera().getLookVector());
 		PoseStack pose = event.getPoseStack();
 		MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
 		for (var e : SKIPPERS.entrySet()) {
 			if (!(mc.level.getEntity(e.getKey()) instanceof AbstractClientPlayer p) || p.isInvisible()) continue;
-			// your own trail only in third person: in first person it sits right beside the camera and blocks the view
-			if (p == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
+			// your own trail in first person only with its option (5.79.2), and then never where it would block the view
+			boolean ownFirst = p == mc.player && mc.options.getCameraType().isFirstPerson();
+			if (ownFirst && !AuraClientConfig.CHRONO_AFTERIMAGES_FIRST_PERSON.get()) continue;
 			if (!(mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer renderer)) continue;
 			PlayerModel<AbstractClientPlayer> model = renderer.getModel();
 			ResourceLocation skin = p.getSkin().texture();
@@ -197,10 +200,39 @@ public final class ChronoFx {
 				// one standing on the player itself (or on your own camera) is skipped
 				if (p.distanceToSqr(s.x, s.y, s.z) < 0.35 * 0.35) continue;
 				if (cam.distanceToSqr(s.x, s.y + 1.5, s.z) < 0.8 * 0.8) continue;
+				if (ownFirst && blocksView(s, cam, look)) continue;
 				drawImage(pose, buffers, type, model, p, s, cam, 0xFF000000 | color);
 			}
 			buffers.endBatch(type);
 		}
+	}
+
+	/**
+	 * Your own image in first person would block the view (Toast 2026-12-08: never inside you, never in the way):
+	 * <ul>
+	 * <li>it stands inside or right beside you: the camera would sit in its body, which then fills the screen;</li>
+	 * <li>it is very near and ahead (walking backwards puts the trail in front of you);</li>
+	 * <li>it covers your crosshair, up to 12 blocks out: what you aim at always stays in sight.</li>
+	 * </ul>
+	 * The rest show at the sides and further out, as you strafe or turn.
+	 */
+	private static boolean blocksView(Snap s, Vec3 cam, Vec3 look) {
+		double dx = s.x - cam.x, dz = s.z - cam.z;
+		// the body and its swinging arms reach about 0.7 out from its centre: well clear of the camera
+		double h2 = dx * dx + dz * dz;
+		if (h2 < 1.4 * 1.4) return true;
+		double bottom = s.y, top = s.y + (s.crouching ? 1.5 : 1.8);
+		// very near and ahead: within 25 degrees of the view centre (plus the body's own width) and 2.5 blocks
+		Vec3 to = new Vec3(dx, Mth.clamp(cam.y, bottom, top) - cam.y, dz);
+		double dist = to.length();
+		if (dist < 2.5 && look.dot(to.scale(1 / dist)) > Math.cos(Math.toRadians(25) + Math.atan2(0.5, dist))) return true;
+		// the crosshair: where the look ray passes the body (closest in the horizontal plane), it is inside it
+		double lh2 = look.x * look.x + look.z * look.z;
+		if (lh2 < 1.0e-4) return false;
+		double t = (dx * look.x + dz * look.z) / lh2;
+		if (t <= 0) return false;
+		double px = look.x * t - dx, pz = look.z * t - dz, py = cam.y + look.y * t;
+		return t * Math.sqrt(lh2) < 12 && px * px + pz * pz < 0.75 * 0.75 && py > bottom - 0.25 && py < top + 0.25;
 	}
 
 	/** The colour of the {@code i}-th image (0 = newest), blended along TRAIL over all SNAPS images. */

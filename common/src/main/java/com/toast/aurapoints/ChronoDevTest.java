@@ -84,7 +84,8 @@ final class ChronoDevTest {
 			z.setPersistenceRequired();
 			level.addFreshEntity(z);
 		}
-		Chronomancer.devSetStrain(p, 0.45f);
+		// cooldowns are off here, so strain doesn't build (5.79.2): start past half so the glitch shows
+		Chronomancer.devSetStrain(p, 0.6f);
 		long t0 = server.getTickCount();
 		AuraPoints.LOGGER.info("[chronoshow] start");
 		com.toast.aurapoints.ability.AuraFx.later(server, 20, () -> AuraPoints.LOGGER.info("[chronoshow] skip {}", Chronomancer.devSkipPress(p, server.getTickCount())));
@@ -236,11 +237,28 @@ final class ChronoDevTest {
 			log("strain hits: below " + Math.round(AuraConfig.MAGE_CHRONO_STRAIN_HURT_AT * 100) + "% " + (h1 - h0) + ", on reaching it " + (h2 - h1)
 					+ ", the next 19 ticks " + (h3 - h2) + ", a second after the first " + (h4 - h3) + " (must be 0, 1, 0, 1; each "
 					+ fmt(AuraConfig.MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND) + ")");
+			// cooldowns off (command or arena): no wear - strain stays, no hits (5.79.2)
+			state.cooldownsDisabled = true;
+			Chronomancer.devSetStrain(c, 0.95f);
+			int f0 = Chronomancer.devStrainHits;
+			for (int t = 0; t < 21; t++) Chronomancer.devTick(c, now + 2);
+			log("cooldowns off: strain " + String.format(java.util.Locale.ROOT, "%.2f", Chronomancer.strain(c)) + ", hits " + (Chronomancer.devStrainHits - f0)
+					+ " (must be 0.95, 0)");
+			state.cooldownsDisabled = false;
 			Chronomancer.devSetStrain(c, 0.5f);
 			Chronomancer.skipRelease(c, now + 2);
 			for (int t = 0; t < AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS + 2; t++) Chronomancer.devTick(c, now + 3 + t);
 			log("tap ran out: skipping " + Chronomancer.skipping(c) + ", factor " + fmt(Chronomancer.devCostFactor(c)) + ", slowed after "
 					+ fmt(TimeScale.scale(c)) + " (must be false, 1.00, " + fmt(Math.max(AuraConfig.MAGE_CHRONO_SKIP_AFTER_SCALE, AuraConfig.MAGE_CHRONO_PLAYER_MIN_SCALE)) + ")");
+			TimeScale.clear(c, "after");
+			// and no slow after a skip with cooldowns off
+			state.cooldownsDisabled = true;
+			Mage.devReady(c);
+			Chronomancer.devSkipPress(c, now + 34 + AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS);
+			Chronomancer.skipRelease(c, now + 34 + AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS);
+			for (int t = 0; t < AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS + 2; t++) Chronomancer.devTick(c, now + 35 + AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS + t);
+			log("cooldowns off, tap ran out: skipping " + Chronomancer.skipping(c) + ", slowed after " + fmt(TimeScale.scale(c)) + " (must be false, 1.00)");
+			state.cooldownsDisabled = false;
 			TimeScale.clear(c, "after");
 
 			// ---- Delay: a hit inside the window is held back, then lands

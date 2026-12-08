@@ -155,6 +155,8 @@
   "aurapoints.configuration.timeSkipScreen.tooltip": "Your Time Skip (Chronomancer): a teal tint and rim; past half strain the screen glitches (reduced motion: a steady red rim).",
   "aurapoints.configuration.chronoAfterimages": "Time Skip afterimages",
   "aurapoints.configuration.chronoAfterimages.tooltip": "Coloured afterimages behind anyone in a Time Skip.",
+  "aurapoints.configuration.chronoAfterimagesFirstPerson": "Own afterimages in first person",
+  "aurapoints.configuration.chronoAfterimagesFirstPerson.tooltip": "See your own Time Skip afterimages in first person too. Images close to your camera or in the middle of your view are left out, so they never block what you see.",
   "aurapoints.configuration.wardenDaze": "Rune Boulder daze",
   "aurapoints.configuration.wardenDaze.tooltip": "Hit by a Warden's Rune Boulder: your view blurs and sways for a few seconds (reduced motion: softer blur, no sway). Off: only a dark rim.",
   "aurapoints.configuration.slateskinScreen": "Slateskin screen",

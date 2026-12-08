@@ -52,7 +52,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
 	/** Chronomancer (5.78.0): the Time Skip screen (tint, strain glitch), afterimages of Time Skippers, muffled world sounds in your Time Skip. */
-	public static final ModConfigSpec.BooleanValue TIME_SKIP_SCREEN, CHRONO_AFTERIMAGES, TIME_SKIP_MUFFLE;
+	public static final ModConfigSpec.BooleanValue TIME_SKIP_SCREEN, CHRONO_AFTERIMAGES, CHRONO_AFTERIMAGES_FIRST_PERSON, TIME_SKIP_MUFFLE;
 	/** Warden (5.79.0): your swimming view after a Rune Boulder hit (blur, sway, dark rim); the stone rim of your own Slateskin. */
 	public static final ModConfigSpec.BooleanValue WARDEN_DAZE, SLATESKIN_SCREEN;
 	/** 5.76 W-list: cast buffer (W4), auto performance (W6), party HUD (W1), combo prompt (W2), duel cards (W3), weekly recap (W8). */
@@ -448,9 +448,12 @@ public final class AuraClientConfig {
 		TIME_SKIP_SCREEN = b.comment("Your Time Skip (Chronomancer): a teal tint and rim on the screen; once strain passes half, the screen glitches (reduced motion: a steady red rim instead).")
 				.translation("aurapoints.configuration.timeSkipScreen")
 				.define("timeSkipScreen", true);
-		CHRONO_AFTERIMAGES = b.comment("Coloured afterimages behind anyone in a Time Skip (your own only in third person).")
+		CHRONO_AFTERIMAGES = b.comment("Coloured afterimages behind anyone in a Time Skip (your own in first person only with chronoAfterimagesFirstPerson).")
 				.translation("aurapoints.configuration.chronoAfterimages")
 				.define("chronoAfterimages", true);
+		CHRONO_AFTERIMAGES_FIRST_PERSON = b.comment("Your own Time Skip afterimages in first person too. Images close to your camera or in the middle of your view are left out, so they never block what you see.")
+				.translation("aurapoints.configuration.chronoAfterimagesFirstPerson")
+				.define("chronoAfterimagesFirstPerson", false);
 		WARDEN_DAZE = b.comment("Hit by a Warden's Rune Boulder: your view blurs and sways for a few seconds, with a dark rim (reduced motion: a softer blur, no sway). Off: only the dark rim.")
 				.translation("aurapoints.configuration.wardenDaze")
 				.define("wardenDaze", true);
