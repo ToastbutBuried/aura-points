@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.79.0)
+# Aura Points – Changelog (4.10 → 5.79.1)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.79.1
+- Chronomancer: Rewind now plays your exact movement back smoothly (camera and all), Stopped Clock has a short windup with a pose before time stops, the Time Skip afterimage trail is twice as long, and the staff's hourglass turns over with every cast.
+- Time Skip strain hurts sooner and harder: from 80% strain on, 2 hearts a second.
 
 ## 5.79.0
 - New Mage branch: Warden (Mastery V), the team's tank. Your staff becomes a Rune Whip: tap to shackle and taunt a mob, hold to hook it and drag it to you. Rune Wall (hold: Slateskin, no damage taken but very slow), Rune Boulder that dazes (hold: slam it down), War Cry to pull mobs off your friends, and the Aegis ultimate that takes your team's damage and releases it.
