@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.79.2)
+# Aura Points – Changelog (4.10 → 5.79.3)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.79.3
+- The Warden now shows in the Aura Book's Mage branches page, together with the Default button to go back to the Mage's own spells (the page only had room for two).
+- The Aura Book's Settings page now only shows what your aura uses (Chronomancer: afterimages, Time Skip screen and muffle; Mage: staff light; Shadow: self-hide and Night Vision; and so on), and you can switch those client options right there.
 
 ## 5.79.2
 - New client option "Own afterimages in first person": see your own Time Skip trail in first person too. Images close to your camera or in the middle of your view are left out, so they never block what you see.
