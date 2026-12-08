@@ -1,10 +1,13 @@
-# Aura Points – Changelog (4.10 → 5.76.0)
+# Aura Points – Changelog (4.10 → 5.76.1)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.76.1
+- The ready ability slots of Fire, Frost, Thunder, Water, Shadow, Blood, Verdant, Earth, Light and Wind now have random drifting motes instead of a repeating loop.
 
 ## 5.76.0
 - Team play: party frames on the left show your allies' health and a dot when their Ultimate is ready, and a slot lights up when it can set off an ally's combo zone near you.

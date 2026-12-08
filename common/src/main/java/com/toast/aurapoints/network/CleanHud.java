@@ -157,7 +157,7 @@ final class CleanHud {
 			}
 		}
 		// a small motion in the aura's own style while ready
-		if (ready && !calm && ability != Ability.ICE_SHELL) AuraIdle.draw(g, aura, ability, auraRgb, now, index);
+		if (ready && !calm && ability != Ability.ICE_SHELL) AuraIdle.draw(g, aura, ability, auraRgb, now);
 
 		// the icon (a handheld shows the item in hand)
 		g.renderItem(com.toast.aurapoints.ability.Handhelds.auraOf(ability) != null ? mc.player.getMainHandItem() : ClientAuraHud.icon(ability), -8, -8);

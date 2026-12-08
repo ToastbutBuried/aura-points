@@ -14,8 +14,9 @@ import java.util.Random;
 
 /**
  * CLIENT ONLY. Clean HUD motion that never repeats (5.75): small sets of motes kept per slot, born and gone at random
- * times, so a ready slot does not look like a looping clip. Mage runes drift round the slot (how many, where, how
- * fast and which way all change), the Ultimate's gold ring splashes droplets now and then. Drawn in slot space
+ * times, so a ready slot does not look like a looping clip. Every aura's ready slot has its own (Mage runes, Fire
+ * embers, Wind gusts and so on: how many, where, how fast and when all change), and the Ultimate's gold ring splashes
+ * droplets now and then. Drawn in slot space
  * ((0,0) = the slot's middle, the slot runs -11..11). Callers skip it while not ready or with reduced motion; a slot
  * not drawn for a moment starts fresh.
  */
@@ -31,10 +32,13 @@ final class HudMotes {
 
 	private static final Map<Ability, Field> RUNES = new EnumMap<>(Ability.class);
 	private static final Map<Ability, Field> SPLASHES = new EnumMap<>(Ability.class);
+	/** Every other aura's motes (a slot only ever shows its own aura's style). */
+	private static final Map<Ability, Field> IDLE = new EnumMap<>(Ability.class);
 
 	static void clear() {
 		RUNES.clear();
 		SPLASHES.clear();
+		IDLE.clear();
 	}
 
 	/** The motes of one slot plus its own clock. */
@@ -198,6 +202,254 @@ final class HudMotes {
 			m.born = now;
 			m.life = 380 + RNG.nextInt(340);
 			f.motes.add(m);
+		}
+	}
+
+	// ---------------------------------------------------------------
+	// The other auras (5.76.1): same idea, nothing on a fixed beat
+	// ---------------------------------------------------------------
+
+	/** The slot's field, spawning whenever its random wait is over: {@code gap}..{@code gap + spread} ms apart. */
+	private static Field spawning(Ability ability, long now, float[] dt, int max, int gap, int spread, Spawner spawner) {
+		Field f = step(IDLE, ability, now, dt);
+		boolean fresh = f.nextSpawn == Long.MIN_VALUE;
+		if (fresh || now >= f.nextSpawn) {
+			if (f.motes.size() < max) f.motes.add(spawner.make(now));
+			// sometimes two close together
+			f.nextSpawn = now + (RNG.nextInt(6) == 0 ? gap / 4 + RNG.nextInt(gap / 4 + 1) : gap + RNG.nextInt(spread));
+		}
+		f.motes.removeIf(m -> now - m.born >= m.life);
+		return f;
+	}
+
+	private interface Spawner {
+		Mote make(long now);
+	}
+
+	private static Mote mote(long now, int life, int spread) {
+		Mote m = new Mote();
+		m.born = now;
+		m.life = life + RNG.nextInt(spread);
+		m.phase = RNG.nextFloat() * Mth.TWO_PI;
+		m.tint = RNG.nextFloat();
+		return m;
+	}
+
+	private static float between(float lo, float hi) {
+		return lo + RNG.nextFloat() * (hi - lo);
+	}
+
+	/** Fire: embers lifting off the top edge, each at its own speed, now and then a hot one. */
+	static void embers(GuiGraphics g, Ability ability, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 6, 160, 420, t -> {
+			Mote m = mote(t, 450, 650);
+			m.x = between(-8, 8);
+			m.vy = -between(5, 12);
+			m.big = RNG.nextInt(7) == 0;
+			return m;
+		});
+		for (Mote m : f.motes) {
+			long age = now - m.born;
+			float k = 1 - age / (float) m.life;
+			int x = Math.round(m.x + Mth.sin(age / 130f + m.phase) * 1.3f), y = Math.round(-10 + m.vy * age / 1000f);
+			int col = HudColors.argb(k, HudColors.mix(0xFF5A1F, 0xFFE066, k * (0.5f + 0.5f * m.tint)));
+			dot(g, x, y, col);
+			if (m.big) dot(g, x, y + 1, HudColors.argb(0.5f * k, 0xFF5A1F));
+		}
+	}
+
+	/** Frost: crystals creeping out of a random corner, holding, melting back. */
+	static void frost(GuiGraphics g, Ability ability, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 3, 600, 1300, t -> {
+			Mote m = mote(t, 1600, 2200);
+			m.x = RNG.nextBoolean() ? 1 : -1;
+			m.y = RNG.nextBoolean() ? 1 : -1;
+			m.vx = 2 + RNG.nextInt(5); // arm lengths
+			m.vy = 2 + RNG.nextInt(5);
+			return m;
+		});
+		for (Mote m : f.motes) {
+			long age = now - m.born;
+			float grow = fade(age, m.life, 700, 900);
+			int cx = m.x > 0 ? 10 : -11, cy = m.y > 0 ? 10 : -11, sx = (int) -m.x, sy = (int) -m.y;
+			int col = HudColors.argb(0.75f * grow, 0xDDF6FF);
+			for (int k = Math.round(grow * m.vx); k >= 0; k--) dot(g, cx + sx * k, cy, col);
+			for (int k = Math.round(grow * m.vy); k > 0; k--) dot(g, cx, cy + sy * k, col);
+			if (grow > 0.8f) dot(g, cx + sx, cy + sy, HudColors.argb(0.5f * grow, 0xFFFFFF));
+		}
+	}
+
+	/** Thunder: a jagged spark flickering on a random edge, quiet waits of any length between. */
+	static void sparks(GuiGraphics g, Ability ability, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 3, 180, 700, t -> {
+			Mote m = mote(t, 80, 140);
+			m.x = RNG.nextInt(4);           // side
+			m.y = -9 + RNG.nextInt(15);     // start along it
+			m.r = 2 + RNG.nextInt(4);       // length
+			m.vx = RNG.nextInt(64);         // zigzag bits
+			return m;
+		});
+		for (Mote m : f.motes) {
+			int col = HudColors.argb((now - m.born) / 40 % 2 == 0 ? 0.95f : 0.55f, 0xFFF6B0);
+			int side = (int) m.x, at = (int) m.y;
+			for (int k = 0; k < (int) m.r; k++) {
+				int j = ((int) m.vx >> k) & 1;
+				switch (side) {
+					case 0 -> dot(g, at + k, -12 + j, col);
+					case 1 -> dot(g, 11 - j, at + k, col);
+					case 2 -> dot(g, at + k, 11 - j, col);
+					default -> dot(g, -12 + j, at + k, col);
+				}
+			}
+		}
+	}
+
+	/** Water: ripples spreading from the slot, each its own size and pace. */
+	static void ripples(GuiGraphics g, Ability ability, int rgb, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 3, 550, 1500, t -> {
+			Mote m = mote(t, 1100, 900);
+			m.r = between(12, 15);
+			return m;
+		});
+		int col = HudColors.mix(rgb, 0xFFFFFF, 0.4f);
+		for (Mote m : f.motes) {
+			float ph = (now - m.born) / (float) m.life;
+			CleanHud.ring(g, 0, 0, 9 + ph * (m.r - 9), HudColors.argb((0.3f + 0.25f * m.tint) * (1 - ph), col));
+		}
+	}
+
+	/** Shadow: smoke puffs rising from anywhere along the top, drifting either way. */
+	static void smoke(GuiGraphics g, Ability ability, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 4, 350, 800, t -> {
+			Mote m = mote(t, 1200, 1300);
+			m.x = between(-9, 8);
+			m.vx = between(-3.5f, 1.5f);
+			m.vy = -between(2.5f, 5);
+			m.r = between(1.5f, 3);
+			return m;
+		});
+		for (Mote m : f.motes) {
+			long age = now - m.born;
+			float t = age / 1000f, ph = age / (float) m.life;
+			int x = Math.round(m.x + m.vx * t + Mth.sin(age / 400f + m.phase)), y = Math.round(-10 + m.vy * t);
+			int r = 1 + Math.round(ph * (m.r - 1));
+			g.fill(x - r, y - r, x + r, y + r, HudColors.argb(0.4f * fade(age, m.life, 200, 800), 0x1E0C30));
+		}
+	}
+
+	/** Blood: a heartbeat whose rest and strength vary, now and then an extra beat right after. */
+	static void heartbeat(GuiGraphics g, Ability ability, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 2, 850, 600, t -> {
+			Mote m = mote(t, 460, 1);
+			m.a = between(0.4f, 0.7f);
+			return m;
+		});
+		float beat = 0;
+		for (Mote m : f.motes) {
+			float ph = (now - m.born) / 1100f; // lub-dub
+			float b = ph < 0.1f ? ph / 0.1f : ph < 0.2f ? 1 - (ph - 0.1f) / 0.1f : ph < 0.3f ? (ph - 0.2f) / 0.1f * 0.7f : ph < 0.42f ? 0.7f * (1 - (ph - 0.3f) / 0.12f) : 0f;
+			beat = Math.max(beat, b * m.a);
+		}
+		if (beat > 0) CleanHud.roundOutline(g, -12, -12, 24, 24, HudColors.argb(beat, 0xE0202E));
+	}
+
+	/** Verdant: small leaves coming loose under the slot and fluttering down. */
+	static void leaves(GuiGraphics g, Ability ability, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 3, 500, 1300, t -> {
+			Mote m = mote(t, 1200, 1100);
+			m.x = between(-8, 7);
+			m.vx = between(-2, 2);
+			m.vy = between(2.5f, 4.5f);
+			m.speed = between(160, 300); // sway
+			return m;
+		});
+		for (Mote m : f.motes) {
+			long age = now - m.born;
+			float swing = Mth.sin(age / m.speed + m.phase), alpha = 0.9f * fade(age, m.life, 200, 500);
+			int x = Math.round(m.x + m.vx * age / 1000f + swing * 2.5f), y = Math.round(11 + m.vy * age / 1000f);
+			int col = HudColors.argb(alpha, HudColors.mix(0x7EDC5A, 0x4FB848, m.tint));
+			dot(g, x, y, col);
+			dot(g, x + 1, y, col);
+			dot(g, x + (swing > 0 ? 2 : -1), y - 1, HudColors.argb(alpha, 0x4FB848));
+		}
+	}
+
+	/** Earth: dust and the odd pebble dropping off the bottom edge. */
+	static void dust(GuiGraphics g, Ability ability, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 6, 220, 700, t -> {
+			Mote m = mote(t, 450, 500);
+			m.x = between(-9, 8);
+			m.vx = between(-2, 2);
+			m.big = RNG.nextInt(8) == 0;
+			return m;
+		});
+		for (Mote m : f.motes) {
+			float t = (now - m.born) / 1000f, ph = (now - m.born) / (float) m.life;
+			int x = Math.round(m.x + m.vx * t), y = Math.round(11 + 2 * t + 9 * t * t);
+			int col = HudColors.argb(0.85f * (1 - ph), HudColors.mix(0xB08A5C, 0x7A5C3C, m.tint));
+			if (m.big) g.fill(x, y, x + 2, y + 2, col);
+			else dot(g, x, y, col);
+		}
+	}
+
+	/** Light: a glint crossing the slot, either diagonal, either way, at random moments; tiny twinkles between. */
+	static void glints(GuiGraphics g, Ability ability, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 3, 700, 1900, t -> {
+			Mote m = mote(t, 550, 500);
+			m.big = RNG.nextInt(3) != 0; // a sweep, else a twinkle
+			m.vx = RNG.nextBoolean() ? 1 : -1;
+			m.vy = RNG.nextBoolean() ? 1 : -1;
+			m.x = RNG.nextBoolean() ? between(-10, 9) : (RNG.nextBoolean() ? -11 : 10);
+			m.y = Math.abs(m.x) > 9.5f ? between(-10, 9) : (RNG.nextBoolean() ? -11 : 10);
+			return m;
+		});
+		for (Mote m : f.motes) {
+			float ph = (now - m.born) / (float) m.life, shine = Mth.sin(ph * Mth.PI);
+			if (m.big) {
+				int d = Math.round(m.vy * (-22 + ph * 44)), col = HudColors.argb((0.3f + 0.2f * m.tint) * shine, 0xFFFFFF);
+				for (int k = -11; k < 11; k++) {
+					int y = d - k;
+					if (y >= -11 && y < 11) dot(g, m.vx > 0 ? k : -1 - k, y, col);
+				}
+			} else {
+				int x = Math.round(m.x), y = Math.round(m.y), arm = HudColors.argb(0.5f * shine, 0xFFF4C8);
+				dot(g, x, y, HudColors.argb(shine, 0xFFFFFF));
+				dot(g, x - 1, y, arm);
+				dot(g, x + 1, y, arm);
+				dot(g, x, y - 1, arm);
+				dot(g, x, y + 1, arm);
+			}
+		}
+	}
+
+	/** Wind: motes caught on gusts round the slot, each at its own speed and distance, trailing a faint tail. */
+	static void gusts(GuiGraphics g, Ability ability, long now) {
+		float[] dt = new float[1];
+		Field f = spawning(ability, now, dt, 4, 220, 700, t -> {
+			Mote m = mote(t, 600, 1100);
+			m.a = RNG.nextFloat() * Mth.TWO_PI;
+			m.r = between(10, 13);
+			m.speed = between(2, 4.8f); // always the same way round
+			return m;
+		});
+		for (Mote m : f.motes) {
+			long age = now - m.born;
+			float alpha = 0.75f * fade(age, m.life, 200, 350);
+			double a = m.a + m.speed * age / 1000.0;
+			float r = m.r + Mth.sin(age / 300f + m.phase) * 1.2f;
+			for (int k = 0; k < 3; k++) {
+				double at = a - k * 0.13;
+				dot(g, (int) Math.floor(Math.cos(at) * r), (int) Math.floor(Math.sin(at) * r), HudColors.argb(alpha / (1 + k * 1.5f), 0xF2FAFF));
+			}
 		}
 	}
 

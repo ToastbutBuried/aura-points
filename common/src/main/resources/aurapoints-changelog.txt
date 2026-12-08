@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.76.1
+- The ready ability slots of Fire, Frost, Thunder, Water, Shadow, Blood, Verdant, Earth, Light and Wind now have random drifting motes instead of a repeating loop.
+
 == 5.76.0
 - Team play: party frames on the left show your allies' health and a dot when their Ultimate is ready, and a slot lights up when it can set off an ally's combo zone near you.
 - An ability pressed just before its cooldown ends now fires the moment it's ready; duels open with a clash banner and end on a stats card; a weekly recap card greets you each Monday; effects step down by themselves when FPS drops (each one has an option).
