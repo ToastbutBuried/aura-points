@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.79.1)
+# Aura Points – Changelog (4.10 → 5.79.2)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.79.2
+- New client option "Own afterimages in first person": see your own Time Skip trail in first person too. Images close to your camera or in the middle of your view are left out, so they never block what you see.
+- With cooldowns off (the command or the arena), Time Skip has no wear: no strain, no strain damage and no slow after it.
 
 ## 5.79.1
 - Chronomancer: Rewind now plays your exact movement back smoothly (camera and all), Stopped Clock has a short windup with a pose before time stops, the Time Skip afterimage trail is twice as long, and the staff's hourglass turns over with every cast.
