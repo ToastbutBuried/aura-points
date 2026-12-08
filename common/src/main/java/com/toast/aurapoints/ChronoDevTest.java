@@ -1,0 +1,340 @@
+package com.toast.aurapoints;
+
+import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.CommandDispatcher;
+import com.toast.aurapoints.ability.AuraAbilities;
+import com.toast.aurapoints.ability.AuraAbilities.Ability;
+import com.toast.aurapoints.ability.AuraType;
+import com.toast.aurapoints.ability.Branch;
+import com.toast.aurapoints.ability.Chronomancer;
+import com.toast.aurapoints.ability.Mage;
+import com.toast.aurapoints.ability.TimeScale;
+import com.toast.aurapoints.ability.Ultimates;
+import com.toast.aurapoints.config.AuraConfig;
+import com.toast.aurapoints.data.AuraPlayerData;
+import com.toast.aurapoints.data.AuraState;
+import com.toast.aurapoints.shim.neoforge.common.util.FakePlayerFactory;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.UUID;
+
+/**
+ * DEV ONLY (aurapoints.devtest): /auradev chrono - the Mage's Chronomancer branch (5.78.0) on fake players and real mobs:
+ * the kit and staff look, branch switches, TimeScale (sources, mob AI share, projectiles slowed and restored, kept hits),
+ * the Time Skip price (x2 spells, crit limit, strain, the slow after), Delay, Rewind, the Haste field and the Stopped Clock.
+ * Logs [chronotest] lines with "(must be X)".
+ */
+final class ChronoDevTest {
+
+	private ChronoDevTest() {
+	}
+
+	private static final UUID CHRONO = UUID.fromString("5d1e3c1a-0000-4000-8000-00000000c8b1");
+	private static final UUID MATE = UUID.fromString("5d1e3c1a-0000-4000-8000-00000000c8b2");
+
+	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("chrono").executes(ctx -> {
+			run(ctx.getSource().getServer());
+			return 1;
+		})));
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("chronoshow").executes(ctx -> show(ctx.getSource()))));
+	}
+
+	/**
+	 * /auradev chronoshow (aura-playtest): makes you a Chronomancer (Mastery V, staff in hand, mana free) and plays the
+	 * branch on you: three still husks ahead (they don't burn in the showcase daylight), a 4 s Time Skip with you sliding sideways (afterimages) from strain 0.45 so the
+	 * glitch shows, then a Tempo Field bubble on the zombies and the Stopped Clock. Ticks: skip 20-100, bubble 140, clock 220.
+	 */
+	private static int show(CommandSourceStack src) {
+		ServerPlayer p = src.getPlayer();
+		if (p == null) return 0;
+		MinecraftServer server = src.getServer();
+		AuraState state = AuraState.get(server);
+		AuraPlayerData data = state.getOrCreate(p.getUUID());
+		data.aura = AuraType.MAGE;
+		data.mastery.put(AuraType.MAGE, Math.max(AuraConfig.BRANCH_MASTERY_REQUIRED, 5));
+		data.branches.remove(AuraType.MAGE);
+		data.branchUsed.remove(AuraType.MAGE);
+		data.awakened.add(AuraType.MAGE);
+		data.mageWandGiven = true;
+		state.cooldownsDisabled = true;
+		state.setDirty();
+		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AuraPoints.APPRENTICE_WAND.get()));
+		AuraPoints.LOGGER.info("[chronoshow] pick: {}", Branch.pick(p, Branch.CHRONOMANCER).getString());
+		com.toast.aurapoints.network.NetworkHandler.syncAura(p, data);
+		com.toast.aurapoints.network.NetworkHandler.syncOwned(p, data);
+		ServerLevel level = p.serverLevel();
+		Vec3 look = Vec3.directionFromRotation(0, p.getYRot()), side = new Vec3(-look.z, 0, look.x);
+		for (int i = -1; i <= 1; i++) {
+			Zombie z = new net.minecraft.world.entity.monster.Husk(EntityType.HUSK, level);
+			Vec3 at = p.position().add(look.scale(7)).add(side.scale(i * 2.5));
+			z.moveTo(at.x, p.getY(), at.z, p.getYRot() + 180, 0);
+			z.setNoAi(true);
+			z.setPersistenceRequired();
+			level.addFreshEntity(z);
+		}
+		Chronomancer.devSetStrain(p, 0.45f);
+		long t0 = server.getTickCount();
+		AuraPoints.LOGGER.info("[chronoshow] start");
+		com.toast.aurapoints.ability.AuraFx.later(server, 20, () -> AuraPoints.LOGGER.info("[chronoshow] skip {}", Chronomancer.devSkipPress(p, server.getTickCount())));
+		for (int t = 21; t < 100; t++) {
+			final int k = t;
+			com.toast.aurapoints.ability.AuraFx.later(server, t, () -> {
+				Vec3 step = side.scale(k < 60 ? 0.12 : -0.12);
+				p.connection.teleport(p.getX() + step.x, p.getY(), p.getZ() + step.z, p.getYRot(), p.getXRot());
+			});
+		}
+		com.toast.aurapoints.ability.AuraFx.later(server, 100, () -> {
+			Chronomancer.skipRelease(p, server.getTickCount());
+			AuraPoints.LOGGER.info("[chronoshow] skip released, strain {}", Chronomancer.strain(p));
+		});
+		com.toast.aurapoints.ability.AuraFx.later(server, 140, () -> AuraPoints.LOGGER.info("[chronoshow] field {}", Chronomancer.devFieldPress(p, server.getTickCount())));
+		com.toast.aurapoints.ability.AuraFx.later(server, 142, () -> Chronomancer.fieldRelease(p, server.getTickCount()));
+		com.toast.aurapoints.ability.AuraFx.later(server, 220, () -> AuraPoints.LOGGER.info("[chronoshow] clock {}", Chronomancer.devStoppedClock(p, server.getTickCount())));
+		return 1;
+	}
+
+	private static void run(MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		ServerPlayer c = FakePlayerFactory.get(level, new GameProfile(CHRONO, "Chrono"));
+		ServerPlayer m = FakePlayerFactory.get(level, new GameProfile(MATE, "ChronoMate"));
+		var spawn = level.getSharedSpawnPos();
+		c.moveTo(spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 0.5, 0, 10);
+		m.moveTo(spawn.getX() + 2.5, spawn.getY() + 1, spawn.getZ() + 0.5, 0, 10);
+		AuraState state = AuraState.get(server);
+		AuraPlayerData data = state.getOrCreate(c.getUUID());
+		boolean cooldownsBefore = state.cooldownsDisabled;
+		state.cooldownsDisabled = false;
+		Zombie z = null, z2 = null;
+		Arrow arrow = null;
+		for (ServerPlayer f : new ServerPlayer[]{c, m}) Chronomancer.TEST_PLAYERS.put(f.getUUID(), f);
+		try {
+			data.aura = AuraType.MAGE;
+			data.mastery.put(AuraType.MAGE, Math.max(AuraConfig.BRANCH_MASTERY_REQUIRED, 5));
+			data.branches.put(AuraType.MAGE, Branch.CHRONOMANCER);
+			data.owned.addAll(Branch.CHRONOMANCER.abilities());
+			data.awakened.add(AuraType.MAGE);
+			data.mageLevel = 1;
+			data.mageMana = -1;
+			data.mageWandGiven = true;
+			c.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AuraPoints.APPRENTICE_WAND.get()));
+			long now = server.getTickCount();
+
+			// ---- the kit and the staff
+			log("branch " + Branch.current(data) + ", has Time Skip " + AuraAbilities.hasAbility(data, Ability.TIME_SKIP) + ", Arcane Orb "
+					+ AuraAbilities.hasAbility(data, Ability.ARCANE_ORB) + ", keys " + AuraType.MAGE.keySlots(Branch.CHRONOMANCER) + ", ult "
+					+ Ultimates.of(AuraType.MAGE, Branch.CHRONOMANCER) + " (must be CHRONOMANCER, true, false, [TIME_SKIP, DELAY, TEMPO_FIELD], STOPPED_CLOCK)");
+			log("Stopped Clock is an ultimate of " + Ultimates.auraOf(Ability.STOPPED_CLOCK) + ", costs " + fmt(Mage.cost(Ability.STOPPED_CLOCK))
+					+ ", cooldown " + Ability.STOPPED_CLOCK.cooldownTicks() + " (must be MAGE, " + fmt(AuraConfig.MAGE_CHRONO_CLOCK_COST) + ", "
+					+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20 + ")");
+			long lookTick = now - now % 20 + 27;
+			Mage.tickPassives(c, data, lookTick);
+			log("staff look " + staffLook(c) + " (must be " + Mage.staffLook(Branch.CHRONOMANCER) + " = 3)");
+
+			// ---- TimeScale on a mob: movement modifier, AI share, sources stacking and ending
+			z = new Zombie(EntityType.ZOMBIE, level);
+			z.moveTo(spawn.getX() + 4.5, spawn.getY() + 1, spawn.getZ() + 0.5);
+			level.addFreshEntity(z);
+			double speed0 = z.getAttributeValue(Attributes.MOVEMENT_SPEED);
+			TimeScale.slow(z, "a", 0.4, 40, c, false);
+			TimeScale.slow(z, "b", 0.6, 80, c, false);
+			double speed1 = z.getAttributeValue(Attributes.MOVEMENT_SPEED);
+			int runs = 0;
+			for (int i = 0; i < 10; i++) if (!TimeScale.skipAi(z)) runs++;
+			log("zombie slowed 0.4 + 0.6: scale " + fmt(TimeScale.scale(z)) + ", speed x" + fmt(speed1 / speed0) + ", AI ran " + runs
+					+ "/10 (must be 0.40, 0.40, 4)");
+			TimeScale.clear(z, "a");
+			log("source a ended: scale " + fmt(TimeScale.scale(z)) + " (must be 0.60)");
+			TimeScale.clear(z, "b");
+			log("all ended: scale " + fmt(TimeScale.scale(z)) + ", speed x" + fmt(z.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed0) + " (must be 1.00, 1.00)");
+
+			// ---- players are never stopped
+			TimeScale.slow(m, "stop", 0, 40, c, true);
+			log("player stopped -> scale " + fmt(TimeScale.scale(m)) + " (must be " + fmt(AuraConfig.MAGE_CHRONO_PLAYER_MIN_SCALE) + ")");
+			TimeScale.clear(m, "stop");
+
+			// ---- a projectile: slowed, then its speed comes back
+			arrow = new Arrow(EntityType.ARROW, level);
+			arrow.moveTo(spawn.getX() + 0.5, spawn.getY() + 20, spawn.getZ() + 0.5);
+			arrow.setDeltaMovement(new Vec3(1.0, 0, 0));
+			level.addFreshEntity(arrow);
+			TimeScale.slow(arrow, "t", 0.4, 40, c, false);
+			double slowed = arrow.getDeltaMovement().x;
+			boolean grav = arrow.isNoGravity();
+			TimeScale.clear(arrow, "t");
+			log("arrow slowed: x speed " + fmt(slowed) + ", gravity off " + grav + ", after " + fmt(arrow.getDeltaMovement().x) + ", gravity off "
+					+ arrow.isNoGravity() + " (must be 0.40, true, 1.00, false)");
+			TimeScale.slow(arrow, "stop", 0, 40, c, false);
+			double held = arrow.getDeltaMovement().length();
+			TimeScale.clear(arrow, "stop");
+			log("arrow stopped: speed " + fmt(held) + ", after " + fmt(arrow.getDeltaMovement().x) + " (must be 0.00, 1.00)");
+
+			// ---- kept hits on a stopped mob land as one when time runs again
+			z.setHealth(z.getMaxHealth());
+			TimeScale.slow(z, "clock", 0, 80, c, true);
+			boolean kept = TimeScale.keepHit(z, level.damageSources().playerAttack(c), 3);
+			TimeScale.keepHit(z, level.damageSources().playerAttack(c), 4);
+			float stored = TimeScale.devStored(z);
+			float before = z.getHealth();
+			log("stopped zombie: kept " + kept + ", stored " + fmt(stored) + ", hurt now " + fmt(z.getMaxHealth() - before) + ", AI runs "
+					+ (TimeScale.skipAi(z) ? "no" : "yes") + " (must be true, 7.00, 0.00, no)");
+			TimeScale.keepHit(z, level.damageSources().playerAttack(c), 100);
+			log("store cap: " + fmt(TimeScale.devStored(z)) + " (must be " + fmt(AuraConfig.MAGE_CHRONO_CLOCK_STORE_CAP) + ")");
+			z.setHealth(z.getMaxHealth());
+			TimeScale.clear(z, "clock");
+			log("time runs: zombie lost " + fmt(z.getMaxHealth() - z.getHealth()) + " (must be > 0), stored " + fmt(TimeScale.devStored(z))
+					+ " (must be 0.00), gravity off " + z.isNoGravity() + " (must be false)");
+			z.setHealth(z.getMaxHealth());
+
+			// ---- Time Skip: x2 spells, the crit limit, strain, the slow after
+			Mage.devSetMana(c, 60);
+			Mage.devReady(c);
+			boolean skip = Chronomancer.devSkipPress(c, now);
+			double afterSkip = Mage.mana(c);
+			log("Time Skip press " + skip + ", mana " + fmt(afterSkip) + ", spell factor " + fmt(Chronomancer.devCostFactor(c)) + ", fast "
+					+ (c.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("aurapoints", "chrono_skip")) != null)
+					+ " (must be true, " + fmt(60 - AuraConfig.MAGE_CHRONO_SKIP_COST) + ", " + fmt(AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + ", true)");
+			Mage.devReady(c);
+			Mage.boltPress(c, now + 1);
+			log("Chrono Bolt during the skip cost " + fmt(afterSkip - Mage.mana(c)) + " (must be " + fmt(AuraConfig.MAGE_CHRONO_BOLT_COST * AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + ")");
+			Mage.boltRelease(c, now + 1);
+			c.fallDistance = 1.5f;
+			c.setOnGround(false);
+			c.setSprinting(false);
+			var hit = level.damageSources().playerAttack(c);
+			float crit1 = Chronomancer.onMeleeHit(c, hit, 9), crit2 = Chronomancer.onMeleeHit(c, hit, 9);
+			log("crits in a skip: first " + fmt(crit1) + ", second " + fmt(crit2) + " (must be 9.00, 6.00)");
+			c.fallDistance = 0;
+			c.setOnGround(true);
+			Chronomancer.devSetStrain(c, 0.5f);
+			Chronomancer.devTick(c, now + 2);
+			log("strain grows: " + String.format(java.util.Locale.ROOT, "%.4f", Chronomancer.strain(c)) + " (must be "
+					+ String.format(java.util.Locale.ROOT, "%.4f", 0.5 + 1.0 / AuraConfig.MAGE_CHRONO_STRAIN_FILL_TICKS) + ")");
+			Chronomancer.skipRelease(c, now + 2);
+			for (int t = 0; t < AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS + 2; t++) Chronomancer.devTick(c, now + 3 + t);
+			log("tap ran out: skipping " + Chronomancer.skipping(c) + ", factor " + fmt(Chronomancer.devCostFactor(c)) + ", slowed after "
+					+ fmt(TimeScale.scale(c)) + " (must be false, 1.00, " + fmt(Math.max(AuraConfig.MAGE_CHRONO_SKIP_AFTER_SCALE, AuraConfig.MAGE_CHRONO_PLAYER_MIN_SCALE)) + ")");
+			TimeScale.clear(c, "after");
+
+			// ---- Delay: a hit inside the window is held back, then lands
+			Mage.devSetMana(c, 60);
+			Mage.devReady(c);
+			boolean d = Chronomancer.devDelayPress(c, now + 40);
+			Chronomancer.delayRelease(c, now + 40);
+			float now0 = Chronomancer.onDamage(c, 5, level.damageSources().magic());
+			log("Delay press " + d + ", window " + Chronomancer.devDelaying(c) + ", a hit of 5 lands now " + fmt(now0) + ", owed " + Chronomancer.devOwed(c)
+					+ " (must be true, true, 0.00, 1)");
+			float kill = Chronomancer.onDamage(c, 5, level.damageSources().fellOutOfWorld());
+			log("the void is never held back: " + fmt(kill) + " (must be 5.00)");
+			Chronomancer.devTickOwed(server, server.getTickCount() + AuraConfig.MAGE_CHRONO_DELAY_TICKS + 1);
+			log("after the delay: owed " + Chronomancer.devOwed(c) + " (must be 0)");
+
+			// ---- Rewind: back along the path, health back up (never down)
+			Vec3 start = c.position();
+			for (int i = 10; i >= 1; i--) Chronomancer.devRecord(c, start.add(i, 0, 0), 15f);
+			c.setHealth(5);
+			Mage.devSetMana(c, 60);
+			Mage.devReady(c);
+			Chronomancer.devDelayPress(c, now + 60);
+			for (int t = 0; t < AuraConfig.MAGE_CHRONO_DELAY_HOLD_TICKS + 2; t++) Chronomancer.devTick(c, now + 60 + t);
+			boolean rewinding = Chronomancer.devRewinding(c);
+			Chronomancer.delayRelease(c, now + 70);
+			double back = c.position().x - start.x;
+			log("Rewind: rewinding " + rewinding + ", moved back " + fmt(back) + " blocks, health " + fmt(c.getHealth()) + " (must be true, > 0, " + fmt(Math.min(15f, 5f + AuraConfig.MAGE_CHRONO_REWIND_HEAL_MAX)) + ": capped)");
+			c.moveTo(start.x, start.y, start.z);
+			c.setHealth(18);
+			for (int i = 3; i >= 1; i--) Chronomancer.devRecord(c, start.add(i, 0, 0), 4f);
+			Mage.devReady(c);
+			Chronomancer.devDelayPress(c, now + 80);
+			for (int t = 0; t < AuraConfig.MAGE_CHRONO_DELAY_HOLD_TICKS + 2; t++) Chronomancer.devTick(c, now + 80 + t);
+			Chronomancer.delayRelease(c, now + 90);
+			log("Rewind to a hurt spot: health " + fmt(c.getHealth()) + " (must be 18.00: never down)");
+			c.moveTo(start.x, start.y, start.z);
+
+			// ---- Haste: running cooldowns tick faster, Ultimates don't
+			AuraAbilities.setCooldown(c, Ability.FIREBALL, 100, now);
+			AuraAbilities.setCooldown(c, Ability.SANCTUM, 100, now);
+			Chronomancer.devHaste(c, now);
+			int cut = (int) Math.round(20 * AuraConfig.MAGE_CHRONO_HASTE_COOLDOWN_FACTOR);
+			log("haste: Fireball " + AuraAbilities.cooldownTicksLeft(c, Ability.FIREBALL, now) + ", Sanctum " + AuraAbilities.cooldownTicksLeft(c, Ability.SANCTUM, now)
+					+ " (must be " + (100 - cut) + ", 100)");
+			AuraAbilities.setCooldown(c, Ability.FIREBALL, 0, now);
+			AuraAbilities.setCooldown(c, Ability.SANCTUM, 0, now);
+			Mage.devSetMana(c, 60);
+			Mage.devReady(c);
+			Chronomancer.devFieldPress(c, now + 100);
+			for (int t = 0; t < AuraConfig.MAGE_CHRONO_FIELD_HOLD_TICKS + 1; t++) Chronomancer.devTick(c, now + 100 + t);
+			Chronomancer.fieldRelease(c, now + 110);
+			Chronomancer.devTickZones(server, now + 111);
+			log("Haste field: zones " + Chronomancer.devZones() + ", hasted " + Chronomancer.devHasted(c) + ", regen x" + fmt(Chronomancer.devRegenFactor(c))
+					+ " (must be 1, true, " + fmt(AuraConfig.MAGE_CHRONO_HASTE_MANA_FACTOR) + ")");
+
+			// ---- Chrono Bolt slows, Dilation pays back on a slowed target; Stasis stops a mob
+			c.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, z.position().add(0, 1, 0));
+			Mage.devSetMana(c, 40);
+			Chronomancer.devBolt(c, false, now + 120);
+			log("Chrono Bolt on the zombie: scale " + fmt(TimeScale.scale(z)) + " (must be " + fmt(AuraConfig.MAGE_CHRONO_BOLT_SCALE) + ")");
+			double manaBefore = Mage.mana(c);
+			Chronomancer.devBolt(c, true, now + 121);
+			log("Stasis on a slowed zombie: scale " + fmt(TimeScale.scale(z)) + ", Dilation mana back " + fmt(Mage.mana(c) - manaBefore)
+					+ " (must be 0.00, " + fmt(AuraConfig.MAGE_CHRONO_BOLT_COST * AuraConfig.MAGE_CHRONO_DILATION_REFUND) + ")");
+			TimeScale.clear(z, "bolt");
+			TimeScale.clear(z, "stasis");
+
+			// ---- Stopped Clock: mobs near stop and keep hits
+			z2 = new Zombie(EntityType.ZOMBIE, level);
+			z2.moveTo(spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 5.5);
+			level.addFreshEntity(z2);
+			Mage.devSetMana(c, 60);
+			Mage.devReady(c);
+			boolean clock = Chronomancer.devStoppedClock(c, now + 140);
+			log("Stopped Clock " + clock + ": zombie scale " + fmt(TimeScale.scale(z2)) + ", clock up " + Chronomancer.devClock(c) + " (must be true, 0.00, true)");
+
+			// ---- leaving the branch ends what it had running
+			Chronomancer.devSkipPress(c, now + 160);
+			data.branchUsed.add(AuraType.MAGE);
+			AuraCurrency.set(c, 1000);
+			String back2 = Branch.pick(c, Branch.HEALER).getString();
+			log("to Healer: '" + back2 + "', skipping " + Chronomancer.skipping(c) + ", zones " + Chronomancer.devZones() + ", clock " + Chronomancer.devClock(c)
+					+ " (must be false, 0, false)");
+			String again = Branch.pick(c, Branch.CHRONOMANCER).getString();
+			log("Chronomancer again: '" + again + "', branch " + Branch.current(c) + " (must be CHRONOMANCER)");
+		} catch (Exception ex) {
+			AuraPoints.LOGGER.error("[chronotest] failed", ex);
+		} finally {
+			Chronomancer.devEndBranch(c);
+			for (var e : new net.minecraft.world.entity.Entity[]{z, z2, arrow}) {
+				if (e != null) e.discard();
+			}
+			Chronomancer.TEST_PLAYERS.clear();
+			state.cooldownsDisabled = cooldownsBefore;
+			data.aura = null;
+			data.branches.remove(AuraType.MAGE);
+			log("chronotest done");
+		}
+	}
+
+	private static String fmt(double v) {
+		return String.format(java.util.Locale.ROOT, "%.2f", v);
+	}
+
+	private static int staffLook(ServerPlayer p) {
+		var cmd = p.getMainHandItem().get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+		return cmd == null ? 0 : cmd.value();
+	}
+
+	private static void log(String what) {
+		AuraPoints.LOGGER.info("[chronotest] {}", what);
+	}
+}

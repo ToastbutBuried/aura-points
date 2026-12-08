@@ -380,6 +380,7 @@ public final class ClientAuraHud {
 		int edge = deny > 0 ? HudColors.argb(0.6f + 0.4f * deny, HudColors.denied()) : 0xFF3A3A60;
 		g.fill(-1, -1, bw + 1, bh + 1, edge);
 		g.fill(0, 0, bw, bh, 0xE0101028);
+		CleanMana.strainEdge(g, upright, bw, bh, now, calm());
 		if (upright) {
 			int fill = Math.round(bh * frac);
 			if (fill > 0) g.fillGradient(0, bh - fill, bw, bh, 0xFF6FE7FF, 0xFF4A5CFF);

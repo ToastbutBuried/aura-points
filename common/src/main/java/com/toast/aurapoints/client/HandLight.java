@@ -39,15 +39,16 @@ public final class HandLight {
 	/** The pack id for the staff in hand now: its colour setting snapped to the pack's list, its brightness picks the strength. */
 	private static int emitterId() {
 		Player p = Minecraft.getInstance().player;
-		boolean healer = p != null && (isHealer(p.getMainHandItem()) || (!(p.getMainHandItem().getItem() instanceof ApprenticeStaffItem) && isHealer(p.getOffhandItem())));
-		return StaffLightColors.idFor(com.toast.aurapoints.config.AuraClientConfig.staffRgb(healer),
+		int look = p == null ? 0 : p.getMainHandItem().getItem() instanceof ApprenticeStaffItem ? look(p.getMainHandItem()) : look(p.getOffhandItem());
+		return StaffLightColors.idFor(com.toast.aurapoints.config.AuraClientConfig.staffRgb(look),
 				com.toast.aurapoints.config.AuraClientConfig.SHADER_STAFF_BRIGHTNESS.get());
 	}
 
-	private static boolean isHealer(net.minecraft.world.item.ItemStack st) {
-		if (!(st.getItem() instanceof ApprenticeStaffItem)) return false;
+	/** The staff's look (Mage.staffLook), 0 for the Apprentice Staff or anything else. */
+	private static int look(net.minecraft.world.item.ItemStack st) {
+		if (!(st.getItem() instanceof ApprenticeStaffItem)) return 0;
 		var cmd = st.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
-		return cmd != null && cmd.value() == com.toast.aurapoints.ability.Mage.staffLook(com.toast.aurapoints.ability.Branch.HEALER);
+		return cmd == null ? 0 : cmd.value();
 	}
 
 	private static int injectedId = 0;

@@ -29,6 +29,7 @@ final class DevTest {
 		GardenDevTest.register(dispatcher);
 		MageDevTest.register(dispatcher);
 		HealerDevTest.register(dispatcher);
+		ChronoDevTest.register(dispatcher);
 		CastDevTest.register(dispatcher);
 		ChainDevTest.register(dispatcher);
 		ChainStackDevTest.register(dispatcher);

@@ -102,6 +102,12 @@ public final class ClientAuraState {
 			case BLOOM_ORB -> c[2];
 			case SANCTUM -> c[3];
 			case PURIFY -> c[4];
+			// and a Chronomancer's
+			case CHRONO_BOLT -> c[0];
+			case DELAY -> c[1];
+			case TEMPO_FIELD -> c[2];
+			case STOPPED_CLOCK -> c[3];
+			case TIME_SKIP -> c[4];
 			default -> 0;
 		};
 	}

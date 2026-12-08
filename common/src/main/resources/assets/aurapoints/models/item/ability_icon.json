@@ -330,6 +330,36 @@
   },
   {
    "predicate": {
+    "custom_model_data": 55
+   },
+   "model": "aurapoints:item/ability_icon/chrono_bolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 56
+   },
+   "model": "aurapoints:item/ability_icon/time_skip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 57
+   },
+   "model": "aurapoints:item/ability_icon/delay"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 58
+   },
+   "model": "aurapoints:item/ability_icon/tempo_field"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 59
+   },
+   "model": "aurapoints:item/ability_icon/stopped_clock"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -1419,6 +1449,71 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/sanctum"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2055
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2055,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/chrono_bolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2056
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2056,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/time_skip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2057
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2057,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/delay"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2058
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2058,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/tempo_field"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2059
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2059,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/stopped_clock"
   }
  ]
 }

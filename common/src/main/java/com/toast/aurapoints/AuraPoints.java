@@ -436,6 +436,14 @@ public class AuraPoints {
 				event.setCanceled(true);
 				return;
 			}
+			// Stopped Clock: a stopped mob keeps the hit for later (Chronomancer); a Time Skipper's crits come once per few seconds
+			if (com.toast.aurapoints.ability.TimeScale.keepHit(event.getEntity(), event.getSource(), event.getAmount())) {
+				event.setCanceled(true);
+				return;
+			}
+			if (event.getSource().getEntity() instanceof ServerPlayer chronoAttacker) {
+				event.setAmount(com.toast.aurapoints.ability.Chronomancer.onMeleeHit(chronoAttacker, event.getSource(), event.getAmount()));
+			}
 			if (abilityHit) ScreenFxHooks.abilityHit(event.getEntity());
 			if (abilityHit && AuraConfig.ABILITY_IGNORES_PROTECTION) {
 				event.addReductionModifier(com.toast.aurapoints.shim.neoforge.common.damagesource.DamageContainer.Reduction.ENCHANTMENTS, (container, reduction) -> 0f);
@@ -846,6 +854,16 @@ public class AuraPoints {
 			AuraState.forget();
 		}
 
+		/** Saved while time held it (chunk unloaded mid-Stopped Clock): it gets its gravity back. */
+		@SubscribeEvent
+		public static void onTimeHeldLoads(com.toast.aurapoints.shim.neoforge.event.entity.EntityJoinLevelEvent event) {
+			if (!event.getLevel().isClientSide() && event.getEntity().getTags().contains(com.toast.aurapoints.ability.TimeScale.HELD_TAG)
+					&& com.toast.aurapoints.ability.TimeScale.scale(event.getEntity()) >= 0.999) {
+				event.getEntity().setNoGravity(false);
+				event.getEntity().removeTag(com.toast.aurapoints.ability.TimeScale.HELD_TAG);
+			}
+		}
+
 		@SubscribeEvent
 		public static void onFrozenShoots(com.toast.aurapoints.shim.neoforge.event.entity.EntityJoinLevelEvent event) {
 			if (!event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile
@@ -961,6 +979,8 @@ public class AuraPoints {
 				event.setNewDamage(com.toast.aurapoints.ability.IceShell.absorb(victim, event.getSource(), event.getNewDamage(),
 						victim.getServer().getTickCount()));
 			}
+			// Chronomancer: inside a Delay window the hit is held back and lands later
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Chronomancer.onDamage(victim, event.getNewDamage(), event.getSource()));
 			// Healer: a friendly Sanctum takes its share off, a Spirit Tether spreads the rest
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Healer.onDamage(victim, event.getNewDamage(), event.getSource()));
 		}

@@ -212,6 +212,14 @@ public enum Branch {
 					"Sanctum replaces the Last Prism as your Ultimate. Overflow turns healing past full health into absorption.",
 					"Heals on yourself count half; undead take double from every Healer spell. Focus stays.",
 					"The new spells are yours free when you pick it.")) {
+	},
+	// 5.78.0: the Mage's second branch, time control (ability/Chronomancer, ability/TimeScale)
+	CHRONOMANCER(AuraType.MAGE, "Chronomancer", ChatFormatting.GOLD, "Control", Items.CLOCK,
+			() -> List.of(
+					"Your spells become Chrono Bolt, Time Skip, Delay and Tempo Field: slow, stop and bend time, all for mana.",
+					"Stopped Clock replaces the Last Prism as your Ultimate. Dilation gives mana back for bolts on slowed targets.",
+					"Time Skip makes you fast and everyone else slow, but it strains you: overuse can kill. Focus stays.",
+					"The new spells are yours free when you pick it.")) {
 	};
 
 	public final AuraType aura;
@@ -252,6 +260,7 @@ public enum Branch {
 			case PHANTOM -> List.of("PHANTOM_COOLDOWN_FACTOR", "PHANTOM_DECOY_TICKS", "PHANTOM_STEP_INVIS_FACTOR", "PHANTOM_VANISH_STEP_BONUS_TICKS");
 			case DARK -> List.of();
 			case HEALER -> List.of("MAGE_HEALER_");
+			case CHRONOMANCER -> List.of("MAGE_CHRONO_");
 			case GLACIAL -> List.of("FROST_GLACIAL_");
 			case FROSTBITE -> List.of("FROST_BITE_", "BRITTLE_");
 			case VENOMWEAVER -> List.of("VERDANT_VENOM_");
@@ -293,16 +302,23 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.PURIFY, AuraAbilities.Ability.SPIRIT_TETHER, AuraAbilities.Ability.BLOOM_ORB),
 			AuraAbilities.Ability.SANCTUM, null);
 
+	private static final Kit CHRONO_KIT = new Kit(
+			List.of(AuraAbilities.Ability.TIME_SKIP, AuraAbilities.Ability.DELAY, AuraAbilities.Ability.TEMPO_FIELD,
+					AuraAbilities.Ability.FOCUS, AuraAbilities.Ability.CHRONO_BOLT, AuraAbilities.Ability.DILATION),
+			List.of(AuraAbilities.Ability.TIME_SKIP, AuraAbilities.Ability.DELAY, AuraAbilities.Ability.TEMPO_FIELD),
+			AuraAbilities.Ability.STOPPED_CLOCK, null);
+
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
 		return switch (this) {
 			case DARK -> DARK_KIT;
 			case HEALER -> HEALER_KIT;
+			case CHRONOMANCER -> CHRONO_KIT;
 			default -> null;
 		};
 	}
 
-	/** True for a branch that replaces the aura's whole kit (Dark, Healer); the others bend the base kit. */
+	/** True for a branch that replaces the aura's whole kit (Dark, Healer, Chronomancer); the others bend the base kit. */
 	boolean kit() {
 		return ownKit() != null;
 	}
@@ -406,7 +422,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, HEALER, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
+			case DARK, HEALER, CHRONOMANCER, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
 		};
 	}
 
@@ -431,7 +447,7 @@ public enum Branch {
 			}
 		}
 		data.branches.put(data.aura, branch);
-		if (old == HEALER) Healer.endBranch(player);
+		if (old != null) Mage.endBranch(player, old);
 		data.branchUsed.add(data.aura);
 		// a branch with its own kit (Dark) hands over its actives, so the pick is never a shop trip
 		if (branch.kit()) for (AuraAbilities.Ability a : branch.abilities()) if (a.active) data.owned.add(a);
@@ -477,9 +493,9 @@ public enum Branch {
 		if (!com.toast.aurapoints.AuraCurrency.take(player, AuraConfig.BRANCH_SWITCH_COST)) {
 			return fail("Switching branches costs " + AuraConfig.BRANCH_SWITCH_COST + " Aura (you have " + com.toast.aurapoints.AuraCurrency.get(player) + ").");
 		}
-		data.branches.remove(data.aura);
+		Branch old = data.branches.remove(data.aura);
 		data.branchUsed.add(data.aura);
-		Healer.endBranch(player);
+		Mage.endBranch(player, old);
 		state.markDirty();
 		com.toast.aurapoints.network.NetworkHandler.syncAura(player, data);
 		com.toast.aurapoints.network.NetworkHandler.syncOwned(player, data);

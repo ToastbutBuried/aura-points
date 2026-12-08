@@ -543,7 +543,7 @@ public final class AuraBook {
 			if (key >= 0) return "Key: Ability " + (key + 1);
 			return switch (a) {
 				case DOUBLE_JUMP -> "Key: jump again in the air";
-				case ARCANE_BOLT -> "Staff: right-click";
+				case ARCANE_BOLT, MENDING_BOLT, CHRONO_BOLT -> "Staff: right-click";
 				default -> com.toast.aurapoints.ability.Ultimates.auraOf(a) != null ? "Key: Ultimate" : "No key: works by itself";
 			};
 		}

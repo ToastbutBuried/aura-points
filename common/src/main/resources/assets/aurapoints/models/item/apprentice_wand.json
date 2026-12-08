@@ -2033,6 +2033,12 @@
     "custom_model_data": 2
    },
    "model": "aurapoints:item/staff_healer"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 3
+   },
+   "model": "aurapoints:item/staff_chrono"
   }
  ]
 }

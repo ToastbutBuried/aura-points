@@ -81,6 +81,7 @@ final class CleanMana {
 		CleanHud.round(g, -1, -1, bw + 2, bh + 2, 0xB80A0A1A);
 		CleanHud.roundOutline(g, -1, -1, bw + 2, bh + 2, deny > 0 ? HudColors.argb(0.5f + 0.5f * deny, HudColors.denied())
 				: HudColors.argb(0.35f, HudColors.of(AuraType.MAGE)));
+		strainEdge(g, upright, bw, bh, now, calm);
 		// the ghost, then the fill
 		segment(g, upright, bw, bh, frac, gfrac, 0xD8EBF5FF);
 		if (frac > 0) {
@@ -138,6 +139,28 @@ final class CleanMana {
 			g.pose().popPose();
 		}
 		g.pose().popPose();
+	}
+
+	/**
+	 * The Chronomancer's Time Skip strain (5.78.0), drawn in the bar's own edge so it never grows the bar's footprint:
+	 * both long edges fill from the bottom (left on the hotbar bar) as strain rises, amber, red past half, blinking near full.
+	 * Nothing while there is no strain. Shared by the Clean and the Legacy bar.
+	 */
+	static void strainEdge(GuiGraphics g, boolean upright, int bw, int bh, long now, boolean calm) {
+		float strain = com.toast.aurapoints.client.ChronoFx.strain();
+		if (strain <= 0.005f) return;
+		int rgb = strain > 0.5f ? 0xFF4A4A : 0xFFB347;
+		float a = strain >= 0.9f && !calm ? 0.55f + 0.45f * Mth.sin(now / 90f) : 1f;
+		int col = HudColors.argb(a, rgb);
+		if (upright) {
+			int len = Math.max(1, Math.round(bh * Math.min(1f, strain)));
+			g.fill(-1, bh - len, 0, bh, col);
+			g.fill(bw, bh - len, bw + 1, bh, col);
+		} else {
+			int len = Math.max(1, Math.round(bw * Math.min(1f, strain)));
+			g.fill(0, -1, len, 0, col);
+			g.fill(0, bh, len, bh + 1, col);
+		}
 	}
 
 	/** The mana cost of the Mage spell whose key is down right now (0: none). */

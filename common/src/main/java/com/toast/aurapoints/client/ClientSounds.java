@@ -74,16 +74,26 @@ public final class ClientSounds {
 	@SubscribeEvent
 	public static void onPlaySound(PlaySoundEvent event) {
 		SoundInstance sound = event.getSound();
-		if (sound == null || !"aurapoints".equals(sound.getLocation().getNamespace())) return;
+		if (sound == null) return;
+		// your Time Skip (Chronomancer): the world plays slow and muffled; music, menus and looping sounds stay
+		if (ChronoFx.muffling() && !(sound instanceof TickableSoundInstance) && !sound.isLooping()
+				&& sound.getSource() != SoundSource.MUSIC && sound.getSource() != SoundSource.MASTER && sound.getSource() != SoundSource.RECORDS
+				&& !"ui".equals(sound.getLocation().getPath().split("\\.")[0])) {
+			boolean ours = "aurapoints".equals(sound.getLocation().getNamespace());
+			float volume = ours ? (float) (double) AuraClientConfig.ABILITY_VOLUME.get() : 1f;
+			event.setSound(volume <= 0.001 ? null : new Scaled(sound, volume * ChronoFx.MUFFLE_VOLUME, ChronoFx.MUFFLE_PITCH));
+			return;
+		}
+		if (!"aurapoints".equals(sound.getLocation().getNamespace())) return;
 		// the hums scale themselves
 		if (sound instanceof TickableSoundInstance) return;
 		double volume = AuraClientConfig.ABILITY_VOLUME.get();
 		if (volume >= 0.999) return;
-		event.setSound(volume <= 0.001 ? null : new Scaled(sound, (float) volume));
+		event.setSound(volume <= 0.001 ? null : new Scaled(sound, (float) volume, 1f));
 	}
 
-	/** Another sound, just quieter. */
-	private record Scaled(SoundInstance inner, float factor) implements SoundInstance {
+	/** Another sound, quieter (and lower: the Time Skip muffle). */
+	private record Scaled(SoundInstance inner, float factor, float pitch) implements SoundInstance {
 		@Override
 		public ResourceLocation getLocation() {
 			return inner.getLocation();
@@ -126,7 +136,7 @@ public final class ClientSounds {
 
 		@Override
 		public float getPitch() {
-			return inner.getPitch();
+			return inner.getPitch() * pitch;
 		}
 
 		@Override

@@ -107,6 +107,14 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte WEEKLY_RECAP = 24;
 
+	/**
+	 * Chronomancer (5.78.0, ability/Chronomancer -> client/ChronoFx): value = the entity id of the Chronomancer, text =
+	 * "skip,STRAIN" (a Time Skip runs; STRAIN 0-1000; the Chronomancer's own client tints and muffles, everyone near draws
+	 * the afterimages), "off,STRAIN" (it ended), "strain,STRAIN" (only the meter, to the Chronomancer) or "clock,TICKS"
+	 * (a Stopped Clock started near you). Older clients ignore it.
+	 */
+	public static final byte CHRONO = 25;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

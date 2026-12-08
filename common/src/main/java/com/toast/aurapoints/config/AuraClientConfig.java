@@ -51,21 +51,32 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
+	/** Chronomancer (5.78.0): the Time Skip screen (tint, strain glitch), afterimages of Time Skippers, muffled world sounds in your Time Skip. */
+	public static final ModConfigSpec.BooleanValue TIME_SKIP_SCREEN, CHRONO_AFTERIMAGES, TIME_SKIP_MUFFLE;
 	/** 5.76 W-list: cast buffer (W4), auto performance (W6), party HUD (W1), combo prompt (W2), duel cards (W3), weekly recap (W8). */
 	public static final ModConfigSpec.BooleanValue CAST_BUFFER, AUTO_PERFORMANCE, PARTY_HUD, COMBO_PROMPT, DUEL_CARDS, WEEKLY_RECAP;
-	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB, STAFF_LIGHT_HISTORY;
+	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB, SHADER_CHRONO_RGB, STAFF_LIGHT_HISTORY;
 	public static final ModConfigSpec.IntValue SHADER_STAFF_BRIGHTNESS, STAFF_BLOCK_LIGHT;
 
 	/** Default staff light colours (the crystal colours): Apprentice azure, Healer lime. */
-	public static final String DEFAULT_STAFF_RGB = "#72BAFF", DEFAULT_HEALER_RGB = "#DBFF70";
+	public static final String DEFAULT_STAFF_RGB = "#72BAFF", DEFAULT_HEALER_RGB = "#DBFF70", DEFAULT_CHRONO_RGB = "#FFB347";
 
-	/** The staff light colour as 0xRRGGBB (bad text = the default). */
-	public static int staffRgb(boolean healer) {
-		String hex = (healer ? SHADER_HEALER_RGB : SHADER_STAFF_RGB).get();
+	/** The colour setting of a staff look (Mage.staffLook: 0 Apprentice, 2 Healer, 3 Chronomancer). */
+	public static ModConfigSpec.ConfigValue<String> staffRgbValue(int look) {
+		return look == 2 ? SHADER_HEALER_RGB : look == 3 ? SHADER_CHRONO_RGB : SHADER_STAFF_RGB;
+	}
+
+	public static String defaultStaffRgb(int look) {
+		return look == 2 ? DEFAULT_HEALER_RGB : look == 3 ? DEFAULT_CHRONO_RGB : DEFAULT_STAFF_RGB;
+	}
+
+	/** The staff light colour of a staff look as 0xRRGGBB (bad text = the default). */
+	public static int staffRgb(int look) {
+		String hex = staffRgbValue(look).get();
 		try {
 			return Integer.parseInt(hex.substring(1), 16) & 0xFFFFFF;
 		} catch (RuntimeException e) {
-			return Integer.parseInt((healer ? DEFAULT_HEALER_RGB : DEFAULT_STAFF_RGB).substring(1), 16);
+			return Integer.parseInt(defaultStaffRgb(look).substring(1), 16);
 		}
 	}
 
@@ -346,6 +357,9 @@ public final class AuraClientConfig {
 		SHADER_HEALER_RGB = b.comment("The same for the Healer Staff (the Mage's Healer branch). Needs a shader pack that supports it, see above.")
 				.translation("aurapoints.configuration.shaderHealerRgb")
 				.define("shaderHealerRgb", DEFAULT_HEALER_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
+		SHADER_CHRONO_RGB = b.comment("The same for the Chronomancer's staff (the Mage's Chronomancer branch). Needs a shader pack that supports it, see above.")
+				.translation("aurapoints.configuration.shaderChronoRgb")
+				.define("shaderChronoRgb", DEFAULT_CHRONO_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
 		STAFF_LIGHT_HISTORY = b.comment("The colours you picked last in /stafflight (newest first). Edited by the menu.")
 				.translation("aurapoints.configuration.staffLightHistory")
 				.define("staffLightHistory", "#72BAFF,#DBFF70,#FFFFFF,#FF914C,#BF70FF", o -> o instanceof String t && t.length() < 80);
@@ -425,6 +439,12 @@ public final class AuraClientConfig {
 						"OFF, PARTICLES (the shimmer swells and fades), or FULL (plus a small chest and shoulder rise from Mastery III; reduced motion keeps only the particles).")
 				.translation("aurapoints.configuration.idleBreathing")
 				.defineEnum("idleBreathing", IdleBreathing.FULL);
+		TIME_SKIP_SCREEN = b.comment("Your Time Skip (Chronomancer): a teal tint and rim on the screen; once strain passes half, the screen glitches (reduced motion: a steady red rim instead).")
+				.translation("aurapoints.configuration.timeSkipScreen")
+				.define("timeSkipScreen", true);
+		CHRONO_AFTERIMAGES = b.comment("Coloured afterimages behind anyone in a Time Skip (your own only in third person).")
+				.translation("aurapoints.configuration.chronoAfterimages")
+				.define("chronoAfterimages", true);
 		AURA_TRAILS = b
 				.comment("A soft trail in their aura's style behind sprinting players.")
 				.translation("aurapoints.configuration.auraTrails")
@@ -470,6 +490,9 @@ public final class AuraClientConfig {
 		ABILITY_VOLUME = b.comment("Volume of every Aura Points sound (abilities, HUD, charge hums), on top of the game's own sliders.")
 				.translation("aurapoints.configuration.abilityVolume")
 				.defineInRange("volume", 1.0, 0.0, 1.0);
+		TIME_SKIP_MUFFLE = b.comment("In your Time Skip (Chronomancer) the world sounds slow and muffled: lower and quieter.")
+				.translation("aurapoints.configuration.timeSkipMuffle")
+				.define("timeSkipMuffle", true);
 		READY_CHIME = b.comment("A chime when an ability comes off cooldown (in your aura's own sound).")
 				.translation("aurapoints.configuration.readyChime")
 				.define("readyChime", true);

@@ -271,6 +271,21 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> SWEET_IMPACT = register("sweet.impact");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SWEET_WHOOSH = register("sweet.whoosh");
 
+	// Chronomancer (5.78.0, own oggs from the sound skill's assets/chrono_sounds.py)
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_TICK = register("chrono.tick");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_TOCK = register("chrono.tock");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_SKIP_IN = register("chrono.skip_in");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_SKIP_OUT = register("chrono.skip_out");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_BOLT = register("chrono.bolt");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_STASIS = register("chrono.stasis");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_DELAY = register("chrono.delay");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_DELAY_LAND = register("chrono.delay_land");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_REWIND = register("chrono.rewind");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_BUBBLE = register("chrono.bubble");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_HASTE = register("chrono.haste");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_CLOCK_STOP = register("chrono.clock_stop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_CLOCK_RESUME = register("chrono.clock_resume");
+
 	// music (own oggs, streamed)
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY1 = register("music.hurry1");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY2 = register("music.hurry2");

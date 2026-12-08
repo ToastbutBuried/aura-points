@@ -483,7 +483,41 @@ public final class AuraAbilities {
 						+ fmt((float) AuraConfig.MAGE_HEALER_SANCTUM_COST) + " mana, then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
 		OVERFLOW("Overflow", false, () ->
 				"Healing past full health is not lost: it becomes absorption hearts (up to " + fmt(AuraConfig.MAGE_HEALER_OVERFLOW_MAX_ABSORB / 2f)
-						+ "), which fade after " + fmt(AuraConfig.MAGE_HEALER_OVERFLOW_FADE_TICKS / 20f) + "s. Healing others trains your mana.");
+						+ "), which fade after " + fmt(AuraConfig.MAGE_HEALER_OVERFLOW_FADE_TICKS / 20f) + "s. Healing others trains your mana."),
+		// ---- Mage · Chronomancer branch (5.78.0, ability/Chronomancer + TimeScale): time control, all mana ----
+		CHRONO_BOLT("Chrono Bolt", false, () ->
+				"Right-click with your Apprentice Staff: a brass-gold bolt locks onto what you look at, deals " + fmt(AuraConfig.MAGE_CHRONO_BOLT_DAMAGE)
+						+ " damage and slows it to " + Math.round(AuraConfig.MAGE_CHRONO_BOLT_SCALE * 100) + "% speed for " + fmt(AuraConfig.MAGE_CHRONO_BOLT_SLOW_TICKS / 20f)
+						+ "s. Hold to charge Stasis: " + fmt(AuraConfig.MAGE_CHRONO_STASIS_DAMAGE) + " damage and the target stops in time for "
+						+ fmt(AuraConfig.MAGE_CHRONO_STASIS_TICKS / 20f) + "s (players and bosses only slow down a lot). " + fmt((float) AuraConfig.MAGE_CHRONO_BOLT_COST) + " mana."),
+		TIME_SKIP("Time Skip", true, () ->
+				"Press your Time Skip key: for " + fmt(AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS / 20f) + "s you run " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_SPEED * 100)
+						+ "% faster and swing " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_ATTACK_SPEED * 100) + "% faster, while enemies and their arrows within "
+						+ Math.round(AuraConfig.MAGE_CHRONO_SKIP_RADIUS) + " blocks crawl at " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_ENEMY_SCALE * 100)
+						+ "% speed. Hold it to stay in it, up to " + fmt(AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS / 20f) + "s (mana drains). The price: spells cost "
+						+ fmt((float) AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + "x mana meanwhile (weapon swings are free), only one crit every "
+						+ fmt(AuraConfig.MAGE_CHRONO_SKIP_CRIT_TICKS / 20f) + "s, you are slowed after it, and strain builds up: once it is full, every second in a Time Skip costs "
+						+ fmt(AuraConfig.MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND / 2f) + " hearts, and it can kill you. " + fmt((float) AuraConfig.MAGE_CHRONO_SKIP_COST) + " mana to start."),
+		DELAY("Delay", true, () ->
+				"Tap your Delay key: for " + fmt(AuraConfig.MAGE_CHRONO_DELAY_WINDOW_TICKS / 20f) + "s every hit you take is held back and lands "
+						+ fmt(AuraConfig.MAGE_CHRONO_DELAY_TICKS / 20f) + "s later (" + fmt((float) AuraConfig.MAGE_CHRONO_DELAY_COST) + " mana). Hold it to Rewind: you walk back "
+						+ "along your own path, up to " + fmt(AuraConfig.MAGE_CHRONO_REWIND_TICKS / 20f) + "s of it, until you let go, and your health goes back up toward what it was there "
+						+ "(up to " + fmt(AuraConfig.MAGE_CHRONO_REWIND_HEAL_MAX / 2f) + " hearts, never down; held-back hits still land). " + fmt((float) AuraConfig.MAGE_CHRONO_REWIND_COST) + " mana, then it drains. Needs your Apprentice Staff in either hand."),
+		TEMPO_FIELD("Tempo Field", true, () ->
+				"Tap your Tempo Field key: a bubble of slow time " + fmt((float) AuraConfig.MAGE_CHRONO_BUBBLE_RADIUS) + " blocks wide opens where you aim for "
+						+ fmt(AuraConfig.MAGE_CHRONO_BUBBLE_TICKS / 20f) + "s; enemies and projectiles inside crawl at " + Math.round(AuraConfig.MAGE_CHRONO_BUBBLE_SCALE * 100)
+						+ "% speed (" + fmt((float) AuraConfig.MAGE_CHRONO_BUBBLE_COST) + " mana). Hold and let go for a Haste field at your feet for "
+						+ fmt(AuraConfig.MAGE_CHRONO_HASTE_TICKS / 20f) + "s: friends inside run " + Math.round(AuraConfig.MAGE_CHRONO_HASTE_SPEED * 100) + "% faster, their cooldowns tick "
+						+ Math.round(AuraConfig.MAGE_CHRONO_HASTE_COOLDOWN_FACTOR * 100) + "% faster (not Ultimates) and Mages refill mana faster ("
+						+ fmt((float) AuraConfig.MAGE_CHRONO_HASTE_COST) + " mana). Needs your Apprentice Staff in either hand."),
+		STOPPED_CLOCK("Stopped Clock", true, () ->
+				"Press your Ultimate key: time stops for every enemy within " + Math.round(AuraConfig.MAGE_CHRONO_CLOCK_RADIUS) + " blocks for "
+						+ fmt(AuraConfig.MAGE_CHRONO_CLOCK_TICKS / 20f) + "s. Your hits on them are kept (up to " + fmt(AuraConfig.MAGE_CHRONO_CLOCK_STORE_CAP)
+						+ " each) and all land at once when time runs again. Bosses and players only slow down. " + fmt((float) AuraConfig.MAGE_CHRONO_CLOCK_COST)
+						+ " mana, then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
+		DILATION("Dilation", false, () ->
+				"Time bends around what you already slowed: a Chrono Bolt or Stasis on a slowed target gives " + Math.round(AuraConfig.MAGE_CHRONO_DILATION_REFUND * 100)
+						+ "% of its mana back.");
 
 		public final String displayName;
 		public final boolean active;
@@ -542,8 +576,9 @@ public final class AuraAbilities {
 				case RIFT_STEP -> AuraConfig.VOID_RIFT_COOLDOWN_TICKS;
 				case NULL_ORB -> AuraConfig.VOID_ORB_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
-				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM ->
+				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
+						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD -> 0;
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -574,7 +609,8 @@ public final class AuraAbilities {
 					Ability.THUNDERBOLT, Ability.CHIDORI, Ability.SONIC_BLOSSOM, Ability.LISTENING_TREE, Ability.ABYSSAL_GRASP,
 					Ability.PILLAR_LIFT, Ability.BOULDER_TOSS, Ability.QUAKE, Ability.RADIANT_PULSE, Ability.SOLAR_FLASH, Ability.PRISM_BEAM,
 					Ability.HEMORRHAGE, Ability.BLOOD_TETHER, Ability.CRIMSON_SACRIFICE, Ability.VOID_PULL, Ability.RIFT_STEP, Ability.NULL_ORB,
-					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.PURIFY, Ability.SPIRIT_TETHER, Ability.BLOOM_ORB);
+					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.PURIFY, Ability.SPIRIT_TETHER, Ability.BLOOM_ORB,
+					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -850,6 +886,9 @@ public final class AuraAbilities {
 			case PURIFY -> Healer.purifyPress(player, now);
 			case SPIRIT_TETHER -> Healer.tetherPress(player, now);
 			case BLOOM_ORB -> Mage.orbPress(player, now, true);
+			case TIME_SKIP -> Chronomancer.skipPress(player, now);
+			case DELAY -> Chronomancer.delayPress(player, now);
+			case TEMPO_FIELD -> Chronomancer.fieldPress(player, now);
 			case VOID_PULL -> VoidAura.pull(player, now);
 			case RIFT_STEP -> VoidAura.riftStep(player, now);
 			case NULL_ORB -> VoidAura.nullOrb(player, now);

@@ -15,7 +15,7 @@
 | Keys | Ability 1: **Arcane Ray**, 2: **Arcane Barrier**, 3: **Arcane Orb** (right-click with the staff: **Arcane Bolt**) |
 | Passives | Focus |
 | Ultimate | **Last Prism** |
-| Branches (Mastery V) | [**Healer**](#healer-branch); more coming one per update (protection, summoning and more) |
+| Branches (Mastery V) | [**Healer**](#healer-branch), [**Chronomancer**](#chronomancer-branch); more coming one per update (protection, summoning and more) |
 | Handheld | the **Apprentice Staff** (right-click = Arcane Bolt; needed for the keys) |
 | Strong against | nobody |
 | Weak against | nobody |
@@ -69,6 +69,36 @@ The numbers below are the defaults (`MAGE_HEALER_*` in the config).
 - **Overflow** *(passive)*: healing past full health becomes absorption (up to 4 hearts) that fades after 10 s. Healing others trains your mana.
 
 The Apprentice chains (Overload, Retort) use spells the Healer doesn't have.
+
+## Chronomancer branch
+Control through time: slow your enemies, speed yourself and your friends, hold damage back and stop the clock. Picked and switched like the Healer.
+
+| | |
+|---|---|
+| Keys | Ability 1: **Time Skip**, 2: **Delay** (hold: **Rewind**), 3: **Tempo Field** (hold: **Haste Field**) (right-click with the staff: **Chrono Bolt**) |
+| Passives | Focus, Dilation |
+| Ultimate | **Stopped Clock** |
+| Handheld | the Chronomancer's staff (brass with a floating hourglass; your staff changes by itself) |
+
+**Slowed** means slower in everything: walking, jumping, flying, attacking (a mob's whole brain runs slower) and projectiles in the air. **Stopped** means frozen in place. Players are never stopped: at worst they move at a fifth of their speed. Bosses are only ever slowed, never stopped.
+
+The numbers below are the defaults (`MAGE_CHRONO_*` in the config).
+
+| Spell | What it does | Mana |
+|---|---|---|
+| **Chrono Bolt** (right-click) | A brass bolt locks onto what you look at: 1.5 hearts and the target is slowed by 40% for 3 s. Hold to charge it into **Stasis**: 2 hearts and the target stops for 2 s (players: slowed by 80%; bosses: only the slow). | 8 |
+| **Time Skip** (key 1) | You step out of time: +40% speed and +30% attack speed, and every enemy within 16 blocks (and their arrows) slows by 60%. Tap: 1.5 s. Hold: as long as you hold, up to 5 s (mana drains while it runs). The price: spells cost **double** while it runs, only one critical hit counts every 3 s (others land as normal hits), and when it ends you are slowed for 3 s (5 s after a full hold). Each use fills your **strain** (the mana bar's edge: amber, red past half); 10 s of skipping fills it and it empties over 40 s. Past half your screen glitches; **full strain hurts you 1 heart a second, and it can kill**. | 10, then 6 a second |
+| **Delay** (key 2, tap) | For 2 s, every hit you take is held back and lands 3 s later, one by one. Use it to spread a burst out, or to get a heal in first. Falling into the void is never held back. | 15 |
+| **Rewind** (key 2, hold) | You run backwards along the last 3 s of your path, twice as fast as you came (so 1.5 s at most). Where you let go your health goes back toward what it was then, by up to 3 hearts (never lower). Delayed hits still land. | 12, then 8 a second |
+| **Tempo Field** (key 3, tap) | A slow-time bubble at the spot you aim at (up to 16 blocks): 5 blocks wide for 6 s, enemies and projectiles inside slowed by 60%. | 16 |
+| **Haste Field** (key 3, hold) | Let go to set it at your feet: 6 blocks around for 8 s, you and your friends inside move 20% faster, running ability cooldowns tick 30% faster (not Ultimates) and Mage friends regain mana 1.3 times as fast. | 20 |
+| **Stopped Clock** (Ultimate) | The clock stops for everything within 12 blocks for 4 s: enemies freeze in place (players: slowed by 80%; bosses: halved). Hits on a frozen enemy are stored and land as one hit when time runs again (up to 15 hearts each). 300 s cooldown. | 40 |
+
+- **Dilation** *(passive)*: a spell that lands on a slowed or stopped target gives a quarter of its mana back.
+
+Options (Aura Points client settings): **Time Skip screen** (the tint and the strain glitch; reduced motion keeps a still red rim), **Time Skip afterimages** (the coloured copies trailing anyone in a Time Skip) and **Time Skip muffle** (the world sounds slow and muffled while you skip).
+
+The Apprentice chains (Overload, Retort) use spells the Chronomancer doesn't have.
 
 ---
 

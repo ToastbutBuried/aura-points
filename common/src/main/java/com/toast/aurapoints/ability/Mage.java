@@ -86,6 +86,7 @@ public final class Mage {
 		if (branch == null) return 0;
 		return switch (branch) {
 			case HEALER -> 2;
+			case CHRONOMANCER -> 3;
 			default -> 0;
 		};
 	}
@@ -165,8 +166,13 @@ public final class Mage {
 				|| (com.toast.aurapoints.arena.Match.inWaves(p) && com.toast.aurapoints.arena.WaveTwists.noCooldowns(com.toast.aurapoints.arena.Match.waveRun()));
 	}
 
-	/** Spends {@code cost} or says how much is missing (and returns false). */
+	/** Spends {@code cost} (times a running Time Skip's price, Chronomancer) or says how much is missing (and returns false). */
 	static boolean spend(ServerPlayer p, double cost) {
+		return spendFlat(p, cost * Chronomancer.costFactor(p));
+	}
+
+	/** Spends exactly {@code cost} (no Time Skip price: the Time Skip's own). */
+	static boolean spendFlat(ServerPlayer p, double cost) {
 		if (cost <= 0 || free(p)) return true;
 		AuraPlayerData data = data(p);
 		double have = mana(p);
@@ -181,8 +187,13 @@ public final class Mage {
 		return true;
 	}
 
-	/** Drains {@code amount} for a held spell; false (and the pool at 0) once there isn't enough left. */
+	/** Drains {@code amount} for a held spell (times a running Time Skip's price); false (and the pool at 0) once there isn't enough left. */
 	static boolean drain(ServerPlayer p, double amount) {
+		return drainFlat(p, amount * Chronomancer.costFactor(p));
+	}
+
+	/** Drains exactly {@code amount} (the Time Skip's own drain). */
+	static boolean drainFlat(ServerPlayer p, double amount) {
 		if (amount <= 0 || free(p)) return true;
 		AuraPlayerData data = data(p);
 		double have = mana(p);
@@ -304,12 +315,25 @@ public final class Mage {
 			case SPIRIT_TETHER -> AuraConfig.MAGE_HEALER_TETHER_COST;
 			case BLOOM_ORB -> AuraConfig.MAGE_HEALER_BLOOM_COST;
 			case SANCTUM -> AuraConfig.MAGE_HEALER_SANCTUM_COST;
+			case CHRONO_BOLT -> AuraConfig.MAGE_CHRONO_BOLT_COST;
+			case TIME_SKIP -> AuraConfig.MAGE_CHRONO_SKIP_COST;
+			case DELAY -> AuraConfig.MAGE_CHRONO_DELAY_COST;
+			case TEMPO_FIELD -> AuraConfig.MAGE_CHRONO_BUBBLE_COST;
+			case STOPPED_CLOCK -> AuraConfig.MAGE_CHRONO_CLOCK_COST;
 			default -> 0;
 		};
 	}
 
-	/** The spells' mana costs for the HUD: bolt, barrier, orb, prism, ray (a Healer's: Mending Bolt, Spirit Tether, Bloom Orb, Sanctum, Purify). */
+	/**
+	 * The spells' mana costs for the HUD: bolt, barrier, orb, prism, ray (a Healer's: Mending Bolt, Spirit Tether, Bloom Orb,
+	 * Sanctum, Purify; a Chronomancer's: Chrono Bolt, Delay, Tempo Field, Stopped Clock, Time Skip). Positional: the client
+	 * maps them in ClientAuraState.manaCost.
+	 */
 	private static String costs(ServerPlayer p) {
+		if (Branch.is(p, Branch.CHRONOMANCER)) {
+			return Math.round(AuraConfig.MAGE_CHRONO_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_CHRONO_DELAY_COST) + ","
+					+ Math.round(AuraConfig.MAGE_CHRONO_BUBBLE_COST) + "," + Math.round(AuraConfig.MAGE_CHRONO_CLOCK_COST) + "," + Math.round(AuraConfig.MAGE_CHRONO_SKIP_COST);
+		}
 		if (Branch.is(p, Branch.HEALER)) {
 			return Math.round(AuraConfig.MAGE_HEALER_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_HEALER_TETHER_COST) + ","
 					+ Math.round(AuraConfig.MAGE_HEALER_BLOOM_COST) + "," + Math.round(AuraConfig.MAGE_HEALER_SANCTUM_COST) + "," + Math.round(AuraConfig.MAGE_HEALER_PURIFY_COST);
@@ -326,7 +350,7 @@ public final class Mage {
 		}
 		if (!data.mageWandGiven && p.isAlive()) giveWand(p, data);
 		UUID id = p.getUUID();
-		boolean channeling = BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id);
+		boolean channeling = BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id) || Chronomancer.channeling(p);
 		boolean focus = p.isShiftKeyDown() && p.isAlive() && !p.isSpectator() && !channeling;
 		double max = maxMana(data), mana = data.mageMana < 0 ? max : data.mageMana;
 		if (!channeling && mana < max) {
@@ -335,7 +359,7 @@ public final class Mage {
 			// Focus shortens the wait after a spell, it doesn't skip it (no sneak-casting on free mana)
 			boolean waited = since >= Math.max(0, focus ? AuraConfig.MAGE_FOCUS_DELAY_TICKS : AuraConfig.MAGE_REGEN_DELAY_TICKS);
 			if (waited) {
-				double perTick = regenPerSecond(data) / 20.0 * (focus ? Math.max(1.0, AuraConfig.MAGE_FOCUS_REGEN_FACTOR) : 1.0);
+				double perTick = regenPerSecond(data) / 20.0 * (focus ? Math.max(1.0, AuraConfig.MAGE_FOCUS_REGEN_FACTOR) : 1.0) * Chronomancer.regenFactor(p);
 				data.mageMana = Math.min(max, mana + perTick);
 				if (focus) addXp(p, data, AuraConfig.MAGE_FOCUS_XP_PER_SECOND / 20.0);
 				if (now % 20 == 0) AuraState.get(p.getServer()).markDirty();
@@ -556,12 +580,19 @@ public final class Mage {
 		final long started;
 		/** A Healer's Mending Bolt (green-gold, heals; fired by Healer.fireBolt). */
 		final boolean healer;
+		/** A Chronomancer's Chrono Bolt (brass-gold, slows; held = Stasis; fired by Chronomancer.fireBolt). */
+		final boolean chrono;
 		int t;
 		boolean charged;
 
-		Bolt(long started, boolean healer) {
+		Bolt(long started, boolean healer, boolean chrono) {
 			this.started = started;
 			this.healer = healer;
+			this.chrono = chrono;
+		}
+
+		Ability ability() {
+			return healer ? Ability.MENDING_BOLT : chrono ? Ability.CHRONO_BOLT : Ability.ARCANE_BOLT;
 		}
 	}
 
@@ -571,14 +602,16 @@ public final class Mage {
 	public static boolean boltPress(ServerPlayer p, long now) {
 		if (BOLTS.containsKey(p.getUUID()) || busy(p)) return false;
 		boolean healer = p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.MENDING_BOLT);
-		if (p.getServer() == null || !healer && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
+		boolean chrono = !healer && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.CHRONO_BOLT);
+		if (p.getServer() == null || !healer && !chrono && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
 			p.displayClientMessage(Component.literal("Only a Mage can cast with the Apprentice Staff.").withStyle(ChatFormatting.BLUE), true);
 			return false;
 		}
 		if (IceSpike.isFrozen(p) || Stun.isBusy(p) || Entanglement.isEntangled(p) || com.toast.aurapoints.arena.Duel.holdsStill(p)) return false;
-		if (!castReady(p, now) || !wandReady(p) || !spend(p, healer ? AuraConfig.MAGE_HEALER_BOLT_COST : AuraConfig.MAGE_BOLT_COST)) return false;
+		double cost = healer ? AuraConfig.MAGE_HEALER_BOLT_COST : chrono ? AuraConfig.MAGE_CHRONO_BOLT_COST : AuraConfig.MAGE_BOLT_COST;
+		if (!castReady(p, now) || !wandReady(p) || !spend(p, cost)) return false;
 		casted(p, now);
-		BOLTS.put(p.getUUID(), new Bolt(now, healer));
+		BOLTS.put(p.getUUID(), new Bolt(now, healer, chrono));
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_POINT);
 		return true;
 	}
@@ -590,7 +623,7 @@ public final class Mage {
 
 	/** Returns false once the bolt is fired or dropped. */
 	private static boolean tickBolt(ServerPlayer p, Bolt b, long now) {
-		if (!p.isAlive() || !holdsStaff(p) || !AuraAbilities.hasAbility(data(p), b.healer ? Ability.MENDING_BOLT : Ability.ARCANE_BOLT)) {
+		if (!p.isAlive() || !holdsStaff(p) || !AuraAbilities.hasAbility(data(p), b.ability())) {
 			NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 			return false;
 		}
@@ -610,12 +643,14 @@ public final class Mage {
 			// charging: sparks gather on the crystal (a Healer's: leaves of light and a slow green-gold swirl)
 			if (b.healer) {
 				Healer.chargeFx(level, tip, b.t);
+			} else if (b.chrono) {
+				Chronomancer.chargeFx(level, tip, b.t);
 			} else {
 				AuraFx.particles(level, ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 2, 0.08, 0.08, 0.08, 0.05);
 				if (b.t % 2 == 0) AuraFx.particles(level, AuraFx.dust(CYAN, 0.6f), tip.x, tip.y, tip.z, 1, 0.05, 0.05, 0.05, 0);
 			}
 		} else if (b.t % 3 == 0) {
-			AuraFx.particles(level, AuraFx.dust(b.healer ? Healer.GREEN : VIOLET, 0.5f), tip.x, tip.y, tip.z, 1, 0.03, 0.03, 0.03, 0);
+			AuraFx.particles(level, AuraFx.dust(b.healer ? Healer.GREEN : b.chrono ? Chronomancer.BRASS : VIOLET, 0.5f), tip.x, tip.y, tip.z, 1, 0.03, 0.03, 0.03, 0);
 		}
 		return true;
 	}
@@ -623,6 +658,10 @@ public final class Mage {
 	private static void fireBolt(ServerPlayer p, Bolt b, long now) {
 		if (b.healer) {
 			Healer.fireBolt(p, b.charged, tipPointed(p), now);
+			return;
+		}
+		if (b.chrono) {
+			Chronomancer.fireBolt(p, b.charged, tipPointed(p), now);
 			return;
 		}
 		ServerLevel level = p.serverLevel();
@@ -1214,7 +1253,8 @@ public final class Mage {
 		Ray r = RAYS.get(id);
 		if (r != null && r.t >= Math.max(1, AuraConfig.MAGE_RAY_HOLD_TICKS)) return BendingAnimPacket.WAND_RAISE;
 		if (BOLTS.containsKey(id)) return BendingAnimPacket.WAND_POINT;
-		return Healer.heldPose(p);
+		byte chrono = Chronomancer.heldPose(p);
+		return chrono != BendingAnimPacket.NONE ? chrono : Healer.heldPose(p);
 	}
 	private static final List<Shot> SHOTS = new ArrayList<>();
 
@@ -1793,7 +1833,13 @@ public final class Mage {
 	/** Any Mage hold running (no other spell starts meanwhile). */
 	static boolean busy(ServerPlayer p) {
 		UUID id = p.getUUID();
-		return BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id) || Healer.busy(p);
+		return BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id) || Healer.busy(p) || Chronomancer.busy(p);
+	}
+
+	/** A Mage branch was left (/aura branch default, or another branch): what it had running ends now. */
+	static void endBranch(ServerPlayer p, Branch old) {
+		if (old == Branch.HEALER) Healer.endBranch(p);
+		else if (old == Branch.CHRONOMANCER) Chronomancer.endBranch(p);
 	}
 
 	/** Frozen, stunned, dead or logged out: whatever the Mage held falls apart (the bolt fizzles, the orb pops, the Prism ends). */
@@ -1805,6 +1851,7 @@ public final class Mage {
 		Prism pr = PRISMS.remove(p.getUUID());
 		if (pr != null) endPrism(p, pr);
 		Healer.dropHeld(p);
+		Chronomancer.dropHeld(p);
 	}
 
 	// ---------------------------------------------------------------
@@ -1996,6 +2043,7 @@ public final class Mage {
 		}
 		if (!WISPS.isEmpty()) WISPS.removeIf(w -> !tickWisp(server, w));
 		Healer.tickAll(server);
+		Chronomancer.tickAll(server);
 	}
 
 	public static void onLogout(ServerPlayer p) {
@@ -2010,6 +2058,7 @@ public final class Mage {
 		LAST_CAST.remove(p.getUUID());
 		SENT.remove(p.getUUID());
 		Healer.onLogout(p);
+		Chronomancer.onLogout(p);
 	}
 
 	/** Respawned: the held spells are gone (the pool keeps what it had). */
@@ -2017,6 +2066,7 @@ public final class Mage {
 		dropHeld(p);
 		BARRIERS.remove(p.getUUID());
 		Healer.onLogout(p);
+		Chronomancer.onRespawn(p);
 		if (p.getServer() != null) sync(p, data(p), true);
 	}
 
@@ -2047,6 +2097,7 @@ public final class Mage {
 		WISPS.clear();
 		BARRIERS.clear();
 		Healer.clearAll();
+		Chronomancer.clearAll();
 		LAST_SPEND.clear();
 		LAST_CAST.clear();
 		SENT.clear();

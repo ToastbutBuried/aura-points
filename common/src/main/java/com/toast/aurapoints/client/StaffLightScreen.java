@@ -39,7 +39,8 @@ public class StaffLightScreen extends Screen {
 
 	private static final int PW = 170, SQ_H = 96, HUE_H = 10;
 
-	private boolean healer = false;
+	/** Which staff's colour is edited: Mage.staffLook (0 Apprentice, 2 Healer, 3 Chronomancer). */
+	private int look = 0;
 	private final Screen parent;
 	/** The picker's own state (kept apart from the rgb so a grey does not lose its hue while you drag). */
 	private float hue, sat, val;
@@ -52,7 +53,7 @@ public class StaffLightScreen extends Screen {
 	public StaffLightScreen(Screen parent) {
 		super(Component.literal("Staff light"));
 		this.parent = parent;
-		loadHsv(AuraClientConfig.staffRgb(false));
+		loadHsv(AuraClientConfig.staffRgb(0));
 	}
 
 	@EventBusSubscriber(modid = "aurapoints", value = Dist.CLIENT)
@@ -136,7 +137,7 @@ public class StaffLightScreen extends Screen {
 	}
 
 	private void apply(int rgb) {
-		(healer ? AuraClientConfig.SHADER_HEALER_RGB : AuraClientConfig.SHADER_STAFF_RGB).set(AuraClientConfig.hex(rgb));
+		AuraClientConfig.staffRgbValue(look).set(AuraClientConfig.hex(rgb));
 		if (hexBox != null) {
 			settingHex = true;
 			hexBox.setValue(String.format("%06X", rgb));
@@ -157,14 +158,14 @@ public class StaffLightScreen extends Screen {
 		px = left;
 		py = top;
 		int rx = width / 2 + 10;
-		loadHsv(AuraClientConfig.staffRgb(healer));
+		loadHsv(AuraClientConfig.staffRgb(look));
 
 		// hex box + eyedropper under the picker
 		int hy = py + SQ_H + HUE_H + 12;
 		hexBox = new EditBox(font, px + 12, hy, PW - 12 - 26, 20, Component.literal("hex"));
 		hexBox.setMaxLength(6);
 		hexBox.setFilter(t -> t.matches("[0-9a-fA-F]*"));
-		hexBox.setValue(String.format("%06X", AuraClientConfig.staffRgb(healer)));
+		hexBox.setValue(String.format("%06X", AuraClientConfig.staffRgb(look)));
 		hexBox.setResponder(t -> {
 			if (settingHex || t.length() != 6) return;
 			int c = Integer.parseInt(t, 16);
@@ -193,9 +194,9 @@ public class StaffLightScreen extends Screen {
 
 		// right column
 		int ry = top;
-		addRenderableWidget(Button.builder(Component.literal("Staff: " + (healer ? "Healer" : "Apprentice")), b -> {
+		addRenderableWidget(Button.builder(Component.literal("Staff: " + (look == 2 ? "Healer" : look == 3 ? "Chronomancer" : "Apprentice")), b -> {
 			commit();
-			healer = !healer;
+			look = look == 0 ? 2 : look == 2 ? 3 : 0;
 			rebuildWidgets();
 		}).bounds(rx, ry, PW, 20).build());
 		ry += 30;
@@ -206,7 +207,7 @@ public class StaffLightScreen extends Screen {
 				v -> v < 0 ? "default" : v == 0 ? "off" : String.valueOf(v), v -> AuraClientConfig.STAFF_BLOCK_LIGHT.set(v)));
 		ry += 62;
 		addRenderableWidget(Button.builder(Component.literal("Reset this staff"), b -> {
-			int c = Integer.parseInt((healer ? AuraClientConfig.DEFAULT_HEALER_RGB : AuraClientConfig.DEFAULT_STAFF_RGB).substring(1), 16);
+			int c = Integer.parseInt(AuraClientConfig.defaultStaffRgb(look).substring(1), 16);
 			loadHsv(c);
 			apply(c);
 			AuraClientConfig.SHADER_STAFF_BRIGHTNESS.set(14);

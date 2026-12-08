@@ -2228,6 +2228,70 @@ public final class AuraConfig {
 	public static float MAGE_HEALER_OVERFLOW_MAX_ABSORB = 8.0f;
 	public static int MAGE_HEALER_OVERFLOW_FADE_TICKS = 200;
 
+	// ---- Mage · Chronomancer branch (5.78.0, ability/Chronomancer + ability/TimeScale): time control, all mana. Drafts (Toast 2026-12-08). ----
+	/** Time scale = how fast a slowed thing still runs (1 = normal, 0 = stopped): movement, mob AI and projectiles. Players never go below PLAYER_MIN_SCALE (no full freeze on players). */
+	public static double MAGE_CHRONO_PLAYER_MIN_SCALE = 0.2;
+	/** Dilation (passive): a Chrono Bolt or Stasis on a target that is already slowed gives back DILATION_REFUND of its mana. */
+	public static double MAGE_CHRONO_DILATION_REFUND = 0.25;
+	/** Chrono Bolt (staff right-click, Arcane Bolt's aim lock): DAMAGE and the target slowed to BOLT_SCALE for BOLT_SLOW_TICKS. Held (Arcane Bolt's hold/drain) = Stasis: STASIS_DAMAGE and the target stopped for STASIS_TICKS (players and bosses: STASIS_PLAYER_SCALE). */
+	public static double MAGE_CHRONO_BOLT_COST = 8.0;
+	public static float MAGE_CHRONO_BOLT_DAMAGE = 3.0f;
+	public static double MAGE_CHRONO_BOLT_SCALE = 0.6;
+	public static int MAGE_CHRONO_BOLT_SLOW_TICKS = 60;
+	public static float MAGE_CHRONO_STASIS_DAMAGE = 4.0f;
+	public static int MAGE_CHRONO_STASIS_TICKS = 40;
+	public static double MAGE_CHRONO_STASIS_PLAYER_SCALE = 0.2;
+	/** Time Skip (key 1): COST on press, DRAIN mana a tick while it runs. A tap runs TAP_TICKS; held past HOLD_TICKS it runs until you let go (MAX_TICKS at most). You run SPEED and swing ATTACK_SPEED faster; enemies and their projectiles within RADIUS run at ENEMY_SCALE. */
+	public static double MAGE_CHRONO_SKIP_COST = 10.0;
+	public static double MAGE_CHRONO_SKIP_DRAIN = 0.3;
+	public static int MAGE_CHRONO_SKIP_TAP_TICKS = 30;
+	public static int MAGE_CHRONO_SKIP_HOLD_TICKS = 8;
+	public static int MAGE_CHRONO_SKIP_MAX_TICKS = 100;
+	public static double MAGE_CHRONO_SKIP_RADIUS = 16.0;
+	public static double MAGE_CHRONO_SKIP_ENEMY_SCALE = 0.4;
+	public static double MAGE_CHRONO_SKIP_SPEED = 0.4;
+	public static double MAGE_CHRONO_SKIP_ATTACK_SPEED = 0.3;
+	/** The price of a Time Skip: other spells cost SPELL_COST_FACTOR times as much while it runs (weapon swings stay free), one weapon crit per CRIT_TICKS (a crit sooner lands as a normal hit), and after it you run at AFTER_SCALE for AFTER_TICKS (AFTER_FULL_TICKS after a hold that ran to MAX_TICKS). */
+	public static double MAGE_CHRONO_SKIP_SPELL_COST_FACTOR = 2.0;
+	public static int MAGE_CHRONO_SKIP_CRIT_TICKS = 60;
+	public static double MAGE_CHRONO_SKIP_AFTER_SCALE = 0.6;
+	public static int MAGE_CHRONO_SKIP_AFTER_TICKS = 60;
+	public static int MAGE_CHRONO_SKIP_AFTER_FULL_TICKS = 100;
+	/** Strain: Time Skip running fills it in FILL_TICKS, it empties over EMPTY_TICKS. Full while a Time Skip runs = DAMAGE_PER_SECOND (it can kill: Toast 2026-12-08). */
+	public static int MAGE_CHRONO_STRAIN_FILL_TICKS = 200;
+	public static int MAGE_CHRONO_STRAIN_EMPTY_TICKS = 800;
+	public static float MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND = 2.0f;
+	/** Delay / Rewind (key 2). Tap (let go before HOLD_TICKS) = Delay: for WINDOW_TICKS every hit you take is held back and lands DELAY_TICKS later. Held = Rewind: REWIND_COST, then REWIND_DRAIN a tick while you walk back along your path REWIND_SPEED recorded ticks per tick, up to REWIND_TICKS of it; when it stops, your health goes back up toward what it was there, by at most REWIND_HEAL_MAX (never down). */
+	public static int MAGE_CHRONO_DELAY_HOLD_TICKS = 6;
+	public static double MAGE_CHRONO_DELAY_COST = 15.0;
+	public static int MAGE_CHRONO_DELAY_WINDOW_TICKS = 40;
+	public static int MAGE_CHRONO_DELAY_TICKS = 60;
+	public static double MAGE_CHRONO_REWIND_COST = 12.0;
+	public static double MAGE_CHRONO_REWIND_DRAIN = 0.4;
+	public static int MAGE_CHRONO_REWIND_TICKS = 60;
+	public static int MAGE_CHRONO_REWIND_SPEED = 2;
+	public static float MAGE_CHRONO_REWIND_HEAL_MAX = 6.0f;
+	/** Tempo Field (key 3). Tap (let go before HOLD_TICKS) = a slow-time bubble where you aim (BUBBLE_RANGE): RADIUS, TICKS, enemies and their projectiles inside run at BUBBLE_SCALE. Held = a Haste field at your feet on release: friends inside (you too) run HASTE_SPEED faster, their running cooldowns (not Ultimates) tick HASTE_COOLDOWN_FACTOR faster, Mages refill mana HASTE_MANA_FACTOR times as fast. */
+	public static int MAGE_CHRONO_FIELD_HOLD_TICKS = 8;
+	public static double MAGE_CHRONO_BUBBLE_COST = 16.0;
+	public static double MAGE_CHRONO_BUBBLE_RANGE = 16.0;
+	public static double MAGE_CHRONO_BUBBLE_RADIUS = 5.0;
+	public static int MAGE_CHRONO_BUBBLE_TICKS = 120;
+	public static double MAGE_CHRONO_BUBBLE_SCALE = 0.4;
+	public static double MAGE_CHRONO_HASTE_COST = 20.0;
+	public static double MAGE_CHRONO_HASTE_RADIUS = 6.0;
+	public static int MAGE_CHRONO_HASTE_TICKS = 160;
+	public static double MAGE_CHRONO_HASTE_SPEED = 0.2;
+	public static double MAGE_CHRONO_HASTE_COOLDOWN_FACTOR = 0.3;
+	public static double MAGE_CHRONO_HASTE_MANA_FACTOR = 1.3;
+	/** Stopped Clock (Ultimate, tap; COST mana and then ULTIMATE_COOLDOWN_SECONDS): enemies within RADIUS stop for TICKS. Hits on them are kept (up to STORE_CAP each) and land as one hit when time runs again. Bosses run at BOSS_SCALE, players at PLAYER_SCALE (nothing kept). */
+	public static double MAGE_CHRONO_CLOCK_COST = 40.0;
+	public static double MAGE_CHRONO_CLOCK_RADIUS = 12.0;
+	public static int MAGE_CHRONO_CLOCK_TICKS = 80;
+	public static float MAGE_CHRONO_CLOCK_STORE_CAP = 30.0f;
+	public static double MAGE_CHRONO_CLOCK_BOSS_SCALE = 0.5;
+	public static double MAGE_CHRONO_CLOCK_PLAYER_SCALE = 0.2;
+
 	// ---------------------------------------------------------------
 	// Void: aurapoints-void.json
 	// ---------------------------------------------------------------

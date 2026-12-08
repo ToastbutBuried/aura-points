@@ -4175,5 +4175,151 @@
     "stream": true
    }
   ]
+ },
+ "chrono.tick": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/tick1"
+   },
+   {
+    "name": "aurapoints:chrono/tick2"
+   },
+   {
+    "name": "aurapoints:chrono/tick3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.tick"
+ },
+ "chrono.tock": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/tock1"
+   },
+   {
+    "name": "aurapoints:chrono/tock2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.tock"
+ },
+ "chrono.skip_in": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/skip_in1"
+   },
+   {
+    "name": "aurapoints:chrono/skip_in2"
+   },
+   {
+    "name": "aurapoints:chrono/skip_in3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.skip_in"
+ },
+ "chrono.skip_out": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/skip_out1"
+   },
+   {
+    "name": "aurapoints:chrono/skip_out2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.skip_out"
+ },
+ "chrono.bolt": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/bolt1"
+   },
+   {
+    "name": "aurapoints:chrono/bolt2"
+   },
+   {
+    "name": "aurapoints:chrono/bolt3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.bolt"
+ },
+ "chrono.stasis": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/stasis1"
+   },
+   {
+    "name": "aurapoints:chrono/stasis2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.stasis"
+ },
+ "chrono.delay": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/delay1"
+   },
+   {
+    "name": "aurapoints:chrono/delay2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.delay"
+ },
+ "chrono.delay_land": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/delay_land1"
+   },
+   {
+    "name": "aurapoints:chrono/delay_land2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.delay_land"
+ },
+ "chrono.rewind": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/rewind1"
+   },
+   {
+    "name": "aurapoints:chrono/rewind2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.rewind"
+ },
+ "chrono.bubble": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/bubble1"
+   },
+   {
+    "name": "aurapoints:chrono/bubble2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.bubble"
+ },
+ "chrono.haste": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/haste1"
+   },
+   {
+    "name": "aurapoints:chrono/haste2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.haste"
+ },
+ "chrono.clock_stop": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/clock_stop"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.clock_stop"
+ },
+ "chrono.clock_resume": {
+  "sounds": [
+   {
+    "name": "aurapoints:chrono/clock_resume"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.chrono.clock_resume"
  }
 }

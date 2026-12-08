@@ -697,6 +697,8 @@ final class BranchDevTest {
 		log("picked at Mastery IV: branch " + Branch.current(p) + " (must be null), blocker '" + Branch.blocker(data) + "'");
 		data.mastery.put(AuraType.FIRE, 5);
 		data.branches.clear();
+		// a rerun on the same dev world: the free first pick must be unused again (branchUsed is saved since 5.72.4)
+		data.branchUsed.clear();
 
 		// 2. pick: first one free, a switch costs, too poor fails, wrong aura fails, other aura without branches fails
 		var m1 = Branch.pick(p, Branch.BLUE_FLAME).getString();

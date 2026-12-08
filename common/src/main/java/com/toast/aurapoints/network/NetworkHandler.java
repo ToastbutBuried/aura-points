@@ -592,6 +592,12 @@ public final class NetworkHandler {
 					com.toast.aurapoints.ability.Healer.purifyRelease(player, now);
 				} else if (ability == AuraAbilities.Ability.SPIRIT_TETHER) {
 					com.toast.aurapoints.ability.Healer.tetherRelease(player, now);
+				} else if (ability == AuraAbilities.Ability.TIME_SKIP) {
+					com.toast.aurapoints.ability.Chronomancer.skipRelease(player, now);
+				} else if (ability == AuraAbilities.Ability.DELAY) {
+					com.toast.aurapoints.ability.Chronomancer.delayRelease(player, now);
+				} else if (ability == AuraAbilities.Ability.TEMPO_FIELD) {
+					com.toast.aurapoints.ability.Chronomancer.fieldRelease(player, now);
 				}
 			}
 		});

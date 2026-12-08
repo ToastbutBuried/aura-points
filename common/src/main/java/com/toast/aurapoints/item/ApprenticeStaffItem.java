@@ -66,17 +66,20 @@ public class ApprenticeStaffItem extends Item {
 		return net.minecraft.util.Mth.clamp(com.toast.aurapoints.config.AuraClientConfig.SHADER_STAFF_BRIGHTNESS.get(), 0, 15);
 	}
 
-	/** The light colour for packs that tint hand light: the client setting (default azure, a Healer staff's lime). */
+	/** The light colour for packs that tint hand light: the client setting per staff look (azure, a Healer staff's lime, a Chronomancer's amber). */
 	public org.joml.Vector3f getLightColor(Player player, ItemStack stack) {
 		var cmd = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
-		boolean healer = cmd != null && cmd.value() == Mage.staffLook(com.toast.aurapoints.ability.Branch.HEALER);
-		int rgb = com.toast.aurapoints.config.AuraClientConfig.staffRgb(healer);
+		int rgb = com.toast.aurapoints.config.AuraClientConfig.staffRgb(cmd == null ? 0 : cmd.value());
 		return new org.joml.Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
 	}
 
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-		tooltip.add(Component.literal("Right-click: Arcane Bolt. Hold to charge it.").withStyle(ChatFormatting.BLUE));
+		var cmd = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+		int look = cmd == null ? 0 : cmd.value();
+		String bolt = look == Mage.staffLook(com.toast.aurapoints.ability.Branch.HEALER) ? "Mending Bolt"
+				: look == Mage.staffLook(com.toast.aurapoints.ability.Branch.CHRONOMANCER) ? "Chrono Bolt" : "Arcane Bolt";
+		tooltip.add(Component.literal("Right-click: " + bolt + ". Hold to charge it.").withStyle(ChatFormatting.BLUE));
 		tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
 		super.appendHoverText(stack, context, tooltip, type);
 	}

@@ -75,7 +75,13 @@ public final class Icons {
 			Ability.PURIFY,
 			Ability.SPIRIT_TETHER,
 			Ability.BLOOM_ORB,
-			Ability.SANCTUM);
+			Ability.SANCTUM,
+			// 5.78.0 Chronomancer (Mage branch): custom_model_data 55-59
+			Ability.CHRONO_BOLT,
+			Ability.TIME_SKIP,
+			Ability.DELAY,
+			Ability.TEMPO_FIELD,
+			Ability.STOPPED_CLOCK);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

@@ -28,5 +28,6 @@ The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/
 | Blood | Blood Moon | red sky, lifesteal and bleeding for all nearby (needs the blood bar) |
 | Mage | Last Prism | six rainbow beams merge into one |
 | Mage (Healer) | Sanctum | a dome that heals and shields friends |
+| Mage (Chronomancer) | Stopped Clock | enemies around you freeze; hits on them land all at once |
 
 [← docs index](../README.md)

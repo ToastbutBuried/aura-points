@@ -108,7 +108,8 @@ public final class ScreenFxHooks {
 	 * Vanilla's critical-hit stance (falling, not on the ground, a ladder, in water, blind, riding or sprinting). The
 	 * attack-strength part can't be checked any more after the swing (it was reset), so a weak falling hit counts too.
 	 */
-	private static boolean meleeCrit(ServerPlayer p) {
+	/** The vanilla crit stance (attack strength can't be checked after the swing). Also Chronomancer's crit limit. */
+	public static boolean meleeCrit(ServerPlayer p) {
 		return p.fallDistance > 0 && !p.onGround() && !p.onClimbable() && !p.isInWater() && !p.isPassenger() && !p.isSprinting()
 				&& !p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
 	}

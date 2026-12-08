@@ -21,6 +21,12 @@ public abstract class MobMixin {
 		if (target != null && target != self && !self.level().isClientSide() && Waves.isWaveMob(self) && Waves.isWaveMob(target)) ci.cancel();
 	}
 
+	/** Slowed time (5.78.0, Chronomancer): a slowed mob thinks, aims and attacks only on its share of ticks; a stopped one not at all. */
+	@Inject(method = "serverAiStep", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$slowTime(CallbackInfo ci) {
+		if (com.toast.aurapoints.ability.TimeScale.skipAi((Mob) (Object) this)) ci.cancel();
+	}
+
 	/** A cloaked Shadow player can't be taken as a target at all, not even by a mob they just hit (5.42.1). */
 	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$notCloaked(LivingEntity target, CallbackInfo ci) {
