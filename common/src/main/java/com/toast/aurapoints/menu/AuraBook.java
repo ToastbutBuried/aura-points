@@ -148,6 +148,12 @@ public final class AuraBook {
 			for (int i = 0; i < slots.length; i++) box.setItem(i, slots[i]);
 		}
 
+		/** Fills again and sends what changed (an answer that came in while the page is open). */
+		void refresh() {
+			fill();
+			broadcastChanges();
+		}
+
 		@Override
 		public void clicked(int slot, int button, ClickType type, Player player) {
 			if (player == viewer && slot >= 0 && slot < page.rows() * 9 && type != ClickType.PICKUP_ALL && type != ClickType.QUICK_CRAFT
@@ -387,7 +393,7 @@ public final class AuraBook {
 					text(data.weeklyDone + " done this week", ChatFormatting.GRAY),
 					text("Click: show them in chat", ChatFormatting.YELLOW)), false);
 			slots[SETTINGS] = icon(Items.COMPARATOR, text("Settings", ChatFormatting.WHITE), List.of(
-					text("Self-hide, Bloom, Night Vision", ChatFormatting.GRAY),
+					text("Your aura's own settings and the HUD", ChatFormatting.GRAY),
 					text("Keys: Options > Controls > Aura Points", ChatFormatting.DARK_GRAY)), false);
 			slots[EARN] = icon(Items.EMERALD, text("Earn Aura", ChatFormatting.GOLD, ChatFormatting.BOLD), List.of(
 					text(EarnPage.questsLoaded() ? "Quest book, aura-touched mobs," : "Aura-touched mobs,", ChatFormatting.GRAY),
@@ -1626,8 +1632,30 @@ public final class AuraBook {
 		}
 	}
 
+	/** The Settings page heard back from the client (RiftInputPacket.OPTS): shows the new states if it is still open. */
+	public static void onClientOptions(ServerPlayer player, int mask) {
+		if (player.containerMenu instanceof BookMenu menu && menu.page instanceof SettingsPage settings) {
+			settings.clientMask = mask;
+			menu.refresh();
+		}
+	}
+
+	/**
+	 * Only the settings of the aura you hold now (5.79.4): Shadow self-hide + Night Vision, Verdant Bloom, Wind's
+	 * shader-safe wind charges, the Mage's staff light, the Chronomancer's Time Skip options, the Warden's Slateskin
+	 * screen. Server toggles run their /aura command; client options live in the player's aurapoints-client.toml, so the
+	 * page asks the client for them (FxPacket.CLIENT_OPTS) and switches them there. Everything else: the HUD button.
+	 */
 	static final class SettingsPage extends Page {
-		static final int SELFHIDE = 20, BLOOM = 22, NIGHT = 24, HUD = 31;
+		static final int HUD = 40;
+
+		/** The client's options as a bit mask per BookClientOpt; -1 = not heard yet (in flight, or an older client). */
+		int clientMask = -1;
+		/** What each slot of the last fill does. */
+		private final java.util.Map<Integer, java.util.function.Consumer<ServerPlayer>> actions = new java.util.HashMap<>();
+
+		private record Entry(ItemStack stack, java.util.function.Consumer<ServerPlayer> click) {
+		}
 
 		@Override
 		Component title(ServerPlayer player) {
@@ -1637,21 +1665,109 @@ public final class AuraBook {
 		@Override
 		void opened(ServerPlayer player, AuraPlayerData data) {
 			Tutorial.visited(player, data, Tutorial.Step.SETTINGS);
+			if (!com.toast.aurapoints.shim.Platform.get().isFakePlayer(player))
+				com.toast.aurapoints.network.NetworkHandler.sendFx(player, com.toast.aurapoints.network.FxPacket.CLIENT_OPTS, 0, "");
 		}
 
-		private static ItemStack toggle(boolean on, String name, String what) {
-			return icon(on ? Items.LIME_DYE : Items.GRAY_DYE, text(name + ": " + (on ? "ON" : "OFF"), on ? ChatFormatting.GREEN : ChatFormatting.GRAY),
-					List.of(text(what, ChatFormatting.GRAY), text("Click to switch", ChatFormatting.YELLOW)), false);
+		private static ItemStack toggle(boolean on, String name, String what, String where) {
+			List<Component> lore = new ArrayList<>(wrap(what, 38, ChatFormatting.GRAY));
+			lore.add(text(where, ChatFormatting.DARK_GRAY));
+			lore.add(text("Click to switch", ChatFormatting.YELLOW));
+			return icon(on ? Items.LIME_DYE : Items.GRAY_DYE, text(name + ": " + (on ? "ON" : "OFF"), on ? ChatFormatting.GREEN : ChatFormatting.GRAY), lore, false);
+		}
+
+		private Entry server(boolean on, String name, String what, String command) {
+			return new Entry(toggle(on, name, what, "Saved on the server"), p -> run(p, command));
+		}
+
+		private Entry client(com.toast.aurapoints.config.BookClientOpt opt) {
+			ItemStack stack;
+			if (clientMask < 0) {
+				List<Component> lore = new ArrayList<>(wrap(opt.what, 38, ChatFormatting.GRAY));
+				lore.add(text("Asking your game... (needs Aura Points", ChatFormatting.DARK_GRAY));
+				lore.add(text("5.79.4 or newer on your side)", ChatFormatting.DARK_GRAY));
+				stack = icon(Items.LIGHT_GRAY_DYE, text(opt.label + ": ?", ChatFormatting.GRAY), lore, false);
+			} else {
+				stack = toggle((clientMask & opt.bit()) != 0, opt.label, opt.what, "Saved on this computer");
+			}
+			return new Entry(stack, p -> {
+				if (clientMask >= 0) clientMask ^= opt.bit(); // shown at once; the client's answer confirms it
+				com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.CLIENT_OPTS, 1, opt.id);
+			});
+		}
+
+		/** What the held aura (and branch) can set, in page order. */
+		private List<Entry> entries(AuraPlayerData data) {
+			List<Entry> out = new ArrayList<>();
+			if (data.aura == null) return out;
+			var branch = com.toast.aurapoints.ability.Branch.current(data);
+			switch (data.aura) {
+				case SHADOW -> {
+					out.add(server(data.selfHide, "Self-hide", "Hide your own body and armor in third person while cloaked", "aura selfhide"));
+					out.add(server(data.nightVisionOn, "Night Vision", "Nightstalker's Night Vision in the dark", "aura nightvision"));
+				}
+				case VERDANT -> out.add(server(data.bloomOn, "Bloom", "Sneak to make plants grow around you", "aura bloom"));
+				case WIND -> out.add(client(com.toast.aurapoints.config.BookClientOpt.SHADER_SAFE_WIND_CHARGES));
+				case MAGE -> {
+					int look = com.toast.aurapoints.ability.Mage.staffLook(branch);
+					ItemStack staff = new ItemStack(com.toast.aurapoints.AuraPoints.APPRENTICE_WAND.get());
+					if (look > 0) staff.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(look));
+					String name = branch == com.toast.aurapoints.ability.Branch.WARDEN ? "Whip light" : "Staff light";
+					out.add(new Entry(icon(staff, text(name, ChatFormatting.AQUA), List.of(
+							text("Colour and brightness of its light,", ChatFormatting.GRAY),
+							text("with and without shaders.", ChatFormatting.GRAY),
+							text("Same as /stafflight. Click: open", ChatFormatting.YELLOW)), false), p -> {
+						p.closeContainer();
+						com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.CLIENT_OPTS, 2, String.valueOf(look));
+					}));
+					out.add(client(com.toast.aurapoints.config.BookClientOpt.SHADER_STAFF_LIGHT));
+					if (branch == com.toast.aurapoints.ability.Branch.CHRONOMANCER) {
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.CHRONO_AFTERIMAGES));
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.CHRONO_AFTERIMAGES_FIRST_PERSON));
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.TIME_SKIP_SCREEN));
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.TIME_SKIP_MUFFLE));
+					} else if (branch == com.toast.aurapoints.ability.Branch.WARDEN) {
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.SLATESKIN_SCREEN));
+					}
+				}
+				default -> {
+				}
+			}
+			return out;
+		}
+
+		/** Slots for n entries: rows of up to 7 from row 3, centred; up to 4 in a row get a gap between them. */
+		static int[] spots(int n) {
+			int[] at = new int[n];
+			for (int i = 0, row = 0; i < n; row++) {
+				int k = Math.min(7, n - i), centre = 22 + row * 9;
+				for (int j = 0; j < k; j++, i++) at[i] = k <= 4 ? centre - (k - 1) + 2 * j : centre - k / 2 + j;
+			}
+			return at;
 		}
 
 		@Override
 		void fill(ServerPlayer player, AuraPlayerData data, ItemStack[] slots) {
-			slots[4] = icon(Items.COMPARATOR, text("Settings", ChatFormatting.WHITE), List.of(
-					text("Ability keys: Options > Controls > Aura Points", ChatFormatting.GRAY),
-					text("HUD layout and effects: the mod's client config", ChatFormatting.DARK_GRAY)), false);
-			slots[SELFHIDE] = toggle(data.selfHide, "Self-hide", "Shadow: hide your own body while cloaked");
-			slots[BLOOM] = toggle(data.bloomOn, "Bloom", "Verdant: sneak to make plants grow");
-			slots[NIGHT] = toggle(data.nightVisionOn, "Night Vision", "Shadow's Nightstalker effect");
+			actions.clear();
+			List<Entry> list = entries(data);
+			var branch = com.toast.aurapoints.ability.Branch.current(data);
+			List<Component> head = new ArrayList<>();
+			if (data.aura == null) {
+				head.add(text("No aura yet: roll one, and its", ChatFormatting.GRAY));
+				head.add(text("settings show up here.", ChatFormatting.GRAY));
+			} else {
+				head.add(text("Only what your aura" + (branch != null ? " and branch" : "") + " uses.", ChatFormatting.GRAY));
+				if (branch != null) head.add(text("Branch: " + branch.displayName, branch.color));
+				if (list.isEmpty()) head.add(text("Nothing to set for this aura.", ChatFormatting.GRAY));
+			}
+			head.add(text("Ability keys: Options > Controls > Aura Points", ChatFormatting.DARK_GRAY));
+			slots[4] = icon(auraStack(data.aura), data.aura == null ? text("Settings", ChatFormatting.WHITE)
+					: Component.literal("Settings · ").withStyle(ChatFormatting.WHITE).append(auraName(data.aura)), head, false);
+			int[] at = spots(list.size());
+			for (int i = 0; i < at.length && at[i] < 45; i++) {
+				slots[at[i]] = list.get(i).stack();
+				actions.put(at[i], list.get(i).click());
+			}
 			slots[HUD] = icon(com.toast.aurapoints.item.Icons.tome("general"), text("HUD & client options", ChatFormatting.AQUA), List.of(
 					text("Move the HUD, pick a preset, see a", ChatFormatting.GRAY),
 					text("live preview; every client option.", ChatFormatting.GRAY),
@@ -1662,17 +1778,13 @@ public final class AuraBook {
 		@Override
 		void click(ServerPlayer player, AuraPlayerData data, int slot) {
 			if (barClick(player, slot)) return;
-			switch (slot) {
-				case SELFHIDE -> run(player, "aura selfhide");
-				case BLOOM -> run(player, "aura bloom");
-				case NIGHT -> run(player, "aura nightvision");
-				case HUD -> {
-					player.closeContainer();
-					com.toast.aurapoints.network.NetworkHandler.sendFx(player, com.toast.aurapoints.network.FxPacket.OPEN_HUD, 0, "");
-				}
-				default -> {
-				}
+			if (slot == HUD) {
+				player.closeContainer();
+				com.toast.aurapoints.network.NetworkHandler.sendFx(player, com.toast.aurapoints.network.FxPacket.OPEN_HUD, 0, "");
+				return;
 			}
+			var action = actions.get(slot);
+			if (action != null) action.accept(player);
 		}
 	}
 }

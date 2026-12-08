@@ -10,11 +10,11 @@ import net.minecraft.resources.ResourceLocation;
  * Client -> server small inputs. From inside a rift (5.52): {@link #CAM_CLOSED} a camera shot ended or was skipped,
  * {@link #SKILL} a skill check's answer ({@code id} = the check, {@code value} = rift/SkillChecks result). Anywhere
  * (5.74.1, ticket #21): {@link #HAND_LIGHT} {@code value} 1 = this client's shaders light the held staff themselves, 0 =
- * they don't; {@code id} (5.74.9) = the holder's own light block level, -1 = the server's setting.  {@link #KEYS} (ticket #24) {@code value} = the held movement keys as a bit mask (ability/MoveKeys). A new kind keeps the wire format, so no network version bump: old servers ignore it.
+ * they don't; {@code id} (5.74.9) = the holder's own light block level, -1 = the server's setting.  {@link #KEYS} (ticket #24) {@code value} = the held movement keys as a bit mask (ability/MoveKeys). {@link #OPTS} (5.79.4) {@code value} = this client's Aura Book options, a bit per config/BookClientOpt. A new kind keeps the wire format, so no network version bump: old servers ignore it.
  */
 public record RiftInputPacket(byte kind, int id, int value) implements CustomPacketPayload {
 
-	public static final byte CAM_CLOSED = 0, SKILL = 1, HAND_LIGHT = 2, KEYS = 3;
+	public static final byte CAM_CLOSED = 0, SKILL = 1, HAND_LIGHT = 2, KEYS = 3, OPTS = 4;
 
 	public static final Type<RiftInputPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "rift_input"));

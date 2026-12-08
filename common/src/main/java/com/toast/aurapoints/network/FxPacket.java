@@ -122,6 +122,13 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte WARDEN = 26;
 
+	/**
+	 * Aura Book Settings page (5.79.4, menu/AuraBook.SettingsPage -> client/BookOptions): value 0 = report your aura
+	 * options, 1 = switch the option whose id is the text (config/BookClientOpt) and report, 2 = open the staff light
+	 * screen (text = the staff look). The client answers with RiftInputPacket.OPTS. Older clients ignore it.
+	 */
+	public static final byte CLIENT_OPTS = 27;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

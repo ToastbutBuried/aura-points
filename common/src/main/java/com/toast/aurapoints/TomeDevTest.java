@@ -59,6 +59,12 @@ final class TomeDevTest {
 									// what the Aura Book's "HUD & client options" button does
 									player.closeContainer();
 									com.toast.aurapoints.network.NetworkHandler.sendFx(player, com.toast.aurapoints.network.FxPacket.OPEN_HUD, 0, "");
+								} else if (spec.startsWith("opt:")) {
+									// what a client option button on the Settings page does (5.79.4): the client switches it and answers
+									com.toast.aurapoints.network.NetworkHandler.sendFx(player, com.toast.aurapoints.network.FxPacket.CLIENT_OPTS, 1, spec.substring(4));
+								} else if (spec.startsWith("run:")) {
+									// a command as the player between pages (switch aura or branch mid-tour)
+									server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), spec.substring(4).replace('+', ' '));
 								} else if (spec.startsWith("book:")) com.toast.aurapoints.menu.AuraBook.devOpen(player, spec.substring(5));
 								else com.toast.aurapoints.editor.BalanceEditor.devOpen(player, spec);
 							});

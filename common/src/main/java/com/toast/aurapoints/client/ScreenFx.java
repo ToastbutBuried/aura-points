@@ -140,6 +140,7 @@ public final class ScreenFx {
 			}
 			case FxPacket.CHAIN -> com.toast.aurapoints.network.CleanExtras.onChain(p.value(), p.text());
 			case FxPacket.OPEN_HUD -> HudEditorScreen.requestOpen();
+			case FxPacket.CLIENT_OPTS -> BookOptions.onPacket(p.value(), p.text());
 			case FxPacket.LIFESTEAL -> StatusOverlays.lifesteal(p.value() / 10f);
 			case FxPacket.BLOOD_MOON -> BloodMoonSky.start(p.value());
 			case FxPacket.CHRONO -> ChronoFx.onPacket(p.value(), p.text());

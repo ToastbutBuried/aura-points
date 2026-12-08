@@ -162,6 +162,10 @@ public final class NetworkHandler {
 						com.toast.aurapoints.ability.Mage.setOwnLevel(player, packet.id());
 						return;
 					}
+					if (packet.kind() == RiftInputPacket.OPTS) {
+						com.toast.aurapoints.menu.AuraBook.onClientOptions(player, packet.value());
+						return;
+					}
 					if (packet.kind() == RiftInputPacket.KEYS) {
 						com.toast.aurapoints.ability.MoveKeys.set(player, packet.value());
 						return;

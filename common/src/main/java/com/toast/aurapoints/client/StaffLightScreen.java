@@ -51,9 +51,24 @@ public class StaffLightScreen extends Screen {
 	private int px, py; // top-left of the picker
 
 	public StaffLightScreen(Screen parent) {
+		this(parent, 0);
+	}
+
+	/** Starts on a staff look (0 Apprentice, 2 Healer, 3 Chronomancer, 4 Warden): the Aura Book opens it on your own. */
+	public StaffLightScreen(Screen parent, int look) {
 		super(Component.literal("Staff light"));
 		this.parent = parent;
-		loadHsv(AuraClientConfig.staffRgb(0));
+		this.look = look == 2 || look == 3 || look == 4 ? look : 0;
+		loadHsv(AuraClientConfig.staffRgb(this.look));
+	}
+
+	/** The look the next opening starts on (the Aura Book's button); the key and /stafflight start on the Apprentice. */
+	private static int openLook = 0;
+
+	/** Opens the screen on the next tick with no screen up, on this staff look (the Aura Book's Staff light button). */
+	public static void requestOpen(int look) {
+		openLook = look;
+		openNextTick = true;
 	}
 
 	@EventBusSubscriber(modid = "aurapoints", value = Dist.CLIENT)
@@ -77,10 +92,14 @@ public class StaffLightScreen extends Screen {
 		@SubscribeEvent
 		public static void onTick(ClientTickEvent.Post event) {
 			Minecraft mc = Minecraft.getInstance();
-			while (OPEN.consumeClick()) openNextTick = true;
+			while (OPEN.consumeClick()) {
+				openNextTick = true;
+				openLook = 0;
+			}
 			if (openNextTick && mc.player != null && (mc.screen == null || mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) {
 				openNextTick = false;
-				mc.setScreen(new StaffLightScreen(null));
+				mc.setScreen(new StaffLightScreen(null, openLook));
+				openLook = 0;
 			}
 		}
 	}
