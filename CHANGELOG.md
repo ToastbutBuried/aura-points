@@ -1,10 +1,13 @@
-# Aura Points – Changelog (4.10 → 5.77.0)
+# Aura Points – Changelog (4.10 → 5.77.1)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.77.1
+- The movement key scoreboards are now called aura_key_w, a, s, d, space, shift and ctrl.
 
 ## 5.77.0
 - Datapacks can now read which movement keys you hold: the scoreboards aura_key_forward, back, left, right, jump, sneak and sprint are 1 while held. Update your game for this.
