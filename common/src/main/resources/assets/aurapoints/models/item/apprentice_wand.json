@@ -2039,6 +2039,18 @@
     "custom_model_data": 3
    },
    "model": "aurapoints:item/staff_chrono"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 4
+   },
+   "model": "aurapoints:item/staff_warden"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 104
+   },
+   "model": "aurapoints:item/staff_warden_out"
   }
  ]
 }

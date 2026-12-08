@@ -69,14 +69,30 @@ public class ApprenticeStaffItem extends Item {
 	/** The light colour for packs that tint hand light: the client setting per staff look (azure, a Healer staff's lime, a Chronomancer's amber). */
 	public org.joml.Vector3f getLightColor(Player player, ItemStack stack) {
 		var cmd = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
-		int rgb = com.toast.aurapoints.config.AuraClientConfig.staffRgb(cmd == null ? 0 : cmd.value());
+		int rgb = com.toast.aurapoints.config.AuraClientConfig.staffRgb(cmd == null ? 0 : Mage.lookOf(cmd.value()));
 		return new org.joml.Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
+	}
+
+	/** A Warden's staff is a rune-chain whip (5.79.0): it is called that too. */
+	@Override
+	public Component getName(ItemStack stack) {
+		var cmd = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+		if (cmd != null && Mage.lookOf(cmd.value()) == Mage.staffLook(com.toast.aurapoints.ability.Branch.WARDEN)) {
+			return Component.translatable("item.aurapoints.apprentice_wand.warden");
+		}
+		return super.getName(stack);
 	}
 
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag type) {
 		var cmd = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
-		int look = cmd == null ? 0 : cmd.value();
+		int look = cmd == null ? 0 : Mage.lookOf(cmd.value());
+		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.WARDEN)) {
+			tooltip.add(Component.literal("Right-click: Rune Whip, a shackling lash. Hold to Drag.").withStyle(ChatFormatting.BLUE));
+			tooltip.add(Component.literal("Warden spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
+			super.appendHoverText(stack, context, tooltip, type);
+			return;
+		}
 		String bolt = look == Mage.staffLook(com.toast.aurapoints.ability.Branch.HEALER) ? "Mending Bolt"
 				: look == Mage.staffLook(com.toast.aurapoints.ability.Branch.CHRONOMANCER) ? "Chrono Bolt" : "Arcane Bolt";
 		tooltip.add(Component.literal("Right-click: " + bolt + ". Hold to charge it.").withStyle(ChatFormatting.BLUE));

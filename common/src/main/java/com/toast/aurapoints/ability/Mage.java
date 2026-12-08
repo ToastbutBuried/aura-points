@@ -77,6 +77,13 @@ public final class Mage {
 	private static final String TAG = "aurapoints_mage";
 	/** The wand's custom_model_data while the Last Prism is out: an empty model (the wand is "put away"). */
 	public static final int WAND_STOWED = 1;
+	/** 5.79.0: the Warden's whip while its lash is out (the coil gone from the hand: models/item/staff_warden_out). */
+	public static final int WHIP_OUT = 104;
+
+	/** The staff look a custom_model_data shows (the lash-out whip is still the Warden's look 4). */
+	public static int lookOf(int cmd) {
+		return cmd == WHIP_OUT ? staffLook(Branch.WARDEN) : cmd;
+	}
 	/**
 	 * The staff's look per Mage branch (5.72.2), as custom_model_data on the stack; matching overrides in
 	 * models/item/apprentice_wand.json. Append-only: overrides compare with >=, so a new branch gets the next number
@@ -87,6 +94,7 @@ public final class Mage {
 		return switch (branch) {
 			case HEALER -> 2;
 			case CHRONOMANCER -> 3;
+			case WARDEN -> 4;
 			default -> 0;
 		};
 	}
@@ -320,16 +328,25 @@ public final class Mage {
 			case DELAY -> AuraConfig.MAGE_CHRONO_DELAY_COST;
 			case TEMPO_FIELD -> AuraConfig.MAGE_CHRONO_BUBBLE_COST;
 			case STOPPED_CLOCK -> AuraConfig.MAGE_CHRONO_CLOCK_COST;
+			case RUNE_WHIP -> AuraConfig.MAGE_WARDEN_WHIP_COST;
+			case WAR_CRY -> AuraConfig.MAGE_WARDEN_CRY_COST;
+			case RUNE_WALL -> AuraConfig.MAGE_WARDEN_WALL_COST;
+			case RUNE_BOULDER -> AuraConfig.MAGE_WARDEN_BOULDER_COST;
+			case AEGIS -> AuraConfig.MAGE_WARDEN_AEGIS_COST;
 			default -> 0;
 		};
 	}
 
 	/**
 	 * The spells' mana costs for the HUD: bolt, barrier, orb, prism, ray (a Healer's: Mending Bolt, Spirit Tether, Bloom Orb,
-	 * Sanctum, Purify; a Chronomancer's: Chrono Bolt, Delay, Tempo Field, Stopped Clock, Time Skip). Positional: the client
-	 * maps them in ClientAuraState.manaCost.
+	 * Sanctum, Purify; a Chronomancer's: Chrono Bolt, Delay, Tempo Field, Stopped Clock, Time Skip; a Warden's: Rune Whip,
+	 * Rune Wall, Rune Boulder, Aegis, War Cry). Positional: the client maps them in ClientAuraState.manaCost.
 	 */
 	private static String costs(ServerPlayer p) {
+		if (Branch.is(p, Branch.WARDEN)) {
+			return Math.round(AuraConfig.MAGE_WARDEN_WHIP_COST) + "," + Math.round(AuraConfig.MAGE_WARDEN_WALL_COST) + ","
+					+ Math.round(AuraConfig.MAGE_WARDEN_BOULDER_COST) + "," + Math.round(AuraConfig.MAGE_WARDEN_AEGIS_COST) + "," + Math.round(AuraConfig.MAGE_WARDEN_CRY_COST);
+		}
 		if (Branch.is(p, Branch.CHRONOMANCER)) {
 			return Math.round(AuraConfig.MAGE_CHRONO_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_CHRONO_DELAY_COST) + ","
 					+ Math.round(AuraConfig.MAGE_CHRONO_BUBBLE_COST) + "," + Math.round(AuraConfig.MAGE_CHRONO_CLOCK_COST) + "," + Math.round(AuraConfig.MAGE_CHRONO_SKIP_COST);
@@ -445,17 +462,21 @@ public final class Mage {
 	 * Every staff in the inventory shows the Mage's branch (5.72.2; also brings the staff back after the Last Prism put
 	 * it away). Only touches stacks whose look is wrong, so the inventory isn't resent every second.
 	 */
-	private static void refreshStaffs(ServerPlayer p) {
+	static void refreshStaffs(ServerPlayer p) {
 		int look = staffLook(Branch.current(p));
+		// 5.79.0: the whip in hand shows its lash-out model while a Rune Whip lash is out
+		boolean out = look == staffLook(Branch.WARDEN) && Warden.lashOut(p);
+		ItemStack held = isWand(p.getMainHandItem()) ? p.getMainHandItem() : p.getOffhandItem();
 		var inv = p.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack s = inv.getItem(i);
 			if (!isWand(s)) continue;
+			int want = out && s == held ? WHIP_OUT : look;
 			CustomModelData cmd = s.get(DataComponents.CUSTOM_MODEL_DATA);
 			int has = cmd == null ? 0 : cmd.value();
-			if (has == look) continue;
-			if (look == 0) s.remove(DataComponents.CUSTOM_MODEL_DATA);
-			else s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(look));
+			if (has == want) continue;
+			if (want == 0) s.remove(DataComponents.CUSTOM_MODEL_DATA);
+			else s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(want));
 		}
 	}
 
@@ -582,17 +603,20 @@ public final class Mage {
 		final boolean healer;
 		/** A Chronomancer's Chrono Bolt (brass-gold, slows; held = Stasis; fired by Chronomancer.fireBolt). */
 		final boolean chrono;
+		/** A Warden's Rune Whip (a chain lash: shackle; held = Drag; fired by Warden.fireBolt). */
+		final boolean warden;
 		int t;
 		boolean charged;
 
-		Bolt(long started, boolean healer, boolean chrono) {
+		Bolt(long started, boolean healer, boolean chrono, boolean warden) {
 			this.started = started;
 			this.healer = healer;
 			this.chrono = chrono;
+			this.warden = warden;
 		}
 
 		Ability ability() {
-			return healer ? Ability.MENDING_BOLT : chrono ? Ability.CHRONO_BOLT : Ability.ARCANE_BOLT;
+			return healer ? Ability.MENDING_BOLT : chrono ? Ability.CHRONO_BOLT : warden ? Ability.RUNE_WHIP : Ability.ARCANE_BOLT;
 		}
 	}
 
@@ -603,15 +627,17 @@ public final class Mage {
 		if (BOLTS.containsKey(p.getUUID()) || busy(p)) return false;
 		boolean healer = p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.MENDING_BOLT);
 		boolean chrono = !healer && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.CHRONO_BOLT);
-		if (p.getServer() == null || !healer && !chrono && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
+		boolean warden = !healer && !chrono && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.RUNE_WHIP);
+		if (p.getServer() == null || !healer && !chrono && !warden && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
 			p.displayClientMessage(Component.literal("Only a Mage can cast with the Apprentice Staff.").withStyle(ChatFormatting.BLUE), true);
 			return false;
 		}
 		if (IceSpike.isFrozen(p) || Stun.isBusy(p) || Entanglement.isEntangled(p) || com.toast.aurapoints.arena.Duel.holdsStill(p)) return false;
-		double cost = healer ? AuraConfig.MAGE_HEALER_BOLT_COST : chrono ? AuraConfig.MAGE_CHRONO_BOLT_COST : AuraConfig.MAGE_BOLT_COST;
+		double cost = healer ? AuraConfig.MAGE_HEALER_BOLT_COST : chrono ? AuraConfig.MAGE_CHRONO_BOLT_COST
+				: warden ? AuraConfig.MAGE_WARDEN_WHIP_COST : AuraConfig.MAGE_BOLT_COST;
 		if (!castReady(p, now) || !wandReady(p) || !spend(p, cost)) return false;
 		casted(p, now);
-		BOLTS.put(p.getUUID(), new Bolt(now, healer, chrono));
+		BOLTS.put(p.getUUID(), new Bolt(now, healer, chrono, warden));
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_POINT);
 		return true;
 	}
@@ -645,12 +671,14 @@ public final class Mage {
 				Healer.chargeFx(level, tip, b.t);
 			} else if (b.chrono) {
 				Chronomancer.chargeFx(level, tip, b.t);
+			} else if (b.warden) {
+				Warden.chargeFx(level, tip, b.t);
 			} else {
 				AuraFx.particles(level, ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 2, 0.08, 0.08, 0.08, 0.05);
 				if (b.t % 2 == 0) AuraFx.particles(level, AuraFx.dust(CYAN, 0.6f), tip.x, tip.y, tip.z, 1, 0.05, 0.05, 0.05, 0);
 			}
 		} else if (b.t % 3 == 0) {
-			AuraFx.particles(level, AuraFx.dust(b.healer ? Healer.GREEN : b.chrono ? Chronomancer.BRASS : VIOLET, 0.5f), tip.x, tip.y, tip.z, 1, 0.03, 0.03, 0.03, 0);
+			AuraFx.particles(level, AuraFx.dust(b.healer ? Healer.GREEN : b.chrono ? Chronomancer.BRASS : b.warden ? Warden.RUNE : VIOLET, 0.5f), tip.x, tip.y, tip.z, 1, 0.03, 0.03, 0.03, 0);
 		}
 		return true;
 	}
@@ -662,6 +690,10 @@ public final class Mage {
 		}
 		if (b.chrono) {
 			Chronomancer.fireBolt(p, b.charged, tipPointed(p), now);
+			return;
+		}
+		if (b.warden) {
+			Warden.fireBolt(p, b.charged, tipPointed(p), now);
 			return;
 		}
 		ServerLevel level = p.serverLevel();
@@ -1254,7 +1286,9 @@ public final class Mage {
 		if (r != null && r.t >= Math.max(1, AuraConfig.MAGE_RAY_HOLD_TICKS)) return BendingAnimPacket.WAND_RAISE;
 		if (BOLTS.containsKey(id)) return BendingAnimPacket.WAND_POINT;
 		byte chrono = Chronomancer.heldPose(p);
-		return chrono != BendingAnimPacket.NONE ? chrono : Healer.heldPose(p);
+		if (chrono != BendingAnimPacket.NONE) return chrono;
+		byte warden = Warden.heldPose(p);
+		return warden != BendingAnimPacket.NONE ? warden : Healer.heldPose(p);
 	}
 	private static final List<Shot> SHOTS = new ArrayList<>();
 
@@ -1833,13 +1867,14 @@ public final class Mage {
 	/** Any Mage hold running (no other spell starts meanwhile). */
 	static boolean busy(ServerPlayer p) {
 		UUID id = p.getUUID();
-		return BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id) || Healer.busy(p) || Chronomancer.busy(p);
+		return BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id) || Healer.busy(p) || Chronomancer.busy(p) || Warden.busy(p);
 	}
 
 	/** A Mage branch was left (/aura branch default, or another branch): what it had running ends now. */
 	static void endBranch(ServerPlayer p, Branch old) {
 		if (old == Branch.HEALER) Healer.endBranch(p);
 		else if (old == Branch.CHRONOMANCER) Chronomancer.endBranch(p);
+		else if (old == Branch.WARDEN) Warden.endBranch(p);
 	}
 
 	/** Frozen, stunned, dead or logged out: whatever the Mage held falls apart (the bolt fizzles, the orb pops, the Prism ends). */
@@ -1852,6 +1887,7 @@ public final class Mage {
 		if (pr != null) endPrism(p, pr);
 		Healer.dropHeld(p);
 		Chronomancer.dropHeld(p);
+		Warden.dropHeld(p);
 	}
 
 	// ---------------------------------------------------------------
@@ -2044,6 +2080,7 @@ public final class Mage {
 		if (!WISPS.isEmpty()) WISPS.removeIf(w -> !tickWisp(server, w));
 		Healer.tickAll(server);
 		Chronomancer.tickAll(server);
+		Warden.tickAll(server);
 	}
 
 	public static void onLogout(ServerPlayer p) {
@@ -2059,6 +2096,7 @@ public final class Mage {
 		SENT.remove(p.getUUID());
 		Healer.onLogout(p);
 		Chronomancer.onLogout(p);
+		Warden.onLogout(p);
 	}
 
 	/** Respawned: the held spells are gone (the pool keeps what it had). */
@@ -2067,6 +2105,7 @@ public final class Mage {
 		BARRIERS.remove(p.getUUID());
 		Healer.onLogout(p);
 		Chronomancer.onRespawn(p);
+		Warden.onRespawn(p);
 		if (p.getServer() != null) sync(p, data(p), true);
 	}
 
@@ -2098,6 +2137,7 @@ public final class Mage {
 		BARRIERS.clear();
 		Healer.clearAll();
 		Chronomancer.clearAll();
+		Warden.clearAll();
 		LAST_SPEND.clear();
 		LAST_CAST.clear();
 		SENT.clear();

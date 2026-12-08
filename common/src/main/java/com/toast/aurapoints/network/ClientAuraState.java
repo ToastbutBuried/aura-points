@@ -108,6 +108,12 @@ public final class ClientAuraState {
 			case TEMPO_FIELD -> c[2];
 			case STOPPED_CLOCK -> c[3];
 			case TIME_SKIP -> c[4];
+			// and a Warden's
+			case RUNE_WHIP -> c[0];
+			case RUNE_WALL -> c[1];
+			case RUNE_BOULDER -> c[2];
+			case AEGIS -> c[3];
+			case WAR_CRY -> c[4];
 			default -> 0;
 		};
 	}

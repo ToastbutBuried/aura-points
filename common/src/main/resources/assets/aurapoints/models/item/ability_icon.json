@@ -360,6 +360,36 @@
   },
   {
    "predicate": {
+    "custom_model_data": 60
+   },
+   "model": "aurapoints:item/ability_icon/rune_whip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 61
+   },
+   "model": "aurapoints:item/ability_icon/war_cry"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 62
+   },
+   "model": "aurapoints:item/ability_icon/rune_wall"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 63
+   },
+   "model": "aurapoints:item/ability_icon/rune_boulder"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 64
+   },
+   "model": "aurapoints:item/ability_icon/aegis"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -1514,6 +1544,71 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/stopped_clock"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2060
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2060,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/rune_whip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2061
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2061,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/war_cry"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2062
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2062,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/rune_wall"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2063
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2063,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/rune_boulder"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2064
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2064,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/aegis"
   }
  ]
 }

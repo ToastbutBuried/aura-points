@@ -115,6 +115,13 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte CHRONO = 25;
 
+	/**
+	 * Warden (5.79.0, ability/Warden -> client/WardenFx): value = the Warden's entity id, text = "daze,TICKS,STAGGER" (a
+	 * Rune Boulder hit you: your view swims for TICKS, no bow or item use for STAGGER) or "slate,on|off" (your Slateskin:
+	 * stone screen edges, no sprint). Older clients ignore it.
+	 */
+	public static final byte WARDEN = 26;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

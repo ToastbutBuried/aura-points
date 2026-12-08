@@ -53,25 +53,28 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
 	/** Chronomancer (5.78.0): the Time Skip screen (tint, strain glitch), afterimages of Time Skippers, muffled world sounds in your Time Skip. */
 	public static final ModConfigSpec.BooleanValue TIME_SKIP_SCREEN, CHRONO_AFTERIMAGES, TIME_SKIP_MUFFLE;
+	/** Warden (5.79.0): your swimming view after a Rune Boulder hit (blur, sway, dark rim); the stone rim of your own Slateskin. */
+	public static final ModConfigSpec.BooleanValue WARDEN_DAZE, SLATESKIN_SCREEN;
 	/** 5.76 W-list: cast buffer (W4), auto performance (W6), party HUD (W1), combo prompt (W2), duel cards (W3), weekly recap (W8). */
 	public static final ModConfigSpec.BooleanValue CAST_BUFFER, AUTO_PERFORMANCE, PARTY_HUD, COMBO_PROMPT, DUEL_CARDS, WEEKLY_RECAP;
-	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB, SHADER_CHRONO_RGB, STAFF_LIGHT_HISTORY;
+	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB, SHADER_CHRONO_RGB, SHADER_WARDEN_RGB, STAFF_LIGHT_HISTORY;
 	public static final ModConfigSpec.IntValue SHADER_STAFF_BRIGHTNESS, STAFF_BLOCK_LIGHT;
 
 	/** Default staff light colours (the crystal colours): Apprentice azure, Healer lime. */
-	public static final String DEFAULT_STAFF_RGB = "#72BAFF", DEFAULT_HEALER_RGB = "#DBFF70", DEFAULT_CHRONO_RGB = "#FFB347";
+	public static final String DEFAULT_STAFF_RGB = "#72BAFF", DEFAULT_HEALER_RGB = "#DBFF70", DEFAULT_CHRONO_RGB = "#FFB347", DEFAULT_WARDEN_RGB = "#5FD4C8";
 
-	/** The colour setting of a staff look (Mage.staffLook: 0 Apprentice, 2 Healer, 3 Chronomancer). */
+	/** The colour setting of a staff look (Mage.staffLook: 0 Apprentice, 2 Healer, 3 Chronomancer, 4 Warden's whip). */
 	public static ModConfigSpec.ConfigValue<String> staffRgbValue(int look) {
-		return look == 2 ? SHADER_HEALER_RGB : look == 3 ? SHADER_CHRONO_RGB : SHADER_STAFF_RGB;
+		return look == 2 ? SHADER_HEALER_RGB : look == 3 ? SHADER_CHRONO_RGB : look == 4 ? SHADER_WARDEN_RGB : SHADER_STAFF_RGB;
 	}
 
 	public static String defaultStaffRgb(int look) {
-		return look == 2 ? DEFAULT_HEALER_RGB : look == 3 ? DEFAULT_CHRONO_RGB : DEFAULT_STAFF_RGB;
+		return look == 2 ? DEFAULT_HEALER_RGB : look == 3 ? DEFAULT_CHRONO_RGB : look == 4 ? DEFAULT_WARDEN_RGB : DEFAULT_STAFF_RGB;
 	}
 
 	/** The staff light colour of a staff look as 0xRRGGBB (bad text = the default). */
 	public static int staffRgb(int look) {
+		if (look == 104) look = 4; // Mage.WHIP_OUT: the Warden's whip with its lash out
 		String hex = staffRgbValue(look).get();
 		try {
 			return Integer.parseInt(hex.substring(1), 16) & 0xFFFFFF;
@@ -360,6 +363,9 @@ public final class AuraClientConfig {
 		SHADER_CHRONO_RGB = b.comment("The same for the Chronomancer's staff (the Mage's Chronomancer branch). Needs a shader pack that supports it, see above.")
 				.translation("aurapoints.configuration.shaderChronoRgb")
 				.define("shaderChronoRgb", DEFAULT_CHRONO_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
+		SHADER_WARDEN_RGB = b.comment("The same for the Warden's rune whip (the Mage's Warden branch). Needs a shader pack that supports it, see above.")
+				.translation("aurapoints.configuration.shaderWardenRgb")
+				.define("shaderWardenRgb", DEFAULT_WARDEN_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
 		STAFF_LIGHT_HISTORY = b.comment("The colours you picked last in /stafflight (newest first). Edited by the menu.")
 				.translation("aurapoints.configuration.staffLightHistory")
 				.define("staffLightHistory", "#72BAFF,#DBFF70,#FFFFFF,#FF914C,#BF70FF", o -> o instanceof String t && t.length() < 80);
@@ -445,6 +451,12 @@ public final class AuraClientConfig {
 		CHRONO_AFTERIMAGES = b.comment("Coloured afterimages behind anyone in a Time Skip (your own only in third person).")
 				.translation("aurapoints.configuration.chronoAfterimages")
 				.define("chronoAfterimages", true);
+		WARDEN_DAZE = b.comment("Hit by a Warden's Rune Boulder: your view blurs and sways for a few seconds, with a dark rim (reduced motion: a softer blur, no sway). Off: only the dark rim.")
+				.translation("aurapoints.configuration.wardenDaze")
+				.define("wardenDaze", true);
+		SLATESKIN_SCREEN = b.comment("Your Slateskin (Warden): a stone-grey rim on the screen while it holds.")
+				.translation("aurapoints.configuration.slateskinScreen")
+				.define("slateskinScreen", true);
 		AURA_TRAILS = b
 				.comment("A soft trail in their aura's style behind sprinting players.")
 				.translation("aurapoints.configuration.auraTrails")

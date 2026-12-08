@@ -517,7 +517,41 @@ public final class AuraAbilities {
 						+ " mana, then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
 		DILATION("Dilation", false, () ->
 				"Time bends around what you already slowed: a Chrono Bolt or Stasis on a slowed target gives " + Math.round(AuraConfig.MAGE_CHRONO_DILATION_REFUND * 100)
-						+ "% of its mana back.");
+						+ "% of its mana back."),
+		// ---- Mage · Warden branch (5.79.0, ability/Warden): the tank, a rune-chain whip, all mana ----
+		RUNE_WHIP("Rune Whip", false, () ->
+				"Right-click with your rune whip: a chain lashes out up to " + fmt((float) AuraConfig.MAGE_WARDEN_WHIP_RANGE) + " blocks, deals "
+						+ fmt(AuraConfig.MAGE_WARDEN_WHIP_DAMAGE) + " damage and shackles the target for " + fmt(AuraConfig.MAGE_WARDEN_SHACKLE_TICKS / 20f)
+						+ "s: it can't get further than " + fmt((float) AuraConfig.MAGE_WARDEN_SHACKLE_LEASH) + " blocks from you, and mobs go for you. Hold to Drag: "
+						+ fmt(AuraConfig.MAGE_WARDEN_DRAG_DAMAGE) + " damage and the target is yanked to your feet (bosses are only taunted). "
+						+ fmt((float) AuraConfig.MAGE_WARDEN_WHIP_COST) + " mana."),
+		WAR_CRY("War Cry", true, () ->
+				"Tap your War Cry key: a roar that makes every mob within " + Math.round(AuraConfig.MAGE_WARDEN_CRY_RADIUS) + " blocks go for you for "
+						+ fmt(AuraConfig.MAGE_WARDEN_CRY_TAUNT_TICKS / 20f) + "s (" + fmt((float) AuraConfig.MAGE_WARDEN_CRY_COST) + " mana). Hold it to keep roaring, up to "
+						+ fmt(AuraConfig.MAGE_WARDEN_CRY_MAX_TICKS / 20f) + "s (mana drains): friends within " + Math.round(AuraConfig.MAGE_WARDEN_CRY_ALLY_RADIUS)
+						+ " blocks get Resistance " + roman(Math.max(1, AuraConfig.MAGE_WARDEN_CRY_RESIST_LEVEL)) + " while you do."),
+		RUNE_WALL("Rune Wall", true, () ->
+				"Tap your Rune Wall key: a wall of rune plates " + AuraConfig.MAGE_WARDEN_WALL_WIDTH + " wide rises where you aim for "
+						+ fmt(AuraConfig.MAGE_WARDEN_WALL_TICKS / 20f) + "s; shots die in it and enemies can't pass (" + fmt((float) AuraConfig.MAGE_WARDEN_WALL_COST)
+						+ " mana, needs your whip). Hold it for Slateskin: your skin turns to slate, up to " + fmt(AuraConfig.MAGE_WARDEN_SLATE_MAX_TICKS / 20f)
+						+ "s. Nothing can hurt you, mobs near go for you, but you are " + Math.round(AuraConfig.MAGE_WARDEN_SLATE_SLOW * 100)
+						+ "% slower, can't sprint and can't cast. When it ends the slate cracks off and hits everyone near, harder the more it soaked. "
+						+ fmt((float) AuraConfig.MAGE_WARDEN_SLATE_COST) + " mana, then a drain that grows."),
+		RUNE_BOULDER("Rune Boulder", true, () ->
+				"Tap your Rune Boulder key: a rune-carved boulder flies where you aim, deals " + fmt(AuraConfig.MAGE_WARDEN_BOULDER_DAMAGE)
+						+ " damage and staggers: " + fmt(AuraConfig.MAGE_WARDEN_STAGGER_TICKS / 20f) + "s of no attacks, no bow and no held spell, then a short slow; a hit player's head swims ("
+						+ fmt((float) AuraConfig.MAGE_WARDEN_BOULDER_COST) + " mana). Hold and let go to slam the ground: enemies within "
+						+ fmt((float) AuraConfig.MAGE_WARDEN_SLAM_RADIUS) + " blocks take " + fmt(AuraConfig.MAGE_WARDEN_SLAM_DAMAGE) + " damage, are pushed back and slowed ("
+						+ fmt((float) AuraConfig.MAGE_WARDEN_SLAM_COST) + " mana). Needs your whip."),
+		AEGIS("Aegis", true, () ->
+				"Press your Ultimate key: for " + fmt(AuraConfig.MAGE_WARDEN_AEGIS_TICKS / 20f) + "s every hit on a friend within "
+						+ Math.round(AuraConfig.MAGE_WARDEN_AEGIS_RADIUS) + " blocks comes to you instead, at " + Math.round(AuraConfig.MAGE_WARDEN_AEGIS_SHARE * 100)
+						+ "% of its size (it can kill you). When it ends, a shockwave deals " + Math.round(AuraConfig.MAGE_WARDEN_AEGIS_RELEASE_FACTOR * 100)
+						+ "% of all you took for them (up to " + fmt(AuraConfig.MAGE_WARDEN_AEGIS_RELEASE_CAP) + "). " + fmt((float) AuraConfig.MAGE_WARDEN_AEGIS_COST)
+						+ " mana, then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
+		STONE_TITHE("Stone Tithe", false, () ->
+				"Damage you block pays you: Slateskin, Aegis and shots stopped by your Rune Wall give " + fmt((float) AuraConfig.MAGE_WARDEN_TITHE_MANA_PER_DAMAGE)
+						+ " mana per point, up to " + fmt((float) AuraConfig.MAGE_WARDEN_TITHE_CAP_PER_SECOND) + " a second.");
 
 		public final String displayName;
 		public final boolean active;
@@ -577,8 +611,8 @@ public final class AuraAbilities {
 				case NULL_ORB -> AuraConfig.VOID_ORB_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
-						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK ->
+						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER -> 0;
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -610,7 +644,7 @@ public final class AuraAbilities {
 					Ability.PILLAR_LIFT, Ability.BOULDER_TOSS, Ability.QUAKE, Ability.RADIANT_PULSE, Ability.SOLAR_FLASH, Ability.PRISM_BEAM,
 					Ability.HEMORRHAGE, Ability.BLOOD_TETHER, Ability.CRIMSON_SACRIFICE, Ability.VOID_PULL, Ability.RIFT_STEP, Ability.NULL_ORB,
 					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.PURIFY, Ability.SPIRIT_TETHER, Ability.BLOOM_ORB,
-					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD);
+					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -889,6 +923,9 @@ public final class AuraAbilities {
 			case TIME_SKIP -> Chronomancer.skipPress(player, now);
 			case DELAY -> Chronomancer.delayPress(player, now);
 			case TEMPO_FIELD -> Chronomancer.fieldPress(player, now);
+			case WAR_CRY -> Warden.cryPress(player, now);
+			case RUNE_WALL -> Warden.barrierPress(player, now);
+			case RUNE_BOULDER -> Warden.orbPress(player, now);
 			case VOID_PULL -> VoidAura.pull(player, now);
 			case RIFT_STEP -> VoidAura.riftStep(player, now);
 			case NULL_ORB -> VoidAura.nullOrb(player, now);

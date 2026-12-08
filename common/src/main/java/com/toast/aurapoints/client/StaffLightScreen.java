@@ -39,7 +39,7 @@ public class StaffLightScreen extends Screen {
 
 	private static final int PW = 170, SQ_H = 96, HUE_H = 10;
 
-	/** Which staff's colour is edited: Mage.staffLook (0 Apprentice, 2 Healer, 3 Chronomancer). */
+	/** Which staff's colour is edited: Mage.staffLook (0 Apprentice, 2 Healer, 3 Chronomancer, 4 Warden). */
 	private int look = 0;
 	private final Screen parent;
 	/** The picker's own state (kept apart from the rgb so a grey does not lose its hue while you drag). */
@@ -194,9 +194,9 @@ public class StaffLightScreen extends Screen {
 
 		// right column
 		int ry = top;
-		addRenderableWidget(Button.builder(Component.literal("Staff: " + (look == 2 ? "Healer" : look == 3 ? "Chronomancer" : "Apprentice")), b -> {
+		addRenderableWidget(Button.builder(Component.literal("Staff: " + (look == 2 ? "Healer" : look == 3 ? "Chronomancer" : look == 4 ? "Warden" : "Apprentice")), b -> {
 			commit();
-			look = look == 0 ? 2 : look == 2 ? 3 : 0;
+			look = look == 0 ? 2 : look == 2 ? 3 : look == 3 ? 4 : 0;
 			rebuildWidgets();
 		}).bounds(rx, ry, PW, 20).build());
 		ry += 30;

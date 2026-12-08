@@ -81,7 +81,13 @@ public final class Icons {
 			Ability.TIME_SKIP,
 			Ability.DELAY,
 			Ability.TEMPO_FIELD,
-			Ability.STOPPED_CLOCK);
+			Ability.STOPPED_CLOCK,
+			// 5.79.0 Warden (Mage branch): custom_model_data 60-64
+			Ability.RUNE_WHIP,
+			Ability.WAR_CRY,
+			Ability.RUNE_WALL,
+			Ability.RUNE_BOULDER,
+			Ability.AEGIS);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

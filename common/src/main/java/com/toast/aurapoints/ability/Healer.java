@@ -403,6 +403,7 @@ public final class Healer {
 			if (VoidAura.purify(sp)) any = weak = true;
 		}
 		if (Entanglement.purify(e)) any = true;
+		if (Warden.purify(e)) any = true;
 		for (Holder<MobEffect> bad : BAD) if (e.removeEffect(bad)) any = true;
 		if (e.isOnFire()) {
 			e.clearFire();

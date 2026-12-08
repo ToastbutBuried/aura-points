@@ -143,6 +143,7 @@ public final class ScreenFx {
 			case FxPacket.LIFESTEAL -> StatusOverlays.lifesteal(p.value() / 10f);
 			case FxPacket.BLOOD_MOON -> BloodMoonSky.start(p.value());
 			case FxPacket.CHRONO -> ChronoFx.onPacket(p.value(), p.text());
+			case FxPacket.WARDEN -> WardenFx.onPacket(p.value(), p.text());
 			case FxPacket.BLIZZARD -> Blizzard.start(p.value());
 			case FxPacket.RITUAL -> RitualCutscene.onPacket(p.value(), p.text());
 			case FxPacket.PORTAL -> StatusOverlays.portal(p.value(), p.text());

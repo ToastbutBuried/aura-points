@@ -2292,6 +2292,80 @@ public final class AuraConfig {
 	public static double MAGE_CHRONO_CLOCK_BOSS_SCALE = 0.5;
 	public static double MAGE_CHRONO_CLOCK_PLAYER_SCALE = 0.2;
 
+	// ---- Mage · Warden branch (5.79.0, ability/Warden): the tank, a rune-chain whip instead of a staff, all mana. Drafts (Toast 2026-12-08). ----
+	/** Taunts (whip, War Cry, Slateskin): a taunted mob goes for the Warden until it runs out (re-asserted every 5 ticks), as long as the Warden is within TAUNT_RANGE. */
+	public static double MAGE_WARDEN_TAUNT_RANGE = 32.0;
+	/** Rune Whip (staff right-click; the Arcane Bolt's hold/drain decides tap or hold). Tap = Shackle: a lash up to WHIP_RANGE, WHIP_DAMAGE; the target is chained for SHACKLE_TICKS and can't get further than SHACKLE_LEASH blocks from you (pulled back), mobs are taunted for WHIP_TAUNT_TICKS. Hold = Drag: DRAG_DAMAGE and the target is yanked to you (DRAG_STRENGTH scales the pull; bosses are never pulled, only taunted). */
+	public static double MAGE_WARDEN_WHIP_COST = 6.0;
+	public static double MAGE_WARDEN_WHIP_RANGE = 10.0;
+	public static float MAGE_WARDEN_WHIP_DAMAGE = 2.0f;
+	public static int MAGE_WARDEN_WHIP_TAUNT_TICKS = 80;
+	public static int MAGE_WARDEN_SHACKLE_TICKS = 60;
+	public static double MAGE_WARDEN_SHACKLE_LEASH = 8.0;
+	public static float MAGE_WARDEN_DRAG_DAMAGE = 3.0f;
+	public static double MAGE_WARDEN_DRAG_STRENGTH = 1.0;
+	/** War Cry (key 1). Tap (let go before HOLD_TICKS) = COST, mobs within RADIUS are taunted for TAUNT_TICKS. Held = the same roar, then DRAIN mana a tick while you keep roaring (MAX_TICKS at most): mobs stay taunted and friends within ALLY_RADIUS get Resistance (RESIST_LEVEL, 1 = Resistance I). */
+	public static int MAGE_WARDEN_CRY_HOLD_TICKS = 8;
+	public static double MAGE_WARDEN_CRY_COST = 10.0;
+	public static double MAGE_WARDEN_CRY_RADIUS = 10.0;
+	public static int MAGE_WARDEN_CRY_TAUNT_TICKS = 100;
+	public static double MAGE_WARDEN_CRY_DRAIN = 0.25;
+	public static int MAGE_WARDEN_CRY_MAX_TICKS = 80;
+	public static double MAGE_WARDEN_CRY_ALLY_RADIUS = 8.0;
+	public static int MAGE_WARDEN_CRY_RESIST_LEVEL = 1;
+	/** Rune Wall (key 2, let go before HOLD_TICKS): WIDTH x HEIGHT rune plates facing your aim, up to WALL_RANGE away (at least 2), for WALL_TICKS. Projectiles die in it, enemies are put back on their side. */
+	public static int MAGE_WARDEN_BARRIER_HOLD_TICKS = 6;
+	public static double MAGE_WARDEN_WALL_COST = 14.0;
+	public static double MAGE_WARDEN_WALL_RANGE = 6.0;
+	public static int MAGE_WARDEN_WALL_WIDTH = 5;
+	public static int MAGE_WARDEN_WALL_HEIGHT = 3;
+	public static int MAGE_WARDEN_WALL_TICKS = 120;
+	/** Slateskin (key 2 held): COST to start, then a drain that rises from DRAIN_START to DRAIN_END mana a tick over MAX_TICKS; ends at 0 mana, on release or after MAX_TICKS. No damage at all meanwhile (the void and /kill excepted), SLOW slower, no sprint (jumping works), no spells; mobs within TAUNT_RADIUS go for you. Then LOCKOUT_TICKS before the next one. */
+	public static double MAGE_WARDEN_SLATE_COST = 8.0;
+	public static double MAGE_WARDEN_SLATE_DRAIN_START = 0.2;
+	public static double MAGE_WARDEN_SLATE_DRAIN_END = 0.6;
+	public static int MAGE_WARDEN_SLATE_MAX_TICKS = 80;
+	public static double MAGE_WARDEN_SLATE_SLOW = 0.7;
+	public static double MAGE_WARDEN_SLATE_TAUNT_RADIUS = 10.0;
+	public static int MAGE_WARDEN_SLATE_LOCKOUT_TICKS = 40;
+	/** The crack burst when Slateskin ends: enemies within RADIUS take DAMAGE + SOAK_FACTOR x the damage it soaked (DAMAGE_MAX at most) and are pushed KNOCKBACK + KNOCKBACK_PER_SOAK per soaked point (KNOCKBACK_MAX at most). */
+	public static double MAGE_WARDEN_BURST_RADIUS = 4.0;
+	public static float MAGE_WARDEN_BURST_DAMAGE = 2.0f;
+	public static double MAGE_WARDEN_BURST_SOAK_FACTOR = 0.25;
+	public static float MAGE_WARDEN_BURST_DAMAGE_MAX = 8.0f;
+	public static double MAGE_WARDEN_BURST_KNOCKBACK = 0.6;
+	public static double MAGE_WARDEN_BURST_KNOCKBACK_PER_SOAK = 0.04;
+	public static double MAGE_WARDEN_BURST_KNOCKBACK_MAX = 1.6;
+	/** Rune Boulder (key 3, let go before HOLD_TICKS): COST, thrown at SPEED blocks a tick up to RANGE; a hit deals DAMAGE and staggers: STAGGER_TICKS of no attacks, no drawn bow, no held spell (mobs stop), then SLOW_SCALE speed for SLOW_TICKS. A hit player's view swims for DAZE_TICKS. */
+	public static int MAGE_WARDEN_ORB_HOLD_TICKS = 8;
+	public static double MAGE_WARDEN_BOULDER_COST = 10.0;
+	public static double MAGE_WARDEN_BOULDER_SPEED = 1.4;
+	public static double MAGE_WARDEN_BOULDER_RANGE = 24.0;
+	public static float MAGE_WARDEN_BOULDER_DAMAGE = 3.0f;
+	public static int MAGE_WARDEN_STAGGER_TICKS = 10;
+	public static double MAGE_WARDEN_STAGGER_SLOW_SCALE = 0.7;
+	public static int MAGE_WARDEN_STAGGER_SLOW_TICKS = 30;
+	public static int MAGE_WARDEN_DAZE_TICKS = 60;
+	/** Rune Slam (key 3 held, fires on release): COST, enemies within RADIUS take DAMAGE, are pushed KNOCKBACK and run at SCALE for SLOW_TICKS. */
+	public static double MAGE_WARDEN_SLAM_COST = 16.0;
+	public static double MAGE_WARDEN_SLAM_RADIUS = 5.0;
+	public static float MAGE_WARDEN_SLAM_DAMAGE = 2.0f;
+	public static double MAGE_WARDEN_SLAM_KNOCKBACK = 1.0;
+	public static double MAGE_WARDEN_SLAM_SCALE = 0.6;
+	public static int MAGE_WARDEN_SLAM_SLOW_TICKS = 60;
+	/** Aegis (Ultimate, tap; COST mana and then ULTIMATE_COOLDOWN_SECONDS): for TICKS every hit on a friend within RADIUS comes to you instead, at SHARE of its size (it can kill you). What came over is stored; at the end a shockwave within RELEASE_RADIUS deals RELEASE_FACTOR of it (RELEASE_CAP at most). */
+	public static double MAGE_WARDEN_AEGIS_COST = 40.0;
+	public static double MAGE_WARDEN_AEGIS_RADIUS = 12.0;
+	public static int MAGE_WARDEN_AEGIS_TICKS = 160;
+	public static double MAGE_WARDEN_AEGIS_SHARE = 0.5;
+	public static double MAGE_WARDEN_AEGIS_RELEASE_FACTOR = 0.5;
+	public static float MAGE_WARDEN_AEGIS_RELEASE_CAP = 20.0f;
+	public static double MAGE_WARDEN_AEGIS_RELEASE_RADIUS = 8.0;
+	/** Stone Tithe (passive): damage you block (Slateskin, Aegis, shots stopped by your Rune Wall, which count as WALL_SHOT_VALUE each) gives MANA_PER_DAMAGE mana a point, CAP_PER_SECOND at most. */
+	public static double MAGE_WARDEN_TITHE_MANA_PER_DAMAGE = 0.5;
+	public static double MAGE_WARDEN_TITHE_CAP_PER_SECOND = 6.0;
+	public static float MAGE_WARDEN_TITHE_WALL_SHOT_VALUE = 4.0f;
+
 	// ---------------------------------------------------------------
 	// Void: aurapoints-void.json
 	// ---------------------------------------------------------------

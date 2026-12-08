@@ -28,7 +28,7 @@ public final class NetworkHandler {
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar("51");
+		PayloadRegistrar registrar = event.registrar("52");
 		registrar.playToServer(
 				AbilityKeyPacket.TYPE,
 				AbilityKeyPacket.STREAM_CODEC,
@@ -598,6 +598,12 @@ public final class NetworkHandler {
 					com.toast.aurapoints.ability.Chronomancer.delayRelease(player, now);
 				} else if (ability == AuraAbilities.Ability.TEMPO_FIELD) {
 					com.toast.aurapoints.ability.Chronomancer.fieldRelease(player, now);
+				} else if (ability == AuraAbilities.Ability.WAR_CRY) {
+					com.toast.aurapoints.ability.Warden.cryRelease(player, now);
+				} else if (ability == AuraAbilities.Ability.RUNE_WALL) {
+					com.toast.aurapoints.ability.Warden.barrierRelease(player, now);
+				} else if (ability == AuraAbilities.Ability.RUNE_BOULDER) {
+					com.toast.aurapoints.ability.Warden.orbRelease(player, now);
 				}
 			}
 		});

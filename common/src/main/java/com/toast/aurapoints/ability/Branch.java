@@ -220,6 +220,14 @@ public enum Branch {
 					"Stopped Clock replaces the Last Prism as your Ultimate. Dilation gives mana back for bolts on slowed targets.",
 					"Time Skip makes you fast and everyone else slow, but it strains you: overuse can kill. Focus stays.",
 					"The new spells are yours free when you pick it.")) {
+	},
+	// 5.79.0: the Mage's third branch, the tank (ability/Warden): a rune-chain whip in place of the staff
+	WARDEN(AuraType.MAGE, "Warden", ChatFormatting.DARK_AQUA, "Tank", Items.CHAIN,
+			() -> List.of(
+					"Your staff becomes a rune-chain whip: Rune Whip shackles or drags, War Cry taunts, Rune Wall and Slateskin block, Rune Boulder staggers.",
+					"Aegis replaces the Last Prism as your Ultimate: hits on friends near you come to you. Stone Tithe gives mana for damage you block.",
+					"Slateskin takes no damage at all but slows you, and you can't cast while it holds. Focus stays.",
+					"The new spells are yours free when you pick it.")) {
 	};
 
 	public final AuraType aura;
@@ -261,6 +269,7 @@ public enum Branch {
 			case DARK -> List.of();
 			case HEALER -> List.of("MAGE_HEALER_");
 			case CHRONOMANCER -> List.of("MAGE_CHRONO_");
+			case WARDEN -> List.of("MAGE_WARDEN_");
 			case GLACIAL -> List.of("FROST_GLACIAL_");
 			case FROSTBITE -> List.of("FROST_BITE_", "BRITTLE_");
 			case VENOMWEAVER -> List.of("VERDANT_VENOM_");
@@ -308,12 +317,19 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.TIME_SKIP, AuraAbilities.Ability.DELAY, AuraAbilities.Ability.TEMPO_FIELD),
 			AuraAbilities.Ability.STOPPED_CLOCK, null);
 
+	private static final Kit WARDEN_KIT = new Kit(
+			List.of(AuraAbilities.Ability.WAR_CRY, AuraAbilities.Ability.RUNE_WALL, AuraAbilities.Ability.RUNE_BOULDER,
+					AuraAbilities.Ability.FOCUS, AuraAbilities.Ability.RUNE_WHIP, AuraAbilities.Ability.STONE_TITHE),
+			List.of(AuraAbilities.Ability.WAR_CRY, AuraAbilities.Ability.RUNE_WALL, AuraAbilities.Ability.RUNE_BOULDER),
+			AuraAbilities.Ability.AEGIS, null);
+
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
 		return switch (this) {
 			case DARK -> DARK_KIT;
 			case HEALER -> HEALER_KIT;
 			case CHRONOMANCER -> CHRONO_KIT;
+			case WARDEN -> WARDEN_KIT;
 			default -> null;
 		};
 	}
@@ -422,7 +438,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, HEALER, CHRONOMANCER, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
+			case DARK, HEALER, CHRONOMANCER, WARDEN, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
 		};
 	}
 

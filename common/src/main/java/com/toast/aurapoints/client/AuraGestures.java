@@ -102,6 +102,17 @@ final class AuraGestures {
 						{k(0, -0.6f, 0, 0.3f), k(4, 0.4f, 0, -0.2f), rest(14)}};
 				// Last Prism (5.67): both hands lift the staff overhead, then bring it down level at the aim (the aim pose follows)
 				case 5 -> both(rest(0), k(3, -2.9f, -0.2f, 0.25f), k(6, -3.05f, -0.2f, 0.3f), aim(9, 0, -0.1f, 0), aim(12, 0, -0.08f, 0));
+				// Rune Whip crack (5.79.0, Warden.GESTURE_CRACK): the whip flung up over the shoulder, then snapped down past the
+				// aim as the lash lands (tick 3), the follow-through easing back up
+				case 6 -> new Key[][]{
+						{rest(0), k(1, -2.95f, 0.25f, -0.25f), aim(3, staffAim + 0.5f, 0, 0.05f), aim(6, staffAim + 0.25f, 0, 0.05f), rest(11)},
+						{rest(0), k(1, -0.5f, 0, 0.35f), k(3, 0.25f, 0, 0.3f), rest(11)}};
+				// Drag (Warden.GESTURE_DRAG): the same crack, a beat holding the hooked lash out, then both hands yank it back
+				// past the hip
+				case 7 -> new Key[][]{
+						{rest(0), k(1, -2.95f, 0.25f, -0.25f), aim(3, staffAim + 0.4f, 0, 0.05f), aim(5, staffAim + 0.35f, 0, 0.05f), k(8, 0.45f, 0.1f, 0.2f),
+								k(11, 0.4f, 0.1f, 0.2f), rest(16)},
+						{rest(0), k(1, -0.5f, 0, 0.35f), k(3, -0.9f, -0.45f, 0.05f), k(5, -1.0f, -0.5f, 0.05f), k(8, 0.35f, 0, 0.25f), k(11, 0.3f, 0, 0.25f), rest(16)}};
 				default -> null;
 			};
 		}
@@ -119,6 +130,9 @@ final class AuraGestures {
 				case 3 -> new B[]{brest(0), b(3, -0.15f, 0, 0, 0, 0.1f), b(6, -0.18f, 0, 0, 0, 0.1f), b(9, 0.25f, 0.1f, 0.05f, 0.3f, 0), b(13, 0.2f, 0.1f, 0.04f, 0.3f, 0), brest(18)};
 				case 4 -> new B[]{b(0, -0.1f, 0, 0, 0, 0.05f), b(2, -0.15f, -0.2f, 0, 0, 0.05f), b(5, 0.25f, 0.2f, 0.04f, 0.35f, 0), b(9, 0.2f, 0.15f, 0.03f, 0.35f, 0), brest(14)};
 				case 5 -> new B[]{brest(0), b(3, -0.15f, 0, 0, 0, 0.12f), b(6, -0.2f, 0, 0, 0, 0.12f), b(9, 0.15f, 0, 0.03f, 0.3f, 0), b(12, 0.12f, 0, 0.02f, 0.3f, 0)};
+				case 6 -> new B[]{brest(0), b(1, -0.12f, -0.25f, 0, 0, 0.05f), b(3, 0.22f, 0.2f, 0.03f, 0.35f, 0), b(6, 0.15f, 0.15f, 0.02f, 0.3f, 0), brest(11)};
+				case 7 -> new B[]{brest(0), b(1, -0.12f, -0.25f, 0, 0, 0.05f), b(3, 0.2f, 0.2f, 0.03f, 0.35f, 0), b(5, 0.2f, 0.15f, 0.03f, 0.35f, 0),
+						b(8, -0.22f, -0.2f, 0, 0, 0.15f), b(11, -0.18f, -0.15f, 0, 0, 0.12f), brest(16)};
 				default -> null;
 			};
 		}

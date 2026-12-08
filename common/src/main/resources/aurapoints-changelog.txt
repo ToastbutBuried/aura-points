@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.79.0
+- New Mage branch: Warden (Mastery V), the team's tank. Your staff becomes a Rune Whip: tap to shackle and taunt a mob, hold to hook it and drag it to you. Rune Wall (hold: Slateskin, no damage taken but very slow), Rune Boulder that dazes (hold: slam it down), War Cry to pull mobs off your friends, and the Aegis ultimate that takes your team's damage and releases it.
+- Blocked damage gives you mana back. Everyone must update the mod.
+
 == 5.78.0
 - New Mage branch: Chronomancer (Mastery V). Chrono Bolt slows (hold: Stasis), Time Skip speeds you up and slows enemies around you at a price (double spell costs, a slow after, and strain that can kill), Delay holds hits back (hold: Rewind runs you back along your path), Tempo Field slows an area (hold: a Haste Field for friends), and Stopped Clock freezes enemies and lands every stored hit at once.
 - The Chronomancer has its own brass staff with a floating hourglass and its own clockwork sounds, plus options for the Time Skip screen, afterimages and muffled sound. Everyone must update the mod.

@@ -436,6 +436,11 @@ public class AuraPoints {
 				event.setCanceled(true);
 				return;
 			}
+			// Slateskin (Warden): nothing gets through the slate
+			if (com.toast.aurapoints.ability.Warden.slateImmune(event.getEntity(), event.getSource(), event.getAmount())) {
+				event.setCanceled(true);
+				return;
+			}
 			// Stopped Clock: a stopped mob keeps the hit for later (Chronomancer); a Time Skipper's crits come once per few seconds
 			if (com.toast.aurapoints.ability.TimeScale.keepHit(event.getEntity(), event.getSource(), event.getAmount())) {
 				event.setCanceled(true);
@@ -979,6 +984,8 @@ public class AuraPoints {
 				event.setNewDamage(com.toast.aurapoints.ability.IceShell.absorb(victim, event.getSource(), event.getNewDamage(),
 						victim.getServer().getTickCount()));
 			}
+			// Warden: a friendly Aegis near the victim takes the hit
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Warden.onDamage(victim, event.getNewDamage(), event.getSource()));
 			// Chronomancer: inside a Delay window the hit is held back and lands later
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Chronomancer.onDamage(victim, event.getNewDamage(), event.getSource()));
 			// Healer: a friendly Sanctum takes its share off, a Spirit Tether spreads the rest

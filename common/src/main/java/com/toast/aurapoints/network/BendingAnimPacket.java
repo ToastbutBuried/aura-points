@@ -167,7 +167,7 @@ public record BendingAnimPacket(int entityId, byte state, int windup, int hold) 
 	public static final int GESTURE_BLOOD = 28;
 	/** Void: 0 Void Pull (an open hand out, clenched and yanked back), 1 Rift Step (arms crossed, torn apart), 2 Null Orb (cupped hands pushed out) */
 	public static final int GESTURE_VOID = 29;
-	/** Mage: 0 Arcane Bolt (a wand flick at the aim), 1 charged bolt (a harder thrust), 2 Arcane Barrier (the wand raised, swept round and down) */
+	/** Mage: 0 Arcane Bolt (a wand flick at the aim), 1 charged bolt (a harder thrust), 2 Arcane Barrier (the wand raised, swept round and down), 6 Rune Whip crack, 7 Drag (crack, then yanked back) */
 	public static final int GESTURE_MAGE = 30;
 
 	/**
