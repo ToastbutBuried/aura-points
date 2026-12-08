@@ -2,6 +2,7 @@ package com.toast.aurapoints.network;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.toast.aurapoints.ability.AuraAbilities;
+import com.toast.aurapoints.shim.Platform;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -166,6 +167,7 @@ public final class ClientKeyHandler {
 	public static void onClientTickPre(ClientTickEvent.Pre event) {
 		Minecraft client = Minecraft.getInstance();
 		boolean inGame = client.player != null && client.screen == null;
+		sendMoveKeys(client, inGame);
 
 		// Only a fresh press counts: holding jump through a normal jump never double jumps.
 		boolean jumpDown = inGame && client.options.keyJump.isDown();
@@ -173,6 +175,27 @@ public final class ClientKeyHandler {
 			PacketDistributor.sendToServer(new DoubleJumpPacket());
 		}
 		jumpWasDown = jumpDown;
+	}
+
+	private static int sentKeys;
+	private static LocalPlayer sentKeysFor;
+
+	/** Ticket #24: tells the server which movement keys are held, only when that changes (a screen open = none). */
+	private static void sendMoveKeys(Minecraft client, boolean inGame) {
+		if (client.player == null) {
+			sentKeysFor = null;
+			return;
+		}
+		var o = client.options;
+		KeyMapping[] keys = {o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift, o.keySprint};
+		int mask = 0;
+		for (int i = 0; inGame && i < keys.length; i++) if (keys[i].isDown()) mask |= 1 << i;
+		if (sentKeysFor == client.player && sentKeys == mask) return;
+		// a server without the mod has no such channel
+		if (!Platform.get().canSendToServer(RiftInputPacket.TYPE)) return;
+		PacketDistributor.sendToServer(new RiftInputPacket(RiftInputPacket.KEYS, 0, mask));
+		sentKeys = mask;
+		sentKeysFor = client.player;
 	}
 
 	/** Mid-air (a double jump) or gliding with an elytra (the flight lift); the server tells them apart. */

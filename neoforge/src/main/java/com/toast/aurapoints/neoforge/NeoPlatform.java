@@ -206,4 +206,10 @@ public final class NeoPlatform implements Platform {
 	public void sendToServer(CustomPacketPayload payload, CustomPacketPayload... more) {
 		PacketDistributor.sendToServer(payload, more);
 	}
+
+	@Override
+	public boolean canSendToServer(CustomPacketPayload.Type<?> type) {
+		var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+		return connection != null && connection.hasChannel(type);
+	}
 }

@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.77.0
+- Datapacks can now read which movement keys you hold: the scoreboards aura_key_forward, back, left, right, jump, sneak and sprint are 1 while held. Update your game for this.
+
 == 5.76.1
 - The ready ability slots of Fire, Frost, Thunder, Water, Shadow, Blood, Verdant, Earth, Light and Wind now have random drifting motes instead of a repeating loop.
 

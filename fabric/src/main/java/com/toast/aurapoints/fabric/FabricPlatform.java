@@ -146,4 +146,9 @@ public final class FabricPlatform implements Platform {
 	public void sendToServer(CustomPacketPayload payload, CustomPacketPayload... more) {
 		com.toast.aurapoints.fabric.client.ClientNet.send(payload, more);
 	}
+
+	@Override
+	public boolean canSendToServer(CustomPacketPayload.Type<?> type) {
+		return net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(type);
+	}
 }

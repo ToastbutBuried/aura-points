@@ -97,4 +97,7 @@ public interface Platform {
 	void sendToTracking(Entity entity, boolean andSelf, CustomPacketPayload payload, CustomPacketPayload... more);
 
 	void sendToServer(CustomPacketPayload payload, CustomPacketPayload... more);
+
+	/** Client only: the server we are on takes this payload. */
+	boolean canSendToServer(CustomPacketPayload.Type<?> type);
 }

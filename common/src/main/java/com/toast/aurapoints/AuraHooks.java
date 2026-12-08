@@ -69,6 +69,7 @@ public final class AuraHooks {
 		objective(server, MASTERY_OBJECTIVE);
 		objective(server, BRANCH_OBJECTIVE);
 		objective(server, com.toast.aurapoints.ability.Summons.KEY_OBJECTIVE);
+		for (String name : com.toast.aurapoints.ability.MoveKeys.OBJECTIVES) objective(server, name);
 		for (AuraType aura : AuraType.values()) objective(server, masteryObjective(aura));
 		for (Ability ability : Ability.values()) if (ability.active) objective(server, cooldownObjective(ability));
 	}

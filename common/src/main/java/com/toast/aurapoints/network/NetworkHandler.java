@@ -162,6 +162,10 @@ public final class NetworkHandler {
 						com.toast.aurapoints.ability.Mage.setOwnLevel(player, packet.id());
 						return;
 					}
+					if (packet.kind() == RiftInputPacket.KEYS) {
+						com.toast.aurapoints.ability.MoveKeys.set(player, packet.value());
+						return;
+					}
 					if (!com.toast.aurapoints.rift.Rifts.in(player)) return;
 					if (packet.kind() == RiftInputPacket.SKILL) com.toast.aurapoints.rift.SkillChecks.answer(player, packet.id(), packet.value());
 					else if (packet.kind() == RiftInputPacket.CAM_CLOSED) com.toast.aurapoints.rift.Rifts.camClosed(player);
@@ -419,6 +423,7 @@ public final class NetworkHandler {
 			setKeyFlag(server, player, ability, false);
 		}
 		com.toast.aurapoints.ability.Summons.press(player, false);
+		com.toast.aurapoints.ability.MoveKeys.set(player, 0);
 		com.toast.aurapoints.AuraHooks.clearItemKeys(player);
 		HELD_SLOTS.remove(player.getUUID());
 	}
