@@ -125,7 +125,8 @@ public final class CameraFx {
 			}
 			// the Ultimates: a punch as each goes off, and the big moment
 			case BendingAnimPacket.GESTURE_ULTIMATE -> {
-				cast(0, 0.4f, 0.06f);
+				// variant -1 = a windup cut short (Chronomancer.fizzleClock): no punch
+				if (variant >= 0) cast(0, 0.4f, 0.06f);
 				switch (variant) {
 					case 1 -> cast(22, 1.3f, 0.08f);
 					case 2 -> cast(6, 0.5f, 0.08f);
@@ -134,6 +135,8 @@ public final class CameraFx {
 						cast(70, 1.2f, 0.05f);
 					}
 					case 6 -> cast(46, 1.5f, 0.08f);
+					// Stopped Clock: the punch lands when time stops, after the windup
+					case 13 -> cast(24, 1.3f, 0.06f);
 					case 7 -> {
 						cast(8, 1.0f, 0.06f);
 						cast(20, 1.4f, 0.05f);

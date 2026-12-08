@@ -10,14 +10,15 @@ import static com.toast.aurapoints.client.IdleGestures.v;
 /**
  * CLIENT ONLY. The Ultimates' full-body moves (BendingAnimPacket.GESTURE_ULTIMATE; the variant is the index in
  * ability/Ultimates.ORDER), in the same terms as IdleGestures, timed to the server's script for each:
- * 0 Eclipse, 1 Tidal Ascension, 2 Phoenix, 3 Tempest, 4 Permafrost, 5 Overgrowth, 6 Judgement, 7 Tectonic Rift, 8 Sunburst, 9 Blood Moon, 10 Singularity.
+ * 0 Eclipse, 1 Tidal Ascension, 2 Phoenix, 3 Tempest, 4 Permafrost, 5 Overgrowth, 6 Judgement, 7 Tectonic Rift, 8 Sunburst, 9 Blood Moon, 10 Singularity,
+ * (11 Last Prism, 12 Sanctum: none), 13 Stopped Clock (timed to the default MAGE_CHRONO_CLOCK_WINDUP_TICKS = 24).
  */
 final class UltimateGestures {
 
 	private UltimateGestures() {
 	}
 
-	private static final int[] LENGTH = {40, 45, 120, 125, 76, 60, 56, 50, 150, 50, 100};
+	private static final int[] LENGTH = {40, 45, 120, 125, 76, 60, 56, 50, 150, 50, 100, 0, 0, 54};
 
 	static Key[][] arms(int variant) {
 		if (variant < 0 || variant >= LENGTH.length) return null;
@@ -67,6 +68,15 @@ final class UltimateGestures {
 					track().rest(0).at(4, -1.65f, -0.05f, 0.05f).shake(6, 84, 2, v(-1.6f, -0.05f, 0.05f), v(0.03f, 0.02f, 0.02f), false)
 							.at(86, -1.7f, -0.05f, 0.05f).at(89, -1.1f, -0.7f, 0.1f).at(94, -1.05f, -0.7f, 0.1f).rest(end).done(),
 					track().rest(0).at(5, 0.35f, 0, 0.35f).at(86, 0.35f, 0, 0.35f).at(92, -0.3f, 0, 0.2f).rest(end).done()};
+			// Stopped Clock, the vampire's time stop (Toast 2026-12-08): side-on, the right hand spread before the face and trembling
+			// through the windup, the left hanging loose and out; both swept in across the chest, then flung out wide at the stop
+			// and held there, chest out, head back
+			case 13 -> new Key[][]{
+					track().rest(0).at(6, -2.0f, -0.55f, 0.15f).shake(6, 20, 2, v(-2.0f, -0.55f, 0.15f), v(0.04f, 0.03f, 0.02f), false)
+							.at(21, -1.45f, -0.9f, 0.05f).at(24, -0.5f, 0.25f, 1.95f).shake(24, 44, 3, v(-0.5f, 0.25f, 1.95f), v(0.03f, 0.02f, 0.04f), false)
+							.at(46, -0.45f, 0.2f, 1.85f).rest(end).done(),
+					track().rest(0).at(6, 0.15f, 0.1f, 0.45f).at(20, 0.2f, 0.1f, 0.5f).at(21, -1.45f, -0.9f, 0.05f).at(24, -0.5f, 0.25f, 1.95f)
+							.at(44, -0.48f, 0.25f, 1.9f).at(46, -0.45f, 0.2f, 1.85f).rest(end).done()};
 			default -> null;
 		};
 	}
@@ -95,6 +105,9 @@ final class UltimateGestures {
 			case 9 -> bodyTrack().rest(0).at(6, -0.3f, 0, 0, 0, 0, 0.3f).at(38, -0.32f, 0, 0, 0, 0, 0.3f).at(44, 0.2f, 0, 0, 0.05f, 0, 0.2f).rest(end).done();
 			case 10 -> bodyTrack().rest(0).at(4, 0.15f, 0.15f, 0, 0.03f, 0.35f, 0).at(86, 0.18f, 0.15f, 0, 0.03f, 0.35f, 0).at(90, -0.15f, -0.1f, 0, 0, 0.2f, 0.1f)
 					.rest(end).done();
+			// turned side-on and a little hunched in the windup; at the stop squared up, leaning back, feet wide
+			case 13 -> bodyTrack().rest(0).at(6, 0.1f, 0.35f, 0, 0.02f, 0.15f, 0.12f).at(20, 0.12f, 0.4f, 0, 0.03f, 0.15f, 0.12f)
+					.at(24, -0.32f, 0, 0, 0, 0, 0.32f).at(44, -0.3f, 0, 0, 0, 0, 0.3f).rest(end).done();
 			default -> null;
 		};
 	}
@@ -110,6 +123,8 @@ final class UltimateGestures {
 			case 7 -> track().rest(0).at(8, 0.5f, 0, 0).at(20, 0.45f, 0, 0).at(26, -0.2f, 0, 0).at(40, -0.1f, 0, 0).rest(end).done();
 			case 8 -> track().rest(0).at(10, -0.7f, 0, 0).at(134, -0.7f, 0, 0).at(140, 0.1f, 0, 0).rest(end).done();
 			case 9 -> track().rest(0).at(6, -0.85f, 0, 0).at(38, -0.85f, 0, 0).at(44, 0.35f, 0, 0).rest(end).done();
+			// chin down, glaring through the fingers; thrown back at the stop
+			case 13 -> track().rest(0).at(6, 0.3f, 0, 0).at(20, 0.35f, 0, 0).at(24, -0.5f, 0, 0).at(44, -0.45f, 0, 0).rest(end).done();
 			default -> null;
 		};
 	}

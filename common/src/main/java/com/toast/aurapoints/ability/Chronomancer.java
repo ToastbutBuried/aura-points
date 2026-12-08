@@ -24,7 +24,6 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -36,7 +35,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -195,6 +193,7 @@ public final class Chronomancer {
 		sound(level, tip, charged ? AuraSounds.CHRONO_STASIS : AuraSounds.CHRONO_BOLT, 1.0f, 0.95f + level.random.nextFloat() * 0.1f);
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, charged ? 1 : 0);
+		flipStaff(p);
 		AuraAbilities.markUsed(p, Ability.CHRONO_BOLT, now);
 	}
 
@@ -204,6 +203,8 @@ public final class Chronomancer {
 
 	private static final class Skip {
 		int t;
+		/** The skip tick the next strain hit lands on (0 = none due yet). */
+		int hurtAt;
 		/** The tick it ends at: MAX while the key is held, TAP for a quick tap, now when let go after a hold. */
 		int endAt;
 	}
@@ -243,6 +244,7 @@ public final class Chronomancer {
 		AuraFx.ring(level, p.getX(), p.getY() + 0.4, p.getZ(), 1.1, AuraFx.dust(TEAL, 1.0f), 22);
 		AuraFx.particles(level, ParticleTypes.ENCHANT, c.x, c.y, c.z, 30, 0.4, 0.8, 0.4, 1.2);
 		sendSkip(p, true);
+		flipStaff(p);
 		AuraAbilities.markUsed(p, Ability.TIME_SKIP, now);
 		return true;
 	}
@@ -276,10 +278,15 @@ public final class Chronomancer {
 		if (s.t > Math.min(s.endAt, max)) return false;
 		if (!Mage.drainFlat(p, AuraConfig.MAGE_CHRONO_SKIP_DRAIN)) return false;
 		UUID id = p.getUUID();
-		// strain builds while it runs; full = it hurts, and that can kill (Toast 2026-12-08)
+		// strain builds while it runs; from HURT_AT on it hurts at once and then every second, and that can kill (Toast 2026-12-08)
 		float strain = Math.min(1f, STRAIN.getOrDefault(id, 0f) + 1f / Math.max(1, AuraConfig.MAGE_CHRONO_STRAIN_FILL_TICKS));
 		STRAIN.put(id, strain);
-		if (strain >= 1f && s.t % 20 == 0 && AuraConfig.MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND > 0) {
+		boolean hurts = strain >= Math.min(1f, AuraConfig.MAGE_CHRONO_STRAIN_HURT_AT) - 1.0e-6f;
+		if (!hurts) s.hurtAt = 0;
+		else if (s.hurtAt == 0) s.hurtAt = s.t;
+		if (hurts && s.t >= s.hurtAt && AuraConfig.MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND > 0) {
+			s.hurtAt = s.t + 20;
+			devStrainHits++;
 			int inv = p.invulnerableTime;
 			p.invulnerableTime = 0;
 			p.hurt(source(p, TIME_STRAIN, null), AuraConfig.MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND);
@@ -375,7 +382,7 @@ public final class Chronomancer {
 		Snap last;
 	}
 
-	private record Snap(ResourceKey<net.minecraft.world.level.Level> dim, double x, double y, double z, float health) {
+	private record Snap(ResourceKey<net.minecraft.world.level.Level> dim, double x, double y, double z, float yRot, float xRot, float health) {
 	}
 
 	private record Owed(UUID victim, Entity attacker, float amount, long due) {
@@ -421,6 +428,7 @@ public final class Chronomancer {
 		AuraFx.ring(level, c.x, c.y, c.z, 0.9, AuraFx.dust(PALE_GOLD, 0.8f), 16);
 		sound(level, c, AuraSounds.CHRONO_DELAY, 1.0f, 0.95f + level.random.nextFloat() * 0.1f);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 0);
+		flipStaff(p);
 		AuraAbilities.markUsed(p, Ability.DELAY, now);
 	}
 
@@ -435,6 +443,10 @@ public final class Chronomancer {
 			if (k.t < Math.max(1, AuraConfig.MAGE_CHRONO_DELAY_HOLD_TICKS)) return true;
 			if (!Mage.spend(p, AuraConfig.MAGE_CHRONO_REWIND_COST)) return false;
 			k.rewinding = true;
+			p.stopRiding();
+			// your own client plays your path back smoothly (client/RewindFx); the server follows your movement
+			if (!TEST_PLAYERS.containsKey(p.getUUID())) NetworkHandler.sendFx(p, FxPacket.CHRONO, p.getId(), "rewind," + Math.max(1, AuraConfig.MAGE_CHRONO_REWIND_SPEED) * 100);
+			flipStaff(p);
 			NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_RAISE);
 			sound(p.serverLevel(), p.position(), AuraSounds.CHRONO_REWIND, 0.9f, 1.0f);
 			AuraAbilities.markUsed(p, Ability.DELAY, now);
@@ -456,11 +468,9 @@ public final class Chronomancer {
 		}
 		ServerLevel level = p.serverLevel();
 		Vec3 from = AuraFx.chest(p);
-		p.stopRiding();
-		// fake players (dev tests) have no real connection to teleport through
-		if (TEST_PLAYERS.containsKey(p.getUUID())) p.moveTo(to.x(), to.y(), to.z());
-		else p.connection.teleport(to.x(), to.y(), to.z(), 0, 0, EnumSet.of(RelativeMovement.X_ROT, RelativeMovement.Y_ROT));
-		p.setDeltaMovement(Vec3.ZERO);
+		// a real player is moved by its own client, along the same path (no teleport each tick: that stepped and felt cheap);
+		// fake players (dev tests) have no client, they are moved here
+		if (TEST_PLAYERS.containsKey(p.getUUID())) p.moveTo(to.x(), to.y(), to.z(), to.yRot(), to.xRot());
 		p.fallDistance = 0;
 		k.last = to;
 		// the trail it walks back along
@@ -473,7 +483,14 @@ public final class Chronomancer {
 	/** The Rewind stops: health goes back up to what it was at the spot reached (never down). */
 	private static void endRewind(ServerPlayer p, Key2 k) {
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
+		boolean real = !TEST_PLAYERS.containsKey(p.getUUID());
+		if (real) NetworkHandler.sendFx(p, FxPacket.CHRONO, p.getId(), "rewound,0");
 		if (!p.isAlive() || k.last == null) return;
+		// the client played the path itself: only if it ended far from where the server got to (no client path, a lost
+		// packet) is it put there
+		if (real && k.last.dim() == p.level().dimension() && p.position().distanceToSqr(k.last.x(), k.last.y(), k.last.z()) > 4 * 4) {
+			p.connection.teleport(k.last.x(), k.last.y(), k.last.z(), k.last.yRot(), k.last.xRot());
+		}
 		// at most REWIND_HEAL_MAX back (Toast 2026-12-08: a full undo of 3 s of damage was too strong)
 		if (k.last.health() > p.getHealth())
 			p.setHealth(Math.min(p.getMaxHealth(), Math.min(k.last.health(), p.getHealth() + Math.max(0f, AuraConfig.MAGE_CHRONO_REWIND_HEAL_MAX))));
@@ -503,7 +520,7 @@ public final class Chronomancer {
 			Snap last = path.peekLast();
 			// a teleport or another dimension starts a new path
 			if (last != null && (last.dim() != p.level().dimension() || p.position().distanceToSqr(last.x(), last.y(), last.z()) > 8 * 8)) path.clear();
-			path.addLast(new Snap(p.level().dimension(), p.getX(), p.getY(), p.getZ(), p.getHealth()));
+			path.addLast(new Snap(p.level().dimension(), p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), p.getHealth()));
 			while (path.size() > Math.max(1, AuraConfig.MAGE_CHRONO_REWIND_TICKS)) path.pollFirst();
 		}
 	}
@@ -649,6 +666,7 @@ public final class Chronomancer {
 		streak(level, Mage.tipPointed(p), at, 0.8f);
 		sound(level, at, AuraSounds.CHRONO_BUBBLE, 1.0f, 0.95f + level.random.nextFloat() * 0.1f);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 0);
+		flipStaff(p);
 		AuraAbilities.markUsed(p, Ability.TEMPO_FIELD, now);
 	}
 
@@ -660,6 +678,7 @@ public final class Chronomancer {
 		sound(level, z.c, AuraSounds.CHRONO_HASTE, 1.0f, 0.95f + level.random.nextFloat() * 0.1f);
 		AuraFx.particles(level, ParticleTypes.FLASH, z.c.x, z.c.y + 0.5, z.c.z, 1, 0, 0, 0, 0);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 1);
+		flipStaff(p);
 		AuraAbilities.markUsed(p, Ability.TEMPO_FIELD, now);
 	}
 
@@ -752,33 +771,74 @@ public final class Chronomancer {
 	private static final class Clock {
 		final UUID owner;
 		final ServerLevel level;
-		final Vec3 c;
+		Vec3 c;
 		final double r;
 		final int ticks;
+		/** Windup ticks in all, and how many are left (0 = time stands still). */
+		final int wind;
+		int windLeft;
+		/** The windup tick the next (faster and faster) tick sound plays on. */
+		int nextTick;
 		int t;
 
-		Clock(UUID owner, ServerLevel level, Vec3 c, double r, int ticks) {
+		Clock(UUID owner, ServerLevel level, Vec3 c, double r, int ticks, int wind) {
 			this.owner = owner;
 			this.level = level;
 			this.c = c;
 			this.r = r;
 			this.ticks = ticks;
+			this.wind = wind;
+			this.windLeft = wind;
 		}
 	}
 
 	private static final Map<UUID, Clock> CLOCKS = new HashMap<>();
 
+	/**
+	 * The Ultimate key: mana now, then a windup (MAGE_CHRONO_CLOCK_WINDUP_TICKS, 5.79.1: Toast wanted one) - the pose, a clock
+	 * face that spreads out round you while its hands spin and slow down, ticks that come faster - and then time stops.
+	 * Stunned, frozen or dead in the windup: it fizzles (the mana is gone, no cooldown).
+	 */
 	static boolean stoppedClock(ServerPlayer p, long now) {
 		if (CLOCKS.containsKey(p.getUUID())) {
-			p.displayClientMessage(Component.literal("Your clock still stands still.").withStyle(ChatFormatting.GOLD), true);
+			p.displayClientMessage(Component.literal(CLOCKS.get(p.getUUID()).windLeft > 0 ? "Your clock is already winding." : "Your clock still stands still.")
+					.withStyle(ChatFormatting.GOLD), true);
 			return false;
 		}
 		if (Mage.busy(p) || !Mage.spend(p, AuraConfig.MAGE_CHRONO_CLOCK_COST)) return false;
 		ServerLevel level = p.serverLevel();
 		double r = Math.max(2, AuraConfig.MAGE_CHRONO_CLOCK_RADIUS);
 		int ticks = Math.max(20, AuraConfig.MAGE_CHRONO_CLOCK_TICKS);
-		Clock clock = new Clock(p.getUUID(), level, p.position(), r, ticks);
+		int wind = Math.max(0, AuraConfig.MAGE_CHRONO_CLOCK_WINDUP_TICKS);
+		Clock clock = new Clock(p.getUUID(), level, p.position(), r, ticks, wind);
 		CLOCKS.put(p.getUUID(), clock);
+		// the pose (UltimateGestures 13): everyone near sees it wind up
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, Ultimates.variant(Ability.STOPPED_CLOCK));
+		flipStaff(p);
+		if (wind == 0) {
+			stopTime(p, clock, now);
+			return true;
+		}
+		sound(level, p.position(), AuraSounds.CHRONO_TICK, 1.2f, 0.7f);
+		AuraFx.ring(level, p.getX(), p.getY() + 0.1, p.getZ(), 1.2, AuraFx.dust(AMBER, 1.0f), 16);
+		return true;
+	}
+
+	/** Every cast turns the staff's hourglass over once, seen by everyone near (client/StaffHourglass; 5.79.1, Toast). */
+	static void flipStaff(ServerPlayer p) {
+		if (p.getServer() == null || TEST_PLAYERS.containsKey(p.getUUID())) return;
+		for (ServerPlayer other : p.serverLevel().players()) {
+			if (other == p || other.distanceToSqr(p) < 48 * 48) NetworkHandler.sendFx(other, FxPacket.CHRONO, p.getId(), "flip");
+		}
+	}
+
+	/** The windup is over: everything in the radius stops. */
+	private static void stopTime(ServerPlayer p, Clock clock, long now) {
+		ServerLevel level = clock.level;
+		clock.c = p.position();
+		clock.windLeft = 0;
+		double r = clock.r;
+		int ticks = clock.ticks;
 		int stopped = 0;
 		for (LivingEntity e : Handhelds.enemies(p, level, p.position(), r)) {
 			if (e instanceof Player) {
@@ -792,7 +852,6 @@ public final class Chronomancer {
 			stopped++;
 		}
 		slowShots(p, level, p.position(), r, "clock", 0, ticks);
-		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, Ultimates.variant(Ability.STOPPED_CLOCK));
 		NetworkHandler.sendTitle(p, Component.empty(), Component.literal("✦ Stopped Clock ✦").withStyle(s -> s.withColor(AMBER).withBold(true)), 3, 26, 8);
 		for (ServerPlayer other : level.players()) {
 			if (other.distanceToSqr(p) <= (r + 8) * (r + 8)) NetworkHandler.sendFx(other, FxPacket.CHRONO, p.getId(), "clock," + ticks);
@@ -804,11 +863,28 @@ public final class Chronomancer {
 		sound(level, c, AuraSounds.CHRONO_CLOCK_STOP, 2.0f, 1.0f);
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used Stopped Clock ({} stopped)", p.getGameProfile().getName(), stopped);
 		AuraAbilities.markUsed(p, Ability.STOPPED_CLOCK, now);
-		return true;
 	}
 
-	/** Returns false once the clock runs again. */
-	private static boolean tickClock(Clock k) {
+	/** Returns false once the clock runs again (or the windup fizzled). */
+	private static boolean tickClock(MinecraftServer server, Clock k, long now) {
+		if (k.windLeft > 0) {
+			ServerPlayer p = online(server, k.owner);
+			if (p == null || !p.isAlive() || !isChrono(p) || p.level() != k.level) return false;
+			k.windLeft--;
+			k.c = p.position();
+			// 0..1 through the windup: the face spreads out from your feet to the full radius, its hands spin and slow to a halt
+			float f = 1f - k.windLeft / (float) k.wind;
+			double ease = 1 - (1 - f) * (1 - f);
+			if (k.windLeft % 2 == 0) clockFace(k.level, k.c.add(0, 0.1, 0), 1.2 + (k.r - 1.2) * ease, 2.5 * ease, 0.8f + 0.4f * f);
+			// the ticks come faster as it winds: every 6 ticks at first, every 2 at the end
+			int t = k.wind - k.windLeft;
+			if (t >= k.nextTick) {
+				sound(k.level, k.c, AuraSounds.CHRONO_TICK, 0.9f + 0.5f * f, 0.8f + 0.6f * f);
+				k.nextTick = t + Math.max(2, Math.round(6 - 4 * f));
+			}
+			if (k.windLeft == 0) stopTime(p, k, now);
+			return true;
+		}
 		k.t++;
 		if (k.t > k.ticks) {
 			sound(k.level, k.c, AuraSounds.CHRONO_CLOCK_RESUME, 1.5f, 1.0f);
@@ -821,6 +897,15 @@ public final class Chronomancer {
 		return true;
 	}
 
+	/** A windup that is cut short (stunned, frozen, dead): it fizzles with a dull tock. */
+	private static void fizzleClock(ServerPlayer p) {
+		Clock k = CLOCKS.get(p.getUUID());
+		if (k == null || k.windLeft <= 0) return;
+		CLOCKS.remove(p.getUUID());
+		sound(k.level, p.position(), AuraSounds.CHRONO_TOCK, 0.8f, 0.5f);
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, -1);
+	}
+
 	// ---------------------------------------------------------------
 	// Holds and lifecycle
 	// ---------------------------------------------------------------
@@ -828,7 +913,8 @@ public final class Chronomancer {
 	/** A Chronomancer hold running (key 2 or 3 held down). A Time Skip is not one: spells can be cast during it. */
 	static boolean busy(ServerPlayer p) {
 		UUID id = p.getUUID();
-		return KEY2.containsKey(id) || FIELD_CHARGE.containsKey(id);
+		Clock clock = CLOCKS.get(id);
+		return KEY2.containsKey(id) || FIELD_CHARGE.containsKey(id) || clock != null && clock.windLeft > 0;
 	}
 
 	static byte heldPose(ServerPlayer p) {
@@ -848,6 +934,7 @@ public final class Chronomancer {
 		if (FIELD_CHARGE.remove(id) != null) NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 		Skip s = SKIPS.remove(id);
 		if (s != null) endSkip(p, s);
+		fizzleClock(p);
 	}
 
 	static void tickAll(MinecraftServer server) {
@@ -912,7 +999,7 @@ public final class Chronomancer {
 			}
 		});
 		tickHasted(server, now);
-		if (!CLOCKS.isEmpty()) CLOCKS.values().removeIf(k -> !tickClock(k));
+		if (!CLOCKS.isEmpty()) CLOCKS.values().removeIf(k -> !tickClock(server, k, now));
 		if (now % 200 == 0 && !CRIT_READY.isEmpty()) CRIT_READY.values().removeIf(t -> now - t > 200);
 	}
 
@@ -996,7 +1083,7 @@ public final class Chronomancer {
 	/** Dev: a path for a fake player (they don't tick), oldest first. */
 	public static void devRecord(ServerPlayer p, Vec3 at, float health) {
 		ArrayDeque<Snap> path = HISTORY.computeIfAbsent(p.getUUID(), x -> new ArrayDeque<>());
-		path.addLast(new Snap(p.level().dimension(), at.x, at.y, at.z, health));
+		path.addLast(new Snap(p.level().dimension(), at.x, at.y, at.z, p.getYRot(), p.getXRot(), health));
 	}
 
 	public static void devSetStrain(ServerPlayer p, float v) {
@@ -1045,8 +1132,25 @@ public final class Chronomancer {
 		return fieldPress(p, now);
 	}
 
+	/** Dev: strain hits dealt so far (test players can't take damage, so ChronoDevTest counts these). */
+	public static int devStrainHits;
+
 	public static boolean devStoppedClock(ServerPlayer p, long now) {
 		return stoppedClock(p, now);
+	}
+
+	/** Dev: true while a Stopped Clock is still winding up. */
+	public static boolean devClockWinding(ServerPlayer p) {
+		Clock k = CLOCKS.get(p.getUUID());
+		return k != null && k.windLeft > 0;
+	}
+
+	/** Dev: runs a winding clock to the moment time stops. */
+	public static void devWindClock(ServerPlayer p, long now) {
+		Clock k = CLOCKS.get(p.getUUID());
+		for (int i = 0; k != null && k.windLeft > 0 && i < 1000; i++) {
+			if (!tickClock(p.getServer(), k, now + i)) CLOCKS.remove(p.getUUID());
+		}
 	}
 
 	public static void devBolt(ServerPlayer p, boolean charged, long now) {

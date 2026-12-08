@@ -7,13 +7,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** CLIENT ONLY. Frozen by an Ice Spike: the mouse doesn't turn the camera (the movement is thrown away, so nothing jumps after). */
+/** CLIENT ONLY. Frozen by an Ice Spike (or in your own Rewind): the mouse doesn't turn the camera (the movement is thrown away, so nothing jumps after). */
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
 
 	@Inject(method = "turnPlayer", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$frozen(double movementTime, CallbackInfo ci) {
-		if (ClientAuraState.isFrozen()) ci.cancel();
+		// 5.79.1: also while your Rewind plays back (client/RewindFx turns the camera as you looked then)
+		if (ClientAuraState.isFrozen() || com.toast.aurapoints.client.RewindFx.playing()) ci.cancel();
 	}
 
 	/** The Mage's Last Prism: the aim turns slower while it channels (ManaPacket.turn). Two ModifyArg, not ModifyArgs (that one fails on NeoForge). */

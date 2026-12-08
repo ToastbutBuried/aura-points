@@ -496,7 +496,7 @@ public final class AuraAbilities {
 						+ Math.round(AuraConfig.MAGE_CHRONO_SKIP_RADIUS) + " blocks crawl at " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_ENEMY_SCALE * 100)
 						+ "% speed. Hold it to stay in it, up to " + fmt(AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS / 20f) + "s (mana drains). The price: spells cost "
 						+ fmt((float) AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + "x mana meanwhile (weapon swings are free), only one crit every "
-						+ fmt(AuraConfig.MAGE_CHRONO_SKIP_CRIT_TICKS / 20f) + "s, you are slowed after it, and strain builds up: once it is full, every second in a Time Skip costs "
+						+ fmt(AuraConfig.MAGE_CHRONO_SKIP_CRIT_TICKS / 20f) + "s, you are slowed after it, and strain builds up: from " + Math.round(AuraConfig.MAGE_CHRONO_STRAIN_HURT_AT * 100) + "% on, every second in a Time Skip costs "
 						+ fmt(AuraConfig.MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND / 2f) + " hearts, and it can kill you. " + fmt((float) AuraConfig.MAGE_CHRONO_SKIP_COST) + " mana to start."),
 		DELAY("Delay", true, () ->
 				"Tap your Delay key: for " + fmt(AuraConfig.MAGE_CHRONO_DELAY_WINDOW_TICKS / 20f) + "s every hit you take is held back and lands "
@@ -511,7 +511,8 @@ public final class AuraAbilities {
 						+ Math.round(AuraConfig.MAGE_CHRONO_HASTE_COOLDOWN_FACTOR * 100) + "% faster (not Ultimates) and Mages refill mana faster ("
 						+ fmt((float) AuraConfig.MAGE_CHRONO_HASTE_COST) + " mana). Needs your Apprentice Staff in either hand."),
 		STOPPED_CLOCK("Stopped Clock", true, () ->
-				"Press your Ultimate key: time stops for every enemy within " + Math.round(AuraConfig.MAGE_CHRONO_CLOCK_RADIUS) + " blocks for "
+				"Press your Ultimate key: you wind the clock for " + fmt(AuraConfig.MAGE_CHRONO_CLOCK_WINDUP_TICKS / 20f) + "s, then time stops for every enemy within "
+						+ Math.round(AuraConfig.MAGE_CHRONO_CLOCK_RADIUS) + " blocks for "
 						+ fmt(AuraConfig.MAGE_CHRONO_CLOCK_TICKS / 20f) + "s. Your hits on them are kept (up to " + fmt(AuraConfig.MAGE_CHRONO_CLOCK_STORE_CAP)
 						+ " each) and all land at once when time runs again. Bosses and players only slow down. " + fmt((float) AuraConfig.MAGE_CHRONO_CLOCK_COST)
 						+ " mana, then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),

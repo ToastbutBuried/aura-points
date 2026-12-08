@@ -221,6 +221,22 @@ final class ChronoDevTest {
 			Chronomancer.devTick(c, now + 2);
 			log("strain grows: " + String.format(java.util.Locale.ROOT, "%.4f", Chronomancer.strain(c)) + " (must be "
 					+ String.format(java.util.Locale.ROOT, "%.4f", 0.5 + 1.0 / AuraConfig.MAGE_CHRONO_STRAIN_FILL_TICKS) + ")");
+			// strain hurts from HURT_AT on (5.79.1): the first hit the tick it gets there, the next a second later
+			// (fake players take no damage: the hits are counted)
+			Chronomancer.devSetStrain(c, AuraConfig.MAGE_CHRONO_STRAIN_HURT_AT - 3.5f / AuraConfig.MAGE_CHRONO_STRAIN_FILL_TICKS);
+			int h0 = Chronomancer.devStrainHits;
+			for (int t = 0; t < 3; t++) Chronomancer.devTick(c, now + 2);
+			int h1 = Chronomancer.devStrainHits;
+			Chronomancer.devTick(c, now + 2);
+			int h2 = Chronomancer.devStrainHits;
+			for (int t = 0; t < 19; t++) Chronomancer.devTick(c, now + 2);
+			int h3 = Chronomancer.devStrainHits;
+			Chronomancer.devTick(c, now + 2);
+			int h4 = Chronomancer.devStrainHits;
+			log("strain hits: below " + Math.round(AuraConfig.MAGE_CHRONO_STRAIN_HURT_AT * 100) + "% " + (h1 - h0) + ", on reaching it " + (h2 - h1)
+					+ ", the next 19 ticks " + (h3 - h2) + ", a second after the first " + (h4 - h3) + " (must be 0, 1, 0, 1; each "
+					+ fmt(AuraConfig.MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND) + ")");
+			Chronomancer.devSetStrain(c, 0.5f);
 			Chronomancer.skipRelease(c, now + 2);
 			for (int t = 0; t < AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS + 2; t++) Chronomancer.devTick(c, now + 3 + t);
 			log("tap ran out: skipping " + Chronomancer.skipping(c) + ", factor " + fmt(Chronomancer.devCostFactor(c)) + ", slowed after "
@@ -299,7 +315,11 @@ final class ChronoDevTest {
 			Mage.devSetMana(c, 60);
 			Mage.devReady(c);
 			boolean clock = Chronomancer.devStoppedClock(c, now + 140);
-			log("Stopped Clock " + clock + ": zombie scale " + fmt(TimeScale.scale(z2)) + ", clock up " + Chronomancer.devClock(c) + " (must be true, 0.00, true)");
+			log("Stopped Clock " + clock + " winds up first: winding " + Chronomancer.devClockWinding(c) + ", zombie scale " + fmt(TimeScale.scale(z2))
+					+ " (must be true, true, 1.00)");
+			Chronomancer.devWindClock(c, now + 141);
+			log("after the windup: zombie scale " + fmt(TimeScale.scale(z2)) + ", clock up " + Chronomancer.devClock(c) + ", winding " + Chronomancer.devClockWinding(c)
+					+ " (must be 0.00, true, false)");
 
 			// ---- leaving the branch ends what it had running
 			Chronomancer.devSkipPress(c, now + 160);

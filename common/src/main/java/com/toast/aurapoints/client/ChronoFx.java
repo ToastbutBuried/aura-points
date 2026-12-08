@@ -48,9 +48,10 @@ public final class ChronoFx {
 
 	public static final float MUFFLE_VOLUME = 0.65f, MUFFLE_PITCH = 0.72f;
 	private static final int TEAL = 0x4FD1C5, AMBER = 0xFFB347, STRAIN_RED = 0xD23A3A;
-	/** Afterimage colours, newest first. */
+	/** Afterimage colour stops, newest first; the images in between blend from one stop to the next. */
 	private static final int[] TRAIL = {0x4FF0D8, 0x3FB4FF, 0x4F6BFF, 0x8A5CFF, 0xC95CFF, 0xFF5CC8};
-	private static final int SNAPS = TRAIL.length, EVERY = 2;
+	/** 12 images, one every 2 ticks: the trail reaches 1.2 s back (Toast 2026-12-08: longer, 6 was too short). */
+	private static final int SNAPS = 12, EVERY = 2;
 	private static final long FADE = 300, TIMEOUT = 7000;
 
 	/** Your own Time Skip: when it began / ended (ms), and the strain the server last told (0..1). */
@@ -107,6 +108,14 @@ public final class ChronoFx {
 				if (self) strain = n / 1000f;
 			}
 			case "clock" -> clockUntil = now + 600;
+			// your own Rewind: the client plays your path back (RewindFx)
+			case "rewind" -> {
+				if (self) RewindFx.onPacket(true, n);
+			}
+			case "rewound" -> {
+				if (self) RewindFx.onPacket(false, 0);
+			}
+			case "flip" -> StaffHourglass.flip(id);
 			default -> {
 			}
 		}
@@ -138,6 +147,7 @@ public final class ChronoFx {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) {
 			SKIPPERS.clear();
+			StaffHourglass.clear();
 			selfOn = false;
 			strain = 0;
 			return;
@@ -183,7 +193,7 @@ public final class ChronoFx {
 			RenderType type = RenderType.entityCutoutNoCull(skin);
 			int i = 0;
 			for (Snap s : e.getValue().snaps) {
-				int color = TRAIL[Math.min(i++, TRAIL.length - 1)];
+				int color = trailColor(i++);
 				// one standing on the player itself (or on your own camera) is skipped
 				if (p.distanceToSqr(s.x, s.y, s.z) < 0.35 * 0.35) continue;
 				if (cam.distanceToSqr(s.x, s.y + 1.5, s.z) < 0.8 * 0.8) continue;
@@ -191,6 +201,18 @@ public final class ChronoFx {
 			}
 			buffers.endBatch(type);
 		}
+	}
+
+	/** The colour of the {@code i}-th image (0 = newest), blended along TRAIL over all SNAPS images. */
+	private static int trailColor(int i) {
+		float f = Mth.clamp(i / (float) Math.max(1, SNAPS - 1), 0f, 1f) * (TRAIL.length - 1);
+		int a = Math.min((int) f, TRAIL.length - 2);
+		float t = f - a;
+		int c0 = TRAIL[a], c1 = TRAIL[a + 1];
+		int r = Math.round(Mth.lerp(t, c0 >> 16 & 0xFF, c1 >> 16 & 0xFF));
+		int g = Math.round(Mth.lerp(t, c0 >> 8 & 0xFF, c1 >> 8 & 0xFF));
+		int b = Math.round(Mth.lerp(t, c0 & 0xFF, c1 & 0xFF));
+		return r << 16 | g << 8 | b;
 	}
 
 	private static void drawImage(PoseStack pose, MultiBufferSource buffers, RenderType type, PlayerModel<AbstractClientPlayer> model,

@@ -2257,10 +2257,11 @@ public final class AuraConfig {
 	public static double MAGE_CHRONO_SKIP_AFTER_SCALE = 0.6;
 	public static int MAGE_CHRONO_SKIP_AFTER_TICKS = 60;
 	public static int MAGE_CHRONO_SKIP_AFTER_FULL_TICKS = 100;
-	/** Strain: Time Skip running fills it in FILL_TICKS, it empties over EMPTY_TICKS. Full while a Time Skip runs = DAMAGE_PER_SECOND (it can kill: Toast 2026-12-08). */
+	/** Strain: Time Skip running fills it in FILL_TICKS, it empties over EMPTY_TICKS. From HURT_AT (0..1) on, a running Time Skip hurts DAMAGE_PER_SECOND, the first hit as soon as it gets there (it can kill: Toast 2026-12-08; 5.79.1: from 80% and 2 hearts a second, the old full-only 1 heart was too little). */
 	public static int MAGE_CHRONO_STRAIN_FILL_TICKS = 200;
 	public static int MAGE_CHRONO_STRAIN_EMPTY_TICKS = 800;
-	public static float MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND = 2.0f;
+	public static float MAGE_CHRONO_STRAIN_HURT_AT = 0.8f;
+	public static float MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND = 4.0f;
 	/** Delay / Rewind (key 2). Tap (let go before HOLD_TICKS) = Delay: for WINDOW_TICKS every hit you take is held back and lands DELAY_TICKS later. Held = Rewind: REWIND_COST, then REWIND_DRAIN a tick while you walk back along your path REWIND_SPEED recorded ticks per tick, up to REWIND_TICKS of it; when it stops, your health goes back up toward what it was there, by at most REWIND_HEAL_MAX (never down). */
 	public static int MAGE_CHRONO_DELAY_HOLD_TICKS = 6;
 	public static double MAGE_CHRONO_DELAY_COST = 15.0;
@@ -2284,10 +2285,11 @@ public final class AuraConfig {
 	public static double MAGE_CHRONO_HASTE_SPEED = 0.2;
 	public static double MAGE_CHRONO_HASTE_COOLDOWN_FACTOR = 0.3;
 	public static double MAGE_CHRONO_HASTE_MANA_FACTOR = 1.3;
-	/** Stopped Clock (Ultimate, tap; COST mana and then ULTIMATE_COOLDOWN_SECONDS): enemies within RADIUS stop for TICKS. Hits on them are kept (up to STORE_CAP each) and land as one hit when time runs again. Bosses run at BOSS_SCALE, players at PLAYER_SCALE (nothing kept). */
+	/** Stopped Clock (Ultimate, tap; COST mana, then a WINDUP_TICKS windup (stunned/frozen in it = it fizzles), then ULTIMATE_COOLDOWN_SECONDS): enemies within RADIUS stop for TICKS. Hits on them are kept (up to STORE_CAP each) and land as one hit when time runs again. Bosses run at BOSS_SCALE, players at PLAYER_SCALE (nothing kept). */
 	public static double MAGE_CHRONO_CLOCK_COST = 40.0;
 	public static double MAGE_CHRONO_CLOCK_RADIUS = 12.0;
 	public static int MAGE_CHRONO_CLOCK_TICKS = 80;
+	public static int MAGE_CHRONO_CLOCK_WINDUP_TICKS = 24;
 	public static float MAGE_CHRONO_CLOCK_STORE_CAP = 30.0f;
 	public static double MAGE_CHRONO_CLOCK_BOSS_SCALE = 0.5;
 	public static double MAGE_CHRONO_CLOCK_PLAYER_SCALE = 0.2;
