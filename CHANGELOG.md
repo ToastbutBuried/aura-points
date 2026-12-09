@@ -1,10 +1,13 @@
-# Aura Points – Changelog (4.10 → 5.81.1)
+# Aura Points – Changelog (4.10 → 5.81.2)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.81.2
+- Aura Book and Balance Tome show the normal item icons again when "reworked icons" is off (they all showed a purple heart since 5.81.0).
 
 ## 5.81.1
 - Black Mage has its own sounds now (hollow, cursed glass) and clearer icons for all five spells. Everyone must update the mod.

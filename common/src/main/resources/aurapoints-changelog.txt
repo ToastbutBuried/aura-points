@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.81.2
+- Aura Book and Balance Tome show the normal item icons again when "reworked icons" is off (they all showed a purple heart since 5.81.0).
+
 == 5.81.1
 - Black Mage has its own sounds now (hollow, cursed glass) and clearer icons for all five spells. Everyone must update the mod.
 - Cheat Death needs 30 seconds before you can arm it again (was 5). Hex Bolt only fills Corruption when it hits, and Mana Void no longer strikes during the Forbidden Rite.
