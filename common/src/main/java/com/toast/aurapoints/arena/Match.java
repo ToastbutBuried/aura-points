@@ -612,10 +612,18 @@ public final class Match {
 				+ " overrun in Wave Survival after " + cleared + (cleared == 1 ? " wave" : " waves") + (record ? " - a new record!" : ".")).withStyle(ChatFormatting.GOLD), false);
 	}
 
-	/** The aura menu in chat, if this player has more than one aura to pick from. */
+	/** The aura menu in chat, if this player has more than one aura to pick from; plus the branch menu (ticket #28). */
 	private static void offerAuras(ServerPlayer p, int seconds) {
 		var data = AuraState.get(p.getServer()).getOrCreate(p.getUUID());
 		if (data.aura != null && WaveAuras.unlocked(p, data).size() > 1) p.sendSystemMessage(WaveAuras.menu(p, seconds));
+		Component branches = WaveAuras.branchMenu(p, data);
+		if (branches != null) p.sendSystemMessage(branches);
+	}
+
+	/** True in the break after a Wave Survival boss wave: the same window as the aura switch, branches may be swapped too. */
+	public static boolean branchSwitchOpen(ServerPlayer player) {
+		Game g = current;
+		return g != null && g.mode == Mode.WAVES && g.phase == Phase.BREAK && g.auraSwitch && g.players.containsKey(player.getUUID());
 	}
 
 	/** /aura arena match aura <id>: switch aura for the rest of the run, only in the break after a boss wave. */

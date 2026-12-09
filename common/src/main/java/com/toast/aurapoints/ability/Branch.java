@@ -452,7 +452,7 @@ public enum Branch {
 		AuraPlayerData data = state.getOrCreate(player.getUUID());
 		String blocker = blocker(data);
 		if (blocker != null) return fail(blocker);
-		if (com.toast.aurapoints.arena.Arena.in(player)) return fail("Pick your branch outside the arena.");
+		if (com.toast.aurapoints.arena.Arena.in(player) && !com.toast.aurapoints.arena.Match.branchSwitchOpen(player)) return fail("Pick your branch outside the arena, or in the break after a Wave Survival boss.");
 		if (branch.aura != data.aura) return fail(branch.displayName + " belongs to the " + branch.aura.displayName + " aura.");
 		Branch old = data.branches.get(data.aura);
 		if (old == branch) return fail("You already walk the " + branch.displayName + " branch.");
@@ -503,7 +503,7 @@ public enum Branch {
 		String blocker = blocker(data);
 		if (blocker != null) return fail(blocker);
 		if (!hasDefault(data.aura)) return fail("The " + data.aura.displayName + " aura has no default branch to go back to.");
-		if (com.toast.aurapoints.arena.Arena.in(player)) return fail("Pick your branch outside the arena.");
+		if (com.toast.aurapoints.arena.Arena.in(player) && !com.toast.aurapoints.arena.Match.branchSwitchOpen(player)) return fail("Pick your branch outside the arena, or in the break after a Wave Survival boss.");
 		if (data.branches.get(data.aura) == null) return fail("You already use the default " + data.aura.displayName + " spells.");
 		if (Mage.busy(player)) return fail("Finish your spell first.");
 		if (!com.toast.aurapoints.AuraCurrency.take(player, AuraConfig.BRANCH_SWITCH_COST)) {

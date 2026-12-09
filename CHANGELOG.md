@@ -1,10 +1,13 @@
-# Aura Points – Changelog (4.10 → 5.80.2)
+# Aura Points – Changelog (4.10 → 5.80.3)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.80.3
+- Wave Survival: after a boss wave you can now swap your aura branch in the break too (chat buttons, or /aura branch). It costs Aura like outside the arena.
 
 ## 5.80.2
 - Safer saves: one damaged player entry no longer wipes everyone's aura progress, and an item set aside during a wave vote (or a kept Mjölnir) can no longer be lost or doubled by a crash right after logging out.

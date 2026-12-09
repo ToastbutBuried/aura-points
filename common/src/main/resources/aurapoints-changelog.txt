@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.80.3
+- Wave Survival: after a boss wave you can now swap your aura branch in the break too (chat buttons, or /aura branch). It costs Aura like outside the arena.
+
 == 5.80.2
 - Safer saves: one damaged player entry no longer wipes everyone's aura progress, and an item set aside during a wave vote (or a kept Mjölnir) can no longer be lost or doubled by a crash right after logging out.
 - Fixes: rolling is blocked during duels, matches and Wave Survival; new players aren't shown the changelog on every join; the Rift boss keeps its full toughness in big parties; cooldown numbers always use a dot.

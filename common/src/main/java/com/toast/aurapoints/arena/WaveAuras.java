@@ -88,4 +88,18 @@ public final class WaveAuras {
 		}
 		return line;
 	}
+
+	/** Chat buttons to swap branch of the held aura in the boss break (null when the player can't use branches). */
+	static Component branchMenu(ServerPlayer player, AuraPlayerData data) {
+		if (com.toast.aurapoints.ability.Branch.blocker(data) != null) return null;
+		var current = data.branches.get(data.aura);
+		MutableComponent line = Component.literal("✦ Swap branch (costs Aura like outside, first pick free): ").withStyle(ChatFormatting.GOLD);
+		for (var b : com.toast.aurapoints.ability.Branch.of(data.aura)) {
+			boolean now = b == current;
+			line.append(Component.literal(now ? "[" + b.label() + " ✔] " : "[" + b.label() + "] ").withStyle(s -> s.withColor(b.color).withBold(now)
+					.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/aura branch " + b.id()))
+					.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(b.role)))));
+		}
+		return line;
+	}
 }
