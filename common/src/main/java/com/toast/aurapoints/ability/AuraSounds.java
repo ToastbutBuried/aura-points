@@ -286,6 +286,24 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_CLOCK_STOP = register("chrono.clock_stop");
 	public static final DeferredHolder<SoundEvent, SoundEvent> CHRONO_CLOCK_RESUME = register("chrono.clock_resume");
 
+	// Black Mage (5.81.x, own oggs from the sound skill's assets/black_sounds.py)
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_HEX_BOLT = register("black.hex_bolt");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_HEX_HIT = register("black.hex_hit");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_DRAIN_START = register("black.drain_start");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_DRAIN_PULSE = register("black.drain_pulse");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_PHASE = register("black.phase");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_GHOST_ON = register("black.ghost_on");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_GHOST_LOOP = register("black.ghost_loop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_GHOST_OFF = register("black.ghost_off");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_CHEAT_ARM = register("black.cheat_arm");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_CHEAT_RETURN = register("black.cheat_return");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_SWAP = register("black.swap");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_MARK = register("black.mark");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_MARK_WARN = register("black.mark_warn");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_SNATCH = register("black.snatch");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_CURSE = register("black.curse");
+	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_RITE = register("black.rite");
+
 	// music (own oggs, streamed)
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY1 = register("music.hurry1");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY2 = register("music.hurry2");

@@ -2402,7 +2402,7 @@ public final class AuraConfig {
 	public static int MAGE_BLACK_CHEAT_WINDOW_TICKS = 30;
 	public static float MAGE_BLACK_CHEAT_HEALTH = 2.0f;
 	public static int MAGE_BLACK_CHEAT_CORPSE_TICKS = 100;
-	public static int MAGE_BLACK_CHEAT_REARM_TICKS = 100;
+	public static int MAGE_BLACK_CHEAT_REARM_TICKS = 600;
 	/** Swap (key 2 held, fires on release): COST, you trade places with the target you aim at within RANGE. Bosses can't be swapped. */
 	public static double MAGE_BLACK_SWAP_COST = 14.0;
 	public static double MAGE_BLACK_SWAP_RANGE = 20.0;

@@ -202,6 +202,10 @@ final class BlackMageDevTest {
 			log("hex: zombie lost " + fmt(lost) + ", hexed " + BlackMage.hexed(z) + ", healed while hexed " + fmt(z.getMaxHealth() - z.getHealth() - lost)
 					+ " (must be " + vs(z, AuraConfig.MAGE_BLACK_HEX_DAMAGE) + ", true, -0.00 or 0.00)");
 			log("corruption after a hex " + fmt(BlackMage.corruption(c)) + " (must be " + fmt(AuraConfig.MAGE_BLACK_CORRUPTION_HEX) + ")");
+			// a second bolt the zombie's hit immunity eats: mana yes, Corruption no (5.81.1)
+			Mage.devReady(c);
+			BlackMage.devFireBolt(c, now);
+			log("hex into hit immunity: corruption " + fmt(BlackMage.corruption(c)) + " (must be " + fmt(AuraConfig.MAGE_BLACK_CORRUPTION_HEX) + ")");
 			BlackMage.devRespawn(c);
 			BlackMage.devHex(z, now - 100000);
 			z.heal(4);
@@ -450,6 +454,7 @@ final class BlackMageDevTest {
 			BlackMage.devCorrupt(c, 10, server.getTickCount());
 			log("rite " + rite + ": health " + fmt(c.getHealth()) + ", free " + BlackMage.devRiteFree(c) + ", corruption from 10 " + fmt(BlackMage.corruption(c))
 					+ " (must be true, " + fmt(20 * (1 - AuraConfig.MAGE_BLACK_RITE_HEALTH_SHARE)) + ", true, " + fmt(10 * AuraConfig.MAGE_BLACK_RITE_CORRUPTION_FACTOR) + ")");
+			log("curses in the rite: " + BlackMage.devPicks(c, 200, server.getTickCount()) + " (must have MANA_VOID=0)");
 			c.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(sx + 10, sy + 1, sz));
 			Mage.devReady(c);
 			boolean freeSwap = BlackMage.devArm(c, server.getTickCount());
@@ -458,6 +463,8 @@ final class BlackMageDevTest {
 			c.setHealth(1.5f);
 			BlackMage.devRite(c, server.getTickCount());
 			log("rite at 1.5 health: " + fmt(c.getHealth()) + " (must be at least 1.00)");
+			BlackMage.devRespawn(c);
+			log("curses outside the rite: " + BlackMage.devPicks(c, 200, server.getTickCount()) + " (must have MANA_VOID above 0)");
 			c.setHealth(c.getMaxHealth());
 
 			// ---- leaving the branch ends what it had running

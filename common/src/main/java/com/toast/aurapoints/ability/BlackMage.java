@@ -160,8 +160,9 @@ public final class BlackMage {
 		NetworkHandler.sendFx(p, FxPacket.BLACK, p.getId(), "corrupt," + permille);
 	}
 
-	private static Curse pick(ServerPlayer p) {
-		int[] w = {Math.max(0, AuraConfig.MAGE_BLACK_CURSE_RECOIL_WEIGHT), Math.max(0, AuraConfig.MAGE_BLACK_CURSE_MANA_VOID_WEIGHT),
+	/** A weighted random curse. Mana Void never during a Forbidden Rite (spells are free then, it would do nothing). */
+	private static Curse pick(ServerPlayer p, long now) {
+		int[] w = {Math.max(0, AuraConfig.MAGE_BLACK_CURSE_RECOIL_WEIGHT), riteActive(p, now) ? 0 : Math.max(0, AuraConfig.MAGE_BLACK_CURSE_MANA_VOID_WEIGHT),
 				Math.max(0, AuraConfig.MAGE_BLACK_CURSE_BLOOD_PRICE_WEIGHT), Math.max(0, AuraConfig.MAGE_BLACK_CURSE_BLACKOUT_WEIGHT)};
 		int sum = 0;
 		for (int x : w) sum += x;
@@ -176,13 +177,13 @@ public final class BlackMage {
 
 	/** The meter ran full: one curse at random (devCurse forces one). */
 	static void curse(ServerPlayer p, long now) {
-		Curse c = devNextCurse != null ? devNextCurse : pick(p);
+		Curse c = devNextCurse != null ? devNextCurse : pick(p, now);
 		devNextCurse = null;
 		if (c == null) return;
 		lastCurse.put(p.getUUID(), c);
 		ServerLevel level = p.serverLevel();
 		Vec3 at = AuraFx.chest(p);
-		sound(level, at, AuraSounds.ELDER_GUARDIAN_CURSE, 0.8f, 1.3f);
+		sound(level, at, AuraSounds.BLACK_CURSE, 1.0f, 1.0f);
 		AuraFx.ring(level, p.getX(), p.getY() + 0.2, p.getZ(), 1.3, AuraFx.dust(HEX, 1.2f), 22);
 		AuraFx.particles(level, ParticleTypes.SQUID_INK, at.x, at.y, at.z, 16, 0.4, 0.5, 0.4, 0.02);
 		String name;
@@ -229,7 +230,8 @@ public final class BlackMage {
 	}
 
 	/** Spell damage from a Black Mage: a pending Recoil turns it on the caster instead. */
-	static void strike(ServerPlayer p, LivingEntity target, float damage, long now) {
+	/** True if the spell went off on someone: it landed, or Recoil turned it on the caster. */
+	static boolean strike(ServerPlayer p, LivingEntity target, float damage, long now) {
 		Long r = RECOIL.get(p.getUUID());
 		if (r != null) {
 			RECOIL.remove(p.getUUID());
@@ -237,10 +239,10 @@ public final class BlackMage {
 				Vec3 c = AuraFx.chest(p);
 				AuraFx.line(p.serverLevel(), AuraFx.chest(target), c, AuraFx.dust(BILE, 0.8f), 10);
 				selfHurt(p, damage);
-				return;
+				return true;
 			}
 		}
-		Mage.hit(p, target, damage);
+		return Mage.hit(p, target, damage);
 	}
 
 	private static boolean blackedOut(ServerPlayer p, long now) {
@@ -286,19 +288,21 @@ public final class BlackMage {
 			end = AuraFx.chest(target);
 		}
 		hexTrail(level, tip, end);
-		sound(level, tip, AuraSounds.WITHER_SHOOT, 0.45f, 1.6f);
+		sound(level, tip, AuraSounds.BLACK_HEX_BOLT, 0.9f, 1.0f);
+		boolean landed = false;
 		if (target != null) {
-			strike(p, target, AuraConfig.MAGE_BLACK_HEX_DAMAGE, now);
+			landed = strike(p, target, AuraConfig.MAGE_BLACK_HEX_DAMAGE, now);
 			hex(target, now);
 			AuraFx.particles(level, ParticleTypes.WITCH, end.x, end.y, end.z, 10, 0.25, 0.3, 0.25, 0.02);
-			sound(level, end, AuraSounds.SOUL_ESCAPE, 0.9f, 0.7f);
+			sound(level, end, AuraSounds.BLACK_HEX_HIT, 1.0f, 1.0f);
 		} else {
 			AuraFx.particles(level, ParticleTypes.SMOKE, end.x, end.y, end.z, 6, 0.1, 0.1, 0.1, 0.01);
 		}
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 0);
 		AuraAbilities.markUsed(p, Ability.HEX_BOLT, now);
-		corrupt(p, AuraConfig.MAGE_BLACK_CORRUPTION_HEX, now);
+		// Corruption only for a bolt that hit (Toast, 5.81.1): a miss or a hit eaten by hit immunity costs mana only
+		if (landed) corrupt(p, AuraConfig.MAGE_BLACK_CORRUPTION_HEX, now);
 	}
 
 	/** A dark, wavering bolt: violet core with sickly sparks. */
@@ -348,7 +352,7 @@ public final class BlackMage {
 			d.target = target;
 			DRAINS.put(p.getUUID(), d);
 			NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_RAISE);
-			sound(level, tip, AuraSounds.EVOKER_PREPARE_ATTACK, 0.7f, 0.6f);
+			sound(level, tip, AuraSounds.BLACK_DRAIN_START, 1.0f, 1.0f);
 		}
 		LivingEntity e = d.target;
 		if (!e.isAlive() || e.level() != level || e.distanceToSqr(p) > range * range
@@ -372,7 +376,7 @@ public final class BlackMage {
 			if (took > 0 && AuraConfig.MAGE_BLACK_DRAIN_HEAL_FACTOR > 0) p.heal((float) (took * AuraConfig.MAGE_BLACK_DRAIN_HEAL_FACTOR));
 			d.pulses++;
 			AuraFx.particles(level, ParticleTypes.DAMAGE_INDICATOR, from.x, from.y, from.z, 2, 0.2, 0.2, 0.2, 0.05);
-			sound(level, from, AuraSounds.PHANTOM_BITE, 0.5f, 0.6f);
+			sound(level, from, AuraSounds.BLACK_DRAIN_PULSE, 0.8f, 1.0f);
 			corrupt(p, AuraConfig.MAGE_BLACK_CORRUPTION_DRAIN_PER_SECOND * pulse / 20.0, now);
 		}
 		return true;
@@ -497,8 +501,8 @@ public final class BlackMage {
 		move(p, level, to.x, to.y, to.z, p.getYRot(), p.getXRot());
 		p.fallDistance = 0;
 		shadowBurst(level, to);
-		sound(level, from, AuraSounds.ILLUSIONER_MIRROR_MOVE, 0.9f, 0.7f);
-		sound(level, to, AuraSounds.ENDERMAN_TELEPORT, 0.6f, 0.5f);
+		sound(level, from, AuraSounds.BLACK_PHASE, 1.0f, 1.0f);
+		sound(level, to, AuraSounds.BLACK_PHASE, 0.6f, 1.0f);
 		AuraAbilities.markUsed(p, Ability.NO_CLIP, now);
 		corrupt(p, AuraConfig.MAGE_BLACK_CORRUPTION_PHASE, now);
 		return true;
@@ -574,8 +578,7 @@ public final class BlackMage {
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_RAISE);
 		ServerLevel level = p.serverLevel();
 		shadowBurst(level, p.position());
-		sound(level, p.position(), AuraSounds.SCULK_CLICKING, 1.0f, 0.5f);
-		sound(level, p.position(), AuraSounds.PORTAL_TRIGGER, 0.25f, 1.8f);
+		sound(level, p.position(), AuraSounds.BLACK_GHOST_ON, 1.0f, 1.0f);
 		return g;
 	}
 
@@ -597,7 +600,7 @@ public final class BlackMage {
 			AuraFx.particles(level, AuraFx.dust(VOID, 1.4f), c.x, c.y, c.z, 3, 0.25, 0.5, 0.25, 0);
 			AuraFx.particles(level, ParticleTypes.SMOKE, c.x, c.y - 0.4, c.z, 1, 0.2, 0.3, 0.2, 0.01);
 		}
-		if (g.t % 20 == 0) sound(level, p.position(), AuraSounds.SCULK_CLICKING, 0.4f, 0.6f);
+		if (g.t % 20 == 0) sound(level, p.position(), AuraSounds.BLACK_GHOST_LOOP, 0.8f, 1.0f);
 		corrupt(p, AuraConfig.MAGE_BLACK_CORRUPTION_GHOST_PER_SECOND / 20.0, now);
 	}
 
@@ -618,6 +621,7 @@ public final class BlackMage {
 		GHOST_LOCKOUT.put(p.getUUID(), now + Math.max(0, AuraConfig.MAGE_BLACK_GHOST_LOCKOUT_TICKS));
 		if (p.isAlive() && p.level() == g.level) pushOut(p, g);
 		shadowBurst(g.level, p.position());
+		sound(g.level, p.position(), AuraSounds.BLACK_GHOST_OFF, 1.0f, 1.0f);
 	}
 
 	/** Out of the wall: the nearest free spot within a few blocks, else back where the Ghost began. */
@@ -681,7 +685,7 @@ public final class BlackMage {
 		}
 		if (!Mage.spend(p, AuraConfig.MAGE_BLACK_CHEAT_COST)) return false;
 		ARMED.put(p.getUUID(), now + Math.max(1, AuraConfig.MAGE_BLACK_CHEAT_WINDOW_TICKS));
-		p.playNotifySound(AuraSounds.RESPAWN_ANCHOR_CHARGE.value(), SoundSource.PLAYERS, 0.7f, 0.6f);
+		p.playNotifySound(AuraSounds.BLACK_CHEAT_ARM.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
 		AuraAbilities.markUsed(p, Ability.CHEAT_DEATH, now);
 		corrupt(p, AuraConfig.MAGE_BLACK_CORRUPTION_CHEAT_ARMED, now);
 		return true;
@@ -723,7 +727,7 @@ public final class BlackMage {
 		victim.invulnerableTime = Math.max(victim.invulnerableTime, 20);
 		Vec3 at = victim.position();
 		AuraFx.particles(level, ParticleTypes.REVERSE_PORTAL, at.x, at.y + 1, at.z, 20, 0.3, 0.6, 0.3, 0.05);
-		sound(level, at, AuraSounds.SOUL_ESCAPE, 1.2f, 0.5f);
+		sound(level, at, AuraSounds.BLACK_CHEAT_RETURN, 1.2f, 1.0f);
 		NetworkHandler.sendFx(victim, FxPacket.BLACK, victim.getId(), "curse,cheat");
 		say(victim, "You cheated death", ChatFormatting.DARK_PURPLE);
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[black] {} cheated death", victim.getGameProfile().getName());
@@ -791,8 +795,8 @@ public final class BlackMage {
 		p.fallDistance = 0;
 		t.fallDistance = 0;
 		AuraFx.line(level, mine.add(0, 1, 0), theirs.add(0, 1, 0), AuraFx.dust(HEX, 0.9f), 14);
-		sound(level, mine, AuraSounds.CHORUS_FRUIT_TELEPORT, 1.0f, 0.6f);
-		sound(level, theirs, AuraSounds.CHORUS_FRUIT_TELEPORT, 1.0f, 0.6f);
+		sound(level, mine, AuraSounds.BLACK_SWAP, 1.0f, 1.0f);
+		sound(level, theirs, AuraSounds.BLACK_SWAP, 1.0f, 1.0f);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 0);
 		AuraAbilities.markUsed(p, Ability.CHEAT_DEATH, now);
 		corrupt(p, AuraConfig.MAGE_BLACK_CORRUPTION_SWAP, now);
@@ -1021,12 +1025,12 @@ public final class BlackMage {
 		AuraFx.line(level, tip, tc, AuraFx.dust(HEX, 0.6f), 14);
 		markCircle(level, t, 0, 1.4f);
 		AuraFx.particles(level, ParticleTypes.WITCH, tc.x, tc.y, tc.z, 8, 0.3, 0.4, 0.3, 0.02);
-		sound(level, tc, AuraSounds.EVOKER_PREPARE_SUMMON, 0.7f, 1.4f);
+		sound(level, tc, AuraSounds.BLACK_MARK, 1.0f, 1.0f);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 0);
 		say(p, "Marked " + name + ": their next ability is yours", ChatFormatting.LIGHT_PURPLE);
 		if (t instanceof ServerPlayer victim) {
 			NetworkHandler.sendFx(victim, FxPacket.BLACK, victim.getId(), "marked," + ticks + "," + p.getGameProfile().getName());
-			victim.playNotifySound(AuraSounds.ELDER_GUARDIAN_CURSE.value(), SoundSource.PLAYERS, 0.35f, 1.8f);
+			victim.playNotifySound(AuraSounds.BLACK_MARK_WARN.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
 		}
 		AuraAbilities.markUsed(p, Ability.THEFT, now);
 		return true;
@@ -1069,11 +1073,11 @@ public final class BlackMage {
 			if (!p.isAlive() || p.level() != level) return;
 			Vec3 hand = AuraFx.chest(p).add(p.getLookAngle().scale(0.45));
 			AuraFx.particles(level, ParticleTypes.REVERSE_PORTAL, hand.x, hand.y, hand.z, 14, 0.12, 0.12, 0.12, 0.04);
-			sound(level, hand, AuraSounds.ITEM_PICKUP, 0.8f, 0.5f);
 		});
 		AuraFx.particles(level, ParticleTypes.WITCH, tc.x, tc.y, tc.z, 12, 0.3, 0.4, 0.3, 0.05);
 		markCircle(level, t, m.t, 1.8f);
-		sound(level, tc, AuraSounds.ILLUSIONER_CAST_SPELL, 0.9f, 1.2f);
+		// one sound: its 0.4 s pull ends on the catch (tick 8), when the wisps reach the hand
+		sound(level, AuraFx.chest(p), AuraSounds.BLACK_SNATCH, 1.0f, 1.0f);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, GESTURE_SNATCH);
 		say(p, "Stolen from " + took.from() + ": " + took.name() + ". Press Theft to cast it", ChatFormatting.LIGHT_PURPLE);
 		NetworkHandler.sendFx(p, FxPacket.BLACK, p.getId(), "theft," + (took.ability() != null ? took.ability().name() : took.move().name()));
@@ -1318,8 +1322,7 @@ public final class BlackMage {
 		AuraFx.ring(level, c.x, c.y + 0.1, c.z, 2.5, AuraFx.dust(BLOOD, 1.4f), 40);
 		AuraFx.ring(level, c.x, c.y + 0.1, c.z, 1.6, AuraFx.dust(HEX, 1.2f), 28);
 		AuraFx.particles(level, ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y + 1, c.z, 24, 0.5, 0.8, 0.5, 0.03);
-		sound(level, c, AuraSounds.WITHER_SPAWN, 0.5f, 1.4f);
-		sound(level, c, AuraSounds.WARDEN_HEARTBEAT, 1.5f, 0.7f);
+		sound(level, c, AuraSounds.BLACK_RITE, 1.5f, 1.0f);
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used Forbidden Rite", p.getGameProfile().getName());
 		AuraAbilities.markUsed(p, Ability.FORBIDDEN_RITE, now);
 		return true;
@@ -1531,6 +1534,17 @@ public final class BlackMage {
 	public static String devLastCurse(ServerPlayer p) {
 		Curse c = lastCurse.get(p.getUUID());
 		return c == null ? "none" : c.name();
+	}
+
+	/** How often each curse came up in {@code n} picks right now ("RECOIL=..,MANA_VOID=.."). */
+	public static String devPicks(ServerPlayer p, int n, long now) {
+		Map<Curse, Integer> seen = new java.util.EnumMap<>(Curse.class);
+		for (Curse c : Curse.values()) seen.put(c, 0);
+		for (int i = 0; i < n; i++) {
+			Curse c = pick(p, now);
+			if (c != null) seen.merge(c, 1, Integer::sum);
+		}
+		return seen.toString();
 	}
 
 	public static void devCorrupt(ServerPlayer p, double amount, long now) {

@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.81.0)
+# Aura Points – Changelog (4.10 → 5.81.1)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.81.1
+- Black Mage has its own sounds now (hollow, cursed glass) and clearer icons for all five spells. Everyone must update the mod.
+- Cheat Death needs 30 seconds before you can arm it again (was 5). Hex Bolt only fills Corruption when it hits, and Mana Void no longer strikes during the Forbidden Rite.
 
 ## 5.81.0
 - New Mage branch: Black Mage (Mastery V), forbidden magic where every spell breaks a rule. Hex Bolt stops healing (hold: Drain Life), No-clip phases you through a wall (hold: fly as a ghost), Cheat Death makes a killing blow miss (hold: swap places with your target), Theft steals an enemy's spell (or a mob's attack) for you to cast once, and the Forbidden Rite ultimate trades half your health for free spells. Every spell fills your Corruption: when it is full, a random curse strikes you. Your staff becomes the Hex Staff, its gem hovering and tumbling.

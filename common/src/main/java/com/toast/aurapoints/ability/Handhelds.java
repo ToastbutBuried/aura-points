@@ -140,9 +140,10 @@ public final class Handhelds {
 	}
 
 	/** Ability damage (through vsMob, so it counts as an ability hit). */
-	static void hurt(ServerPlayer owner, LivingEntity target, float damage) {
-		if (damage <= 0 || !target.isAlive()) return;
-		target.hurt(owner.serverLevel().damageSources().playerAttack(owner), AuraAbilities.vsMob(target, damage));
+	/** True if the hit landed (false: dead, no damage, or eaten by the target's hit immunity). */
+	static boolean hurt(ServerPlayer owner, LivingEntity target, float damage) {
+		if (damage <= 0 || !target.isAlive()) return false;
+		return target.hurt(owner.serverLevel().damageSources().playerAttack(owner), AuraAbilities.vsMob(target, damage));
 	}
 
 	/** Where the crosshair hits a block or entity, up to {@code range} (the far end if nothing). */

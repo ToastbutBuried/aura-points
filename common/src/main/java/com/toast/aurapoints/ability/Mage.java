@@ -575,14 +575,15 @@ public final class Mage {
 		return best;
 	}
 
-	/** Spell damage with mana XP for the hit (and the kill). */
-	static void hit(ServerPlayer p, LivingEntity target, float damage) {
-		if (!target.isAlive() || damage <= 0) return;
-		Handhelds.hurt(p, target, damage);
+	/** Spell damage with mana XP for the hit (and the kill). True if the hit landed (see Handhelds.hurt). */
+	static boolean hit(ServerPlayer p, LivingEntity target, float damage) {
+		if (!target.isAlive() || damage <= 0) return false;
+		boolean landed = Handhelds.hurt(p, target, damage);
 		AuraPlayerData data = data(p);
-		if (target instanceof ArmorStand) return;
+		if (target instanceof ArmorStand) return landed;
 		addXp(p, data, AuraConfig.MAGE_XP_PER_HIT);
 		if (!target.isAlive()) addXp(p, data, AuraConfig.MAGE_XP_PER_KILL);
+		return landed;
 	}
 
 	/** A jagged arc of light from {@code from} to {@code to}. */

@@ -4321,5 +4321,187 @@
    }
   ],
   "subtitle": "subtitles.aurapoints.chrono.clock_resume"
+ },
+ "black.hex_bolt": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/hex_bolt1"
+   },
+   {
+    "name": "aurapoints:black/hex_bolt2"
+   },
+   {
+    "name": "aurapoints:black/hex_bolt3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.hex_bolt"
+ },
+ "black.hex_hit": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/hex_hit1"
+   },
+   {
+    "name": "aurapoints:black/hex_hit2"
+   },
+   {
+    "name": "aurapoints:black/hex_hit3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.hex_hit"
+ },
+ "black.drain_start": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/drain_start1"
+   },
+   {
+    "name": "aurapoints:black/drain_start2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.drain_start"
+ },
+ "black.drain_pulse": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/drain_pulse1"
+   },
+   {
+    "name": "aurapoints:black/drain_pulse2"
+   },
+   {
+    "name": "aurapoints:black/drain_pulse3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.drain_pulse"
+ },
+ "black.phase": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/phase1"
+   },
+   {
+    "name": "aurapoints:black/phase2"
+   },
+   {
+    "name": "aurapoints:black/phase3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.phase"
+ },
+ "black.ghost_on": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/ghost_on1"
+   },
+   {
+    "name": "aurapoints:black/ghost_on2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.ghost_on"
+ },
+ "black.ghost_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/ghost_loop1"
+   },
+   {
+    "name": "aurapoints:black/ghost_loop2"
+   },
+   {
+    "name": "aurapoints:black/ghost_loop3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.ghost_loop"
+ },
+ "black.ghost_off": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/ghost_off1"
+   },
+   {
+    "name": "aurapoints:black/ghost_off2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.ghost_off"
+ },
+ "black.cheat_arm": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/cheat_arm"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.cheat_arm"
+ },
+ "black.cheat_return": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/cheat_return1"
+   },
+   {
+    "name": "aurapoints:black/cheat_return2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.cheat_return"
+ },
+ "black.swap": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/swap1"
+   },
+   {
+    "name": "aurapoints:black/swap2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.swap"
+ },
+ "black.mark": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/mark1"
+   },
+   {
+    "name": "aurapoints:black/mark2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.mark"
+ },
+ "black.mark_warn": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/mark_warn"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.mark_warn"
+ },
+ "black.snatch": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/snatch1"
+   },
+   {
+    "name": "aurapoints:black/snatch2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.snatch"
+ },
+ "black.curse": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/curse1"
+   },
+   {
+    "name": "aurapoints:black/curse2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.curse"
+ },
+ "black.rite": {
+  "sounds": [
+   {
+    "name": "aurapoints:black/rite"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.black.rite"
  }
 }
