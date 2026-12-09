@@ -46,7 +46,7 @@ public final class AuraHooks {
 	public static final String AURA_OBJECTIVE = "aura_type";
 	public static final String[] ITEM_OBJECTIVES = {"itemuse", "itemsecondary", "itemtertiary"};
 	public static final String MASTERY_OBJECTIVE = "aura_mastery";
-	/** aura_branch: the branch in force for the held aura, 0 none, else its place (1 or 2) among that aura's branches. */
+	/** aura_branch: the branch in force for the held aura, 0 none, else its place (1, 2 or 3) among that aura's branches. */
 	public static final String BRANCH_OBJECTIVE = "aura_branch";
 
 	public static String masteryObjective(AuraType aura) {

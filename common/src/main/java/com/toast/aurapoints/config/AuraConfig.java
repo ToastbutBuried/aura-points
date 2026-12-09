@@ -2067,8 +2067,8 @@ public final class AuraConfig {
 	// Mage: aurapoints-mage.json (5.62.0). No cooldowns: every cast spends mana.
 	// ---------------------------------------------------------------
 
-	/** Whether /aura roll can land on Mage (off until it is finished). */
-	public static boolean MAGE_ROLLABLE = false;
+	/** Whether /aura roll can land on Mage (5.80.0: on; saved files were switched on once by that update). */
+	public static boolean MAGE_ROLLABLE = true;
 	/** The mana pool: BASE at mana level 1, PER_LEVEL more each level up to LEVEL_MAX. */
 	public static int MAGE_MANA_BASE = 60;
 	public static int MAGE_MANA_PER_LEVEL = 10;

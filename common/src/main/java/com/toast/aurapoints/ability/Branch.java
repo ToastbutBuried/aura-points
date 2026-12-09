@@ -371,7 +371,7 @@ public enum Branch {
 		return aura.displayName + " · " + displayName;
 	}
 
-	/** 1 or 2: the place among its aura's branches (the {@code aura_branch} scoreboard value). */
+	/** 1, 2 or 3: the place among its aura's branches (the {@code aura_branch} scoreboard value). */
 	public int number() {
 		return of(aura).indexOf(this) + 1;
 	}

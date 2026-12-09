@@ -10,7 +10,7 @@ Roll an aura, buy its abilities, master it, awaken its Ultimate and test yoursel
 ---
 
 ## The auras
-Ten auras can be rolled (Resonance is retired). Every one has its own keys, passives, extra casts, chains, an Ultimate and two branches, and its own story told by the Keeper of the Awakening Altar.
+Eleven auras can be rolled (Resonance is retired). Every one has its own keys, passives, extra casts, chains, an Ultimate and two branches, and its own story told by the Keeper of the Awakening Altar.
 
 | | Aura | Role | Keys | Ultimate |
 |---|---|---|---|---|
@@ -24,9 +24,9 @@ Ten auras can be rolled (Resonance is retired). Every one has its own keys, pass
 | | [Earth](docs/auras/earth.md) | tank, terrain | Pillar Lift, Boulder Toss, Quake | Tectonic Rift |
 | | [Light](docs/auras/light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst |
 | | [Blood](docs/auras/blood.md) | duelist | Hemorrhage, Blood Tether, Crimson Sacrifice | Blood Moon |
-| | [Mage](docs/auras/mage.md) *(new, not rollable yet)* | spellcaster: mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism |
+| | [Mage](docs/auras/mage.md) | spellcaster: mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism |
 
-At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branches.md) that bend its kit (Fire: Blue Flame or Magma, Shadow: Phantom or Dark, and so on). The Mage has two branches with kits of their own, the [Healer](docs/auras/mage.md#healer-branch) and the [Chronomancer](docs/auras/mage.md#chronomancer-branch), and can go back to its own spells.
+At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branches.md) that bend its kit (Fire: Blue Flame or Magma, Shadow: Phantom or Dark, and so on). The Mage has three branches with kits of their own, the [Healer](docs/auras/mage.md#healer-branch), the [Chronomancer](docs/auras/mage.md#chronomancer-branch) and the [Warden](docs/auras/mage.md#warden-branch), and can go back to its own spells.
 > *"Frost is patience made into a weapon."* Each aura page opens with the Keeper's story of its pillar.
 
 ## How it plays

@@ -1,6 +1,6 @@
 # The auras
 
-Ten auras can be rolled. Each has a Keeper's story told at the [Awakening Altar](../features/awakening-altar.md) (`/aura altar lore <aura>`), three keys, passives, [casts](../features/casts.md), [chains](../features/chains.md), an Ultimate and two [branches](../features/mastery-and-branches.md).
+Eleven auras can be rolled. Each has a Keeper's story told at the [Awakening Altar](../features/awakening-altar.md) (`/aura altar lore <aura>`), three keys, passives, [casts](../features/casts.md), [chains](../features/chains.md), an Ultimate and two [branches](../features/mastery-and-branches.md).
 
 | Aura | Role | Keys | Ultimate | Branches |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Ten auras can be rolled. Each has a Keeper's story told at the [Awakening Altar]
 | [Earth](earth.md) | tank, terrain | Pillar Lift, Boulder Toss, Quake | Tectonic Rift | Bulwark / Tectonic |
 | [Light](light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst | Radiant / Prismatic |
 | [Blood](blood.md) | duelist | Hemorrhage, Blood Tether, Crimson Sacrifice | Blood Moon | Sanguine / Sacrificial |
-| [Mage](mage.md) *(not rollable yet)* | spellcaster, mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism | [Healer](mage.md#healer-branch), [Chronomancer](mage.md#chronomancer-branch) (more coming) |
+| [Mage](mage.md) | spellcaster, mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism | [Healer](mage.md#healer-branch), [Chronomancer](mage.md#chronomancer-branch), [Warden](mage.md#warden-branch) (more coming) |
 | [Resonance](resonance.md) *(retired)* | sound hunter | Abyssal Grasp, Listening Tree, Sonic Blossom | none | Dirge / Chorus |
 
 Every aura also has **Vein of Aura**: you heal a share of the damage you deal to mobs (not players).

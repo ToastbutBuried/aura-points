@@ -6,7 +6,7 @@
 >
 > The keeper of the Awakening Altar (`/aura altar lore mage`)
 
-**Not rollable yet** (`MAGE_ROLLABLE` is off while its branches are being built, one per update). Admins can hand it out with `/aura setaura <player> mage`.
+Rollable since 5.80.0 (`MAGE_ROLLABLE` in `aurapoints-mage.json`). Admins can also hand it out with `/aura setaura <player> mage`.
 
 **Role:** spellcaster. No cooldowns: every spell spends **mana**. The default kit is the Apprentice's: weak on purpose. The power comes from training your mana and, later, from the branch you pick.
 
@@ -15,7 +15,7 @@
 | Keys | Ability 1: **Arcane Ray**, 2: **Arcane Barrier**, 3: **Arcane Orb** (right-click with the staff: **Arcane Bolt**) |
 | Passives | Focus |
 | Ultimate | **Last Prism** |
-| Branches (Mastery V) | [**Healer**](#healer-branch), [**Chronomancer**](#chronomancer-branch); more coming one per update (protection, summoning and more) |
+| Branches (Mastery V) | [**Healer**](#healer-branch), [**Chronomancer**](#chronomancer-branch), [**Warden**](#warden-branch); more coming one per update (protection, summoning and more) |
 | Handheld | the **Apprentice Staff** (right-click = Arcane Bolt; needed for the keys) |
 | Strong against | nobody |
 | Weak against | nobody |
@@ -99,6 +99,36 @@ The numbers below are the defaults (`MAGE_CHRONO_*` in the config).
 Options (Aura Points client settings): **Time Skip screen** (the tint and the strain glitch; reduced motion keeps a still red rim), **Time Skip afterimages** (the coloured copies trailing anyone in a Time Skip), **Own afterimages in first person** (off by default; images close to your camera or in the middle of your view are left out) and **Time Skip muffle** (the world sounds slow and muffled while you skip).
 
 The Apprentice chains (Overload, Retort) use spells the Chronomancer doesn't have.
+
+## Warden branch
+The team's tank: hold enemies on you, block for your friends and take their hits. Picked and switched like the Healer.
+
+| | |
+|---|---|
+| Keys | Ability 1: **War Cry**, 2: **Rune Wall** (hold: **Slateskin**), 3: **Rune Boulder** (hold: **Rune Slam**) (right-click with the whip: **Rune Whip**) |
+| Passives | Focus, Stone Tithe |
+| Ultimate | **Aegis** |
+| Handheld | the **Rune Whip** (a rune chain in place of the staff; your staff changes by itself). Rune Wall, Rune Boulder and Rune Slam need it |
+
+**Taunted** mobs go for you instead of your friends, as long as you stay within 32 blocks.
+
+The numbers below are the defaults (`MAGE_WARDEN_*` in the config).
+
+| Spell | What it does | Mana |
+|---|---|---|
+| **Rune Whip** (right-click) | Tap: a chain lashes out up to 10 blocks, deals 1 heart and **shackles** the target for 3 s: it can't get further than 8 blocks from you, and a mob is taunted for 4 s. Hold: **Drag**, 1.5 hearts and the target is yanked to your feet (bosses are only taunted). | 6 |
+| **War Cry** (key 1) | Tap: a roar that taunts every mob within 10 blocks for 5 s. Hold to keep roaring, up to 4 s (mana drains): the mobs stay taunted and friends within 8 blocks get Resistance I. | 10, then 5 a second |
+| **Rune Wall** (key 2, tap) | A wall of rune plates 5 wide and 3 high rises where you aim (up to 6 blocks away) for 6 s. Shots die in it and enemies can't pass. | 14 |
+| **Slateskin** (key 2, hold) | Your skin turns to slate for as long as you hold, up to 4 s: nothing can hurt you (except the void), mobs within 10 blocks go for you, but you are 70% slower, can't sprint and can't cast. When it ends the slate cracks off and hits enemies within 4 blocks: 1 heart plus a quarter of what it soaked (up to 4 hearts), and pushes them back. 2 s before the next one. | 8, then a drain that grows (4 to 12 a second) |
+| **Rune Boulder** (key 3, tap) | A rune-carved boulder flies where you aim (up to 24 blocks): 1.5 hearts and the target is **staggered**, half a second of no attacks, no bow and no held spell, then a short slow. A hit player's view swims for 3 s. | 10 |
+| **Rune Slam** (key 3, hold) | Hold and let go to slam the ground: enemies within 5 blocks take 1 heart, are pushed back and slowed for 3 s. | 16 |
+| **Aegis** (Ultimate) | For 8 s every hit on a friend within 12 blocks comes to you instead, at half its size (it can kill you). When it ends, a shockwave within 8 blocks deals half of all you took for them (up to 10 hearts). 300 s cooldown. | 40 |
+
+- **Stone Tithe** *(passive)*: damage you block pays you mana: Slateskin, Aegis and shots stopped by your Rune Wall give half a mana per point of damage, up to 6 a second.
+
+Options (Aura Points client settings): **Slateskin screen** (a stone-grey rim while it holds), **Rune Boulder daze** (the blur and sway when a Rune Boulder hits you; off: only a dark rim) and the **whip light** colour for shader packs (`/stafflight`).
+
+The Apprentice chains (Overload, Retort) use spells the Warden doesn't have.
 
 ---
 

@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.80.0
+- The Mage can now be rolled: /aura roll and rerolls can land on it. Servers that had MAGE_ROLLABLE off get it switched on once by this update; turn it off again in the balance editor or aurapoints-mage.json if you want.
+
 == 5.79.4
 - The Warden's whip now sits properly in your hand in third person: the grip in your fist at the same angle as the staffs, the coil hanging just in front of your hand, the same in either hand.
 
