@@ -241,18 +241,25 @@ public final class NetworkHandler {
 		com.toast.aurapoints.AuraHooks.syncAura(player, data);
 		sendBloodBar(player, data.bloodBar);
 		com.toast.aurapoints.ability.Mage.sync(player, data, true);
-		// and the label over their name, for them and everyone who sees them
-		PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new PlayerAuraPacket(player.getId(), labelOf(data)));
+		// and the label over their name for everyone who sees them; the player always gets their own
+		// (their HUD reads their Mastery from it for the sneak/charged cast cues, even with nametags off)
+		PacketDistributor.sendToPlayersTrackingEntity(player, new PlayerAuraPacket(player.getId(), labelOf(data)));
+		PacketDistributor.sendToPlayer(player, new PlayerAuraPacket(player.getId(), ownLabel(data)));
 	}
 
 	/** {@code target}'s aura label to one player who just started seeing them. */
 	public static void sendPlayerAuraTo(ServerPlayer watcher, ServerPlayer target, AuraPlayerData data) {
-		PacketDistributor.sendToPlayer(watcher, new PlayerAuraPacket(target.getId(), labelOf(data)));
+		PacketDistributor.sendToPlayer(watcher, new PlayerAuraPacket(target.getId(), watcher == target ? ownLabel(data) : labelOf(data)));
 	}
 
-	/** "fire", or "fire*3" with Mastery III (ClientAuraState.setPlayerAura reads it). */
+	/** "fire", or "fire*3" with Mastery III (ClientAuraState.setPlayerAura reads it); "" for others when nametags are off. */
 	private static String labelOf(AuraPlayerData data) {
-		if (data.aura == null || !com.toast.aurapoints.config.AuraConfig.AURA_NAMETAG_ENABLED) return "";
+		return com.toast.aurapoints.config.AuraConfig.AURA_NAMETAG_ENABLED ? ownLabel(data) : "";
+	}
+
+	/** The label as the player themselves gets it: not hidden by AURA_NAMETAG_ENABLED. */
+	private static String ownLabel(AuraPlayerData data) {
+		if (data.aura == null) return "";
 		int mastery = com.toast.aurapoints.config.AuraConfig.MASTERY_ENABLED ? data.mastery.getOrDefault(data.aura, 0) : 0;
 		return mastery > 0 ? data.aura.id() + "*" + mastery : data.aura.id();
 	}
@@ -310,12 +317,12 @@ public final class NetworkHandler {
 		PacketDistributor.sendToPlayer(player, new CooldownPacket(ability.name() + CooldownPacket.SLOT_SEPARATOR + slot.name(), ticks));
 	}
 
-	/** A visual moment on the player's own screen (FxPacket kinds). */
 	/** One of the mod's titles (sized to the player's screen); null subtitle = none. */
 	public static void sendTitle(ServerPlayer player, net.minecraft.network.chat.Component title, net.minecraft.network.chat.Component subtitle, int fadeIn, int stay, int fadeOut) {
 		PacketDistributor.sendToPlayer(player, new TitlePacket(title, subtitle == null ? net.minecraft.network.chat.Component.empty() : subtitle, fadeIn, stay, fadeOut));
 	}
 
+	/** A visual moment on the player's own screen (FxPacket kinds). */
 	public static void sendFx(ServerPlayer player, byte kind, int value, String text) {
 		PacketDistributor.sendToPlayer(player, new FxPacket(kind, value, text == null ? "" : text));
 	}
@@ -362,13 +369,13 @@ public final class NetworkHandler {
 		PacketDistributor.sendToPlayer(player, new FrozenPacket(ticks));
 	}
 
-	/** Fire sight: the entities this player's client should draw glowing (empty = none). */
 	/** What the owner's tentacles do now, for everyone who sees them (and themselves). */
 	public static void sendGrasp(ServerPlayer owner, int phase, net.minecraft.world.entity.Entity target, net.minecraft.world.phys.Vec3 at, int ticks) {
 		PacketDistributor.sendToPlayersTrackingEntityAndSelf(owner, new GraspPacket(owner.getId(), phase, target == null ? -1 : target.getId(),
 				at == null ? 0f : (float) at.x, at == null ? 0f : (float) at.y, at == null ? 0f : (float) at.z, ticks));
 	}
 
+	/** Fire sight: the entities this player's client should draw glowing (empty = none). */
 	public static void sendHighlight(ServerPlayer player, java.util.List<Integer> ids) {
 		PacketDistributor.sendToPlayer(player, new HighlightPacket(ids));
 	}

@@ -6,7 +6,10 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.storage.LevelResource;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -25,6 +28,14 @@ public class AuraState extends SavedData {
 	private static final String ID = "aurapoints_player_data_v2";
 
 	private final Map<UUID, AuraPlayerData> playerData = new HashMap<>();
+	/**
+	 * Player entries that failed to read, kept byte for byte and written back under "playersUnreadable" so a bad entry
+	 * is never lost (one bad entry must not throw, or vanilla drops the WHOLE file and starts empty). Tried again on
+	 * every load; restore by hand (aura-player-rescue) if the player got fresh data meanwhile.
+	 */
+	private final ListTag unreadablePlayers = new ListTag();
+	/** Made by create(), not load(): get() checks whether a save file was there that failed to load. */
+	private boolean fresh;
 
 	/** /aura cooldowns off: every ability cooldown is skipped, for everyone. Saved. */
 	public boolean cooldownsDisabled = false;
@@ -64,7 +75,9 @@ public class AuraState extends SavedData {
 	public final Map<UUID, ArenaRecord> partyWaveRecords = new HashMap<>();
 
 	public static AuraState create() {
-		return new AuraState();
+		AuraState state = new AuraState();
+		state.fresh = true;
+		return state;
 	}
 
 	public static AuraState load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -73,8 +86,8 @@ public class AuraState extends SavedData {
 		state.allLocked = tag.getBoolean("allLocked");
 		state.arenaMapVersion = tag.getInt("arenaMapVersion");
 		state.nextStormAt = tag.getLong("nextStormAt");
-		com.toast.aurapoints.weather.Storms.read(tag, "storms");
-		com.toast.aurapoints.shrine.Shrines.read(tag);
+		guard("storms", () -> com.toast.aurapoints.weather.Storms.read(tag, "storms"));
+		guard("shrines", () -> com.toast.aurapoints.shrine.Shrines.read(tag));
 		state.arenaBuildId = tag.getInt("arenaBuildId");
 		readRecords(tag.getList("dpsRecords", CompoundTag.TAG_COMPOUND), state.dpsRecords);
 		readRecords(tag.getList("rotationRecords", CompoundTag.TAG_COMPOUND), state.rotationRecords);
@@ -90,13 +103,45 @@ public class AuraState extends SavedData {
 			}
 		}
 		ListTag list = tag.getList("players", CompoundTag.TAG_COMPOUND);
-		for (int i = 0; i < list.size(); i++) {
-			CompoundTag entry = list.getCompound(i);
-			UUID id = entry.getUUID("uuid");
-			AuraPlayerData data = AuraPlayerData.readNbt(entry.getCompound("data"));
-			state.playerData.put(id, data);
-		}
+		for (int i = 0; i < list.size(); i++) state.readPlayer(list.getCompound(i), false);
+		ListTag kept = tag.getList("playersUnreadable", CompoundTag.TAG_COMPOUND);
+		for (int i = 0; i < kept.size(); i++) state.readPlayer(kept.getCompound(i), true);
 		return state;
+	}
+
+	/** One player entry; on any error it is kept as it is (see unreadablePlayers) instead of failing the whole load. */
+	private void readPlayer(CompoundTag entry, boolean retry) {
+		try {
+			UUID id = entry.getUUID("uuid");
+			if (retry && playerData.containsKey(id)) {
+				// the player has newer data from the main list: keep the old entry untouched for a manual restore
+				unreadablePlayers.add(entry.copy());
+				return;
+			}
+			playerData.put(id, AuraPlayerData.readNbt(entry.getCompound("data")));
+			if (retry) com.toast.aurapoints.AuraPoints.LOGGER.warn("Aura data: an entry kept as unreadable reads fine now, restored for {}.", id);
+		} catch (RuntimeException e) {
+			unreadablePlayers.add(entry.copy());
+			com.toast.aurapoints.AuraPoints.LOGGER.error("Aura data: can't read a player entry ({}), kept as it is under \"playersUnreadable\" - "
+					+ "that player starts fresh until it is restored.", entry.contains("uuid") ? safeId(entry) : "no uuid", e);
+		}
+	}
+
+	private static String safeId(CompoundTag entry) {
+		try {
+			return entry.getUUID("uuid").toString();
+		} catch (RuntimeException e) {
+			return "bad uuid";
+		}
+	}
+
+	/** Runs one part of load/save; an error there is logged and the rest still loads or saves. */
+	private static void guard(String part, Runnable run) {
+		try {
+			run.run();
+		} catch (RuntimeException e) {
+			com.toast.aurapoints.AuraPoints.LOGGER.error("Aura data: {} failed, skipped - the rest is unaffected.", part, e);
+		}
 	}
 
 	/** The state of the running server, looked up once (it's asked for many times every tick). */
@@ -111,9 +156,45 @@ public class AuraState extends SavedData {
 				new SavedData.Factory<>(AuraState::create, AuraState::load, null),
 				ID
 		);
+		if (state.fresh) {
+			state.fresh = false;
+			backUpUnloadable(server);
+		}
 		cached = state;
 		cachedServer = server;
 		return state;
+	}
+
+	/**
+	 * Started empty although a save file is there: vanilla could not load it (it logs "Error loading saved data") and the
+	 * next save would write the empty state over everyone's progress. Copy the file aside first so it can be restored.
+	 */
+	private static void backUpUnloadable(MinecraftServer server) {
+		Path file = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(ID + ".dat");
+		if (!Files.exists(file)) return;
+		Path backup = file.resolveSibling(ID + ".unloadable-" + System.currentTimeMillis() + ".dat");
+		try {
+			Files.copy(file, backup);
+			com.toast.aurapoints.AuraPoints.LOGGER.error("Aura data: {} exists but could not be loaded - ALL players start fresh. "
+					+ "The file was copied to {}; stop the server and restore it from there.", file, backup);
+		} catch (java.io.IOException e) {
+			com.toast.aurapoints.AuraPoints.LOGGER.error("Aura data: {} could not be loaded AND not backed up - stop the server before it saves.", file, e);
+		}
+	}
+
+	/**
+	 * Writes the file now if anything changed. Called on logout: vanilla writes the player's own file (inventory) right
+	 * then, while this one would wait for the next autosave - a crash in between left the two out of step, so a
+	 * stashed twist hotbar or a kept Mjolnir could be lost (stash not on disk) or handed out twice (hand-back not on disk).
+	 */
+	public void saveNow(MinecraftServer server) {
+		if (!isDirty()) return;
+		try {
+			save(server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(ID + ".dat").toFile(), server.registryAccess());
+		} catch (RuntimeException e) {
+			com.toast.aurapoints.AuraPoints.LOGGER.error("Aura data: saving on logout failed, the next autosave tries again.", e);
+			setDirty();
+		}
 	}
 
 	/** The server is stopping: the next one (single player) loads its own. */
@@ -151,12 +232,13 @@ public class AuraState extends SavedData {
 			list.add(wrapper);
 		}
 		tag.put("players", list);
+		if (!unreadablePlayers.isEmpty()) tag.put("playersUnreadable", unreadablePlayers.copy());
 		tag.putBoolean("cooldownsDisabled", cooldownsDisabled);
 		tag.putBoolean("allLocked", allLocked);
 		tag.putInt("arenaMapVersion", arenaMapVersion);
 		tag.putLong("nextStormAt", nextStormAt);
-		tag.put("storms", com.toast.aurapoints.weather.Storms.write());
-		com.toast.aurapoints.shrine.Shrines.write(tag);
+		guard("saving storms", () -> tag.put("storms", com.toast.aurapoints.weather.Storms.write()));
+		guard("saving shrines", () -> com.toast.aurapoints.shrine.Shrines.write(tag));
 		tag.putInt("arenaBuildId", arenaBuildId);
 		tag.put("dpsRecords", writeRecords(dpsRecords));
 		tag.put("rotationRecords", writeRecords(rotationRecords));
@@ -184,12 +266,16 @@ public class AuraState extends SavedData {
 	private static void readRecords(ListTag list, Map<UUID, ArenaRecord> into) {
 		for (int i = 0; i < list.size(); i++) {
 			CompoundTag r = list.getCompound(i);
-			ArenaRecord record = new ArenaRecord(r.getString("name"));
-			record.best = r.getDouble("best");
-			record.wins = r.getInt("wins");
-			record.losses = r.getInt("losses");
-			record.party = r.getString("party");
-			into.put(r.getUUID("uuid"), record);
+			try {
+				ArenaRecord record = new ArenaRecord(r.getString("name"));
+				record.best = r.getDouble("best");
+				record.wins = r.getInt("wins");
+				record.losses = r.getInt("losses");
+				record.party = r.getString("party");
+				into.put(r.getUUID("uuid"), record);
+			} catch (RuntimeException e) {
+				com.toast.aurapoints.AuraPoints.LOGGER.warn("Aura data: skipped a bad arena board entry {}", r, e);
+			}
 		}
 	}
 }

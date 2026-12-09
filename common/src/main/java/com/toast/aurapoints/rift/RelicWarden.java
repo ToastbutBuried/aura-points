@@ -296,6 +296,8 @@ public class RelicWarden extends PathfinderMob implements GeoEntity {
 
 	/** /kill and other invulnerability-bypassing damage skip the phase floor. */
 	private boolean bypassFloor;
+	/** Health the run asked for past the 1024 max-health cap, as a damage divisor (Guardian.health; 1 = none). */
+	float toughness = 1f;
 
 	@Override
 	public void kill() {
@@ -318,7 +320,7 @@ public class RelicWarden extends PathfinderMob implements GeoEntity {
 			}
 		}
 		if (!(level() instanceof ServerLevel level)) return super.hurt(source, amount);
-		amount *= taken();
+		amount *= taken() / toughness;
 		if (source.getDirectEntity() instanceof ServerPlayer p && windup >= 0 && parryable) {
 			int since = tickCount - lastHit.getOrDefault(p.getUUID(), -1000);
 			lastHit.put(p.getUUID(), tickCount);

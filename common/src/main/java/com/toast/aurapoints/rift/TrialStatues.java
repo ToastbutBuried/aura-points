@@ -1121,7 +1121,7 @@ final class TrialStatues extends Trials.Trial {
 		s.nextStep = 0;
 		devTicks(level, fake, STEP_EVERY[tier] + 2);
 		double d1 = Math.hypot(s.f + 28, s.l);
-		log.accept("statues: unseen -> moved closer " + (d1 < d0 - 0.5) + " (must be true) " + String.format("%.1f -> %.1f", d0, d1));
+		log.accept("statues: unseen -> moved closer " + (d1 < d0 - 0.5) + " (must be true) " + String.format(java.util.Locale.ROOT, "%.1f -> %.1f", d0, d1));
 		// 2. look at it: frozen
 		devStand(fake, -28, 0, 1, statuePos(s).add(0, 1.3, 0));
 		log.accept("statues: watched check " + watched(level, s, List.of(fake)) + " (must be true)");

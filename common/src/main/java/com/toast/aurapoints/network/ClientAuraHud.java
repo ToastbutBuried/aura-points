@@ -522,7 +522,7 @@ public final class ClientAuraHud {
 			sweep(g, x0 + 1, y0 + 1, SLOT - 2, frac, 0xB4000000, 0xE0000000 | HudColors.mix(rgb, 0xFFFFFF, 0.35f));
 			float secs = (cd[1] - now) / 1000f;
 			String text = switch (AuraClientConfig.COOLDOWN_TEXT.get()) {
-				case DECIMAL -> secs >= 10 ? String.valueOf((int) Math.ceil(secs)) : String.format("%.1f", secs);
+				case DECIMAL -> secs >= 10 ? String.valueOf((int) Math.ceil(secs)) : String.format(java.util.Locale.ROOT, "%.1f", secs);
 				case SECONDS -> String.valueOf((int) Math.ceil(secs));
 				case OFF -> "";
 			};
@@ -718,7 +718,7 @@ public final class ClientAuraHud {
 			float secs = (shell == null ? 0 : shell.nextTicks()) / 20f;
 			if (secs > 0 && AuraClientConfig.COOLDOWN_TEXT.get() != AuraClientConfig.CooldownText.OFF) {
 				String text = secs >= 10 || AuraClientConfig.COOLDOWN_TEXT.get() == AuraClientConfig.CooldownText.SECONDS
-						? String.valueOf((int) Math.ceil(secs)) : String.format("%.1f", secs);
+						? String.valueOf((int) Math.ceil(secs)) : String.format(java.util.Locale.ROOT, "%.1f", secs);
 				// Clean writes every countdown small, so the icon stays visible
 				if (AuraClientConfig.clean()) CleanHud.small(g, font, text, cx, cy - 3, 0.75f, 0xFFEDEDF5);
 				else g.drawString(font, text, cx - font.width(text) / 2, cy - 4, 0xFFFFFFFF, true);
@@ -964,7 +964,7 @@ public final class ClientAuraHud {
 		int fill = Math.round(w * strain);
 		if (fill > 0) g.fill(left, top, left + fill, top + h, 0xFF000000 | rgb);
 		float held = Math.min(bubble.maxSeconds(), (now - ClientAuraState.bubbleSince) / 1000f);
-		String text = strain >= 0.8f ? "HOLD STEADY!" : String.format("%.1f / %.0fs", held, bubble.maxSeconds());
+		String text = strain >= 0.8f ? "HOLD STEADY!" : String.format(java.util.Locale.ROOT, "%.1f / %.0fs", held, bubble.maxSeconds());
 		g.pose().pushPose();
 		g.pose().translate(cx, top + h + 3, 0);
 		g.pose().scale(0.6f, 0.6f, 1);

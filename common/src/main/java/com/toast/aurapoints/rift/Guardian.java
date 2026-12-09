@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -18,8 +19,7 @@ final class Guardian {
 	private Guardian() {
 	}
 
-	private static final ResourceLocation BOSS_ID = ResourceLocation.fromNamespaceAndPath(AuraPoints.MOD_ID, "rift_boss"),
-			BOSS_SIZE_ID = ResourceLocation.fromNamespaceAndPath(AuraPoints.MOD_ID, "rift_boss_size");
+	private static final ResourceLocation BOSS_ID = ResourceLocation.fromNamespaceAndPath(AuraPoints.MOD_ID, "rift_boss");
 
 	static Mob spawn(ServerLevel rift, Rifts.Run run, Vec3 at, int players) {
 		RelicWarden w = RelicWarden.create(rift, run, at);
@@ -34,6 +34,12 @@ final class Guardian {
 		var hp = boss.getAttribute(Attributes.MAX_HEALTH);
 		if (hp == null) return;
 		double target = AuraConfig.RIFT_BOSS_HEALTH * d.bossHealth * (1 + AuraConfig.RIFT_BOSS_HEALTH_PER_PLAYER * (players - 1)), cur = hp.getValue();
+		// vanilla clamps max health to 1024: health past that becomes damage reduction, so harder tiers and bigger parties still count
+		double cap = Attributes.MAX_HEALTH.value() instanceof RangedAttribute r ? r.getMaxValue() : 1024;
+		if (target > cap) {
+			if (boss instanceof RelicWarden w) w.toughness = (float) (target / cap);
+			target = cap;
+		}
 		if (cur > 0) hp.addPermanentModifier(new AttributeModifier(BOSS_ID, target / cur - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		boss.setHealth(boss.getMaxHealth());
 	}

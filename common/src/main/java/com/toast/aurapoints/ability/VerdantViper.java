@@ -103,7 +103,7 @@ public final class VerdantViper {
 		if (live != null) {
 			int wait = AuraConfig.VIPER_CANCEL_AFTER_TICKS - live.age;
 			if (wait > 0) {
-				player.displayClientMessage(Component.literal(String.format("You can call the viper back in %.1fs", wait / 20.0)).withStyle(ChatFormatting.GRAY), true);
+				player.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT, "You can call the viper back in %.1fs", wait / 20.0)).withStyle(ChatFormatting.GRAY), true);
 				return false;
 			}
 			end(live, End.RECALL, now);

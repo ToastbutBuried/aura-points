@@ -721,6 +721,11 @@ public final class AuraCommand {
 
 		AuraState state = AuraState.get(source.getServer());
 		AuraPlayerData data = state.getOrCreate(player.getUUID());
+		// same rule as /aura switch: a Wave Survival run holds the real aura in arenaRealAura and puts it back afterwards
+		if (data.arenaRealAura != null || com.toast.aurapoints.arena.Duel.isIn(player) || com.toast.aurapoints.arena.Match.isIn(player)) {
+			source.sendFailure(Component.literal("Not during a duel, match or Wave Survival run."));
+			return 0;
+		}
 
 		// a roll only ever gives an aura the player never had; the ones they had are a switch away
 		List<AuraType> candidates = unrolled(data);
@@ -843,7 +848,7 @@ public final class AuraCommand {
 		AuraPlayerData data = state.getOrCreate(player.getUUID());
 		boolean pvp = category.equals(AuraConfig.PUFFISH_CATEGORY_PVP);
 		if (pvp && !data.pvpUnlocked) {
-			source.sendFailure(Component.literal("The PvP tree is still locked. Defeat a boss (e.g. the Wither or the Warden) to unlock it."));
+			source.sendFailure(Component.literal("The PvP tree is still locked. Defeat one of the server's bosses to unlock it."));
 			return 0;
 		}
 
@@ -1010,7 +1015,7 @@ public final class AuraCommand {
 
 	private static int reloadBalance(CommandContext<CommandSourceStack> ctx) {
 		List<String> report = new java.util.ArrayList<>(com.toast.aurapoints.config.AuraBalance.load());
-		com.toast.aurapoints.editor.BalanceEditors.reload();
+		report.addAll(com.toast.aurapoints.editor.BalanceEditors.reload());
 		com.toast.aurapoints.config.Worthy.reload();
 		com.toast.aurapoints.ability.Chains.reload();
 		report.addAll(com.toast.aurapoints.config.CommandRules.load());
@@ -1249,9 +1254,17 @@ public final class AuraCommand {
 	}
 
 	private static int editBalanceWhitelist(CommandContext<CommandSourceStack> ctx, String who, boolean add) {
-		boolean changed = add ? com.toast.aurapoints.editor.BalanceEditors.add(who) : com.toast.aurapoints.editor.BalanceEditors.remove(who);
+		String unreadable = com.toast.aurapoints.editor.BalanceEditors.unreadable();
+		if (unreadable != null) {
+			// saving now would write over the hand-edited file and lose everyone on it
+			ctx.getSource().sendFailure(Component.literal("config/aurapoints-editors.json can't be read (" + unreadable
+					+ "). Fix it and run /aura reload first - nothing was changed."));
+			return 0;
+		}
+		List<String> removed = add ? List.of() : com.toast.aurapoints.editor.BalanceEditors.remove(ctx.getSource().getServer(), who);
+		boolean changed = add ? com.toast.aurapoints.editor.BalanceEditors.add(who) : !removed.isEmpty();
 		String msg = add ? (changed ? who + " can use the Balance Tome now." : who + " is already on the whitelist.")
-				: (changed ? who + " can't use the Balance Tome anymore." : who + " isn't on the whitelist.");
+				: (changed ? who + " can't use the Balance Tome anymore (removed: " + String.join(", ", removed) + ")." : who + " isn't on the whitelist.");
 		ctx.getSource().sendSuccess(() -> Component.literal(msg).withStyle(changed ? ChatFormatting.GREEN : ChatFormatting.GRAY), true);
 		return changed ? 1 : 0;
 	}
@@ -1512,6 +1525,10 @@ public final class AuraCommand {
 		AuraType type = AuraType.byId(StringArgumentType.getString(ctx, "aura"));
 		if (type == null) {
 			ctx.getSource().sendFailure(Component.literal("Unknown aura."));
+			return 0;
+		}
+		if (!type.rollable() && !isOwner(ctx.getSource())) {
+			ctx.getSource().sendFailure(Component.literal(type.displayName + " is a secret aura - only the owner can set it."));
 			return 0;
 		}
 		AuraState state = AuraState.get(ctx.getSource().getServer());

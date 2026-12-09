@@ -53,7 +53,7 @@ import java.util.UUID;
  *
  * A ticket starts OPEN. The reviewers in config/aurapoints-tickets.json vote on it: a strict majority of
  * all reviewers approves (ACTIVE) or declines (DECLINED) it; a draw leaves it OPEN. ACTIVE -> WIP -> DONE
- * are set by hand. Nothing is deleted. Everything lives in config/aurapoints-tickets/tickets.json, and
+ * are set by hand (in game only from ACTIVE/WIP; the console may set any state). Nothing is deleted. Everything lives in config/aurapoints-tickets/tickets.json, and
  * one readable file per state (open.txt, active.txt, ...) is rewritten on every change.
  */
 public final class Tickets {
@@ -133,6 +133,8 @@ public final class Tickets {
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
 
 	private static Store store;
+	/** tickets.json could not be read nor moved aside: don't overwrite the only copy of the tickets. */
+	private static boolean saveBlocked;
 	private static Config config;
 	/** Players in ticket mode -> the title they gave. No timeout. */
 	private static final Map<UUID, String> pendingTitle = new HashMap<>();
@@ -226,32 +228,69 @@ public final class Tickets {
 		Store loaded = null;
 		if (Files.exists(path)) {
 			try {
-				loaded = GSON.fromJson(Files.readString(path, StandardCharsets.UTF_8), Store.class);
-			} catch (IOException | JsonParseException e) {
-				// keep the broken file, start a fresh one next to it
+				loaded = normalize(GSON.fromJson(Files.readString(path, StandardCharsets.UTF_8), Store.class));
+			} catch (Exception e) {
+				// Anything that goes wrong (bad JSON, or a hand edit Gson reads leniently into nulls):
+				// keep the broken file, start a fresh one next to it.
+				loaded = null;
 				Path broken = path.resolveSibling("tickets.json.broken-" + System.currentTimeMillis());
-				AuraPoints.LOGGER.error("Can't read {}, moved it to {}", path, broken, e);
+				AuraPoints.LOGGER.error("Can't read {}, moving it to {}", path, broken, e);
 				try {
 					Files.move(path, broken);
-				} catch (IOException ignored) {
+				} catch (IOException moveFailed) {
+					try {
+						Files.copy(path, broken);
+					} catch (IOException copyFailed) {
+						// the only copy of every ticket: never overwrite it, so save() stays off until a restart
+						saveBlocked = true;
+						AuraPoints.LOGGER.error("Can't move or copy {} aside either - new tickets will NOT be saved until it is fixed", path, copyFailed);
+					}
 				}
 			}
 		}
-		if (loaded == null) loaded = new Store();
-		if (loaded.tickets == null) loaded.tickets = new ArrayList<>();
-		for (Ticket t : loaded.tickets) {
-			if (t.votes == null) t.votes = new LinkedHashMap<>();
-			if (t.history == null) t.history = new ArrayList<>();
-			if (t.state == null) t.state = State.OPEN;
-			loaded.nextId = Math.max(loaded.nextId, t.id + 1);
+		if (loaded == null) loaded = normalize(new Store());
+		// ids name the log snapshots (logs/<id>.log): never hand out one that already has a file, or a new
+		// ticket would overwrite the snapshot of an old one (e.g. after a broken tickets.json was set aside)
+		try (var files = Files.list(dir().resolve("logs"))) {
+			for (Path f : (Iterable<Path>) files::iterator) {
+				String name = f.getFileName().toString();
+				if (!name.endsWith(".log")) continue;
+				try {
+					loaded.nextId = Math.max(loaded.nextId, Integer.parseInt(name.substring(0, name.length() - 4)) + 1);
+				} catch (NumberFormatException ignored) {
+				}
+			}
+		} catch (IOException ignored) {
+			// no logs folder yet
 		}
 		store = loaded;
 		return store;
 	}
 
+	/** Fills in what a hand-edited file may have left out or set to null, so nothing later trips over it. */
+	private static Store normalize(Store loaded) {
+		if (loaded == null) loaded = new Store();
+		if (loaded.tickets == null) loaded.tickets = new ArrayList<>();
+		loaded.tickets.removeIf(java.util.Objects::isNull);
+		if (loaded.nextId < 1) loaded.nextId = 1;
+		for (Ticket t : loaded.tickets) {
+			if (t.votes == null) t.votes = new LinkedHashMap<>();
+			t.votes.values().removeIf(java.util.Objects::isNull);
+			if (t.history == null) t.history = new ArrayList<>();
+			t.history.removeIf(c -> c == null || c.state == null);
+			if (t.state == null) t.state = State.OPEN;
+			if (t.title == null) t.title = "";
+			if (t.body == null) t.body = "";
+			if (t.author == null) t.author = "?";
+			loaded.nextId = Math.max(loaded.nextId, t.id + 1);
+		}
+		return loaded;
+	}
+
 	/** Called on server start: reads the tickets, so a broken file shows up in the log right away. */
 	public static void load() {
 		store = null;
+		saveBlocked = false;
 		store();
 		reloadConfig();
 		pruneLogs();
@@ -279,6 +318,10 @@ public final class Tickets {
 
 	private static void save() {
 		Path d = dir();
+		if (saveBlocked) {
+			AuraPoints.LOGGER.error("Not saving the tickets: {} could not be read or moved aside (see the error at start)", d.resolve("tickets.json"));
+			return;
+		}
 		try {
 			Files.createDirectories(d);
 			Path path = d.resolve("tickets.json");
@@ -764,6 +807,17 @@ public final class Tickets {
 			return 0;
 		}
 		ServerPlayer player = src.getPlayer();
+		// in game, wip/done follow the vote: only an approved ticket gets worked on (the console can still override)
+		boolean allowed = switch (to) {
+			case WIP -> t.state == State.ACTIVE;
+			case DONE -> t.state == State.ACTIVE || t.state == State.WIP;
+			default -> true;
+		};
+		if (player != null && !allowed) {
+			src.sendFailure(Component.literal("Ticket #" + t.id + " is " + t.state + " - only an approved ticket can be "
+					+ (to == State.WIP ? "started" : "marked done") + ". It needs the reviewers' vote first."));
+			return 0;
+		}
 		decide(src.getServer(), t, to, player == null ? "console" : player.getGameProfile().getName(), note);
 		src.sendSystemMessage(Component.literal("Ticket #" + t.id + " \"" + t.title + "\" is now " + to + ".").withStyle(to.color));
 		return 1;
@@ -794,7 +848,7 @@ public final class Tickets {
 	}
 
 	private static ServerPlayer authorOnline(MinecraftServer server, Ticket t) {
-		if (server == null) return null;
+		if (server == null || t.authorUuid == null) return null;
 		try {
 			return server.getPlayerList().getPlayer(UUID.fromString(t.authorUuid));
 		} catch (IllegalArgumentException e) {

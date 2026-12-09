@@ -316,7 +316,11 @@ public class AuraPoints {
 			AuraCurrency.objective(event.getServer());
 			AuraHooks.createObjectives(event.getServer());
 			com.toast.aurapoints.arena.ArenaBuilder.buildIfNeeded(event.getServer());
-			Tickets.load();
+			try {
+				Tickets.load();
+			} catch (Exception e) {
+				LOGGER.error("Tickets failed to load - the server keeps going without them", e);
+			}
 			// writes config/aurapoints-chains.json when it is missing
 			com.toast.aurapoints.ability.Chains.all();
 		}
@@ -964,6 +968,8 @@ public class AuraPoints {
 				AuraHooks.forgetCooldowns(player);
 				com.toast.aurapoints.network.NetworkHandler.forgetSwings(player);
 				Tickets.onLogout(player);
+				// last: the aura save goes to disk together with the player's own file (see AuraState.saveNow)
+				if (player.getServer() != null) AuraState.get(player.getServer()).saveNow(player.getServer());
 			}
 		}
 
@@ -1274,7 +1280,12 @@ public class AuraPoints {
 			com.toast.aurapoints.arena.Arena.onLogin(player);
 			com.toast.aurapoints.rift.Rifts.onLogin(player);
 			com.toast.aurapoints.ability.Ultimates.onLogin(player);
-			Tickets.onLogin(player);
+			try {
+				Tickets.onLogin(player);
+			} catch (Exception e) {
+				// never let the tickets stop the rest of the login (arena aura restore, wipe, syncs)
+				LOGGER.error("Tickets.onLogin failed for {}", player.getGameProfile().getName(), e);
+			}
 			com.toast.aurapoints.cosmetic.WeeklyRecap.onLogin(player);
 
 			if (data.wipeVersion < AuraConfig.WIPE_VERSION) {

@@ -619,7 +619,7 @@ public final class Warden {
 			if (c.t < Math.max(1, AuraConfig.MAGE_WARDEN_BARRIER_HOLD_TICKS)) return true;
 			Long until = LOCKOUT.get(p.getUUID());
 			if (until != null && now < until) {
-				p.displayClientMessage(Component.literal(String.format("Your skin is still cracked: %.1fs", (until - now) / 20f)).withStyle(ChatFormatting.GRAY), true);
+				p.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT, "Your skin is still cracked: %.1fs", (until - now) / 20f)).withStyle(ChatFormatting.GRAY), true);
 				c.dead = true;
 				return true;
 			}

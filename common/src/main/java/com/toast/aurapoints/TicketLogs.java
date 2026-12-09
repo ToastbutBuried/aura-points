@@ -117,9 +117,30 @@ final class TicketLogs {
 	// Log snapshot
 	// ---------------------------------------------------------------
 
-	private static final Pattern STAMP = Pattern.compile("^\\[(?:(\\d{2}[A-Za-z]{3}\\d{4}) )?(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?]");
-	private static final DateTimeFormatter DATE = new DateTimeFormatterBuilder().parseCaseInsensitive()
-			.appendPattern("ddMMMuuuu").toFormatter(Locale.ENGLISH);
+	// NeoForge's log4j writes the month name in the JVM's language ("25Nov2026", "03März2026", "12Dez.2026", en_GB "Sept"),
+	// so the month part is any run of non-digits; it is read in English, then in the JVM's own language.
+	private static final Pattern STAMP = Pattern.compile("^\\[(?:(\\d{2}[^\\d\\s\\]]{3,6}\\d{4}) )?(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?]");
+	private static final List<DateTimeFormatter> DATES = dateFormats();
+
+	private static List<DateTimeFormatter> dateFormats() {
+		List<DateTimeFormatter> out = new ArrayList<>();
+		for (Locale l : new Locale[] {Locale.ENGLISH, Locale.getDefault(), Locale.getDefault(Locale.Category.FORMAT)}) {
+			DateTimeFormatter f = new DateTimeFormatterBuilder().parseCaseInsensitive().appendPattern("ddMMMuuuu").toFormatter(l);
+			if (out.stream().noneMatch(g -> g.getLocale().equals(l))) out.add(f);
+		}
+		return out;
+	}
+
+	/** The date of a NeoForge stamp, or null if its month name is in no language we know. */
+	private static LocalDate parseDate(String date) {
+		for (DateTimeFormatter f : DATES) {
+			try {
+				return LocalDate.parse(date, f);
+			} catch (DateTimeException ignored) {
+			}
+		}
+		return null;
+	}
 	private static final Pattern IPV6 = Pattern.compile("\\[/[0-9a-fA-F:.%]+]");
 	private static final Pattern IPV4 = Pattern.compile("\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d{1,5})?\\b");
 
@@ -155,7 +176,9 @@ final class TicketLogs {
 		if (!m.find()) return -1;
 		try {
 			LocalTime time = LocalTime.of(Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)), Integer.parseInt(m.group(4)));
-			if (m.group(1) != null) return LocalDate.parse(m.group(1), DATE).atTime(time).atZone(zone).toInstant().toEpochMilli();
+			LocalDate date = m.group(1) == null ? null : parseDate(m.group(1));
+			if (date != null) return date.atTime(time).atZone(zone).toInstant().toEpochMilli();
+			// no date (Fabric), or a month name we can't read: fall back to the time of day
 			LocalDate today = ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), zone).toLocalDate();
 			long at = today.atTime(time).atZone(zone).toInstant().toEpochMilli();
 			return at > now + 60_000L ? today.minusDays(1).atTime(time).atZone(zone).toInstant().toEpochMilli() : at;

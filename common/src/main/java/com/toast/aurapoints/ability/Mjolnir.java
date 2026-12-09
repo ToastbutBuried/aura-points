@@ -368,7 +368,7 @@ public final class Mjolnir {
 	public static String debugFlight(ServerPlayer player) {
 		Flight f = FLYING.get(player.getUUID());
 		if (f == null) return null;
-		return String.format("pos %.1f %.1f %.1f steering=%s back=%s steerTicks=%d hit=%d charged=%s pressed=%s",
+		return String.format(java.util.Locale.ROOT, "pos %.1f %.1f %.1f steering=%s back=%s steerTicks=%d hit=%d charged=%s pressed=%s",
 				f.pos.x, f.pos.y, f.pos.z, f.steering, f.back, f.steerTicks, f.hit.size(), f.charged, f.pressed);
 	}
 
@@ -474,7 +474,7 @@ public final class Mjolnir {
 		Long ready = UNLEASH_READY.get(player.getUUID());
 		// a stamp further off than one cooldown is from an older server (the tick count restarts with the world): ignored
 		if (ready != null && now < ready && ready - now <= Math.max(0, AuraConfig.MJOLNIR_UNLEASH_COOLDOWN_TICKS) && !AuraAbilities.cooldownsDisabled(player)) {
-			player.displayClientMessage(Component.literal(String.format("Unleash ready in %.1fs", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
+			player.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT, "Unleash ready in %.1fs", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
 			return false;
 		}
 		ServerLevel level = player.serverLevel();
@@ -905,7 +905,7 @@ public final class Mjolnir {
 		long now = player.getServer().getTickCount();
 		Long ready = FLIGHT_READY.get(player.getUUID());
 		if (ready != null && now < ready && ready - now < 20 * 60 && !AuraAbilities.cooldownsDisabled(player)) {
-			player.displayClientMessage(Component.literal(String.format("Mjölnir flight: %.1fs", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
+			player.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT, "Mjölnir flight: %.1fs", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
 			return true;
 		}
 		release(player);

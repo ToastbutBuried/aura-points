@@ -377,7 +377,7 @@ public final class MjolnirSummon {
 		}
 		Long ready = READY.get(player.getUUID());
 		if (ready != null && now < ready && !AuraAbilities.cooldownsDisabled(player)) {
-			player.displayClientMessage(Component.literal(String.format("Mjölnir is on its way back (%.1fs)", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
+			player.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT, "Mjölnir is on its way back (%.1fs)", (ready - now) / 20.0)).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
 		READY.put(player.getUUID(), now + Math.max(0, AuraConfig.MJOLNIR_SUMMON_COOLDOWN_TICKS));

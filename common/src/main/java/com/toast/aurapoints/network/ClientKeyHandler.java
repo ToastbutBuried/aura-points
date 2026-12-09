@@ -51,6 +51,8 @@ public final class ClientKeyHandler {
 	private static final long[] BUFFERED = new long[com.toast.aurapoints.ability.AuraType.KEY_SLOTS];
 	private static final com.toast.aurapoints.ability.AuraAbilities.Ability[] BUFFERED_ABILITY = new com.toast.aurapoints.ability.AuraAbilities.Ability[BUFFERED.length];
 	private static final boolean[] RELEASED_WHILE_BUFFERED = new boolean[BUFFERED.length];
+	/** The cooldown slot each held press waited on (FLIGHT while gliding, else null = main), re-checked at flush. */
+	private static final AuraAbilities.Slot[] BUFFERED_SLOT = new AuraAbilities.Slot[BUFFERED.length];
 	/** Left mouse as last reported to the server (only while Mjölnir is held: it keeps the hammer flight going). */
 	private static boolean attackWasDown = false;
 
@@ -125,10 +127,12 @@ public final class ClientKeyHandler {
 		Minecraft mc = Minecraft.getInstance();
 		if (ability == null || mc.player == null || !ClientAuraState.isOwned(ability) || ClientAuraState.isDisabled(ability)) return false;
 		boolean flight = mc.player.isFallFlying() && ClientAuraState.hasFlightVersion(ability);
-		long[] cd = ClientAuraState.cooldown(ability, flight ? AuraAbilities.Slot.FLIGHT : null);
+		AuraAbilities.Slot slot = flight ? AuraAbilities.Slot.FLIGHT : null;
+		long[] cd = ClientAuraState.cooldown(ability, slot);
 		if (cd == null || cd[1] <= now || cd[1] - now > BUFFER_MILLIS) return false;
 		BUFFERED[i] = cd[1];
 		BUFFERED_ABILITY[i] = ability;
+		BUFFERED_SLOT[i] = slot;
 		RELEASED_WHILE_BUFFERED[i] = false;
 		com.toast.aurapoints.client.ClientCooldowns.onBuffered(ability);
 		return true;
@@ -140,13 +144,15 @@ public final class ClientKeyHandler {
 			if (BUFFERED[i] == 0 || now < BUFFERED[i]) continue;
 			var ability = BUFFERED_ABILITY[i];
 			boolean released = RELEASED_WHILE_BUFFERED[i];
+			var slot = BUFFERED_SLOT[i];
 			BUFFERED[i] = 0;
 			BUFFERED_ABILITY[i] = null;
+			BUFFERED_SLOT[i] = null;
 			RELEASED_WHILE_BUFFERED[i] = false;
 			// the slot changed (aura/loadout switch) or a new cooldown came in: drop it, and let a key still down stay down
 			var slots = ClientAuraState.keySlots();
 			boolean same = i < slots.size() && slots.get(i) == ability;
-			long[] cd = ability == null ? null : ClientAuraState.cooldown(ability, null);
+			long[] cd = ability == null ? null : ClientAuraState.cooldown(ability, slot);
 			if (client.player == null || !same || cd != null && cd[1] > now + 50) {
 				if (!released && WAS_DOWN[i]) WAS_DOWN[i] = false; // a key still held counts as a fresh press next tick
 				continue;

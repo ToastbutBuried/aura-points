@@ -188,7 +188,7 @@ final class CleanHud {
 				roundOutline(g, -11, -11, 22, 22, HudColors.argb((0.25f + 0.6f * ramp) * flick, rgb));
 			}
 			String text = switch (AuraClientConfig.COOLDOWN_TEXT.get()) {
-				case DECIMAL -> secs >= 3 ? String.valueOf((int) Math.ceil(secs)) : String.format("%.1f", secs);
+				case DECIMAL -> secs >= 3 ? String.valueOf((int) Math.ceil(secs)) : String.format(java.util.Locale.ROOT, "%.1f", secs);
 				case SECONDS -> String.valueOf((int) Math.ceil(secs));
 				case OFF -> "";
 			};

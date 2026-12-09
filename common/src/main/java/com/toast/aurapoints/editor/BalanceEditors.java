@@ -8,6 +8,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.toast.aurapoints.AuraCommand;
 import com.toast.aurapoints.AuraPoints;
+import com.toast.aurapoints.data.PlayerProgress;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.player.Player;
 import com.toast.aurapoints.shim.fml.loading.FMLPaths;
 
@@ -18,9 +21,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -39,6 +44,8 @@ public final class BalanceEditors {
 
 	private static List<String> whitelist;
 	private static final Map<String, BalanceEditor.Mode> MODES = new LinkedHashMap<>();
+	/** The file exists but could not be read: nothing is written over it until it reads cleanly (/aura reload). */
+	private static String unreadable;
 
 	private static Path file() {
 		return FMLPaths.CONFIGDIR.get().resolve("aurapoints-editors.json");
@@ -47,6 +54,7 @@ public final class BalanceEditors {
 	private static synchronized void ensureLoaded() {
 		if (whitelist != null) return;
 		whitelist = new ArrayList<>();
+		unreadable = null;
 		Path path = file();
 		if (!Files.exists(path)) return;
 		try {
@@ -61,11 +69,25 @@ public final class BalanceEditors {
 				}
 			}
 		} catch (Exception e) {
-			AuraPoints.LOGGER.error("Can't read {} - only the owner can use the Balance Tome until it's fixed.", path, e);
+			// nothing half read: only the owner gets in, and save() leaves the file alone until it is fixed
+			whitelist.clear();
+			MODES.clear();
+			unreadable = String.valueOf(e.getMessage());
+			AuraPoints.LOGGER.error("Can't read {} - only the owner can use the Balance Tome, and the file is not overwritten, until it's fixed and /aura reload is run.", path, e);
 		}
 	}
 
+	/** Null if config/aurapoints-editors.json reads fine (or doesn't exist), else why it doesn't. */
+	public static synchronized String unreadable() {
+		ensureLoaded();
+		return unreadable;
+	}
+
 	private static synchronized void save() {
+		if (unreadable != null) {
+			AuraPoints.LOGGER.warn("Not saving {}: it couldn't be read ({}), fix it and run /aura reload.", file(), unreadable);
+			return;
+		}
 		JsonObject json = new JsonObject();
 		json.addProperty("_info", INFO);
 		JsonArray list = new JsonArray();
@@ -84,11 +106,13 @@ public final class BalanceEditors {
 		}
 	}
 
-	/** Re-read on /aura reload, so hand edits to the file count. */
-	public static synchronized void reload() {
+	/** Re-read on /aura reload, so hand edits to the file count. Returns /aura reload report lines (an ERROR if unreadable). */
+	public static synchronized List<String> reload() {
 		whitelist = null;
 		MODES.clear();
 		ensureLoaded();
+		return unreadable == null ? List.of()
+				: List.of("ERROR: can't read aurapoints-editors.json (" + unreadable + ") - only the owner can use the Balance Tome until it's fixed.");
 	}
 
 	public static boolean allowed(Player player) {
@@ -108,20 +132,57 @@ public final class BalanceEditors {
 		return List.copyOf(whitelist);
 	}
 
-	/** False if already listed. */
+	/** False if already listed. Check {@link #unreadable()} first: nothing is saved while the file is unreadable. */
 	public static synchronized boolean add(String who) {
 		ensureLoaded();
+		if (unreadable != null) return false;
 		for (String s : whitelist) if (s.equalsIgnoreCase(who)) return false;
 		whitelist.add(who);
 		save();
 		return true;
 	}
 
-	/** False if not listed. */
-	public static synchronized boolean remove(String who) {
+	/**
+	 * Takes the player off the list in every form {@link #listed} accepts: the name, the UUID the server knows for it
+	 * (online, else its name cache) and the offline-mode UUID, or for a UUID the name behind it. Returns the entries
+	 * removed (empty if none). Check {@link #unreadable()} first: nothing is saved while the file is unreadable.
+	 */
+	public static synchronized List<String> remove(MinecraftServer server, String who) {
 		ensureLoaded();
-		boolean removed = whitelist.removeIf(s -> s.equalsIgnoreCase(who));
-		if (removed) save();
+		if (unreadable != null) return List.of();
+		Set<String> forms = new LinkedHashSet<>();
+		forms.add(who.toLowerCase(Locale.ROOT));
+		UUID asId = null;
+		try {
+			asId = UUID.fromString(who);
+		} catch (IllegalArgumentException notAUuid) {
+			// a name
+		}
+		if (asId != null) {
+			forms.add(asId.toString());
+			String name = server == null ? null : PlayerProgress.nameOf(server, asId);
+			if (name != null) {
+				forms.add(name.toLowerCase(Locale.ROOT));
+				forms.add(UUIDUtil.createOfflinePlayerUUID(name).toString());
+			}
+		} else {
+			forms.add(UUIDUtil.createOfflinePlayerUUID(who).toString());
+			if (server != null) PlayerProgress.idOf(server, who).ifPresent(id -> {
+				forms.add(id.toString());
+				String name = PlayerProgress.nameOf(server, id);
+				if (name != null) {
+					forms.add(name.toLowerCase(Locale.ROOT));
+					forms.add(UUIDUtil.createOfflinePlayerUUID(name).toString()); // the offline id is case sensitive
+				}
+			});
+		}
+		List<String> removed = new ArrayList<>();
+		whitelist.removeIf(s -> {
+			boolean match = forms.contains(s.toLowerCase(Locale.ROOT));
+			if (match) removed.add(s);
+			return match;
+		});
+		if (!removed.isEmpty()) save();
 		return removed;
 	}
 

@@ -165,7 +165,14 @@ public final class Changelog {
 	/** On join: one clickable line if there is something they haven't seen. */
 	public static void onLogin(ServerPlayer player, AuraPlayerData data) {
 		String newest = newest();
-		if (newest.isEmpty() || (!data.changelogSeen.isEmpty() && compare(newest, data.changelogSeen) <= 0)) return;
+		if (newest.isEmpty()) return;
+		// A first-time player counts as up to date (same rule as unseen()): start them at the newest entry,
+		// so they hear about the next update instead of being told about this one on every join.
+		if (data.changelogSeen.isEmpty()) {
+			markSeen(player, data);
+			return;
+		}
+		if (compare(newest, data.changelogSeen) <= 0) return;
 		// Held back until the player moves, so it is not buried under join spam.
 		PENDING.put(player.getUUID(), player.position());
 	}

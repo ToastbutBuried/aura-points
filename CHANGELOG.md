@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.80.1)
+# Aura Points – Changelog (4.10 → 5.80.2)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.80.2
+- Safer saves: one damaged player entry no longer wipes everyone's aura progress, and an item set aside during a wave vote (or a kept Mjölnir) can no longer be lost or doubled by a crash right after logging out.
+- Fixes: rolling is blocked during duels, matches and Wave Survival; new players aren't shown the changelog on every join; the Rift boss keeps its full toughness in big parties; cooldown numbers always use a dot.
 
 ## 5.80.1
 - Chronomancer: arrows and fireballs frozen by the Stopped Clock can no longer hit anyone, and shots fired into a stopped clock freeze too.

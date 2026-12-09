@@ -822,7 +822,7 @@ public final class AuraAbilities {
 		if (left > 0) {
 			String what = slot == Slot.FLIGHT ? ability.displayName + " (flight)" : "Launch";
 			player.displayClientMessage(
-					Component.literal(String.format("%s on cooldown: %.1fs left", what, left / 20.0))
+					Component.literal(String.format(java.util.Locale.ROOT, "%s on cooldown: %.1fs left", what, left / 20.0))
 							.withStyle(ChatFormatting.GRAY), true);
 			return false;
 		}
@@ -843,7 +843,7 @@ public final class AuraAbilities {
 		long left = cooldownLeft(player, ability, cooldownTicks, now);
 		if (left > 0) {
 			player.displayClientMessage(
-					Component.literal(String.format("%s on cooldown: %.1fs left", ability.displayName, left / 20.0))
+					Component.literal(String.format(java.util.Locale.ROOT, "%s on cooldown: %.1fs left", ability.displayName, left / 20.0))
 							.withStyle(ChatFormatting.GRAY), true);
 			return false;
 		}

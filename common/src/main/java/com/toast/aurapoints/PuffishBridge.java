@@ -5,6 +5,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.Locale;
+
 /**
  * We do not compile against Puffish's Skills at all - it is data driven and
  * exposes everything through the /puffish_skills server command. Running that
@@ -48,16 +50,21 @@ public final class PuffishBridge {
 		MinecraftServer server = player.getServer();
 		if (server == null) return false;
 
+		// Target by UUID, never by name: this runs from the console source, which
+		// may use selectors, so an offline-mode name like "@ a" would hit everyone
+		// (and names with characters like '*' or '!' would not parse at all).
 		Object[] formatted = args.clone();
 		for (int i = 0; i < formatted.length; i++) {
-			if (formatted[i] instanceof ServerPlayer p) formatted[i] = p.getGameProfile().getName();
+			if (formatted[i] instanceof ServerPlayer p) formatted[i] = p.getStringUUID();
 		}
-		String command = "puffish_skills " + String.format(format, formatted);
+		String command = "puffish_skills " + String.format(Locale.ROOT, format, formatted);
 
 		CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput();
 		try {
+			// Puffish's commands return the number of players they changed: 0 means nothing was done.
 			int result = server.getCommands().getDispatcher().execute(command, source);
-			return result >= 0;
+			if (result <= 0) AuraPoints.LOGGER.warn("Puffish Skills command '{}' changed nothing (result {})", command, result);
+			return result > 0;
 		} catch (CommandSyntaxException e) {
 			AuraPoints.LOGGER.warn("Failed to run Puffish Skills command '{}': {}", command, e.getMessage());
 			return false;
