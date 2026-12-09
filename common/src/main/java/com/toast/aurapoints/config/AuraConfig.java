@@ -2067,8 +2067,8 @@ public final class AuraConfig {
 	// Mage: aurapoints-mage.json (5.62.0). No cooldowns: every cast spends mana.
 	// ---------------------------------------------------------------
 
-	/** Whether /aura roll can land on Mage (off until it is finished). */
-	public static boolean MAGE_ROLLABLE = false;
+	/** Whether /aura roll can land on Mage (on since 5.80.0). */
+	public static boolean MAGE_ROLLABLE = true;
 	/** The mana pool: BASE at mana level 1, PER_LEVEL more each level up to LEVEL_MAX. */
 	public static int MAGE_MANA_BASE = 60;
 	public static int MAGE_MANA_PER_LEVEL = 10;
@@ -2248,9 +2248,9 @@ public final class AuraConfig {
 	public static int MAGE_CHRONO_SKIP_HOLD_TICKS = 8;
 	public static int MAGE_CHRONO_SKIP_MAX_TICKS = 100;
 	public static double MAGE_CHRONO_SKIP_RADIUS = 16.0;
-	public static double MAGE_CHRONO_SKIP_ENEMY_SCALE = 0.4;
-	public static double MAGE_CHRONO_SKIP_SPEED = 0.4;
-	public static double MAGE_CHRONO_SKIP_ATTACK_SPEED = 0.3;
+	public static double MAGE_CHRONO_SKIP_ENEMY_SCALE = 0.15;
+	public static double MAGE_CHRONO_SKIP_SPEED = 0.0;
+	public static double MAGE_CHRONO_SKIP_ATTACK_SPEED = 0.0;
 	/** The price of a Time Skip: other spells cost SPELL_COST_FACTOR times as much while it runs (weapon swings stay free), one weapon crit per CRIT_TICKS (a crit sooner lands as a normal hit), and after it you run at AFTER_SCALE for AFTER_TICKS (AFTER_FULL_TICKS after a hold that ran to MAX_TICKS). */
 	public static double MAGE_CHRONO_SKIP_SPELL_COST_FACTOR = 2.0;
 	public static int MAGE_CHRONO_SKIP_CRIT_TICKS = 60;
@@ -2306,6 +2306,8 @@ public final class AuraConfig {
 	public static double MAGE_WARDEN_SHACKLE_LEASH = 8.0;
 	public static float MAGE_WARDEN_DRAG_DAMAGE = 3.0f;
 	public static double MAGE_WARDEN_DRAG_STRENGTH = 1.0;
+	/** A Drag chain that hooked its target rolls it in for at most this long (the target is let go once it is at your feet). */
+	public static int MAGE_WARDEN_REEL_MAX_TICKS = 100;
 	/** War Cry (key 1). Tap (let go before HOLD_TICKS) = COST, mobs within RADIUS are taunted for TAUNT_TICKS. Held = the same roar, then DRAIN mana a tick while you keep roaring (MAX_TICKS at most): mobs stay taunted and friends within ALLY_RADIUS get Resistance (RESIST_LEVEL, 1 = Resistance I). */
 	public static int MAGE_WARDEN_CRY_HOLD_TICKS = 8;
 	public static double MAGE_WARDEN_CRY_COST = 10.0;

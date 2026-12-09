@@ -205,7 +205,7 @@ final class ChronoDevTest {
 			double afterSkip = Mage.mana(c);
 			log("Time Skip press " + skip + ", mana " + fmt(afterSkip) + ", spell factor " + fmt(Chronomancer.devCostFactor(c)) + ", fast "
 					+ (c.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("aurapoints", "chrono_skip")) != null)
-					+ " (must be true, " + fmt(60 - AuraConfig.MAGE_CHRONO_SKIP_COST) + ", " + fmt(AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + ", true)");
+					+ " (must be true, " + fmt(60 - AuraConfig.MAGE_CHRONO_SKIP_COST) + ", " + fmt(AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + ", " + (AuraConfig.MAGE_CHRONO_SKIP_SPEED != 0) + ")");
 			Mage.devReady(c);
 			Mage.boltPress(c, now + 1);
 			log("Chrono Bolt during the skip cost " + fmt(afterSkip - Mage.mana(c)) + " (must be " + fmt(AuraConfig.MAGE_CHRONO_BOLT_COST * AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + ")");
@@ -258,6 +258,15 @@ final class ChronoDevTest {
 			Chronomancer.skipRelease(c, now + 34 + AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS);
 			for (int t = 0; t < AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS + 2; t++) Chronomancer.devTick(c, now + 35 + AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS + t);
 			log("cooldowns off, tap ran out: skipping " + Chronomancer.skipping(c) + ", slowed after " + fmt(TimeScale.scale(c)) + " (must be false, 1.00)");
+			// ticket #25: no time limit either - held past MAX_TICKS it keeps running until you let go
+			Mage.devReady(c);
+			Mage.devSetMana(c, 60);
+			Chronomancer.devSkipPress(c, now + 400);
+			for (int t = 0; t < AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS + 40; t++) Chronomancer.devTick(c, now + 401 + t);
+			boolean still = Chronomancer.skipping(c);
+			Chronomancer.skipRelease(c, now + 600);
+			for (int t = 0; t < AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS + 2; t++) Chronomancer.devTick(c, now + 601 + t);
+			log("cooldowns off, held past the limit: still skipping " + still + ", after release " + Chronomancer.skipping(c) + " (must be true, false)");
 			state.cooldownsDisabled = false;
 			TimeScale.clear(c, "after");
 

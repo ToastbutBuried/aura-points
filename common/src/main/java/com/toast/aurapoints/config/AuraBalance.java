@@ -2,6 +2,7 @@ package com.toast.aurapoints.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -45,6 +46,14 @@ public final class AuraBalance {
 	private static final String UNITS = "TICKS: 20 = 1 second. AMPLIFIER: 0 = level I, 1 = II, 2 = III. MULTIPLIER: 1.3 = +30%. "
 			+ "FRACTION / REDUCTION: 0.2 = 20%. ABILITIES_ENABLED: false switches an ability off for everyone.";
 	private static final String LEGACY = "aurapoints-balance.json";
+	/** List of the one-time updates (ONCE) a file has had, so each runs only once and an admin's later choice sticks. */
+	private static final String UPDATES_KEY = "_updates";
+	/**
+	 * One-time updates: a saved value is set to the new one once, the first time a file is loaded after the update
+	 * (id -> field and value). 5.80.0: Mage became rollable, and saved files still held the old false.
+	 */
+	private static final Map<String, Map.Entry<String, Object>> ONCE = Map.of(
+			"MAGE_ROLLABLE@5.80.0", Map.entry("MAGE_ROLLABLE", true));
 
 	/** The five files, in order: general first, then one per aura. */
 	private static final List<String> SECTIONS = List.of("general", "shadow", "water", "fire", "wind", "frost", "verdant", "thunder", "resonance", "earth", "light", "blood", "mage", "void", "handhelds", "arena", "ultimates", "reactions", "combos", "touched", "weekly", "weather");
@@ -473,9 +482,24 @@ public final class AuraBalance {
 						break;
 					}
 				}
+				boolean saved = value != null;
 				if (value == null) {
 					value = legacy != null && legacy.has(f.getName()) ? legacy.get(f.getName()) : GSON.toJsonTree(f.get(null));
 					json.add(f.getName(), value);
+					rewrite.put(section, true);
+				}
+				for (var once : ONCE.entrySet()) {
+					if (!once.getValue().getKey().equals(f.getName())) continue;
+					JsonArray done = json.has(UPDATES_KEY) && json.get(UPDATES_KEY).isJsonArray() ? json.getAsJsonArray(UPDATES_KEY) : new JsonArray();
+					if (done.contains(new com.google.gson.JsonPrimitive(once.getKey()))) continue;
+					JsonElement to = GSON.toJsonTree(once.getValue().getValue());
+					if (saved && !to.equals(value)) {
+						report.add(f.getName() + " set to " + to + " by the " + once.getKey().substring(once.getKey().indexOf('@') + 1) + " update (once; change it back if you want).");
+						value = to;
+						json.add(f.getName(), value);
+					}
+					done.add(once.getKey());
+					json.add(UPDATES_KEY, done);
 					rewrite.put(section, true);
 				}
 				Object before = f.get(null);
@@ -526,7 +550,7 @@ public final class AuraBalance {
 		for (String section : SECTIONS) {
 			String name = "aurapoints-" + section + ".json";
 			for (String key : files.get(section).keySet()) {
-				if (key.equals(INFO_KEY) || key.equals(ENABLED_KEY)) continue;
+				if (key.equals(INFO_KEY) || key.equals(ENABLED_KEY) || key.equals(UPDATES_KEY)) continue;
 				String home = known.get(key);
 				if (home == null) report.add("WARNING: unknown key " + key + " in " + name + " (typo?) - ignored.");
 				else if (!home.equals(section)) report.add("WARNING: " + key + " belongs in aurapoints-" + home + ".json, not " + name + " - ignored here.");
@@ -545,7 +569,8 @@ public final class AuraBalance {
 			JsonObject json = files.get(section);
 			JsonObject out = new JsonObject();
 			out.addProperty(INFO_KEY, info(section));
-			for (String key : json.keySet()) if (!key.equals(INFO_KEY) && !key.equals(ENABLED_KEY)) out.add(key, json.get(key));
+			if (json.has(UPDATES_KEY)) out.add(UPDATES_KEY, json.get(UPDATES_KEY));
+			for (String key : json.keySet()) if (!key.equals(INFO_KEY) && !key.equals(ENABLED_KEY) && !key.equals(UPDATES_KEY)) out.add(key, json.get(key));
 			out.add(ENABLED_KEY, enabled.get(section));
 			try {
 				write(file(section), out);

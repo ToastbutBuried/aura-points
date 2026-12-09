@@ -315,7 +315,7 @@ public final class FireBending {
 			drop(player);
 			return;
 		}
-		if (now - orb.startTick > AuraConfig.FIRE_BENDING_MAX_HOLD_TICKS || now < orb.startTick) {
+		if (now - orb.startTick > AuraAbilities.holdLimit(player, AuraConfig.FIRE_BENDING_MAX_HOLD_TICKS) || now < orb.startTick) {
 			fizzle(player, now);
 			return;
 		}

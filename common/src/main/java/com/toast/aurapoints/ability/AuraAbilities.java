@@ -491,8 +491,10 @@ public final class AuraAbilities {
 						+ "s. Hold to charge Stasis: " + fmt(AuraConfig.MAGE_CHRONO_STASIS_DAMAGE) + " damage and the target stops in time for "
 						+ fmt(AuraConfig.MAGE_CHRONO_STASIS_TICKS / 20f) + "s (players and bosses only slow down a lot). " + fmt((float) AuraConfig.MAGE_CHRONO_BOLT_COST) + " mana."),
 		TIME_SKIP("Time Skip", true, () ->
-				"Press your Time Skip key: for " + fmt(AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS / 20f) + "s you run " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_SPEED * 100)
-						+ "% faster and swing " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_ATTACK_SPEED * 100) + "% faster, while enemies and their arrows within "
+				"Press your Time Skip key: for " + fmt(AuraConfig.MAGE_CHRONO_SKIP_TAP_TICKS / 20f) + "s "
+						+ (AuraConfig.MAGE_CHRONO_SKIP_SPEED == 0 && AuraConfig.MAGE_CHRONO_SKIP_ATTACK_SPEED == 0 ? "you move at your normal speed"
+								: "you run " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_SPEED * 100) + "% faster and swing " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_ATTACK_SPEED * 100) + "% faster")
+						+ ", while enemies and their arrows within "
 						+ Math.round(AuraConfig.MAGE_CHRONO_SKIP_RADIUS) + " blocks crawl at " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_ENEMY_SCALE * 100)
 						+ "% speed. Hold it to stay in it, up to " + fmt(AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS / 20f) + "s (mana drains). The price: spells cost "
 						+ fmt((float) AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + "x mana meanwhile (weapon swings are free), only one crit every "
@@ -765,6 +767,14 @@ public final class AuraAbilities {
 	}
 
 	/** True while /aura cooldowns off is in effect, or for this player in the arena's training grounds with their cooldowns off. */
+	/**
+	 * A hold or charge time limit ({@code ticks}) that does not apply while cooldowns are off (the command or the arena),
+	 * so Time Skip can run and a charge can be held for as long as you like (ticket #25).
+	 */
+	public static int holdLimit(ServerPlayer player, int ticks) {
+		return cooldownsDisabled(player) ? Integer.MAX_VALUE : ticks;
+	}
+
 	public static boolean cooldownsDisabled(ServerPlayer player) {
 		MinecraftServer server = player.getServer();
 		if (server == null) return false;

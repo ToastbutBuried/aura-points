@@ -1,6 +1,12 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.80.0
+- The Mage can now be rolled: /aura roll and rerolls can land on it. Servers that had it switched off get it turned on once by this update (admins can switch it off again).
+- Time Skip: you now move at your normal speed, and enemies and their arrows crawl much slower (15% speed).
+- The Warden's Drag now hooks your target and rolls it in smoothly. Hold the whip key while someone is hooked to roll them in, and you can only hold one entity at a time.
+- With cooldowns off (command or arena), time limits are off too: Time Skip and charged abilities can be held for as long as you like.
+
 == 5.79.4
 - The Warden's whip now sits properly in your hand in third person: the grip in your fist at the same angle as the staffs, the coil hanging just in front of your hand, the same in either hand.
 

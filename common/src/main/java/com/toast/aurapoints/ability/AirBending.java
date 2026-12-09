@@ -285,7 +285,7 @@ public final class AirBending {
 			drop(player);
 			return;
 		}
-		if (now - b.startTick > AuraConfig.AIR_BENDING_MAX_HOLD_TICKS || now < b.startTick) {
+		if (now - b.startTick > AuraAbilities.holdLimit(player, AuraConfig.AIR_BENDING_MAX_HOLD_TICKS) || now < b.startTick) {
 			fade(player, now);
 			return;
 		}

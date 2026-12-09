@@ -232,7 +232,7 @@ public final class Chronomancer {
 		if (!Mage.castReady(p, now) || !Mage.spendFlat(p, AuraConfig.MAGE_CHRONO_SKIP_COST)) return false;
 		Mage.casted(p, now);
 		Skip s = new Skip();
-		s.endAt = Math.max(1, AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS);
+		s.endAt = AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS));
 		SKIPS.put(id, s);
 		// the slow after an earlier skip ends: you are fast now
 		TimeScale.clear(p, "after");
@@ -274,7 +274,7 @@ public final class Chronomancer {
 	private static boolean tickSkip(ServerPlayer p, Skip s, long now) {
 		if (!p.isAlive() || !isChrono(p)) return false;
 		s.t++;
-		int max = Math.max(1, AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS);
+		int max = AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS));
 		if (s.t > Math.min(s.endAt, max)) return false;
 		if (!Mage.drainFlat(p, AuraConfig.MAGE_CHRONO_SKIP_DRAIN)) return false;
 		UUID id = p.getUUID();

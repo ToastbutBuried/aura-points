@@ -657,7 +657,7 @@ public final class Mage {
 		ServerLevel level = p.serverLevel();
 		Vec3 tip = tipPointed(p);
 		// held: mana drains from the first tick (a quick tap costs a little more than its price, a charge a lot more)
-		if (!drain(p, AuraConfig.MAGE_BOLT_DRAIN) || b.t >= Math.max(AuraConfig.MAGE_BOLT_HOLD_TICKS + 1, AuraConfig.MAGE_BOLT_MAX_HOLD_TICKS)) {
+		if (!drain(p, AuraConfig.MAGE_BOLT_DRAIN) || b.t >= AuraAbilities.holdLimit(p, Math.max(AuraConfig.MAGE_BOLT_HOLD_TICKS + 1, AuraConfig.MAGE_BOLT_MAX_HOLD_TICKS))) {
 			fireBolt(p, b, now);
 			return false;
 		}
@@ -673,6 +673,7 @@ public final class Mage {
 				Chronomancer.chargeFx(level, tip, b.t);
 			} else if (b.warden) {
 				Warden.chargeFx(level, tip, b.t);
+				Warden.reelHeld(p, now);
 			} else {
 				AuraFx.particles(level, ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 2, 0.08, 0.08, 0.08, 0.05);
 				if (b.t % 2 == 0) AuraFx.particles(level, AuraFx.dust(CYAN, 0.6f), tip.x, tip.y, tip.z, 1, 0.05, 0.05, 0.05, 0);

@@ -136,7 +136,7 @@ public final class Casts {
 			ServerPlayer p = Combos.player(server, e.getKey());
 			Charge c = e.getValue();
 			long held = now - c.since;
-			if (p == null || !p.isAlive() || IceSpike.isFrozen(p) || Stun.isBusy(p) || held > AuraConfig.CAST_CHARGE_MAX_TICKS) {
+			if (p == null || !p.isAlive() || IceSpike.isFrozen(p) || Stun.isBusy(p) || held > AuraAbilities.holdLimit(p, AuraConfig.CAST_CHARGE_MAX_TICKS)) {
 				it.remove();
 				if (p != null && p.isAlive()) p.displayClientMessage(Component.literal("The charge fades.").withStyle(ChatFormatting.GRAY), true);
 				continue;

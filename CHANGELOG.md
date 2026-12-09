@@ -1,10 +1,16 @@
-# Aura Points – Changelog (4.10 → 5.79.4)
+# Aura Points – Changelog (4.10 → 5.80.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.80.0
+- The Mage can now be rolled: /aura roll and rerolls can land on it. Servers that had it switched off get it turned on once by this update (admins can switch it off again).
+- Time Skip: you now move at your normal speed, and enemies and their arrows crawl much slower (15% speed).
+- The Warden's Drag now hooks your target and rolls it in smoothly. Hold the whip key while someone is hooked to roll them in, and you can only hold one entity at a time.
+- With cooldowns off (command or arena), time limits are off too: Time Skip and charged abilities can be held for as long as you like.
 
 ## 5.79.4
 - The Warden's whip now sits properly in your hand in third person: the grip in your fist at the same angle as the staffs, the coil hanging just in front of your hand, the same in either hand.

@@ -263,7 +263,7 @@ public final class IceSpike {
 			return;
 		}
 		if (now < since) since = now;
-		if (now - since >= AuraConfig.ICE_SPIKE_MAX_HOLD_TICKS) {
+		if (now - since >= AuraAbilities.holdLimit(player, AuraConfig.ICE_SPIKE_MAX_HOLD_TICKS)) {
 			release(player, now);
 			return;
 		}

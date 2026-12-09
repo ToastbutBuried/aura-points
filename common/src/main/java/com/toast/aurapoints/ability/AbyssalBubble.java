@@ -225,7 +225,7 @@ public final class AbyssalBubble {
 			drop(player);
 			return;
 		}
-		if (now < b.startTick || now - b.startTick >= AuraConfig.BUBBLE_MAX_HOLD_TICKS) {
+		if (now < b.startTick || now - b.startTick >= AuraAbilities.holdLimit(player, AuraConfig.BUBBLE_MAX_HOLD_TICKS)) {
 			end(player, now, false);
 			return;
 		}

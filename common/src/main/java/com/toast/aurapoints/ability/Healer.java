@@ -547,7 +547,7 @@ public final class Healer {
 		// held: sweep over more friends to link them
 		if (t.holding) {
 			t.holdT++;
-			if (!Mage.drain(p, AuraConfig.MAGE_HEALER_TETHER_DRAIN) || t.holdT >= Math.max(1, AuraConfig.MAGE_HEALER_TETHER_MAX_HOLD_TICKS)) {
+			if (!Mage.drain(p, AuraConfig.MAGE_HEALER_TETHER_DRAIN) || t.holdT >= AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_HEALER_TETHER_MAX_HOLD_TICKS))) {
 				t.holding = false;
 				NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 			} else if (t.links.size() < Math.max(1, AuraConfig.MAGE_HEALER_TETHER_MAX_LINKS)) {

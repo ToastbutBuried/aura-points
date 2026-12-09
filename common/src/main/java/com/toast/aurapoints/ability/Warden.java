@@ -210,6 +210,8 @@ public final class Warden {
 		Display.BlockDisplay tip;
 		final LivingEntity target;
 		final boolean drag;
+		/** A Drag lash that hooked its target: it rolls them in by itself (until they are at your feet). */
+		boolean reel;
 		Vec3 end;
 		int t;
 		/** 0 = flying out, 1 = holding (a shackle), 2 = coming back. */
@@ -295,6 +297,11 @@ public final class Warden {
 
 	static void fireBolt(ServerPlayer p, boolean charged, Vec3 tip, long now) {
 		ServerLevel level = p.serverLevel();
+		// ticket #26: holding while someone is hooked rolled them in meanwhile; letting go throws no second lash
+		if (charged && hooked(p) != null) {
+			NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
+			return;
+		}
 		double range = Math.max(3, AuraConfig.MAGE_WARDEN_WHIP_RANGE);
 		LivingEntity target = Mage.lockOn(p, range);
 		Vec3 end;
@@ -335,8 +342,8 @@ public final class Warden {
 				l.phase = 2;
 				return;
 			}
-			// one shackle per target: a newer chain replaces the older one
-			for (Lash o : LASHES) if (o != l && o.target == t && o.phase == 1) o.phase = 2;
+			// one hooked entity per Warden (ticket #26): a newer chain replaces the older one
+			releaseOthers(p, l);
 			l.phase = 1;
 			l.until = now + Math.max(1, AuraConfig.MAGE_WARDEN_SHACKLE_TICKS);
 			sound(level, at, AuraSounds.CHAIN_PLACE, 1.0f, 0.6f);
@@ -344,26 +351,51 @@ public final class Warden {
 		}
 		Mage.hit(p, t, AuraConfig.MAGE_WARDEN_DRAG_DAMAGE);
 		taunt(t, p, AuraConfig.MAGE_WARDEN_WHIP_TAUNT_TICKS, now);
-		if (t.isAlive() && !boss) yank(p, t);
-		l.phase = 2;
+		if (!t.isAlive() || boss) {
+			l.phase = 2;
+			return;
+		}
+		// hooked: the chain stays and rolls the target in (ticket #26)
+		releaseOthers(p, l);
+		l.phase = 1;
+		l.reel = true;
+		l.until = now + Math.max(1, AuraConfig.MAGE_WARDEN_REEL_MAX_TICKS);
+		sound(level, at, AuraSounds.CHAIN_PLACE, 1.0f, 0.6f);
 	}
 
-	/** Thrown toward a spot just in front of the Warden (a short arc; air drag stops it about there). */
-	private static void yank(ServerPlayer p, LivingEntity t) {
+	/** A Warden holds one entity at a time: every other hooked lash of {@code p} lets go. */
+	private static void releaseOthers(ServerPlayer p, Lash keep) {
+		for (Lash o : LASHES) if (o != keep && o.phase == 1 && o.owner.equals(p.getUUID())) o.phase = 2;
+	}
+
+	/** The entity {@code p} has hooked right now (a shackle or a Drag chain), or null. */
+	private static LivingEntity hooked(ServerPlayer p) {
+		for (Lash l : LASHES) if (l.phase == 1 && l.owner.equals(p.getUUID()) && l.target != null && l.target.isAlive()) return l.target;
+		return null;
+	}
+
+	/** The staff key is held with a Rune Whip (Mage.tickBolt, every tick): a hooked target is rolled in meanwhile. */
+	static void reelHeld(ServerPlayer p, long now) {
+		if (hooked(p) != null) REELING.put(p.getUUID(), now);
+	}
+
+	private static final Map<UUID, Long> REELING = new HashMap<>();
+
+	/** Rolls {@code t} toward the spot in front of {@code p}; returns true once it is there. */
+	private static boolean reel(ServerPlayer p, LivingEntity t) {
 		Vec3 look = p.getLookAngle();
 		Vec3 flat = new Vec3(look.x, 0, look.z);
 		flat = flat.lengthSqr() < 1.0e-4 ? Vec3.ZERO : flat.normalize();
-		Vec3 spot = p.position().add(flat.scale(1.6));
-		Vec3 d = spot.subtract(t.position());
-		double k = 0.135 * Math.max(0, AuraConfig.MAGE_WARDEN_DRAG_STRENGTH);
-		Vec3 v = new Vec3(d.x * k, 0.42 + Math.max(0, d.y) * 0.08, d.z * k);
-		double h = Math.sqrt(v.x * v.x + v.z * v.z), cap = 2.4;
-		if (h > cap) v = new Vec3(v.x * cap / h, v.y, v.z * cap / h);
+		Vec3 d = p.position().add(flat.scale(1.6)).subtract(t.position());
+		double h = Math.sqrt(d.x * d.x + d.z * d.z);
+		if (h < 1.2) return true;
+		double sp = Math.min(0.75, 0.3 + h * 0.06) * Math.max(0.1, AuraConfig.MAGE_WARDEN_DRAG_STRENGTH);
+		double vy = t.onGround() ? 0.12 : Mth.clamp(d.y * 0.1, -0.1, 0.2);
 		t.stopUsingItem();
-		t.setDeltaMovement(v);
+		t.setDeltaMovement(d.x / h * sp, vy, d.z / h * sp);
 		t.hurtMarked = true;
 		t.fallDistance = 0;
-		sound(p.serverLevel(), t.position(), AuraSounds.FISHING_BOBBER_RETRIEVE, 1.0f, 0.6f);
+		return false;
 	}
 
 	/** Returns false once the chain is gone. */
@@ -387,7 +419,16 @@ public final class Warden {
 			} else {
 				l.end = AuraFx.chest(t);
 				double d = Math.sqrt(t.distanceToSqr(p));
-				if (d > leash && !TimeScale.isBoss(t)) {
+				Long held = REELING.get(l.owner);
+				boolean reeling = !TimeScale.isBoss(t) && (l.reel || held != null && now - held <= 1);
+				if (reeling) {
+					if (reel(p, t) && l.reel) {
+						// it is at your feet: a Drag chain lets go there
+						l.phase = 2;
+						return true;
+					}
+					if (l.t % 5 == 0) sound(l.level, l.end, AuraSounds.CHAIN_HIT, 0.5f, 0.7f);
+				} else if (d > leash && !TimeScale.isBoss(t)) {
 					Vec3 pull = p.position().subtract(t.position()).normalize().scale(Math.min(0.6, (d - leash) * 0.3 + 0.15));
 					t.setDeltaMovement(t.getDeltaMovement().add(pull.x, Math.max(0, pull.y) * 0.5, pull.z));
 					t.hurtMarked = true;
@@ -511,7 +552,7 @@ public final class Warden {
 			AuraAbilities.markUsed(p, Ability.WAR_CRY, now);
 			return true;
 		}
-		if (c.t - hold > Math.max(1, AuraConfig.MAGE_WARDEN_CRY_MAX_TICKS) || !Mage.drain(p, AuraConfig.MAGE_WARDEN_CRY_DRAIN)) {
+		if (c.t - hold > AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_WARDEN_CRY_MAX_TICKS)) || !Mage.drain(p, AuraConfig.MAGE_WARDEN_CRY_DRAIN)) {
 			endRoar(p);
 			return false;
 		}

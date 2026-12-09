@@ -6,7 +6,7 @@
 >
 > The keeper of the Awakening Altar (`/aura altar lore mage`)
 
-**Not rollable yet** (`MAGE_ROLLABLE` is off while its branches are being built, one per update). Admins can hand it out with `/aura setaura <player> mage`.
+**Rollable** since 5.80.0: `/aura roll` and rerolls can land on it (`MAGE_ROLLABLE`; admins can turn it off again). Admins can also hand it out with `/aura setaura <player> mage`.
 
 **Role:** spellcaster. No cooldowns: every spell spends **mana**. The default kit is the Apprentice's: weak on purpose. The power comes from training your mana and, later, from the branch you pick.
 
@@ -87,7 +87,7 @@ The numbers below are the defaults (`MAGE_CHRONO_*` in the config).
 | Spell | What it does | Mana |
 |---|---|---|
 | **Chrono Bolt** (right-click) | A brass bolt locks onto what you look at: 1.5 hearts and the target is slowed by 40% for 3 s. Hold to charge it into **Stasis**: 2 hearts and the target stops for 2 s (players: slowed by 80%; bosses: only the slow). | 8 |
-| **Time Skip** (key 1) | You step out of time: +40% speed and +30% attack speed, and every enemy within 16 blocks (and their arrows) slows by 60%. Tap: 1.5 s. Hold: as long as you hold, up to 5 s (mana drains while it runs). The price: spells cost **double** while it runs, only one critical hit counts every 3 s (others land as normal hits), and when it ends you are slowed for 3 s (5 s after a full hold). Each use fills your **strain** (the mana bar's edge: amber, red past half); 10 s of skipping fills it and it empties over 40 s. Past half your screen glitches; **from 80% strain on it hurts you 2 hearts a second, and it can kill**. With cooldowns off (`/aura cooldowns off` or the arena's free cooldowns) there is no wear: no strain and no slow after. | 10, then 6 a second |
+| **Time Skip** (key 1) | You step out of time: you move at your normal speed, and every enemy within 16 blocks (and their arrows) slows to 15% speed. Tap: 1.5 s. Hold: as long as you hold, up to 5 s (mana drains while it runs). The price: spells cost **double** while it runs, only one critical hit counts every 3 s (others land as normal hits), and when it ends you are slowed for 3 s (5 s after a full hold). Each use fills your **strain** (the mana bar's edge: amber, red past half); 10 s of skipping fills it and it empties over 40 s. Past half your screen glitches; **from 80% strain on it hurts you 2 hearts a second, and it can kill**. With cooldowns off (`/aura cooldowns off` or the arena's free cooldowns) there is no wear (no strain, no slow after) and no time limit: you can stay in it for as long as you hold. | 10, then 6 a second |
 | **Delay** (key 2, tap) | For 2 s, every hit you take is held back and lands 3 s later, one by one. Use it to spread a burst out, or to get a heal in first. Falling into the void is never held back. | 15 |
 | **Rewind** (key 2, hold) | You run backwards along the last 3 s of your path, twice as fast as you came (so 1.5 s at most). Where you let go your health goes back toward what it was then, by up to 3 hearts (never lower). Delayed hits still land. | 12, then 8 a second |
 | **Tempo Field** (key 3, tap) | A slow-time bubble at the spot you aim at (up to 16 blocks): 5 blocks wide for 6 s, enemies and projectiles inside slowed by 60%. | 16 |

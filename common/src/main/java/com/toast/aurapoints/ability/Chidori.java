@@ -191,7 +191,7 @@ public final class Chidori {
 			return;
 		}
 		if (now < since) since = now;
-		if (now - since >= AuraConfig.CHIDORI_MAX_HOLD_TICKS) {
+		if (now - since >= AuraAbilities.holdLimit(player, AuraConfig.CHIDORI_MAX_HOLD_TICKS)) {
 			release(player, now);
 			return;
 		}

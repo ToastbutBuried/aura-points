@@ -212,16 +212,24 @@ final class WardenDevTest {
 			log("lash back: whip look " + staffLook(c) + " (must be 4)");
 			Warden.purify(z);
 
-			// ---- the drag: yanked toward the Warden
+			// ---- the drag: hooks the target and rolls it in (ticket #26), one hooked entity at a time
 			Zombie z2 = zombie(level, sx + 8, sy, sz, spawned);
 			c.lookAt(EntityAnchorArgument.Anchor.EYES, z2.position().add(0, 1, 0));
 			Warden.devWhip(c, true, now + 130);
-			for (int t = 0; t < 3; t++) Warden.devTickWorld(server, now + 131 + t);
+			for (int t = 0; t < 5; t++) Warden.devTickWorld(server, now + 131 + t);
 			Vec3 v = z2.getDeltaMovement();
-			log("drag: zombie lost " + fmt(z2.getMaxHealth() - z2.getHealth()) + ", flies toward " + (v.x < -0.3) + ", up " + (v.y > 0.2)
+			log("drag: zombie lost " + fmt(z2.getMaxHealth() - z2.getHealth()) + ", hooked " + Warden.shackled(z2) + ", rolled toward " + (v.x < -0.2)
 					+ " (must be " + vs(z2, AuraConfig.MAGE_WARDEN_DRAG_DAMAGE) + ", true, true)");
-			for (int t = 0; t < 6; t++) Warden.devTickWorld(server, now + 135 + t);
+			// a second hook on another target lets the first go
+			Zombie z3 = zombie(level, sx + 5, sy + 0.0, sz + 4, spawned);
+			c.lookAt(EntityAnchorArgument.Anchor.EYES, z3.position().add(0, 1, 0));
+			Warden.devWhip(c, false, now + 140);
+			for (int t = 0; t < 5; t++) Warden.devTickWorld(server, now + 141 + t);
+			log("one hooked entity: first " + Warden.shackled(z2) + ", second " + Warden.shackled(z3) + " (must be false, true)");
+			Warden.purify(z3);
+			for (int t = 0; t < 8; t++) Warden.devTickWorld(server, now + 150 + t);
 			z2.discard();
+			z3.discard();
 
 			// ---- Slateskin: immune, soaks, drains, Tithe, burst, lockout
 			z.teleportTo(sx + 2, sy, sz);
