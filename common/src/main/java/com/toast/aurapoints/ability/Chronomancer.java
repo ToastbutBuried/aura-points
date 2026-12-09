@@ -894,6 +894,11 @@ public final class Chronomancer {
 			AuraFx.ring(k.level, k.c.x, k.c.y + 0.2, k.c.z, k.r, AuraFx.dust(PALE_GOLD, 1.4f), (int) (k.r * 14));
 			return false;
 		}
+		// shots that fly in while time stands still stop too (the mobs were caught when it stopped)
+		if (k.t % 5 == 0) {
+			ServerPlayer p = online(server, k.owner);
+			if (p != null && p.level() == k.level) slowShots(p, k.level, k.c, k.r, "clock", 0, k.ticks - k.t + 1);
+		}
 		// the face stays still: only a faint shimmer on its marks, and one tick of the long hand each second
 		if (k.t % 5 == 0) clockFace(k.level, k.c.add(0, 0.1, 0), k.r, (k.t / 20) / 60.0, 1.0f);
 		if (k.t % 20 == 0) sound(k.level, k.c, AuraSounds.CHRONO_TOCK, 1.0f, 0.6f);

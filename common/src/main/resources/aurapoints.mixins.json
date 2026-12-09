@@ -16,7 +16,11 @@
     "ItemDisplayAccessor",
     "TextDisplayAccessor",
     "TrackedEntityMixin",
-    "LootTableMixin"
+    "LootTableMixin",
+    "AbstractArrowAccessor",
+    "ShulkerBulletAccessor",
+    "ProjectileMixin",
+    "ServerLevelMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessor",

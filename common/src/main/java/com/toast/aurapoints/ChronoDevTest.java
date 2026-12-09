@@ -181,6 +181,66 @@ final class ChronoDevTest {
 			TimeScale.clear(arrow, "stop");
 			log("arrow stopped: speed " + fmt(held) + ", after " + fmt(arrow.getDeltaMovement().x) + " (must be 0.00, 1.00)");
 
+			// ---- 5.80.x projectile fixes: no tick while stopped, deflects, scaled drag, saved while held
+			arrow.setDeltaMovement(new Vec3(1.0, 0, 0));
+			TimeScale.slow(arrow, "stop", 0, 40, c, false);
+			boolean noTick = TimeScale.skipTick(arrow);
+			arrow.deflect(net.minecraft.world.entity.projectile.ProjectileDeflection.REVERSE, null, null, false);
+			double heldAfterShield = arrow.getDeltaMovement().length();
+			TimeScale.clear(arrow, "stop");
+			log("stopped arrow: no tick " + noTick + ", speed after a shield " + fmt(heldAfterShield) + ", after " + fmt(arrow.getDeltaMovement().x)
+					+ " (must be true, 0.00, -0.50)");
+			arrow.setDeltaMovement(new Vec3(1.0, 0, 0));
+			TimeScale.slow(arrow, "t", 0.4, 40, c, false);
+			arrow.deflect(net.minecraft.world.entity.projectile.ProjectileDeflection.REVERSE, null, null, false);
+			double shieldSlow = arrow.getDeltaMovement().x;
+			boolean tickSlow = TimeScale.skipTick(arrow);
+			TimeScale.clear(arrow, "t");
+			log("slowed arrow: x after a shield " + fmt(shieldSlow) + ", ticks " + !tickSlow + ", after " + fmt(arrow.getDeltaMovement().x)
+					+ " (must be -0.20, true, -0.50)");
+			Vec3 drag = TimeScale.scaledChange(new Vec3(0.4, 0, 0), new Vec3(0.396, 0, 0), 0.4);
+			Vec3 bounce = TimeScale.scaledChange(new Vec3(0.4, 0, 0), new Vec3(-0.04, 0, 0), 0.4);
+			log("drag at 0.4: " + fmt(drag.x * 10000) + "e-4, bounce " + fmt(bounce.x) + " (must be 3984.00e-4, -0.04)");
+			arrow.setNoGravity(true);
+			arrow.setDeltaMovement(new Vec3(1.0, 0, 0));
+			TimeScale.slow(arrow, "stop", 0, 40, c, false);
+			Arrow loaded = new Arrow(EntityType.ARROW, level);
+			for (String t : arrow.getTags()) loaded.addTag(t);
+			loaded.setNoGravity(true);
+			loaded.setDeltaMovement(Vec3.ZERO);
+			TimeScale.onLoad(loaded);
+			log("saved while stopped, loaded: speed " + fmt(loaded.getDeltaMovement().x) + ", gravity off " + loaded.isNoGravity() + ", tags left "
+					+ loaded.getTags().size() + " (must be 1.00, true, 0)");
+			TimeScale.clear(arrow, "stop");
+			log("after: gravity off " + arrow.isNoGravity() + ", tags left " + arrow.getTags().size() + " (must be true, 0)");
+			arrow.setNoGravity(false);
+			arrow.setDeltaMovement(new Vec3(1.0, 0, 0));
+			TimeScale.slow(arrow, "t", 0.25, 40, c, false);
+			Arrow loaded2 = new Arrow(EntityType.ARROW, level);
+			for (String t : arrow.getTags()) loaded2.addTag(t);
+			loaded2.setNoGravity(true);
+			loaded2.setDeltaMovement(arrow.getDeltaMovement());
+			TimeScale.onLoad(loaded2);
+			TimeScale.clear(arrow, "t");
+			log("saved while slowed, loaded: speed " + fmt(loaded2.getDeltaMovement().x) + ", gravity off " + loaded2.isNoGravity()
+					+ " (must be 1.00, false)");
+			arrow.setDeltaMovement(new Vec3(1.0, 0, 0));
+			TimeScale.slow(arrow, "t", 0.4, 40, c, false);
+			arrow.setDeltaMovement(arrow.getDeltaMovement().scale(0.99)); // what its own tick does: air drag
+			TimeScale.devTick(server);
+			double dragged = arrow.getDeltaMovement().x;
+			var bullet = new net.minecraft.world.entity.projectile.ShulkerBullet(EntityType.SHULKER_BULLET, level);
+			bullet.moveTo(spawn.getX() + 0.5, spawn.getY() + 30, spawn.getZ() + 0.5);
+			level.addFreshEntity(bullet);
+			bullet.setDeltaMovement(new Vec3(0.3, 0, 0));
+			TimeScale.slow(bullet, "t", 0.5, 40, c, false);
+			bullet.setDeltaMovement(new Vec3(0.5, 0, 0)); // steering towards a heading
+			TimeScale.devTick(server);
+			double bulletX = bullet.getDeltaMovement().x;
+			bullet.discard();
+			TimeScale.clear(arrow, "t");
+			log("ticked at 0.4: arrow x " + fmt(dragged * 1000) + "e-3, bullet x " + fmt(bulletX) + " (must be 398.40e-3, 0.32)");
+
 			// ---- kept hits on a stopped mob land as one when time runs again
 			z.setHealth(z.getMaxHealth());
 			TimeScale.slow(z, "clock", 0, 80, c, true);

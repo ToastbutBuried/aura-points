@@ -16,7 +16,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,7 +41,9 @@ import java.util.UUID;
  * <li>Stopped mobs hang in place; with a keeper ({@link #slow} {@code keepHits}) hits on them are kept, not dealt, and land
  * as one hit from the keeper when they run again (capped at MAGE_CHRONO_CLOCK_STORE_CAP).</li>
  * </ul>
- * Entities we took gravity from carry {@link #HELD_TAG}, so one saved while held (chunk unloaded) gets it back on load.
+ * Entities we took gravity from carry {@link #HELD_TAG}, so one saved while held (chunk unloaded) gets it back on load:
+ * {@link #NOGRAV_TAG} = it had no gravity before, and projectiles keep their scale, push and stopped velocity in tags
+ * ({@link #onLoad}). Stopped projectiles don't tick at all ({@code mixin/ServerLevelMixin} asks {@link #skipTick}).
  */
 public final class TimeScale {
 
@@ -48,6 +53,10 @@ public final class TimeScale {
 	private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("aurapoints", "time_scale");
 	/** On entities whose gravity we switched off; AuraPoints' entity-join hook gives it back if one was saved like that. */
 	public static final String HELD_TAG = "aurapoints_time_held";
+	/** With HELD_TAG: it had no gravity of its own (fireballs, wind charges, no-gravity mobs). */
+	public static final String NOGRAV_TAG = "aurapoints_time_nograv";
+	/** Projectiles, with HELD_TAG: "s:" the scale it is at, "a:" its push before, "v:x,y,z" its velocity while stopped. */
+	private static final String SCALE_TAG = "aurapoints_time_s:", ACCEL_TAG = "aurapoints_time_a:", VEL_TAG = "aurapoints_time_v:";
 
 	private static final class Src {
 		double scale;
@@ -68,6 +77,8 @@ public final class TimeScale {
 		boolean noGravity;
 		double accel = -1;
 		Vec3 held = Vec3.ZERO;
+		/** Projectiles: the velocity we left it with last tick (its own change since then is scaled, see hold). */
+		Vec3 last = Vec3.ZERO;
 		/** Stopped mobs: gravity and facing kept. */
 		boolean mobNoGravity;
 		float yRot, xRot, headRot, bodyRot;
@@ -247,6 +258,7 @@ public final class TimeScale {
 			entry.mobNoGravity = l.isNoGravity();
 			l.setNoGravity(true);
 			l.addTag(HELD_TAG);
+			if (entry.mobNoGravity) l.addTag(NOGRAV_TAG);
 			l.setDeltaMovement(Vec3.ZERO);
 			entry.yRot = l.getYRot();
 			entry.xRot = l.getXRot();
@@ -257,6 +269,7 @@ public final class TimeScale {
 		} else if (was <= 0 && s > 0 && !(l instanceof Player)) {
 			l.setNoGravity(entry.mobNoGravity);
 			l.removeTag(HELD_TAG);
+			l.removeTag(NOGRAV_TAG);
 		}
 	}
 
@@ -267,7 +280,11 @@ public final class TimeScale {
 			entry.noGravity = pr.isNoGravity();
 			pr.setNoGravity(true);
 			pr.addTag(HELD_TAG);
-			if (pr instanceof AbstractHurtingProjectile h) entry.accel = h.accelerationPower;
+			if (entry.noGravity) pr.addTag(NOGRAV_TAG);
+			if (pr instanceof AbstractHurtingProjectile h) {
+				entry.accel = h.accelerationPower;
+				pr.addTag(ACCEL_TAG + entry.accel);
+			}
 		}
 		Vec3 v = pr.getDeltaMovement();
 		Vec3 real = was <= 0 ? entry.held : was >= 0.999 ? v : v.scale(1 / was);
@@ -278,10 +295,108 @@ public final class TimeScale {
 			pr.setDeltaMovement(real.scale(Math.min(1, s)));
 		}
 		if (pr instanceof AbstractHurtingProjectile h && entry.accel >= 0) h.accelerationPower = entry.accel * Math.min(1, s);
+		removeTags(pr, SCALE_TAG, VEL_TAG);
 		if (s >= 0.999) {
 			pr.setNoGravity(entry.noGravity);
 			pr.removeTag(HELD_TAG);
+			pr.removeTag(NOGRAV_TAG);
+			removeTags(pr, ACCEL_TAG);
+		} else {
+			// saved with the chunk like this? onLoad puts it back from these
+			pr.addTag(SCALE_TAG + (float) s);
+			if (s <= 0) pr.addTag(VEL_TAG + (float) real.x + "," + (float) real.y + "," + (float) real.z);
 		}
+		entry.last = pr.getDeltaMovement();
+		pr.hurtMarked = true;
+	}
+
+	private static void removeTags(Entity e, String... prefixes) {
+		if (e.getTags().isEmpty()) return;
+		for (String t : new ArrayList<>(e.getTags())) {
+			for (String pre : prefixes) {
+				if (t.startsWith(pre)) {
+					e.removeTag(t);
+					break;
+				}
+			}
+		}
+	}
+
+	private static String tagValue(Entity e, String prefix) {
+		for (String t : e.getTags()) if (t.startsWith(prefix)) return t.substring(prefix.length());
+		return null;
+	}
+
+	/**
+	 * An entity joins a level carrying HELD_TAG but no time on it (saved while held, chunk unloaded): its gravity,
+	 * full speed and push come back. From AuraPoints.onTimeHeldLoads.
+	 */
+	public static void onLoad(Entity e) {
+		if (!e.getTags().contains(HELD_TAG) || slowed(e)) return;
+		e.setNoGravity(e.getTags().contains(NOGRAV_TAG));
+		if (e instanceof Projectile pr) {
+			try {
+				String vel = tagValue(pr, VEL_TAG), sc = tagValue(pr, SCALE_TAG), acc = tagValue(pr, ACCEL_TAG);
+				if (vel != null) {
+					String[] xyz = vel.split(",");
+					pr.setDeltaMovement(Double.parseDouble(xyz[0]), Double.parseDouble(xyz[1]), Double.parseDouble(xyz[2]));
+				} else if (sc != null) {
+					double s = Double.parseDouble(sc);
+					if (s > 0 && s < 1) pr.setDeltaMovement(pr.getDeltaMovement().scale(1 / s));
+				}
+				if (acc != null && pr instanceof AbstractHurtingProjectile h) h.accelerationPower = Double.parseDouble(acc);
+			} catch (RuntimeException ignored) {
+				// a broken tag: it keeps what it was saved with
+			}
+			removeTags(pr, SCALE_TAG, VEL_TAG, ACCEL_TAG);
+		}
+		e.removeTag(HELD_TAG);
+		e.removeTag(NOGRAV_TAG);
+	}
+
+	/** From mixin/ServerLevelMixin before an entity's tick: a stopped projectile doesn't tick (no flight, no hits, no aging). */
+	public static boolean skipTick(Entity e) {
+		if (ENTRIES.isEmpty() || !(e instanceof Projectile)) return false;
+		Entry entry = ENTRIES.get(e);
+		return entry != null && entry.applied <= 0;
+	}
+
+	/**
+	 * From mixin/ProjectileMixin just before a projectile is deflected: it gets its real velocity and push back for the
+	 * moment, so the deflection (a shield halves and turns it, a punch aims it) works on those; {@link #onDeflect} slows the result.
+	 */
+	public static void beforeDeflect(Projectile pr) {
+		if (ENTRIES.isEmpty() || pr.level().isClientSide()) return;
+		Entry entry = ENTRIES.get(pr);
+		if (entry == null || entry.applied >= 0.999) return;
+		double s = entry.applied;
+		pr.setDeltaMovement(s <= 0 ? entry.held : pr.getDeltaMovement().scale(1 / s));
+		if (pr instanceof AbstractHurtingProjectile h && entry.accel >= 0) h.accelerationPower = entry.accel;
+	}
+
+	/** From mixin/ProjectileMixin after a deflection: the new real velocity and push are slowed (or held) like the old ones. */
+	public static void onDeflect(Projectile pr) {
+		if (ENTRIES.isEmpty() || pr.level().isClientSide()) return;
+		Entry entry = ENTRIES.get(pr);
+		if (entry == null || entry.applied >= 0.999) return;
+		double s = entry.applied;
+		Vec3 real = pr.getDeltaMovement();
+		if (pr instanceof AbstractHurtingProjectile h && entry.accel >= 0) {
+			// onDeflection set a new push (0.1, or half): that is the real one now
+			entry.accel = h.accelerationPower;
+			removeTags(pr, ACCEL_TAG);
+			pr.addTag(ACCEL_TAG + entry.accel);
+			h.accelerationPower = entry.accel * s;
+		}
+		if (s <= 0) {
+			entry.held = real;
+			pr.setDeltaMovement(Vec3.ZERO);
+			removeTags(pr, VEL_TAG);
+			pr.addTag(VEL_TAG + (float) real.x + "," + (float) real.y + "," + (float) real.z);
+		} else {
+			pr.setDeltaMovement(real.scale(s));
+		}
+		entry.last = pr.getDeltaMovement();
 		pr.hurtMarked = true;
 	}
 
@@ -298,10 +413,24 @@ public final class TimeScale {
 		if (e instanceof Projectile pr) {
 			if (s <= 0) {
 				pr.setDeltaMovement(Vec3.ZERO);
-			} else if (!entry.noGravity && entry.gravity > 0) {
-				// gravity per real tick at scale s: s (slower time) times s (the slowed speed it acts on)
-				pr.setDeltaMovement(pr.getDeltaMovement().add(0, -entry.gravity * s * s, 0));
+			} else {
+				Vec3 v = pr.getDeltaMovement();
+				if (!(pr instanceof AbstractArrow a && ((com.toast.aurapoints.mixin.AbstractArrowAccessor) a).aurapoints$inGround()) && !(pr instanceof FishingHook)) {
+					v = scaledChange(entry.last, v, s);
+					if (pr instanceof ShulkerBullet b) {
+						// it steers itself to a full-speed heading: never faster than that heading at this scale
+						var acc = (com.toast.aurapoints.mixin.ShulkerBulletAccessor) b;
+						double cap = Math.sqrt(acc.aurapoints$tdx() * acc.aurapoints$tdx() + acc.aurapoints$tdy() * acc.aurapoints$tdy() + acc.aurapoints$tdz() * acc.aurapoints$tdz()) * s;
+						if (cap > 0 && v.lengthSqr() > cap * cap) v = v.scale(cap / v.length());
+					}
+				}
+				if (!entry.noGravity && entry.gravity > 0) {
+					// gravity per real tick at scale s: s (slower time) times s (the slowed speed it acts on)
+					v = v.add(0, -entry.gravity * s * s, 0);
+				}
+				pr.setDeltaMovement(v);
 			}
+			entry.last = pr.getDeltaMovement();
 			pr.hurtMarked = true;
 			return;
 		}
@@ -316,6 +445,18 @@ public final class TimeScale {
 			mob.setJumping(false);
 		}
 		if (l instanceof Creeper creeper) creeper.setSwellDir(-1);
+	}
+
+	/**
+	 * What the projectile did to its own velocity this tick (drag, water, a rocket's boost, steering, a push) happened in a
+	 * full tick, but only {@code s} of a tick passed for it: only that share of the change is kept. A sudden drop (it hit
+	 * something and bounced, or ran into a wall) is a collision, not a force over time, and is kept whole.
+	 */
+	public static Vec3 scaledChange(Vec3 last, Vec3 now, double s) {
+		Vec3 d = now.subtract(last);
+		double lastLen = last.length();
+		boolean collision = d.length() > 0.45 * lastLen + 0.02 && now.length() <= lastLen * 1.1;
+		return collision ? now : last.add(d.scale(s));
 	}
 
 	/** The hits kept on a stopped mob land as one, from the keeper. */

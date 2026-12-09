@@ -859,14 +859,10 @@ public class AuraPoints {
 			AuraState.forget();
 		}
 
-		/** Saved while time held it (chunk unloaded mid-Stopped Clock): it gets its gravity back. */
+		/** Saved while time held it (chunk unloaded mid-Stopped Clock): it gets its own gravity, speed and push back. */
 		@SubscribeEvent
 		public static void onTimeHeldLoads(com.toast.aurapoints.shim.neoforge.event.entity.EntityJoinLevelEvent event) {
-			if (!event.getLevel().isClientSide() && event.getEntity().getTags().contains(com.toast.aurapoints.ability.TimeScale.HELD_TAG)
-					&& com.toast.aurapoints.ability.TimeScale.scale(event.getEntity()) >= 0.999) {
-				event.getEntity().setNoGravity(false);
-				event.getEntity().removeTag(com.toast.aurapoints.ability.TimeScale.HELD_TAG);
-			}
+			if (!event.getLevel().isClientSide()) com.toast.aurapoints.ability.TimeScale.onLoad(event.getEntity());
 		}
 
 		@SubscribeEvent
