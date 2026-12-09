@@ -153,6 +153,7 @@ public final class ChronoFx {
 			strain = 0;
 			return;
 		}
+		StaffHourglass.devTick(mc);
 		if (mc.isPaused() || SKIPPERS.isEmpty()) return;
 		tick++;
 		if (tick % EVERY != 0) return;

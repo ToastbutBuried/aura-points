@@ -92,7 +92,8 @@ public final class Warden {
 	}
 
 	private static boolean isWarden(ServerPlayer p) {
-		return p.getServer() != null && Branch.is(p, Branch.WARDEN) && Mage.data(p).aura == AuraType.MAGE;
+		// a Black Mage casting a stolen Warden spell counts as one while it runs (BlackMage.borrowedBranch)
+		return p.getServer() != null && (Branch.is(p, Branch.WARDEN) || BlackMage.borrowedBranch(p) == Branch.WARDEN) && Mage.data(p).aura == AuraType.MAGE;
 	}
 
 	private static long now(MinecraftServer server) {

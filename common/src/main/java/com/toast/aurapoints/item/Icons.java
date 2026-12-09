@@ -87,7 +87,13 @@ public final class Icons {
 			Ability.WAR_CRY,
 			Ability.RUNE_WALL,
 			Ability.RUNE_BOULDER,
-			Ability.AEGIS);
+			Ability.AEGIS,
+			// 5.81.0 Black Mage (Mage branch): custom_model_data 65-69
+			Ability.HEX_BOLT,
+			Ability.NO_CLIP,
+			Ability.CHEAT_DEATH,
+			Ability.THEFT,
+			Ability.FORBIDDEN_RITE);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

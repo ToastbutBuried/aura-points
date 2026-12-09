@@ -129,6 +129,14 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte CLIENT_OPTS = 27;
 
+	/**
+	 * Black Mage (5.81.0, ability/BlackMage -> client/BlackMageFx): value = the Black Mage's entity id, text =
+	 * "ghost,on,TICKS" / "ghost,off" (your Ghost: no collision on your side too, a dark rim), "corrupt,PERMILLE" (your
+	 * Corruption meter), "curse,NAME" (a curse struck you: recoil, void, blood, blackout), "theft,ABILITY|none" (the spell
+	 * you hold stolen), "marked,TICKS,THIEF" / "unmarked" (a Theft mark on you: a toast). Older clients ignore it.
+	 */
+	public static final byte BLACK = 28;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

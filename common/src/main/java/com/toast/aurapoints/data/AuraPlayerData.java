@@ -84,6 +84,8 @@ public class AuraPlayerData {
 	public int trainerDone = 0;
 	/** Not saved: an Aura Trial runs and the player is in the Training Hall, so the whole kit works (AuraAbilities.hasAbility, casts, chains). */
 	public transient boolean trialKit = false;
+	/** Not saved (5.81.0): an ability a Black Mage stole and is casting right now (Theft): hasAbility lets it through until BlackMage ends the borrow. */
+	public transient com.toast.aurapoints.ability.AuraAbilities.Ability borrowed = null;
 
 	/** Every aura this player has held (recorded from 4.98 on; arena/WaveAuras also counts older evidence). Saved by name. */
 	public final java.util.Set<AuraType> rolled = java.util.EnumSet.noneOf(AuraType.class);

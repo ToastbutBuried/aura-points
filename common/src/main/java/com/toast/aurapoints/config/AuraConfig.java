@@ -2370,6 +2370,87 @@ public final class AuraConfig {
 	public static double MAGE_WARDEN_TITHE_CAP_PER_SECOND = 6.0;
 	public static float MAGE_WARDEN_TITHE_WALL_SHOT_VALUE = 4.0f;
 
+	// ---- Mage · Black Mage branch (5.81.0, ability/BlackMage): forbidden magic, every spell breaks a rule and feeds Corruption. Drafts (Toast 2026-12-09). ----
+	/** Hex Bolt (staff right-click, tap): COST, a dark bolt up to RANGE, DAMAGE; the target can't heal for HEX_PLAYER_TICKS (players) or HEX_MOB_TICKS (mobs). */
+	public static double MAGE_BLACK_HEX_COST = 8.0;
+	public static double MAGE_BLACK_HEX_RANGE = 24.0;
+	public static float MAGE_BLACK_HEX_DAMAGE = 3.0f;
+	public static int MAGE_BLACK_HEX_PLAYER_TICKS = 80;
+	public static int MAGE_BLACK_HEX_MOB_TICKS = 120;
+	/** Drain Life (staff right-click held past MAGE_BOLT_HOLD_TICKS): a beam to a target within RANGE; every PULSE_TICKS it takes DAMAGE and heals you HEAL_FACTOR of it. DRAIN mana a tick, MAX_TICKS at most; it breaks when the target leaves RANGE or sight. */
+	public static double MAGE_BLACK_DRAIN_RANGE = 12.0;
+	public static int MAGE_BLACK_DRAIN_PULSE_TICKS = 10;
+	public static float MAGE_BLACK_DRAIN_DAMAGE = 1.0f;
+	public static double MAGE_BLACK_DRAIN_HEAL_FACTOR = 1.0;
+	public static double MAGE_BLACK_DRAIN_MANA = 0.4;
+	public static int MAGE_BLACK_DRAIN_MAX_TICKS = 80;
+	/** No-clip (key 1). Tap (let go before HOLD_TICKS) = Phase: PHASE_COST, you pass through up to PHASE_DEPTH blocks of wall in front of you to the first free spot, PHASE_RANGE at most. Unbreakable blocks (bedrock, barrier) stop it. */
+	public static int MAGE_BLACK_NOCLIP_HOLD_TICKS = 6;
+	public static double MAGE_BLACK_PHASE_COST = 12.0;
+	public static int MAGE_BLACK_PHASE_DEPTH = 4;
+	public static double MAGE_BLACK_PHASE_RANGE = 6.0;
+	/** No-clip held = Ghost: GHOST_COST, then a drain rising from DRAIN_START to DRAIN_END a tick over MAX_TICKS. No collision, slow flight (FLY_SPEED; vanilla flying is 0.05), no attacks or spells. Ends on release, at 0 mana or after MAX_TICKS; inside blocks you are pushed to the nearest free spot (or back where the Ghost began). LOCKOUT_TICKS before the next. */
+	public static double MAGE_BLACK_GHOST_COST = 10.0;
+	public static double MAGE_BLACK_GHOST_DRAIN_START = 0.25;
+	public static double MAGE_BLACK_GHOST_DRAIN_END = 0.6;
+	public static int MAGE_BLACK_GHOST_MAX_TICKS = 80;
+	public static float MAGE_BLACK_GHOST_FLY_SPEED = 0.03f;
+	public static int MAGE_BLACK_GHOST_LOCKOUT_TICKS = 20;
+	/** Cheat Death (key 2, tap): COST (paid whether it triggers or not) arms a WINDOW_TICKS window. A killing blow inside it is cancelled: a corpse stays where you fell for CORPSE_TICKS, you reappear behind the attacker with HEALTH health. Then you can't arm it again for REARM_TICKS. The void and /kill still kill. */
+	public static int MAGE_BLACK_BARRIER_HOLD_TICKS = 6;
+	public static double MAGE_BLACK_CHEAT_COST = 25.0;
+	public static int MAGE_BLACK_CHEAT_WINDOW_TICKS = 30;
+	public static float MAGE_BLACK_CHEAT_HEALTH = 2.0f;
+	public static int MAGE_BLACK_CHEAT_CORPSE_TICKS = 100;
+	public static int MAGE_BLACK_CHEAT_REARM_TICKS = 100;
+	/** Swap (key 2 held, fires on release): COST, you trade places with the target you aim at within RANGE. Bosses can't be swapped. */
+	public static double MAGE_BLACK_SWAP_COST = 14.0;
+	public static double MAGE_BLACK_SWAP_RANGE = 20.0;
+	/** Theft (key 3). Empty: STEAL_COST, mark the aimed target (within RANGE) for MARK_TICKS: the next ability it uses (a mob: its next shot or hit) is stolen and kept for KEEP_TICKS. Full: the stolen ability is cast once, as its owner would (no cooldown for you). A held or multi-press ability keeps the key for BORROW_TICKS at most. */
+	public static double MAGE_BLACK_STEAL_COST = 10.0;
+	public static double MAGE_BLACK_STEAL_RANGE = 16.0;
+	public static int MAGE_BLACK_STEAL_MARK_TICKS = 300;
+	/** Theft: the Mastery level of the thief's Mage aura from which the spells of the Mage's branches (Healer, Chronomancer, Warden) can be stolen too (5 = Mastery V; 6 = never). Ultimates never. */
+	public static int MAGE_BLACK_STEAL_MAGE_MASTERY = 5;
+	public static int MAGE_BLACK_STEAL_KEEP_TICKS = 1200;
+	public static int MAGE_BLACK_BORROW_TICKS = 200;
+	/** Stolen mob attacks: an arrow (ARROW_DAMAGE), a blaze fireball, a ghast fireball (blast within FIREBALL_BLAST), a creeper blast (CREEPER_DAMAGE within CREEPER_RADIUS, no blocks broken), a wind charge, harming splash (SPLASH_DAMAGE within SPLASH_RADIUS), evoker fangs (FANGS in a line), a shulker bullet, or a brute strike (the mob's own attack damage x BRUTE_FACTOR, BRUTE_MAX at most). */
+	public static float MAGE_BLACK_MOB_ARROW_DAMAGE = 6.0f;
+	public static double MAGE_BLACK_MOB_FIREBALL_BLAST = 2.5;
+	public static float MAGE_BLACK_MOB_CREEPER_DAMAGE = 10.0f;
+	public static double MAGE_BLACK_MOB_CREEPER_RADIUS = 4.0;
+	public static float MAGE_BLACK_MOB_SPLASH_DAMAGE = 6.0f;
+	public static double MAGE_BLACK_MOB_SPLASH_RADIUS = 3.0;
+	public static int MAGE_BLACK_MOB_FANGS = 8;
+	public static double MAGE_BLACK_MOB_BRUTE_FACTOR = 1.5;
+	public static float MAGE_BLACK_MOB_BRUTE_MAX = 10.0f;
+	/** Forbidden Rite (Ultimate, tap; then ULTIMATE_COOLDOWN_SECONDS): pay HEALTH_SHARE of your health (never below 1), then for TICKS your spells cost no mana but Corruption fills CORRUPTION_FACTOR times as fast. */
+	public static double MAGE_BLACK_RITE_HEALTH_SHARE = 0.5;
+	public static int MAGE_BLACK_RITE_TICKS = 120;
+	public static double MAGE_BLACK_RITE_CORRUPTION_FACTOR = 2.0;
+	/** Corruption (passive): every forbidden spell adds to a meter up to MAX; it drains DECAY_PER_SECOND once DECAY_DELAY_TICKS pass without one. When full a random curse strikes (weights below, 0 = never) and the meter empties. Nothing builds with cooldowns off. */
+	public static double MAGE_BLACK_CORRUPTION_MAX = 100.0;
+	public static int MAGE_BLACK_CORRUPTION_DECAY_DELAY_TICKS = 80;
+	public static double MAGE_BLACK_CORRUPTION_DECAY_PER_SECOND = 5.0;
+	public static double MAGE_BLACK_CORRUPTION_HEX = 4.0;
+	public static double MAGE_BLACK_CORRUPTION_DRAIN_PER_SECOND = 2.0;
+	public static double MAGE_BLACK_CORRUPTION_PHASE = 10.0;
+	public static double MAGE_BLACK_CORRUPTION_GHOST_PER_SECOND = 6.0;
+	public static double MAGE_BLACK_CORRUPTION_CHEAT_ARMED = 10.0;
+	public static double MAGE_BLACK_CORRUPTION_CHEAT_TRIGGERED = 25.0;
+	public static double MAGE_BLACK_CORRUPTION_SWAP = 12.0;
+	public static double MAGE_BLACK_CORRUPTION_STEAL = 10.0;
+	public static double MAGE_BLACK_CORRUPTION_STOLEN_CAST = 15.0;
+	/** The curses. Recoil: your next damaging spell within RECOIL_TICKS hits you instead. Mana Void: your mana drops to 0. Blood Price: BLOOD_PRICE_DAMAGE (it can kill only if BLOOD_PRICE_LETHAL). Blackout: Darkness and no spells for BLACKOUT_TICKS. */
+	public static int MAGE_BLACK_CURSE_RECOIL_WEIGHT = 1;
+	public static int MAGE_BLACK_CURSE_MANA_VOID_WEIGHT = 1;
+	public static int MAGE_BLACK_CURSE_BLOOD_PRICE_WEIGHT = 1;
+	public static int MAGE_BLACK_CURSE_BLACKOUT_WEIGHT = 1;
+	public static int MAGE_BLACK_CURSE_RECOIL_TICKS = 200;
+	public static float MAGE_BLACK_CURSE_BLOOD_PRICE_DAMAGE = 6.0f;
+	public static boolean MAGE_BLACK_CURSE_BLOOD_PRICE_LETHAL = false;
+	public static int MAGE_BLACK_CURSE_BLACKOUT_TICKS = 60;
+
 	// ---------------------------------------------------------------
 	// Void: aurapoints-void.json
 	// ---------------------------------------------------------------

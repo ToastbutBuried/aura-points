@@ -228,6 +228,14 @@ public enum Branch {
 					"Aegis replaces the Last Prism as your Ultimate: hits on friends near you come to you. Stone Tithe gives mana for damage you block.",
 					"Slateskin takes no damage at all but slows you, and you can't cast while it holds. Focus stays.",
 					"The new spells are yours free when you pick it.")) {
+	},
+	// 5.81.0: the Mage's fourth branch, forbidden magic (ability/BlackMage): every spell breaks a rule, Corruption is the price
+	BLACK_MAGE(AuraType.MAGE, "Black Mage", ChatFormatting.DARK_PURPLE, "Forbidden", Items.WITHER_ROSE,
+			() -> List.of(
+					"Your spells become Hex Bolt (no healing; hold: Drain Life), No-clip, Cheat Death (hold: Swap) and Theft: each one breaks a rule of the game.",
+					"Forbidden Rite replaces the Last Prism as your Ultimate: pay half your health, spells are free for a while.",
+					"Corruption: every forbidden spell fills it, and when it is full a random curse strikes you. Focus stays.",
+					"The new spells are yours free when you pick it.")) {
 	};
 
 	public final AuraType aura;
@@ -270,6 +278,7 @@ public enum Branch {
 			case HEALER -> List.of("MAGE_HEALER_");
 			case CHRONOMANCER -> List.of("MAGE_CHRONO_");
 			case WARDEN -> List.of("MAGE_WARDEN_");
+			case BLACK_MAGE -> List.of("MAGE_BLACK_");
 			case GLACIAL -> List.of("FROST_GLACIAL_");
 			case FROSTBITE -> List.of("FROST_BITE_", "BRITTLE_");
 			case VENOMWEAVER -> List.of("VERDANT_VENOM_");
@@ -323,6 +332,12 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.WAR_CRY, AuraAbilities.Ability.RUNE_WALL, AuraAbilities.Ability.RUNE_BOULDER),
 			AuraAbilities.Ability.AEGIS, null);
 
+	private static final Kit BLACK_KIT = new Kit(
+			List.of(AuraAbilities.Ability.NO_CLIP, AuraAbilities.Ability.CHEAT_DEATH, AuraAbilities.Ability.THEFT,
+					AuraAbilities.Ability.FOCUS, AuraAbilities.Ability.HEX_BOLT, AuraAbilities.Ability.CORRUPTION),
+			List.of(AuraAbilities.Ability.NO_CLIP, AuraAbilities.Ability.CHEAT_DEATH, AuraAbilities.Ability.THEFT),
+			AuraAbilities.Ability.FORBIDDEN_RITE, null);
+
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
 		return switch (this) {
@@ -330,6 +345,7 @@ public enum Branch {
 			case HEALER -> HEALER_KIT;
 			case CHRONOMANCER -> CHRONO_KIT;
 			case WARDEN -> WARDEN_KIT;
+			case BLACK_MAGE -> BLACK_KIT;
 			default -> null;
 		};
 	}
@@ -438,7 +454,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, HEALER, CHRONOMANCER, WARDEN, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
+			case DARK, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
 		};
 	}
 

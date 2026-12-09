@@ -554,7 +554,32 @@ public final class AuraAbilities {
 						+ " mana, then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
 		STONE_TITHE("Stone Tithe", false, () ->
 				"Damage you block pays you: Slateskin, Aegis and shots stopped by your Rune Wall give " + fmt((float) AuraConfig.MAGE_WARDEN_TITHE_MANA_PER_DAMAGE)
-						+ " mana per point, up to " + fmt((float) AuraConfig.MAGE_WARDEN_TITHE_CAP_PER_SECOND) + " a second.");
+						+ " mana per point, up to " + fmt((float) AuraConfig.MAGE_WARDEN_TITHE_CAP_PER_SECOND) + " a second."),
+		// ---- Mage · Black Mage branch (5.81.0, ability/BlackMage): forbidden magic, every spell feeds Corruption ----
+		HEX_BOLT("Hex Bolt", false, () ->
+				"Right-click with your staff: a hex bolt up to " + fmt((float) AuraConfig.MAGE_BLACK_HEX_RANGE) + " blocks deals " + fmt(AuraConfig.MAGE_BLACK_HEX_DAMAGE)
+						+ " damage, and the target can't heal for " + fmt(AuraConfig.MAGE_BLACK_HEX_PLAYER_TICKS / 20f) + "s (mobs " + fmt(AuraConfig.MAGE_BLACK_HEX_MOB_TICKS / 20f)
+						+ "s). Hold for Drain Life: a beam that takes " + fmt(AuraConfig.MAGE_BLACK_DRAIN_DAMAGE) + " health every " + fmt(AuraConfig.MAGE_BLACK_DRAIN_PULSE_TICKS / 20f)
+						+ "s and gives it to you, mana draining while you hold. " + fmt((float) AuraConfig.MAGE_BLACK_HEX_COST) + " mana."),
+		NO_CLIP("No-clip", true, () ->
+				"Tap your No-clip key: you phase through the wall in front of you (up to " + AuraConfig.MAGE_BLACK_PHASE_DEPTH + " blocks thick) to the free spot behind it ("
+						+ fmt((float) AuraConfig.MAGE_BLACK_PHASE_COST) + " mana). Hold it to Ghost: no collision and slow flight for up to "
+						+ fmt(AuraConfig.MAGE_BLACK_GHOST_MAX_TICKS / 20f) + "s, no attacks or spells, mana draining faster and faster. If it ends inside a wall you are pushed out. Bedrock and barriers stop you."),
+		CHEAT_DEATH("Cheat Death", true, () ->
+				"Tap your Cheat Death key: for " + fmt(AuraConfig.MAGE_BLACK_CHEAT_WINDOW_TICKS / 20f) + "s a killing blow doesn't kill you. You leave a corpse behind and reappear behind your killer with "
+						+ fmt(AuraConfig.MAGE_BLACK_CHEAT_HEALTH) + " health (" + fmt((float) AuraConfig.MAGE_BLACK_CHEAT_COST) + " mana, paid even if nothing comes; then "
+						+ fmt(AuraConfig.MAGE_BLACK_CHEAT_REARM_TICKS / 20f) + "s before you can arm it again). Hold and let go to Swap: you trade places with the target you aim at within "
+						+ fmt((float) AuraConfig.MAGE_BLACK_SWAP_RANGE) + " blocks (" + fmt((float) AuraConfig.MAGE_BLACK_SWAP_COST) + " mana; not bosses)."),
+		THEFT("Theft", true, () ->
+				"Press your Theft key at a target within " + fmt((float) AuraConfig.MAGE_BLACK_STEAL_RANGE) + " blocks: you steal the last ability it used (a mob: its attack) and keep it ("
+						+ fmt((float) AuraConfig.MAGE_BLACK_STEAL_COST) + " mana). Press again to cast it once, as its owner would. Ultimates and other Mage branches' spells can't be stolen."),
+		FORBIDDEN_RITE("Forbidden Rite", true, () ->
+				"Press your Ultimate key: pay " + Math.round(AuraConfig.MAGE_BLACK_RITE_HEALTH_SHARE * 100) + "% of your health (it never kills), then for "
+						+ fmt(AuraConfig.MAGE_BLACK_RITE_TICKS / 20f) + "s your spells cost no mana, but Corruption fills " + fmt((float) AuraConfig.MAGE_BLACK_RITE_CORRUPTION_FACTOR)
+						+ "x as fast. Then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
+		CORRUPTION("Corruption", false, () ->
+				"Every forbidden spell fills your Corruption. It drains when you stop; when it is full, a random curse strikes you: your next spell turns on you, your mana is gone, "
+						+ "you bleed " + fmt(AuraConfig.MAGE_BLACK_CURSE_BLOOD_PRICE_DAMAGE / 2f) + " hearts, or you go dark and can't cast for " + fmt(AuraConfig.MAGE_BLACK_CURSE_BLACKOUT_TICKS / 20f) + "s.");
 
 		public final String displayName;
 		public final boolean active;
@@ -614,8 +639,8 @@ public final class AuraAbilities {
 				case NULL_ORB -> AuraConfig.VOID_ORB_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
-						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS ->
+						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT -> 0;
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -647,7 +672,8 @@ public final class AuraAbilities {
 					Ability.PILLAR_LIFT, Ability.BOULDER_TOSS, Ability.QUAKE, Ability.RADIANT_PULSE, Ability.SOLAR_FLASH, Ability.PRISM_BEAM,
 					Ability.HEMORRHAGE, Ability.BLOOD_TETHER, Ability.CRIMSON_SACRIFICE, Ability.VOID_PULL, Ability.RIFT_STEP, Ability.NULL_ORB,
 					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.PURIFY, Ability.SPIRIT_TETHER, Ability.BLOOM_ORB,
-					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER);
+					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER,
+					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -660,6 +686,8 @@ public final class AuraAbilities {
 	 * it in /aura shop. Passives come free with the aura. Every ability check goes through here.
 	 */
 	public static boolean hasAbility(AuraPlayerData data, Ability ability) {
+		// a Black Mage casting what Theft took: that one ability works for now (BlackMage ends the borrow)
+		if (data.borrowed != null && data.borrowed == ability) return data.aura != null && !data.locked && !allLocked && !DISABLED.contains(ability);
 		// an Ultimate: the aura's own, and awakened
 		if (Ultimates.auraOf(ability) != null) {
 			return data.aura != null && !data.locked && !allLocked && Ultimates.of(data.aura, Branch.current(data)) == ability && data.awakened.contains(data.aura)
@@ -690,6 +718,8 @@ public final class AuraAbilities {
 	}
 
 	public static void markUsed(ServerPlayer player, Ability ability, long now) {
+		// a stolen cast (Theft): no cooldown, no stats or datapack hooks for the thief
+		if (BlackMage.borrowUsed(player, ability, now)) return;
 		com.toast.aurapoints.AuraHooks.abilityUsed(player, ability);
 		LAST_USE.computeIfAbsent(player.getUUID(), k -> new EnumMap<>(Ability.class)).put(ability, now);
 		EnumMap<Ability, Integer> overrides = LENGTH_OVERRIDE.get(player.getUUID());
@@ -721,6 +751,7 @@ public final class AuraAbilities {
 
 	/** Restarts an ability's cooldown now with a custom length (and tells the HUD). */
 	public static void startCooldown(ServerPlayer player, Ability ability, int ticks, long now) {
+		if (BlackMage.borrowUsed(player, ability, now)) return;
 		com.toast.aurapoints.AuraHooks.abilityUsed(player, ability);
 		if (cooldownsDisabled(player)) return;
 		ticks = com.toast.aurapoints.arena.Waves.cooldown(player, com.toast.aurapoints.weather.Storms.cooldown(player, flowCooldown(player, Mastery.cooldown(player, ticks))));
@@ -814,6 +845,7 @@ public final class AuraAbilities {
 	private static final Map<UUID, EnumMap<Slot, EnumMap<Ability, long[]>>> EXTRA = new HashMap<>();
 
 	static boolean checkCooldown(ServerPlayer player, Ability ability, Slot slot, long now) {
+		if (BlackMage.borrowing(player, ability)) return true;
 		if (cooldownsDisabled(player)) return true;
 		var slots = EXTRA.get(player.getUUID());
 		long[] cd = slots == null || !slots.containsKey(slot) ? null : slots.get(slot).get(ability);
@@ -830,6 +862,7 @@ public final class AuraAbilities {
 	}
 
 	static void startCooldown(ServerPlayer player, Ability ability, Slot slot, int ticks, long now) {
+		if (BlackMage.borrowUsed(player, ability, now)) return;
 		com.toast.aurapoints.AuraHooks.abilityUsed(player, ability);
 		if (cooldownsDisabled(player)) return;
 		ticks = com.toast.aurapoints.arena.Waves.cooldown(player, ticks);
@@ -839,7 +872,7 @@ public final class AuraAbilities {
 	}
 
 	public static boolean checkCooldown(ServerPlayer player, Ability ability, int cooldownTicks, long now) {
-		if (cooldownsDisabled(player)) return true;
+		if (cooldownsDisabled(player) || BlackMage.borrowing(player, ability)) return true;
 		long left = cooldownLeft(player, ability, cooldownTicks, now);
 		if (left > 0) {
 			player.displayClientMessage(
@@ -852,7 +885,7 @@ public final class AuraAbilities {
 
 	/** Quiet check (no message): is the ability's normal cooldown still running? */
 	public static boolean onCooldown(ServerPlayer player, Ability ability, long now) {
-		return !cooldownsDisabled(player) && cooldownLeft(player, ability, ability.cooldownTicks(), now) > 0;
+		return !cooldownsDisabled(player) && !BlackMage.borrowing(player, ability) && cooldownLeft(player, ability, ability.cooldownTicks(), now) > 0;
 	}
 
 	/** Dispatches a key press to the matching active ability (its normal cast). Returns true if it fired. */
@@ -864,6 +897,8 @@ public final class AuraAbilities {
 	public static boolean tryActivate(ServerPlayer player, Ability ability, long now, CastMode mode) {
 		// on the duel pads before "FIGHT!", or knocked out
 		if (com.toast.aurapoints.arena.Duel.holdsStill(player)) return false;
+		// a stolen cast (Black Mage) is one cast: once used, its key can't start it again
+		if (BlackMage.borrowSpent(player, ability)) return false;
 		// steering a viper: the only key that works is the viper's own (to call it back); entangled: none
 		if (VerdantViper.isSteering(player) && ability != Ability.VERDANT_VIPER) return false;
 		if (Entanglement.isEntangled(player)) return false;
@@ -878,7 +913,7 @@ public final class AuraAbilities {
 			boolean fired = activate(player, ability, now, mode);
 			boolean cast = fired && !markOnly;
 			markOnly = false;
-			if (cast) {
+			if (cast && !BlackMage.borrowing(player, ability)) {
 				Chains.onPressed(player, ability, Chains.castMode);
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ability, Chains.castMode);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ability, Chains.castMode);
@@ -887,6 +922,50 @@ public final class AuraAbilities {
 		} finally {
 			AuraFx.boost = boost;
 			Chains.castMode = chainMode;
+		}
+	}
+
+	/**
+	 * A key let go: the hold, channel or charge {@code ability} started ends (moved out of NetworkHandler in 5.81.0 so the
+	 * Black Mage's Theft can let go of a stolen ability the same way).
+	 */
+	public static void release(ServerPlayer player, Ability ability, long now) {
+		if (ability == Ability.ABYSSAL_BUBBLE) {
+			AbyssalBubble.release(player, now);
+		} else if (ability == Ability.ICE_SPIKE) {
+			IceSpike.release(player, now);
+		} else if (ability == Ability.CHIDORI) {
+			Chidori.release(player, now);
+		} else if (ability == Ability.ABYSSAL_GRASP) {
+			Resonance.graspRelease(player, now);
+		} else if (ability == Ability.PRISM_BEAM) {
+			Light.beamRelease(player, now);
+		} else if (ability == Ability.ARCANE_RAY) {
+			Mage.rayRelease(player, now);
+		} else if (ability == Ability.ARCANE_ORB || ability == Ability.BLOOM_ORB) {
+			Mage.orbRelease(player, now);
+		} else if (ability == Ability.PURIFY) {
+			Healer.purifyRelease(player, now);
+		} else if (ability == Ability.SPIRIT_TETHER) {
+			Healer.tetherRelease(player, now);
+		} else if (ability == Ability.TIME_SKIP) {
+			Chronomancer.skipRelease(player, now);
+		} else if (ability == Ability.DELAY) {
+			Chronomancer.delayRelease(player, now);
+		} else if (ability == Ability.TEMPO_FIELD) {
+			Chronomancer.fieldRelease(player, now);
+		} else if (ability == Ability.WAR_CRY) {
+			Warden.cryRelease(player, now);
+		} else if (ability == Ability.RUNE_WALL) {
+			Warden.barrierRelease(player, now);
+		} else if (ability == Ability.RUNE_BOULDER) {
+			Warden.orbRelease(player, now);
+		} else if (ability == Ability.NO_CLIP) {
+			BlackMage.noClipRelease(player, now);
+		} else if (ability == Ability.CHEAT_DEATH) {
+			BlackMage.barrierRelease(player, now);
+		} else if (ability == Ability.THEFT) {
+			BlackMage.theftRelease(player, now);
 		}
 	}
 
@@ -937,6 +1016,9 @@ public final class AuraAbilities {
 			case WAR_CRY -> Warden.cryPress(player, now);
 			case RUNE_WALL -> Warden.barrierPress(player, now);
 			case RUNE_BOULDER -> Warden.orbPress(player, now);
+			case NO_CLIP -> BlackMage.noClipPress(player, now);
+			case CHEAT_DEATH -> BlackMage.barrierPress(player, now);
+			case THEFT -> BlackMage.theftPress(player, now);
 			case VOID_PULL -> VoidAura.pull(player, now);
 			case RIFT_STEP -> VoidAura.riftStep(player, now);
 			case NULL_ORB -> VoidAura.nullOrb(player, now);

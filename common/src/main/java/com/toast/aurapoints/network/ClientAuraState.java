@@ -114,6 +114,12 @@ public final class ClientAuraState {
 			case RUNE_BOULDER -> c[2];
 			case AEGIS -> c[3];
 			case WAR_CRY -> c[4];
+			// and a Black Mage's
+			case HEX_BOLT -> c[0];
+			case CHEAT_DEATH -> c[1];
+			case THEFT -> c[2];
+			case FORBIDDEN_RITE -> c[3];
+			case NO_CLIP -> c[4];
 			default -> 0;
 		};
 	}

@@ -58,7 +58,7 @@ public final class Ultimates {
 
 	/** In gesture-variant order (BendingAnimPacket.GESTURE_ULTIMATE). */
 	public static final Ability[] ORDER = {Ability.ECLIPSE, Ability.TIDAL_ASCENSION, Ability.PHOENIX, Ability.TEMPEST,
-			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS};
+			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE};
 
 	public static Ability of(AuraType aura) {
 		if (aura == null) return null;
@@ -178,6 +178,14 @@ public final class Ultimates {
 		// the Warden's Aegis: mana, then the Ultimate cooldown (Warden), no timed Run
 		if (ult == Ability.AEGIS) {
 			if (Warden.aegis(player, now)) {
+				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
+				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
+			}
+			return;
+		}
+		// the Black Mage's Forbidden Rite: health, then the Ultimate cooldown (BlackMage), no timed Run
+		if (ult == Ability.FORBIDDEN_RITE) {
+			if (BlackMage.rite(player, now)) {
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
 			}

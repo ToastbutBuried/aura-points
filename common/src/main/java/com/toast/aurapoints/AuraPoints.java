@@ -646,6 +646,11 @@ public class AuraPoints {
 		@SubscribeEvent
 		public static void onAttack(com.toast.aurapoints.shim.neoforge.event.entity.player.AttackEntityEvent event) {
 			if (!(event.getEntity() instanceof ServerPlayer player)) return;
+			// a Black Mage's Ghost (No-clip) can't strike from inside a wall
+			if (com.toast.aurapoints.ability.BlackMage.ghosted(player)) {
+				event.setCanceled(true);
+				return;
+			}
 			// an arena NPC: a left click works like a right click
 			if (event.getTarget() instanceof com.toast.aurapoints.arena.ArenaNpc npc) {
 				npc.kind().use(player, npc);
@@ -678,7 +683,7 @@ public class AuraPoints {
 		/** Hitting a block breaks the Shatter combo (a swing at nothing is reported by the client). Frozen players can't break blocks. */
 		@SubscribeEvent
 		public static void onLeftClickBlock(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
-			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity())
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity())
 					|| (event.getEntity() instanceof ServerPlayer flyer && com.toast.aurapoints.ability.Mjolnir.isFlying(flyer))) {
 				// (also while flying with Mjölnir: the held left mouse must not dig up what you are looking at)
 				event.setCanceled(true);
@@ -711,7 +716,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onRightClickBlock(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
-			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity())) {
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity())) {
 				event.setCanceled(true);
 				return;
 			}
@@ -763,7 +768,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onEntityInteract(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
-			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity())) event.setCanceled(true);
 			else if (event.getTarget() instanceof com.toast.aurapoints.arena.ArenaNpc npc && event.getEntity() instanceof ServerPlayer player) {
 				if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) npc.kind().use(player, npc);
 				event.setCanceled(true);
@@ -803,6 +808,11 @@ public class AuraPoints {
 		@SubscribeEvent
 		public static void onHeal(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingHealEvent event) {
 			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity())) {
+				event.setCanceled(true);
+				return;
+			}
+			// Hex (Black Mage): a hexed creature can't heal at all
+			if (com.toast.aurapoints.ability.BlackMage.hexed(event.getEntity())) {
 				event.setCanceled(true);
 				return;
 			}
@@ -871,8 +881,13 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onFrozenShoots(com.toast.aurapoints.shim.neoforge.event.entity.EntityJoinLevelEvent event) {
-			if (!event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile
-					&& com.toast.aurapoints.ability.IceSpike.isFrozen(projectile.getOwner())) event.setCanceled(true);
+			if (event.getLevel().isClientSide() || !(event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile)) return;
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(projectile.getOwner())) {
+				event.setCanceled(true);
+				return;
+			}
+			// Black Mage: a marked mob's shot gives its attack to the thief
+			com.toast.aurapoints.ability.BlackMage.mobActed(projectile.getOwner());
 		}
 
 		@SubscribeEvent
@@ -980,6 +995,8 @@ public class AuraPoints {
 		/** Ice Shell: after armor and Protection, before absorption hearts. */
 		@SubscribeEvent
 		public static void onDamagePre(LivingDamageEvent.Pre event) {
+			// Black Mage: a marked mob that hurts something gives its attack to the thief
+			com.toast.aurapoints.ability.BlackMage.mobActed(event.getSource().getEntity());
 			if (!(event.getEntity() instanceof ServerPlayer victim) || victim.getServer() == null || event.getNewDamage() <= 0) return;
 			AuraPlayerData data = AuraState.get(victim.getServer()).getOrCreate(victim.getUUID());
 			if (AuraAbilities.hasAbility(data, AuraAbilities.Ability.ICE_SHELL)) {
@@ -992,6 +1009,8 @@ public class AuraPoints {
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Chronomancer.onDamage(victim, event.getNewDamage(), event.getSource()));
 			// Healer: a friendly Sanctum takes its share off, a Spirit Tether spreads the rest
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Healer.onDamage(victim, event.getNewDamage(), event.getSource()));
+			// Black Mage: an armed Cheat Death turns a killing blow into a corpse and a step behind the killer
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.BlackMage.cheatDeath(victim, event.getNewDamage(), event.getSource()));
 		}
 
 		/** The Aura Arena: a hit that would kill a dueller is a knockout instead (last, after every other change to the damage). */

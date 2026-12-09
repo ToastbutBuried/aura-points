@@ -58,7 +58,7 @@ public class StaffLightScreen extends Screen {
 	public StaffLightScreen(Screen parent, int look) {
 		super(Component.literal("Staff light"));
 		this.parent = parent;
-		this.look = look == 2 || look == 3 || look == 4 ? look : 0;
+		this.look = look >= 2 && look <= 5 ? look : 0;
 		loadHsv(AuraClientConfig.staffRgb(this.look));
 	}
 
@@ -213,9 +213,9 @@ public class StaffLightScreen extends Screen {
 
 		// right column
 		int ry = top;
-		addRenderableWidget(Button.builder(Component.literal("Staff: " + (look == 2 ? "Healer" : look == 3 ? "Chronomancer" : look == 4 ? "Warden" : "Apprentice")), b -> {
+		addRenderableWidget(Button.builder(Component.literal("Staff: " + (look == 2 ? "Healer" : look == 3 ? "Chronomancer" : look == 4 ? "Warden" : look == 5 ? "Black Mage" : "Apprentice")), b -> {
 			commit();
-			look = look == 0 ? 2 : look == 2 ? 3 : look == 3 ? 4 : 0;
+			look = look == 0 ? 2 : look == 2 ? 3 : look == 3 ? 4 : look == 4 ? 5 : 0;
 			rebuildWidgets();
 		}).bounds(rx, ry, PW, 20).build());
 		ry += 30;

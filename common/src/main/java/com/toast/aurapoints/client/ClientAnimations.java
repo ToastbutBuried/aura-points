@@ -28,9 +28,6 @@ public final class ClientAnimations {
 		// menu icons (5.71.2): vanilla items, or the mod's drawn ones with the client option reworkedIcons
 		event.enqueueWork(() -> com.toast.aurapoints.mixin.ItemPropertiesInvoker.aurapoints$register(com.toast.aurapoints.AuraPoints.ABILITY_ICON.get(),
 				com.toast.aurapoints.item.Icons.REWORKED, (stack, level, entity, seed) -> com.toast.aurapoints.config.AuraClientConfig.REWORKED_ICONS.get() ? 1f : 0f));
-		// the Chronomancer staff's hourglass turning over on each cast (5.79.1, StaffHourglass)
-		event.enqueueWork(() -> com.toast.aurapoints.mixin.ItemPropertiesInvoker.aurapoints$register(com.toast.aurapoints.AuraPoints.APPRENTICE_WAND.get(),
-				StaffHourglass.PROPERTY, (stack, level, entity, seed) -> StaffHourglass.value(entity)));
 	}
 
 	/** The effect materials (client/EffectModels), loaded next to the block and item models. */

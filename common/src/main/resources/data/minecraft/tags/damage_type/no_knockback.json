@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "aurapoints:time_strain",
-    "aurapoints:delayed"
+    "aurapoints:delayed",
+    "aurapoints:forbidden_rite",
+    "aurapoints:corruption"
   ]
 }

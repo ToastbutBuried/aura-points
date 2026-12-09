@@ -148,8 +148,11 @@ final class CleanMana {
 	 */
 	static void strainEdge(GuiGraphics g, boolean upright, int bw, int bh, long now, boolean calm) {
 		float strain = com.toast.aurapoints.client.ChronoFx.strain();
+		// 5.81.0: a Black Mage's Corruption fills the same edges (violet, sickly green past half)
+		boolean corrupt = strain <= 0.005f;
+		if (corrupt) strain = com.toast.aurapoints.client.BlackMageFx.corruption();
 		if (strain <= 0.005f) return;
-		int rgb = strain > 0.5f ? 0xFF4A4A : 0xFFB347;
+		int rgb = corrupt ? (strain > 0.5f ? 0x9BE84A : 0xA35BFF) : strain > 0.5f ? 0xFF4A4A : 0xFFB347;
 		float a = strain >= 0.9f && !calm ? 0.55f + 0.45f * Mth.sin(now / 90f) : 1f;
 		int col = HudColors.argb(a, rgb);
 		if (upright) {

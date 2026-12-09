@@ -79,7 +79,8 @@ public final class Chronomancer {
 	}
 
 	private static boolean isChrono(ServerPlayer p) {
-		return p.getServer() != null && Branch.is(p, Branch.CHRONOMANCER) && Mage.data(p).aura == AuraType.MAGE;
+		// a Black Mage casting a stolen Chronomancer spell counts as one while it runs (BlackMage.borrowedBranch)
+		return p.getServer() != null && (Branch.is(p, Branch.CHRONOMANCER) || BlackMage.borrowedBranch(p) == Branch.CHRONOMANCER) && Mage.data(p).aura == AuraType.MAGE;
 	}
 
 	private static DamageSource source(LivingEntity e, ResourceKey<DamageType> type, Entity attacker) {

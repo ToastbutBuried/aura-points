@@ -25,6 +25,8 @@ public final class BookOptions {
 			case SLATESKIN_SCREEN -> AuraClientConfig.SLATESKIN_SCREEN;
 			case SHADER_STAFF_LIGHT -> AuraClientConfig.SHADER_HAND_LIGHT;
 			case SHADER_SAFE_WIND_CHARGES -> AuraClientConfig.SHADER_SAFE_WIND_CHARGES;
+			case BLACK_GHOST_SCREEN -> AuraClientConfig.BLACK_GHOST_SCREEN;
+			case CORRUPTION_SCREEN -> AuraClientConfig.CORRUPTION_SCREEN;
 		};
 	}
 

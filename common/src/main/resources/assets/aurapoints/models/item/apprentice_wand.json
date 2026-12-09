@@ -2038,69 +2038,19 @@
    "predicate": {
     "custom_model_data": 3
    },
-   "model": "aurapoints:item/staff_chrono"
-  },
-  {
-   "predicate": {
-    "custom_model_data": 3,
-    "aurapoints:hourglass": 0.0625
-   },
-   "model": "aurapoints:item/staff_chrono_hg1"
-  },
-  {
-   "predicate": {
-    "custom_model_data": 3,
-    "aurapoints:hourglass": 0.1875
-   },
-   "model": "aurapoints:item/staff_chrono_hg2"
-  },
-  {
-   "predicate": {
-    "custom_model_data": 3,
-    "aurapoints:hourglass": 0.3125
-   },
-   "model": "aurapoints:item/staff_chrono_hg3"
-  },
-  {
-   "predicate": {
-    "custom_model_data": 3,
-    "aurapoints:hourglass": 0.4375
-   },
-   "model": "aurapoints:item/staff_chrono_hg4"
-  },
-  {
-   "predicate": {
-    "custom_model_data": 3,
-    "aurapoints:hourglass": 0.5625
-   },
-   "model": "aurapoints:item/staff_chrono_hg5"
-  },
-  {
-   "predicate": {
-    "custom_model_data": 3,
-    "aurapoints:hourglass": 0.6875
-   },
-   "model": "aurapoints:item/staff_chrono_hg6"
-  },
-  {
-   "predicate": {
-    "custom_model_data": 3,
-    "aurapoints:hourglass": 0.8125
-   },
-   "model": "aurapoints:item/staff_chrono_hg7"
-  },
-  {
-   "predicate": {
-    "custom_model_data": 3,
-    "aurapoints:hourglass": 0.9375
-   },
-   "model": "aurapoints:item/staff_chrono"
+   "model": "aurapoints:item/staff_chrono_geo"
   },
   {
    "predicate": {
     "custom_model_data": 4
    },
    "model": "aurapoints:item/staff_warden"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 5
+   },
+   "model": "aurapoints:item/staff_black_geo"
   },
   {
    "predicate": {

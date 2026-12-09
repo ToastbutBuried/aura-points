@@ -1609,6 +1609,101 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/aegis"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 65
+   },
+   "model": "aurapoints:item/ability_icon/hex_bolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 66
+   },
+   "model": "aurapoints:item/ability_icon/no_clip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 67
+   },
+   "model": "aurapoints:item/ability_icon/cheat_death"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 68
+   },
+   "model": "aurapoints:item/ability_icon/theft"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 69
+   },
+   "model": "aurapoints:item/ability_icon/forbidden_rite"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2065
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2065,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/hex_bolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2066
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2066,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/no_clip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2067
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2067,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/cheat_death"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2068
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2068,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/theft"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2069
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2069,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/forbidden_rite"
   }
  ]
 }

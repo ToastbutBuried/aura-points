@@ -16,7 +16,9 @@ public enum BookClientOpt {
 	SHADER_STAFF_LIGHT("shaderStaffLight", "Shader staff light",
 			"With a shader pack, the pack lights your staff from the hand instead of the moving light block. Off if it flashes"),
 	SHADER_SAFE_WIND_CHARGES("shaderSafeWindCharges", "Shader-safe wind charges",
-			"On if wind charges (Air Bending, Super Wind Charge) look black with your shaders");
+			"On if wind charges (Air Bending, Super Wind Charge) look black with your shaders"),
+	BLACK_GHOST_SCREEN("blackGhostScreen", "Ghost screen", "A dark rim on your screen while you walk through walls"),
+	CORRUPTION_SCREEN("corruptionScreen", "Corruption screen", "Violet veins on your screen as Corruption fills, a flash when a curse strikes");
 
 	/** The option's key in aurapoints-client.toml (also what the toggle request carries). */
 	public final String id;

@@ -28,6 +28,10 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
  * <li>Mjolnir (geo/item/mjolnir_geo): the hammer with lightning arcs flickering around its head.</li>
  * <li>World Tree Bow (geo/item/world_tree_bow_geo): one model whose string pulls back smoothly with the real draw time,
  * the limbs bending and the arrow sliding in with it (instead of three fixed pulling models).</li>
+ * <li>Mage staffs (5.81.0), looks 3 and 5 only (geo/item/staff_chrono, staff_black): their overrides in
+ * apprentice_wand.json point at builtin/entity models (staff_*_geo), so only they reach this renderer; looks 1, 2 and 4
+ * are still drawn as plain item models by the game. Chronomancer: the hourglass tips over forward on each cast and
+ * its sand runs down afterwards (StaffHourglass). Black Mage: the gem hovers and tumbles (animation.staff.idle).</li>
  * </ul>
  * The models come from ~/blockbench-models/aurapoints/geo_items/convert.py (java coordinates below are the old item
  * models'; GeckoLib draws the geo at java (8, 8.16, 8), X mirrored).
@@ -75,6 +79,15 @@ public final class GeoItems {
 				return renderer;
 			}
 		}, com.toast.aurapoints.AuraPoints.WORLD_TREE_BOW.get());
+		event.registerItem(new IClientItemExtensions() {
+			private BlockEntityWithoutLevelRenderer renderer;
+
+			@Override
+			public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+				if (renderer == null) renderer = new StaffRenderer();
+				return renderer;
+			}
+		}, com.toast.aurapoints.AuraPoints.APPRENTICE_WAND.get());
 	}
 
 	private static ResourceLocation id(String path) {
@@ -160,6 +173,102 @@ public final class GeoItems {
 			// the bar points along +Y: turn it onto (vx, vy), relative to the limb it hangs from
 			s.setRotZ((float) Math.atan2(-vx, vy) - bend);
 			s.setScaleY(len);
+		}
+	}
+
+	// ---------------------------------------------------------------
+	// The Mage staffs (looks 3 and 5)
+	// ---------------------------------------------------------------
+
+	/**
+	 * The hourglass tips over forward, half round the axle through the brass arms (the model's X axis; Toast 2026-12-09:
+	 * "spins forward", the old frame models turned it sideways round Z). Its top comes toward the model's -Z side
+	 * (measured in Blockbench: keyframe +180 on X; GeckoLib negates X keyframes when it loads them, hence -PI here).
+	 */
+	private static final float HOURGLASS_TURN = (float) -Math.PI;
+
+	private static final class StaffRenderer extends GeoItemRenderer<com.toast.aurapoints.item.ApprenticeStaffItem> {
+
+		StaffRenderer() {
+			super(new StaffModel());
+			addRenderLayer(new AutoGlowingGeoLayer<>(this));
+		}
+
+		@Override
+		public void renderByItem(ItemStack stack, ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose,
+				net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
+			var cmd = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+			int look = cmd == null ? 0 : com.toast.aurapoints.ability.Mage.lookOf(cmd.value());
+			if (look != 3 && look != 5) return; // (only looks 3 and 5 have builtin/entity models)
+			((StaffModel) model).look = look;
+			if (look == 3) {
+				StaffHourglass.Pose glass = StaffHourglass.pose(context.firstPerson() ? Minecraft.getInstance().player : holder);
+				turn = glass.turn();
+				StaffHourglass.fills(glass.down(), sand);
+			}
+			super.renderByItem(stack, context, pose, buffers, light, overlay);
+		}
+
+		/** The hourglass of the staff drawn now: how far through a turn (0..1), how full each sand stage is. */
+		private float turn;
+		private final float[] sand = new float[4];
+		private static final String[] SAND_BONES = {"sand_lo_wide", "sand_lo_narrow", "sand_hi_narrow", "sand_hi_wide"};
+
+		/**
+		 * Set per draw, not in setCustomAnimations: all staffs of a look share one animation instance, and GeckoLib
+		 * runs the animation step only for the first of them each frame (the hotbar or a stand would set everyone's
+		 * hourglass).
+		 */
+		@Override
+		public void renderRecursively(com.mojang.blaze3d.vertex.PoseStack pose, com.toast.aurapoints.item.ApprenticeStaffItem animatable,
+				GeoBone bone, net.minecraft.client.renderer.RenderType renderType, net.minecraft.client.renderer.MultiBufferSource buffers,
+				com.mojang.blaze3d.vertex.VertexConsumer buffer, boolean isReRender, float partialTick, int light, int overlay, int colour) {
+			// (no animation touches these bones, so GeckoLib never resets them: set them every draw)
+			String name = bone.getName();
+			if (name.equals("hourglass")) bone.setRotX(HOURGLASS_TURN * turn);
+			else if (name.startsWith("sand_")) {
+				for (int i = 0; i < SAND_BONES.length; i++) {
+					if (!name.equals(SAND_BONES[i])) continue;
+					// an empty stage hides its sand (a flat box would still show its underside)
+					bone.setHidden(sand[i] <= 0.001f);
+					bone.setScaleY(Math.max(sand[i], 0.001f));
+				}
+			}
+			super.renderRecursively(pose, animatable, bone, renderType, buffers, buffer, isReRender, partialTick, light, overlay, colour);
+		}
+
+		/** One animation clock per look, shared by every staff of that look (no per-stack GeckoLib id). */
+		@Override
+		public long getInstanceId(com.toast.aurapoints.item.ApprenticeStaffItem animatable) {
+			return -1000L - ((StaffModel) model).look;
+		}
+	}
+
+	private static final class StaffModel extends software.bernie.geckolib.model.GeoModel<com.toast.aurapoints.item.ApprenticeStaffItem> {
+
+		int look;
+
+		private static final ResourceLocation[] GEO = {id("geo/item/staff_chrono.geo.json"), id("geo/item/staff_black.geo.json")};
+		private static final ResourceLocation[] TEX = {id("textures/item/staff_chrono.png"), id("textures/item/staff_black.png")};
+		private static final ResourceLocation[] ANIM = {id("animations/item/staff_chrono.animation.json"), id("animations/item/staff_black.animation.json")};
+
+		private int i() {
+			return look == 5 ? 1 : 0;
+		}
+
+		@Override
+		public ResourceLocation getModelResource(com.toast.aurapoints.item.ApprenticeStaffItem animatable) {
+			return GEO[i()];
+		}
+
+		@Override
+		public ResourceLocation getTextureResource(com.toast.aurapoints.item.ApprenticeStaffItem animatable) {
+			return TEX[i()];
+		}
+
+		@Override
+		public ResourceLocation getAnimationResource(com.toast.aurapoints.item.ApprenticeStaffItem animatable) {
+			return ANIM[i()];
 		}
 	}
 }

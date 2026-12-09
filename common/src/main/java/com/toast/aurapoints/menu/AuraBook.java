@@ -549,7 +549,7 @@ public final class AuraBook {
 			if (key >= 0) return "Key: Ability " + (key + 1);
 			return switch (a) {
 				case DOUBLE_JUMP -> "Key: jump again in the air";
-				case ARCANE_BOLT, MENDING_BOLT, CHRONO_BOLT -> "Staff: right-click";
+				case ARCANE_BOLT, MENDING_BOLT, CHRONO_BOLT, HEX_BOLT -> "Staff: right-click";
 				case RUNE_WHIP -> "Whip: right-click";
 				default -> com.toast.aurapoints.ability.Ultimates.auraOf(a) != null ? "Key: Ultimate" : "No key: works by itself";
 			};
@@ -756,9 +756,9 @@ public final class AuraBook {
 
 	/** The branches of the held aura (plus the Mage's Default): what each changes, the pick (free the first time, then BRANCH_SWITCH_COST). */
 	static final class BranchPage extends Page {
-		/** 5.79.3: centred in row 3 for 2, 3 or 4 entries (the Mage has 3 branches + Default; a fixed 2 hid the Warden and Default). */
+		/** 5.79.3: centred in row 3 for 2, 3 or 4 entries (a fixed 2 hid the Warden and Default); 5.81.0: 5 (the Mage's 4 branches + Default) use the whole row. */
 		static int[] spots(int n) {
-			return n <= 2 ? new int[]{21, 23} : n == 3 ? new int[]{20, 22, 24} : new int[]{19, 21, 23, 25};
+			return n <= 2 ? new int[]{21, 23} : n == 3 ? new int[]{20, 22, 24} : n == 4 ? new int[]{19, 21, 23, 25} : new int[]{18, 20, 22, 24, 26};
 		}
 
 		/** Branches first, then the Default spot when the aura has one. */
@@ -1738,6 +1738,9 @@ public final class AuraBook {
 						out.add(client(com.toast.aurapoints.config.BookClientOpt.TIME_SKIP_MUFFLE));
 					} else if (branch == com.toast.aurapoints.ability.Branch.WARDEN) {
 						out.add(client(com.toast.aurapoints.config.BookClientOpt.SLATESKIN_SCREEN));
+					} else if (branch == com.toast.aurapoints.ability.Branch.BLACK_MAGE) {
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.BLACK_GHOST_SCREEN));
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.CORRUPTION_SCREEN));
 					}
 				}
 				default -> {

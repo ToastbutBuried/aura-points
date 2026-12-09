@@ -585,36 +585,8 @@ public final class NetworkHandler {
 					if (!com.toast.aurapoints.ability.IceSpike.isFrozen(player) && !com.toast.aurapoints.ability.Stun.isBusy(player)) {
 						AuraAbilities.tryActivate(player, ability, now, cast);
 					}
-				} else if (ability == AuraAbilities.Ability.ABYSSAL_BUBBLE) {
-					com.toast.aurapoints.ability.AbyssalBubble.release(player, now);
-				} else if (ability == AuraAbilities.Ability.ICE_SPIKE) {
-					com.toast.aurapoints.ability.IceSpike.release(player, now);
-				} else if (ability == AuraAbilities.Ability.CHIDORI) {
-					com.toast.aurapoints.ability.Chidori.release(player, now);
-				} else if (ability == AuraAbilities.Ability.ABYSSAL_GRASP) {
-					com.toast.aurapoints.ability.Resonance.graspRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.PRISM_BEAM) {
-					com.toast.aurapoints.ability.Light.beamRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.ARCANE_RAY) {
-					com.toast.aurapoints.ability.Mage.rayRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.ARCANE_ORB || ability == AuraAbilities.Ability.BLOOM_ORB) {
-					com.toast.aurapoints.ability.Mage.orbRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.PURIFY) {
-					com.toast.aurapoints.ability.Healer.purifyRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.SPIRIT_TETHER) {
-					com.toast.aurapoints.ability.Healer.tetherRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.TIME_SKIP) {
-					com.toast.aurapoints.ability.Chronomancer.skipRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.DELAY) {
-					com.toast.aurapoints.ability.Chronomancer.delayRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.TEMPO_FIELD) {
-					com.toast.aurapoints.ability.Chronomancer.fieldRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.WAR_CRY) {
-					com.toast.aurapoints.ability.Warden.cryRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.RUNE_WALL) {
-					com.toast.aurapoints.ability.Warden.barrierRelease(player, now);
-				} else if (ability == AuraAbilities.Ability.RUNE_BOULDER) {
-					com.toast.aurapoints.ability.Warden.orbRelease(player, now);
+				} else {
+					AuraAbilities.release(player, ability, now);
 				}
 			}
 		});
