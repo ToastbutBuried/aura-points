@@ -247,7 +247,7 @@ public final class GeoItems {
 			ElementTome.begin(who, true);
 			pose.pushPose();
 			try {
-				if (ownGesture) ElementTome.faceEye(pose);
+				if (ownGesture) ElementTome.faceEye(pose, context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
 				super.renderByItem(stack, context, pose, buffers, light, overlay);
 			} finally {
 				pose.popPose();

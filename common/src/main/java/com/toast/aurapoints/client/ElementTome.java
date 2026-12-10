@@ -249,22 +249,28 @@ public final class ElementTome {
 	/** ... and a little bigger and higher (screen up, blocks), so the arm crosses it less (Toast 5.83.0, max FOV). */
 	private static final float FP_SCALE = 1.05f, FP_RAISE = 0.07f;
 	/** Never over the crosshair (two-handed gestures like Boulder Toss lift it right in front of the eye): the book's
-	 * middle stays at least this far off the view axis, slid straight outwards if it comes closer. */
+	 * middle stays at least this far off the view axis, slid sideways (to its hand's side) if it comes closer. */
 	private static final float CLEAR_DEG = 28f;
-	/** A hand right at the face (a wind-up) would blow the book up to half the screen: closer than this (blocks) it
-	 * shrinks with the distance, down to NEAR_MIN of its size. */
-	private static final float NEAR = 0.55f, NEAR_MIN = 0.6f;
+	/** ... and never low behind the hotbar and HUD (Toast 5.83.0: "still not high enough"): the book's bottom edge
+	 * stays at most this far below the view axis (the HUD band at GUI height 240 starts ~38 deg down at FOV 110). */
+	private static final float FLOOR_DEG = 30f;
+	/** Half the book's height and width in the world at hand (5 px and ~7 px of the model, display scale 0.6). */
+	private static final float HALF_H = 0.19f, HALF_W = 0.26f;
+	/** A hand right at the face (a wind-up) would blow the book up to half the screen: closer than this (blocks, along
+	 * the view) it shrinks with the distance, down to NEAR_MIN of its size. */
+	private static final float NEAR = 0.65f, NEAR_MIN = 0.5f;
 
 	/**
 	 * Your tome in your own hand in a first-person gesture (third-person hand context, pose = item space after the
 	 * display transform, camera-relative world axes, eye at the origin): turned part way to face your eye whatever
 	 * the arm does, a bit bigger, and raised towards the top of the screen. The pages face item +Y (tome_geo.py held
-	 * mode, rot [0, 0, 90]); the book's middle sits ~5.6 px above the item centre.
+	 * mode, rot [0, 0, 90]); the open book's middle sits ~2.9 px above the item centre (HELD_Y 5.6, the open V hangs
+	 * 2.7 below it; measured with -Daurapoints.fpdebug, which logged the numbers before this was taken out).
 	 */
-	static void faceEye(PoseStack pose) {
+	static void faceEye(PoseStack pose, boolean leftHand) {
 		PoseStack.Pose last = pose.last();
 		org.joml.Matrix4f m = last.pose();
-		org.joml.Vector3f c = m.transformPosition(new org.joml.Vector3f(0.5f, 0.5f + 5.6f / 16f, 0.5f));
+		org.joml.Vector3f c = m.transformPosition(new org.joml.Vector3f(0.5f, 0.51f + 2.9f / 16f, 0.5f));
 		org.joml.Vector3f n = last.normal().transform(new org.joml.Vector3f(0, 1, 0)).normalize();
 		org.joml.Vector3f eye = new org.joml.Vector3f(c).negate();
 		if (eye.lengthSquared() < 1.0e-6f) return;
@@ -279,21 +285,30 @@ public final class ElementTome {
 		var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
 		org.joml.Vector3f upDir = new org.joml.Vector3f(camera.getUpVector());
 		org.joml.Vector3f up = new org.joml.Vector3f(upDir).mul(FP_RAISE);
-		// keep the crosshair clear: slide the middle out to CLEAR_DEG off the view axis
+		float near = Mth.clamp(new org.joml.Vector3f(camera.getLookVector()).dot(c) / NEAR, NEAR_MIN, 1f);
+		float size = FP_SCALE * near;
+		// where the middle sits on screen (tangents off the view axis): never below FLOOR_DEG, never within CLEAR_DEG of
+		// the crosshair (then slid sideways to its hand's side, never down)
 		org.joml.Vector3f fwd = new org.joml.Vector3f(camera.getLookVector()).normalize();
+		org.joml.Vector3f right = new org.joml.Vector3f(camera.getLeftVector()).negate().normalize();
 		org.joml.Vector3f at = new org.joml.Vector3f(c).add(up);
 		float depth = at.dot(fwd);
 		if (depth > 0.05f) {
-			org.joml.Vector3f lat = new org.joml.Vector3f(at).sub(new org.joml.Vector3f(fwd).mul(depth));
-			float len = lat.length(), min = depth * (float) Math.tan(Math.toRadians(CLEAR_DEG));
-			if (len < min) {
-				org.joml.Vector3f dir = len > 1.0e-4f ? lat.div(len) : upDir.negate();
-				up.add(dir.mul(min - len));
+			float h = at.dot(right) / depth, v = at.dot(upDir) / depth;
+			// (tangent units: the book's half height/width as seen from the eye)
+			float rv = HALF_H * size / depth, rh = HALF_W * size / depth;
+			float floor = rv - (float) Math.tan(Math.toRadians(FLOOR_DEG));
+			float clear = Math.max((float) Math.tan(Math.toRadians(CLEAR_DEG)), rh + 0.08f);
+			float v2 = Math.max(v, floor), h2 = h;
+			if (h2 * h2 + v2 * v2 < clear * clear) {
+				float side = Math.abs(h) > 1.0e-3f ? Math.signum(h) : (leftHand ? -1f : 1f);
+				h2 = side * (float) Math.sqrt(clear * clear - v2 * v2);
 			}
+			up.add(new org.joml.Vector3f(right).mul((h2 - h) * depth)).add(new org.joml.Vector3f(upDir).mul((v2 - v) * depth));
 		}
 		// W = T(c + up) * R * S * T(-c), applied on the world side of the pose
 		org.joml.Matrix4f w = new org.joml.Matrix4f().translation(c.x + up.x, c.y + up.y, c.z + up.z)
-				.rotate(turn).scale(FP_SCALE * Mth.clamp(c.length() / NEAR, NEAR_MIN, 1f)).translate(-c.x, -c.y, -c.z);
+				.rotate(turn).scale(size).translate(-c.x, -c.y, -c.z);
 		m.set(new org.joml.Matrix4f(w).mul(m));
 		last.normal().set(new org.joml.Matrix3f().set(turn).mul(last.normal()));
 	}

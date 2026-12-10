@@ -259,7 +259,7 @@ public final class ElementFx {
 		private static final Random RANDOM = new Random();
 		/** The tome's roll beat (Elementalist.ROLL_ANIM_TICKS), a hair short so the reel is still when the slam hits. */
 		private static final long SPIN = Elementalist.ROLL_ANIM_TICKS * 50L - 60, HOLD = 650, FADE = 300;
-		private static final int STRIP = 22, W = 124, H = 32, ROW = 11;
+		private static final int STRIP = 22, W = 112, H = 30, ROW = 10;
 		final Ability rolled;
 		/** A strong roll (Elementalist.isStrong): a bigger landing, gold rim. */
 		private final boolean strong;
@@ -334,75 +334,69 @@ public final class ElementFx {
 			boolean calm = AuraClientConfig.calm();
 			float pop = landed && !calm ? Math.max(0f, 1f - since / 260f) : 0f;
 			int rgb = rgbOf(rolled);
-			int frame = landed ? rgb : 0xFFC857;
-			// tension: the last stretch the frame glows brighter and the window trembles a little
+			// tension: the last stretch the accent brightens and the window trembles a little
 			float tense = landed || calm ? 0f : Mth.clamp((t - 0.55f) / 0.45f, 0f, 1f);
-			if (!landed && !calm) {
-				float jx = tense * tense * 0.9f * Mth.sin(now / 23f), jy = tense * tense * 0.6f * Mth.sin(now / 17f + 1f);
-				cx += Math.round(jx);
-				cy += Math.round(jy);
+			float jx = 0, jy = 0;
+			if (tense > 0) {
+				jx = tense * tense * 0.9f * Mth.sin(now / 23f);
+				jy = tense * tense * 0.6f * Mth.sin(now / 17f + 1f);
 			}
-			// the landing: light rays shoot out of the window in the element's colour
+			float sc = com.toast.aurapoints.client.HudLayout.scale() * (1 + 0.1f * pop);
+
+			g.pose().pushPose();
+			g.pose().translate(cx + jx, cy + jy, 0);
+			g.pose().scale(sc, sc, 1);
+			// the landing: thin light rays out of the window in the element's colour
 			if (landed && !calm && since < 420) {
 				float rf = since / 420f;
-				int rays = strong ? 16 : 10;
-				g.pose().pushPose();
-				g.pose().translate(cx, cy, 0);
+				int rays = strong ? 14 : 10;
 				for (int i = 0; i < rays; i++) {
 					g.pose().pushPose();
 					g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(360f * i / rays + (strong ? 7f : 0f)));
-					float r0 = 14 + 26 * rf, len = (strong ? 30 : 20) * (1 - rf);
-					int col = i % 2 == 0 ? rgb : (strong ? GOLD : 0xFFFFFF);
-					g.fill(Math.round(r0), -1, Math.round(r0 + len), 1, HudColors.argb(alpha * (1 - rf), col));
+					float r0 = 13 + 22 * rf, len = (strong ? 24 : 16) * (1 - rf);
+					int col = strong && i % 2 == 1 ? GOLD : rgb;
+					g.fill(Math.round(r0), 0, Math.round(r0 + len), 1, HudColors.argb(alpha * (1 - rf) * 0.9f, col));
 					g.pose().popPose();
 				}
-				g.pose().popPose();
 			}
-			if (tense > 0) {
-				for (int i = 1; i <= 2; i++) {
-					g.renderOutline(cx - W / 2 - i, cy - H / 2 - i, W + 2 * i, H + 2 * i, HudColors.argb(alpha * tense * (0.5f / i), 0xFFC857));
-				}
-			}
-
-			g.pose().pushPose();
-			g.pose().translate(cx, cy, 0);
-			g.pose().scale(1 + 0.14f * pop, 1 + 0.14f * pop, 1);
-			g.fillGradient(-W / 2, -H / 2, W / 2, H / 2, HudColors.argb(0.82f * alpha, 0x141420), HudColors.argb(0.82f * alpha, 0x050508));
-			g.renderOutline(-W / 2, -H / 2, W, H, HudColors.argb(alpha, frame));
-			g.fill(-W / 2 + 2, -H / 2 + 1, W / 2 - 2, -H / 2 + 2, HudColors.argb(alpha, frame));
-			if (landed && strong) g.renderOutline(-W / 2 - 2, -H / 2 - 2, W + 4, H + 4, HudColors.argb(alpha, GOLD));
+			// the Clean HUD's rounded dark backing (TrialHud), no frame; a soft outline only while it builds and lands
+			com.toast.aurapoints.network.TrialHud.backing(g, -W / 2, -H / 2, W, H);
+			if (tense > 0) com.toast.aurapoints.network.TrialHud.outline(g, -W / 2, -H / 2, W, H, HudColors.argb(alpha * 0.55f * tense, GOLD));
+			if (landed) com.toast.aurapoints.network.TrialHud.outline(g, -W / 2, -H / 2, W, H, HudColors.argb(alpha * (0.35f + 0.65f * pop), strong ? GOLD : rgb));
+			if (pop > 0) g.fill(-W / 2 + 2, -H / 2 + 2, W / 2 - 2, H / 2 - 2, HudColors.argb(0.22f * pop, 0xFFFFFF));
 			g.pose().popPose();
-			// the names: the middle one big and bright, its neighbours small and dim above and below
+			// the names: the middle one bright, its neighbours small and faint above and below (clipped to the window,
+			// the clip in plain screen space, so outside the scaled pose)
 			float frac = pos - (float) Math.floor(pos);
 			int base = (int) Math.floor(pos);
-			float sPop = 1 + 0.14f * pop;
-			g.enableScissor(cx - Math.round(W / 2f * sPop) + 1, cy - Math.round(H / 2f * sPop) + 1, cx + Math.round(W / 2f * sPop) - 1, cy + Math.round(H / 2f * sPop) - 1);
+			int sx = Math.round(cx + jx), sy = Math.round(cy + jy);
+			g.enableScissor(sx - Math.round(W / 2f * sc) + 2, sy - Math.round(H / 2f * sc) + 2, sx + Math.round(W / 2f * sc) - 2, sy + Math.round(H / 2f * sc) - 2);
+			g.pose().pushPose();
+			g.pose().translate(cx + jx, cy + jy, 0);
+			g.pose().scale(sc, sc, 1);
 			for (int k = -2; k <= 2; k++) {
 				int idx = base + k;
 				if (idx < 0 || idx >= strip.size()) continue;
 				Ability a = strip.get(idx);
 				float off = (k - frac) * ROW;
-				float near = 1f - Math.min(1f, Math.abs(off) / 17f);
+				float near = 1f - Math.min(1f, Math.abs(off) / 16f);
 				String name = a.displayName.toUpperCase(Locale.ROOT);
 				// the middle name fits the window (the longest names shrink instead of running out)
-				float fit = Math.min(1f, (W - 18) / (float) Math.max(1, font.width(name)));
-				float sc = (0.62f + 0.38f * near) * (near > 0.5f ? fit : Math.min(1f, fit * 1.3f)) * sPop;
+				float fit = Math.min(1f, (W - 14) / (float) Math.max(1, font.width(name)));
+				float ns = (0.55f + 0.3f * near) * Math.min(1f, near > 0.5f ? fit : fit * 1.4f);
 				boolean hit = landed && idx == last;
-				int col = hit ? HudColors.mix(rgb, 0xFFFFFF, 0.6f * pop) : 0xF2F2F6;
-				g.pose().pushPose();
-				g.pose().translate(cx, cy + off * sPop, 0);
-				g.pose().scale(sc, sc, 1);
-				g.drawString(font, name, -font.width(name) / 2, -4, HudColors.argb(alpha * (0.3f + 0.7f * near), col), true);
-				g.pose().popPose();
+				int col = hit ? HudColors.mix(rgb, 0xFFFFFF, 0.35f + 0.5f * pop) : 0xF2F2F6;
+				com.toast.aurapoints.network.TrialHud.text(g, font, name, 0, off - 4 * ns, ns, HudColors.argb(alpha * (0.22f + 0.78f * near * near), col));
 			}
+			g.pose().popPose();
 			g.disableScissor();
 			g.pose().pushPose();
-			g.pose().translate(cx, cy, 0);
-			g.pose().scale(sPop, sPop, 1);
-			// the pointer marks on both sides
-			g.fill(-W / 2 + 3, -1, -W / 2 + 7, 1, HudColors.argb(alpha, landed ? rgb : 0xFFFFFF));
-			g.fill(W / 2 - 7, -1, W / 2 - 3, 1, HudColors.argb(alpha, landed ? rgb : 0xFFFFFF));
-			if (pop > 0) g.fill(-W / 2 + 1, -H / 2 + 1, W / 2 - 1, H / 2 - 1, HudColors.argb(0.45f * pop, 0xFFFFFF));
+			g.pose().translate(cx + jx, cy + jy, 0);
+			g.pose().scale(sc, sc, 1);
+			// the accent under the middle name: gold and growing while it spins, the element's colour once it lands
+			float uw = landed ? 34 : 14 + 20 * tense;
+			int acc = landed ? rgb : GOLD;
+			g.fill(Math.round(-uw / 2), 5, Math.round(uw / 2), 6, HudColors.argb(alpha * (landed ? 1f : 0.5f + 0.5f * tense), acc));
 			g.pose().popPose();
 			fx.draw(g, now, alpha);
 			return true;
