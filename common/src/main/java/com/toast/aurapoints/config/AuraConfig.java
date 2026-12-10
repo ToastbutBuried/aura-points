@@ -2248,8 +2248,8 @@ public final class AuraConfig {
 	public static int MAGE_CHRONO_SKIP_HOLD_TICKS = 8;
 	public static int MAGE_CHRONO_SKIP_MAX_TICKS = 100;
 	public static double MAGE_CHRONO_SKIP_RADIUS = 16.0;
-	/** Mobs (bosses too) and their shots in a Time Skip crawl at MOB_SCALE; enemy players and their shots at PLAYER_SCALE (still never below PLAYER_MIN_SCALE). 5.82.1: mobs 0.15 -> 0.05, players unchanged (Toast 2026-12-10). */
-	public static double MAGE_CHRONO_SKIP_MOB_SCALE = 0.05;
+	/** Mobs (bosses too) and their shots in a Time Skip crawl at MOB_SCALE; enemy players and their shots at PLAYER_SCALE (still never below PLAYER_MIN_SCALE). 5.82.1: mobs 0.15 -> 0.05, players unchanged; 5.82.2: mobs 0.10 (Toast 2026-12-10). */
+	public static double MAGE_CHRONO_SKIP_MOB_SCALE = 0.10;
 	public static double MAGE_CHRONO_SKIP_PLAYER_SCALE = 0.15;
 	public static double MAGE_CHRONO_SKIP_SPEED = 0.0;
 	public static double MAGE_CHRONO_SKIP_ATTACK_SPEED = 0.0;

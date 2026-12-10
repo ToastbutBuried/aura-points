@@ -153,8 +153,34 @@ final class ChronoDevTest {
 			double speed1 = z.getAttributeValue(Attributes.MOVEMENT_SPEED);
 			int runs = 0;
 			for (int i = 0; i < 10; i++) if (!TimeScale.skipAi(z)) runs++;
-			log("zombie slowed 0.4 + 0.6: scale " + fmt(TimeScale.scale(z)) + ", speed x" + fmt(speed1 / speed0) + ", AI ran " + runs
-					+ "/10 (must be 0.40, 0.40, 4)");
+			log("zombie slowed 0.4 + 0.6: scale " + fmt(TimeScale.scale(z)) + ", speed attribute x" + fmt(speed1 / speed0) + ", AI ran " + runs
+					+ "/10 (must be 0.40, 1.00 (mobs slow in their travel step since 5.82.2), 4)");
+			// ---- slow motion (5.82.2): a launched mob flies its arc slowly - gravity, drag and the push itself
+			{
+				Zombie fast = new Zombie(EntityType.ZOMBIE, level), slow = new Zombie(EntityType.ZOMBIE, level);
+				fast.moveTo(spawn.getX() + 30.5, spawn.getY() + 40, spawn.getZ() + 0.5);
+				slow.moveTo(spawn.getX() + 30.5, spawn.getY() + 40, spawn.getZ() + 6.5);
+				level.addFreshEntity(fast);
+				level.addFreshEntity(slow);
+				TimeScale.slow(slow, "phys", 0.1, 200, c, false);
+				Vec3 launch = new Vec3(0.5, 0.4, 0);
+				fast.setDeltaMovement(launch);
+				slow.setDeltaMovement(launch);
+				Vec3 f0 = fast.position(), s0 = slow.position();
+				for (int i = 0; i < 10; i++) {
+					fast.tick();
+					slow.tick();
+				}
+				Vec3 fd = fast.position().subtract(f0), sd = slow.position().subtract(s0);
+				log("launched 10 ticks: normal moved x " + fmt(fd.x) + " y " + fmt(fd.y) + ", slowed 0.1 moved x " + fmt(sd.x) + " y " + fmt(sd.y)
+						+ ", slowed still rising " + (slow.getDeltaMovement().y > 0) + " (must be: slowed x and y far smaller than normal, true)");
+				// the same slowed mob for 100 ticks = about the normal 10
+				for (int i = 0; i < 90; i++) slow.tick();
+				Vec3 sd100 = slow.position().subtract(s0);
+				log("slowed 100 ticks: moved x " + fmt(sd100.x) + " y " + fmt(sd100.y) + " (must be within ~0.4 of the normal 10 ticks: " + fmt(fd.x) + ", " + fmt(fd.y) + ")");
+				fast.discard();
+				slow.discard();
+			}
 			TimeScale.clear(z, "a");
 			log("source a ended: scale " + fmt(TimeScale.scale(z)) + " (must be 0.60)");
 			TimeScale.clear(z, "b");

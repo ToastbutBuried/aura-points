@@ -20,7 +20,8 @@
     "AbstractArrowAccessor",
     "ShulkerBulletAccessor",
     "ProjectileMixin",
-    "ServerLevelMixin"
+    "ServerLevelMixin",
+    "LivingEntityTimeMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessor",

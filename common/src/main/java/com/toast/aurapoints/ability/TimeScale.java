@@ -34,9 +34,12 @@ import java.util.UUID;
  * from several sources at once (Time Skip, a Tempo Field bubble, a Chrono Bolt, Stasis, the Stopped Clock), each with its
  * own end. The lowest scale wins.
  * <ul>
- * <li>Living things: movement (and flying) speed scaled by a transient modifier, players also swing slower. Mobs run
- * their AI only on that share of ticks ({@code mixin/MobMixin} asks {@link #skipAi}), so they also attack and aim slower.
- * Players never go below MAGE_CHRONO_PLAYER_MIN_SCALE: nobody is fully frozen by time.</li>
+ * <li>Players: movement (and flying) speed and swing speed scaled by a transient modifier; never below
+ * MAGE_CHRONO_PLAYER_MIN_SCALE: nobody is fully frozen by time.</li>
+ * <li>Other living things (5.82.2): real slow motion. Their velocity stays the real one, but each travel step moves them
+ * only the scale's share of it and every change to it (gravity, drag, walking push, climbing) counts only that share
+ * ({@link #beforeTravel}, {@link #scaleMove}, {@link #afterTravel}); jumps, leaps and knockback keep their real arc,
+ * flown slowly. Their AI runs only on that share of ticks ({@code mixin/MobMixin} asks {@link #skipAi}).</li>
  * <li>Projectiles: their speed scaled, gravity added by hand at the scaled rate; all put back when time runs again.</li>
  * <li>Stopped mobs hang in place; with a keeper ({@link #slow} {@code keepHits}) hits on them are kept, not dealt, and land
  * as one hit from the keeper when they run again (capped at MAGE_CHRONO_CLOCK_STORE_CAP).</li>
@@ -177,6 +180,60 @@ public final class TimeScale {
 		return true;
 	}
 
+	// ---- slow motion for mobs (5.82.2): wraps one travel step (mixin/LivingEntityTimeMixin + EntityMixin)
+	/** The mob in its slowed travel step right now (server thread only), its scale, its velocity before, and around its move. */
+	private static Entity moving;
+	private static double movingScale;
+	private static Vec3 travelStart, movePre, movePost;
+
+	/** Before a living thing's travel step: a slowed (not stopped) mob, not a player, gets slow motion for this step. */
+	public static void beforeTravel(LivingEntity l) {
+		moving = null;
+		if (ENTRIES.isEmpty() || l instanceof Player || l.level().isClientSide()) return;
+		Entry entry = ENTRIES.get(l);
+		if (entry == null || entry.applied <= 0 || entry.applied >= 0.999) return;
+		moving = l;
+		movingScale = entry.applied;
+		travelStart = l.getDeltaMovement();
+		movePre = movePost = null;
+	}
+
+	/** From Entity.move: the slowed mob in its travel step moves only its scale's share of its velocity. */
+	public static Vec3 scaleMove(Entity e, Vec3 movement) {
+		if (e != moving || moving == null) return movement;
+		movePre = e.getDeltaMovement();
+		return movement.scale(movingScale);
+	}
+
+	public static void afterMove(Entity e) {
+		if (e == moving && moving != null && movePre != null) movePost = e.getDeltaMovement();
+	}
+
+	/**
+	 * After the travel step: of what it did to the velocity, only the scale's share is kept, so gravity, drag and pushes act
+	 * slowly. What a collision did in the move (stopped by a wall, landed, bounced) stays whole.
+	 */
+	public static void afterTravel(LivingEntity l) {
+		if (moving != l || l == null) {
+			moving = null;
+			return;
+		}
+		moving = null;
+		double s = movingScale;
+		Vec3 v0 = travelStart, v1 = l.getDeltaMovement();
+		Vec3 pre = movePre, post = movePost;
+		double x = axis(v0.x, v1.x, pre == null ? 0 : pre.x, post == null ? 0 : post.x, pre != null && post != null, s);
+		double y = axis(v0.y, v1.y, pre == null ? 0 : pre.y, post == null ? 0 : post.y, pre != null && post != null, s);
+		double z = axis(v0.z, v1.z, pre == null ? 0 : pre.z, post == null ? 0 : post.z, pre != null && post != null, s);
+		l.setDeltaMovement(x, y, z);
+	}
+
+	private static double axis(double v0, double v1, double pre, double post, boolean moved, double s) {
+		// the move changed this axis: a collision (or a bounce, a slowing block) - that part stays whole
+		if (moved && Math.abs(post - pre) > 1.0e-9) return post + (v1 - post) * s;
+		return v0 + (v1 - v0) * s;
+	}
+
 	/**
 	 * A hit on a stopped mob with a keeper (AuraPoints.onIncomingDamage): kept instead of dealt. True = cancel the hit.
 	 */
@@ -249,8 +306,10 @@ public final class TimeScale {
 	}
 
 	private static void setLiving(Entry entry, LivingEntity l, double was, double s) {
-		modifier(l.getAttribute(Attributes.MOVEMENT_SPEED), s - 1);
-		modifier(l.getAttribute(Attributes.FLYING_SPEED), s - 1);
+		// mobs are slowed in their travel step (beforeTravel) instead: a speed modifier on top would slow their walk twice
+		boolean player = l instanceof Player;
+		modifier(l.getAttribute(Attributes.MOVEMENT_SPEED), player ? s - 1 : 0);
+		modifier(l.getAttribute(Attributes.FLYING_SPEED), player ? s - 1 : 0);
 		modifier(l.getAttribute(Attributes.JUMP_STRENGTH), s <= 0 ? -1 : 0);
 		if (l instanceof Player) modifier(l.getAttribute(Attributes.ATTACK_SPEED), s - 1);
 		if (s <= 0 && was > 0 && !(l instanceof Player)) {

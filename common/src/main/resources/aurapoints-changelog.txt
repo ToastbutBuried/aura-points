@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.82.2
+- Time Skip: mobs now at 10% speed. Slowed mobs are in real slow motion: jumps, spider leaps, knockback and falling are slow too, not only walking.
+
 == 5.82.1
 - Chronomancer Time Skip buffed: mobs (and their shots) now crawl at 5% speed instead of 15%. Players in it stay as slow as before.
 
