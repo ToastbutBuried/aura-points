@@ -579,7 +579,23 @@ public final class AuraAbilities {
 						+ "x as fast. Then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
 		CORRUPTION("Corruption", false, () ->
 				"Every forbidden spell fills your Corruption. It drains when you stop; when it is full, a random curse strikes you: your next spell turns on you, your mana is gone, "
-						+ "you bleed " + fmt(AuraConfig.MAGE_BLACK_CURSE_BLOOD_PRICE_DAMAGE / 2f) + " hearts, or you go dark and can't cast for " + fmt(AuraConfig.MAGE_BLACK_CURSE_BLACKOUT_TICKS / 20f) + "s.");
+						+ "you bleed " + fmt(AuraConfig.MAGE_BLACK_CURSE_BLOOD_PRICE_DAMAGE / 2f) + " hearts, or you go dark and can't cast for " + fmt(AuraConfig.MAGE_BLACK_CURSE_BLACKOUT_TICKS / 20f) + "s."),
+		// ---- Mage · Elementalist branch (5.82.0, ability/Elementalist): rolls the elements' abilities from a floating tome ----
+		ELEMENT_BOLT("Tome Bolt", false, () ->
+				"Right-click with your staff (the tome): roll a random ability of the elements, " + fmt((float) AuraConfig.MAGE_ELEM_ROLL_COST) + " mana (each reroll in a row +"
+						+ fmt((float) AuraConfig.MAGE_ELEM_ROLL_STEP) + ", up to " + fmt((float) AuraConfig.MAGE_ELEM_ROLL_MAX) + "). The roll never runs out. Hold to cast the roll at full power ("
+						+ fmt((float) AuraConfig.MAGE_ELEM_FULL_FACTOR) + "x its mana)."),
+		PAGE_TURN("Page", true, () ->
+				"Tap your Page key: turn to the next banked roll (" + fmt((float) AuraConfig.MAGE_ELEM_PAGE_COST) + " mana). Your current roll takes its place."),
+		KEEP("Keep", true, () ->
+				"Tap your Keep key: bank the rolled ability in one of " + AuraConfig.MAGE_ELEM_KEEP_SLOTS + " slots (" + fmt((float) AuraConfig.MAGE_ELEM_KEEP_COST) + " mana) so the next roll can't lose it."),
+		CONJURE("Conjure", true, () ->
+				"Tap your Conjure key: cast the rolled ability normally (" + fmt((float) AuraConfig.MAGE_ELEM_CONJURE_COST) + " mana). The roll is used up."),
+		WILD_ROLL("Wild Roll", true, () ->
+				"Press your Ultimate key: " + AuraConfig.MAGE_ELEM_WILD_CASTS + " abilities are rolled and cast one after the other, " + fmt((float) AuraConfig.MAGE_ELEM_WILD_COST)
+						+ " mana, then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
+		PITY("Pity", false, () ->
+				"Every weak roll makes a strong one likelier (+" + Math.round(AuraConfig.MAGE_ELEM_PITY_STEP * 100) + "% a time) until one comes.");
 
 		public final String displayName;
 		public final boolean active;
@@ -639,8 +655,8 @@ public final class AuraAbilities {
 				case NULL_ORB -> AuraConfig.VOID_ORB_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
-						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE ->
+						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE -> 0;
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -673,7 +689,7 @@ public final class AuraAbilities {
 					Ability.HEMORRHAGE, Ability.BLOOD_TETHER, Ability.CRIMSON_SACRIFICE, Ability.VOID_PULL, Ability.RIFT_STEP, Ability.NULL_ORB,
 					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.PURIFY, Ability.SPIRIT_TETHER, Ability.BLOOM_ORB,
 					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER,
-					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT);
+					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -966,6 +982,8 @@ public final class AuraAbilities {
 			BlackMage.barrierRelease(player, now);
 		} else if (ability == Ability.THEFT) {
 			BlackMage.theftRelease(player, now);
+		} else if (ability == Ability.CONJURE) {
+			Elementalist.conjureRelease(player, now);
 		}
 	}
 
@@ -1019,6 +1037,9 @@ public final class AuraAbilities {
 			case NO_CLIP -> BlackMage.noClipPress(player, now);
 			case CHEAT_DEATH -> BlackMage.barrierPress(player, now);
 			case THEFT -> BlackMage.theftPress(player, now);
+			case PAGE_TURN -> Elementalist.pagePress(player, now);
+			case KEEP -> Elementalist.keepPress(player, now);
+			case CONJURE -> Elementalist.conjurePress(player, now);
 			case VOID_PULL -> VoidAura.pull(player, now);
 			case RIFT_STEP -> VoidAura.riftStep(player, now);
 			case NULL_ORB -> VoidAura.nullOrb(player, now);

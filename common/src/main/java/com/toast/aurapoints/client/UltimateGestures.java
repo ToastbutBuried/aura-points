@@ -11,14 +11,16 @@ import static com.toast.aurapoints.client.IdleGestures.v;
  * CLIENT ONLY. The Ultimates' full-body moves (BendingAnimPacket.GESTURE_ULTIMATE; the variant is the index in
  * ability/Ultimates.ORDER), in the same terms as IdleGestures, timed to the server's script for each:
  * 0 Eclipse, 1 Tidal Ascension, 2 Phoenix, 3 Tempest, 4 Permafrost, 5 Overgrowth, 6 Judgement, 7 Tectonic Rift, 8 Sunburst, 9 Blood Moon, 10 Singularity,
- * (11 Last Prism, 12 Sanctum: none), 13 Stopped Clock (timed to the default MAGE_CHRONO_CLOCK_WINDUP_TICKS = 24).
+ * (11 Last Prism, 12 Sanctum: none), 13 Stopped Clock (timed to the default MAGE_CHRONO_CLOCK_WINDUP_TICKS = 24), (14 Aegis,
+ * 15 Forbidden Rite: none), 16 Wild Roll (timed to Elementalist.ROLL_ANIM_TICKS = 28 and the default MAGE_ELEM_WILD_GAP_TICKS = 16:
+ * casts at 28, 44, 60).
  */
 final class UltimateGestures {
 
 	private UltimateGestures() {
 	}
 
-	private static final int[] LENGTH = {40, 45, 120, 125, 76, 60, 56, 50, 150, 50, 100, 0, 0, 54};
+	private static final int[] LENGTH = {40, 45, 120, 125, 76, 60, 56, 50, 150, 50, 100, 0, 0, 54, 0, 0, 72};
 
 	static Key[][] arms(int variant) {
 		if (variant < 0 || variant >= LENGTH.length) return null;
@@ -77,6 +79,19 @@ final class UltimateGestures {
 							.at(46, -0.45f, 0.2f, 1.85f).rest(end).done(),
 					track().rest(0).at(6, 0.15f, 0.1f, 0.45f).at(20, 0.2f, 0.1f, 0.5f).at(21, -1.45f, -0.9f, 0.05f).at(24, -0.5f, 0.25f, 1.95f)
 							.at(44, -0.48f, 0.25f, 1.9f).at(46, -0.45f, 0.2f, 1.85f).rest(end).done()};
+			// Wild Roll: the left hand holds the tome open before the chest; the right riffles the pages, fast, until the
+			// tome slams shut (28); then the right hand is thrust out at every cast (28, 44, 60), the tome held high
+			case 16 -> {
+				var right = track().rest(0).at(4, -1.3f, 0.5f, 0.2f).cycle(5, 26, 3, v(-1.25f, 0.7f, 0.25f), v(-1.4f, 0.25f, 0.15f));
+				for (int k = 0; k < 3; k++) {
+					int c = 28 + 16 * k;
+					right.at(c - 3, -1.2f, 0.3f, 0.3f).at(c, -1.7f, -0.1f, 0.05f).at(c + 6, -1.6f, -0.05f, 0.05f);
+				}
+				yield new Key[][]{
+						right.rest(end).done(),
+						track().rest(0).at(4, -1.15f, -0.45f, -0.15f).at(26, -1.15f, -0.45f, -0.15f).at(29, -2.2f, -0.3f, -0.2f)
+								.at(64, -2.25f, -0.3f, -0.2f).rest(end).done()};
+			}
 			default -> null;
 		};
 	}
@@ -108,6 +123,15 @@ final class UltimateGestures {
 			// turned side-on and a little hunched in the windup; at the stop squared up, leaning back, feet wide
 			case 13 -> bodyTrack().rest(0).at(6, 0.1f, 0.35f, 0, 0.02f, 0.15f, 0.12f).at(20, 0.12f, 0.4f, 0, 0.03f, 0.15f, 0.12f)
 					.at(24, -0.32f, 0, 0, 0, 0, 0.32f).at(44, -0.3f, 0, 0, 0, 0, 0.3f).rest(end).done();
+			// hunched over the tome while it riffles; at each cast a lean into the thrust
+			case 16 -> {
+				var b = bodyTrack().rest(0).at(4, 0.15f, 0, 0, 0.02f, 0, 0.08f).at(26, 0.18f, 0, 0, 0.03f, 0, 0.08f);
+				for (int k = 0; k < 3; k++) {
+					int c = 28 + 16 * k;
+					b.at(c, 0.2f, -0.15f, 0, 0.04f, 0, 0.15f).at(c + 8, 0.05f, 0, 0, 0.01f, 0, 0.12f);
+				}
+				yield b.rest(end).done();
+			}
 			default -> null;
 		};
 	}
@@ -125,6 +149,8 @@ final class UltimateGestures {
 			case 9 -> track().rest(0).at(6, -0.85f, 0, 0).at(38, -0.85f, 0, 0).at(44, 0.35f, 0, 0).rest(end).done();
 			// chin down, glaring through the fingers; thrown back at the stop
 			case 13 -> track().rest(0).at(6, 0.3f, 0, 0).at(20, 0.35f, 0, 0).at(24, -0.5f, 0, 0).at(44, -0.45f, 0, 0).rest(end).done();
+			// eyes down on the pages, then up to where the spells go
+			case 16 -> track().rest(0).at(4, 0.45f, 0, 0).at(26, 0.45f, 0, 0).at(30, -0.05f, 0, 0).at(64, -0.05f, 0, 0).rest(end).done();
 			default -> null;
 		};
 	}

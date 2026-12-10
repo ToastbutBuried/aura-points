@@ -32,6 +32,7 @@ final class DevTest {
 		ChronoDevTest.register(dispatcher);
 		WardenDevTest.register(dispatcher);
 		BlackMageDevTest.register(dispatcher);
+		ElementalistDevTest.register(dispatcher);
 		CastDevTest.register(dispatcher);
 		ChainDevTest.register(dispatcher);
 		ChainStackDevTest.register(dispatcher);

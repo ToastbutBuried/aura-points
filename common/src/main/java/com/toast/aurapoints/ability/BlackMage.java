@@ -963,7 +963,7 @@ public final class BlackMage {
 		if (b == null || b.ability != ability) return false;
 		if (b.spentAt < 0) {
 			b.spentAt = now;
-			NetworkHandler.sendFx(p, FxPacket.BLACK, p.getId(), "theft,none");
+			if (isBlack(p)) NetworkHandler.sendFx(p, FxPacket.BLACK, p.getId(), "theft,none");
 		}
 		return true;
 	}
@@ -973,6 +973,46 @@ public final class BlackMage {
 		if (b == null) return;
 		AuraPlayerData data = Mage.data(p);
 		if (data.borrowed == b.ability) data.borrowed = null;
+	}
+
+	/**
+	 * A borrowed cast for another branch's engine (Elementalist, 5.82.0): {@code a} works for this player until it is used
+	 * (plus its grace), with no cooldown, stats, chain or trial counts. False (nothing kept) when it did not go off.
+	 */
+	static boolean borrowedCast(ServerPlayer p, Ability a, long now, CastMode mode) {
+		AuraPlayerData data = Mage.data(p);
+		BORROW.put(p.getUUID(), new Borrow(a, now + Math.max(20, AuraConfig.MAGE_BLACK_BORROW_TICKS)));
+		data.borrowed = a;
+		boolean fired;
+		try {
+			fired = AuraAbilities.tryActivate(p, a, now, mode);
+		} catch (RuntimeException ex) {
+			com.toast.aurapoints.AuraPoints.LOGGER.error("Borrowed " + a + " failed", ex);
+			fired = false;
+		}
+		if (!fired) endBorrow(p);
+		return fired;
+	}
+
+	/** A borrowed cast whose key still drives it (a held or multi-press ability not yet used). */
+	static boolean borrowOpen(ServerPlayer p) {
+		if (BORROW.isEmpty()) return false;
+		Borrow b = BORROW.get(p.getUUID());
+		return b != null && b.spentAt < 0;
+	}
+
+	static boolean borrowPress(ServerPlayer p, long now) {
+		Borrow b = BORROW.get(p.getUUID());
+		return b != null && b.spentAt < 0 && AuraAbilities.tryActivate(p, b.ability, now);
+	}
+
+	static void borrowRelease(ServerPlayer p, long now) {
+		Borrow b = BORROW.get(p.getUUID());
+		if (b != null) AuraAbilities.release(p, b.ability, now);
+	}
+
+	public static void borrowEnd(ServerPlayer p) {
+		endBorrow(p);
 	}
 
 	static boolean theftPress(ServerPlayer p, long now) {

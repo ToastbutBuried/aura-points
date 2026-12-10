@@ -502,6 +502,7 @@ public final class ClientAuraHud {
 		g.fill(x0, y0, x0 + SLOT, y0 + SLOT, 0xFF2C2C38);
 		g.fill(x0 + 1, y0 + 1, x0 + SLOT - 1, y0 + SLOT - 1, 0xFF101016);
 		g.renderItem(com.toast.aurapoints.ability.Handhelds.auraOf(ability) != null ? mc.player.getMainHandItem() : icon(ability), x0 + 3, y0 + 3);
+		com.toast.aurapoints.client.ElementFx.decorate(g, ability, x0, y0, SLOT);
 		if (ability == Ability.ICE_SHELL) {
 			drawIceShell(g, font, x0, y0, rgb, now);
 			g.pose().popPose();
@@ -1005,6 +1006,9 @@ public final class ClientAuraHud {
 
 	/** The panel's icon for an ability (the HUD editor's preview uses them too). */
 	public static ItemStack icon(Ability ability) {
+		// an Elementalist's Conjure shows the held roll, Page the next kept page (client/ElementFx)
+		Ability shown = com.toast.aurapoints.client.ElementFx.shown(ability);
+		if (shown != null) ability = shown;
 		if (ability == Ability.DASH && ClientAuraState.aura == AuraType.WIND) {
 			if (windDash == null) {
 				windDash = new ItemStack(com.toast.aurapoints.AuraPoints.ABILITY_ICON.get());

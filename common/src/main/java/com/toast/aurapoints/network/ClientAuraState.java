@@ -120,6 +120,12 @@ public final class ClientAuraState {
 			case THEFT -> c[2];
 			case FORBIDDEN_RITE -> c[3];
 			case NO_CLIP -> c[4];
+			// and an Elementalist's
+			case ELEMENT_BOLT -> c[0];
+			case KEEP -> c[1];
+			case CONJURE -> c[2];
+			case WILD_ROLL -> c[3];
+			case PAGE_TURN -> c[4];
 			default -> 0;
 		};
 	}

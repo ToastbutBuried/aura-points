@@ -304,6 +304,14 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_CURSE = register("black.curse");
 	public static final DeferredHolder<SoundEvent, SoundEvent> BLACK_RITE = register("black.rite");
 
+	// Elementalist (5.82.0, own oggs from the sound skill's assets/elem_sounds.py blend1: storm + paper)
+	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_ROLL = register("elem.roll");
+	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_SLAM = register("elem.slam");
+	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_RIFFLE = register("elem.riffle");
+	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_PAGE = register("elem.page");
+	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_KEEP = register("elem.keep");
+	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_WILD = register("elem.wild");
+
 	// music (own oggs, streamed)
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY1 = register("music.hurry1");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY2 = register("music.hurry2");

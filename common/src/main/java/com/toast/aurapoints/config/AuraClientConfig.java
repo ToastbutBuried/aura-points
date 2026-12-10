@@ -56,7 +56,8 @@ public final class AuraClientConfig {
 	/** Warden (5.79.0): your swimming view after a Rune Boulder hit (blur, sway, dark rim); the stone rim of your own Slateskin. */
 	public static final ModConfigSpec.BooleanValue WARDEN_DAZE, SLATESKIN_SCREEN;
 	/** Black Mage (5.81.0): the dark rim of your own Ghost (No-clip); the Corruption veins on the screen and the curse flashes. */
-	public static final ModConfigSpec.BooleanValue BLACK_GHOST_SCREEN, CORRUPTION_SCREEN;
+	public static final ModConfigSpec.BooleanValue BLACK_GHOST_SCREEN, CORRUPTION_SCREEN, ELEMENT_RUNES, ELEMENT_TOME_HELD,
+			ELEMENT_TOME_ORBIT_FIRST_PERSON;
 	/** 5.76 W-list: cast buffer (W4), auto performance (W6), party HUD (W1), combo prompt (W2), duel cards (W3), weekly recap (W8). */
 	public static final ModConfigSpec.BooleanValue CAST_BUFFER, AUTO_PERFORMANCE, PARTY_HUD, COMBO_PROMPT, DUEL_CARDS, WEEKLY_RECAP;
 	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB, SHADER_CHRONO_RGB, SHADER_WARDEN_RGB, SHADER_BLACK_RGB, STAFF_LIGHT_HISTORY;
@@ -471,6 +472,15 @@ public final class AuraClientConfig {
 		CORRUPTION_SCREEN = b.comment("Your Corruption (Black Mage): violet veins creep in from the screen edges as it fills, and a flash when a curse strikes. Off: only the bar edge.")
 				.translation("aurapoints.configuration.corruptionScreen")
 				.define("corruptionScreen", true);
+		ELEMENT_RUNES = b.comment("Your Elementalist tome: the screen edges flicker in the element's colour while the pages turn, and runes flash in when it slams shut (reduced motion: no flicker, a softer flash).")
+				.translation("aurapoints.configuration.elementRunes")
+				.define("elementRunes", true);
+		ELEMENT_TOME_HELD = b.comment("Elementalist tomes float open over the palm of the hand that holds them, instead of circling their holder. For every Elementalist you see.")
+				.translation("aurapoints.configuration.elementTomeHeld")
+				.define("elementTomeHeld", false);
+		ELEMENT_TOME_ORBIT_FIRST_PERSON = b.comment("Your circling tome circles you in first person too (it crosses your view now and then). Off: in first person it floats over your palm.")
+				.translation("aurapoints.configuration.elementTomeOrbitFirstPerson")
+				.define("elementTomeOrbitFirstPerson", false);
 		AURA_TRAILS = b
 				.comment("A soft trail in their aura's style behind sprinting players.")
 				.translation("aurapoints.configuration.auraTrails")

@@ -1741,6 +1741,10 @@ public final class AuraBook {
 					} else if (branch == com.toast.aurapoints.ability.Branch.BLACK_MAGE) {
 						out.add(client(com.toast.aurapoints.config.BookClientOpt.BLACK_GHOST_SCREEN));
 						out.add(client(com.toast.aurapoints.config.BookClientOpt.CORRUPTION_SCREEN));
+					} else if (branch == com.toast.aurapoints.ability.Branch.ELEMENTALIST) {
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.ELEMENT_RUNES));
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.ELEMENT_TOME_HELD));
+						out.add(client(com.toast.aurapoints.config.BookClientOpt.ELEMENT_TOME_ORBIT_FIRST_PERSON));
 					}
 				}
 				default -> {

@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.81.2)
+# Aura Points – Changelog (4.10 → 5.82.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.82.0
+- New Mage branch: Elementalist. Your tome rolls a random element spell - turn pages, keep the good ones, conjure them, Wild Roll as the Ultimate.
+- The Elementalist's tome circles you and swoops into your hand on a roll; or hold it and read it (option "Hold the tome"). Idle breathing now really shows.
 
 ## 5.81.2
 - Aura Book and Balance Tome show the normal item icons again when "reworked icons" is off (they all showed a purple heart since 5.81.0).

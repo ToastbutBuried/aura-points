@@ -420,6 +420,36 @@
   },
   {
    "predicate": {
+    "custom_model_data": 70
+   },
+   "model": "aurapoints:item/ability_icon/element_bolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 71
+   },
+   "model": "aurapoints:item/ability_icon/page_turn"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 72
+   },
+   "model": "aurapoints:item/ability_icon/keep"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 73
+   },
+   "model": "aurapoints:item/ability_icon/conjure"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 74
+   },
+   "model": "aurapoints:item/ability_icon/wild_roll"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -1704,6 +1734,71 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/forbidden_rite"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2070
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2070,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/element_bolt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2071
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2071,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/page_turn"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2072
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2072,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/keep"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2073
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2073,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/conjure"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2074
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2074,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/wild_roll"
   }
  ]
 }

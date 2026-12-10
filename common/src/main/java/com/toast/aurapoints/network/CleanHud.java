@@ -161,6 +161,7 @@ final class CleanHud {
 
 		// the icon (a handheld shows the item in hand)
 		g.renderItem(com.toast.aurapoints.ability.Handhelds.auraOf(ability) != null ? mc.player.getMainHandItem() : ClientAuraHud.icon(ability), -8, -8);
+		com.toast.aurapoints.client.ElementFx.decorate(g, ability, -11, -11, 22);
 		if (ability == Ability.ICE_SHELL) {
 			ClientAuraHud.drawIceShell(g, font, -11, -11, rgb, now);
 			g.pose().popPose();

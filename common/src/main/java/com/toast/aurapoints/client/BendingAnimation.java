@@ -135,7 +135,9 @@ public class BendingAnimation implements IAnimation {
 				idleY = player.getY();
 				idleZ = player.getZ();
 				// idles switched off on this client: never shown (cut at their first frame, which is the rest pose)
-				if (gestureKind == BendingAnimPacket.GESTURE_IDLE && !com.toast.aurapoints.config.AuraClientConfig.SHOW_IDLE_ANIMATIONS.get()) {
+				// ... and none while reading the Elementalist's tome (held style, 5.82.0): the hand keeps the book in front of the eyes
+				if (gestureKind == BendingAnimPacket.GESTURE_IDLE && (!com.toast.aurapoints.config.AuraClientConfig.SHOW_IDLE_ANIMATIONS.get()
+						|| ElementTome.heldStyle() && (ElementTome.inArm(player, true) || ElementTome.inArm(player, false)))) {
 					gestureFadeT = 0f;
 					gestureTick = Integer.MAX_VALUE / 2;
 				}
@@ -779,7 +781,8 @@ public class BendingAnimation implements IAnimation {
 
 	@Override
 	public FirstPersonConfiguration getFirstPersonConfiguration(float tickDelta) {
-		return new FirstPersonConfiguration(true, true, false, false);
+		// the Elementalist's tome stays in its hand (5.82.0): its pages keep flapping through the roll and the casts
+		return new FirstPersonConfiguration(true, true, ElementTome.inArm(player, true), ElementTome.inArm(player, false));
 	}
 
 	/** 1 = arms tremble while holding a charge, 0 = they hold still (client option heldShake). */

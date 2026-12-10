@@ -26,15 +26,31 @@ public class ApprenticeStaffItem extends Item implements software.bernie.geckoli
 		super(properties);
 	}
 
-	// GeckoLib (5.81.0): looks 3 (Chronomancer) and 5 (Black Mage) are drawn by client/GeoItems, the other looks stay
+	// GeckoLib (5.81.0): looks 3 (Chronomancer), 5 (Black Mage) and 6 (Elementalist tome, 5.82.0) are drawn by client/GeoItems, the other looks stay
 	// plain item models. Each look's geo has its own "animation.staff.idle" (client/GeoItems gives every look its own
 	// animation instance).
 	private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache geoCache = software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
+	private static final software.bernie.geckolib.animation.RawAnimation STAFF_IDLE =
+			software.bernie.geckolib.animation.RawAnimation.begin().thenLoop("animation.staff.idle");
+
+	/**
+	 * Set by the client (client/ElementTome, 5.82.0): picks the Elementalist tome's animations (look 6: its idle, roll and
+	 * slam per player); answers null for every other look. A hook, so this common class never loads client code.
+	 */
+	public static java.util.function.Function<software.bernie.geckolib.animation.AnimationState<ApprenticeStaffItem>,
+			software.bernie.geckolib.animation.PlayState> clientAnims;
+
 	@Override
 	public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "idle", 0,
-				state -> state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenLoop("animation.staff.idle"))));
+		controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "idle", 0, state -> {
+			var hook = clientAnims;
+			if (hook != null) {
+				var play = hook.apply(state);
+				if (play != null) return play;
+			}
+			return state.setAndContinue(STAFF_IDLE);
+		}));
 	}
 
 	@Override
@@ -100,6 +116,9 @@ public class ApprenticeStaffItem extends Item implements software.bernie.geckoli
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.BLACK_MAGE)) {
 			return Component.translatable("item.aurapoints.apprentice_wand.black_mage");
 		}
+		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.ELEMENTALIST)) {
+			return Component.translatable("item.aurapoints.apprentice_wand.elementalist");
+		}
 		return super.getName(stack);
 	}
 
@@ -115,6 +134,12 @@ public class ApprenticeStaffItem extends Item implements software.bernie.geckoli
 		}
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.BLACK_MAGE)) {
 			tooltip.add(Component.literal("Right-click: Hex Bolt. Hold to Drain Life.").withStyle(ChatFormatting.BLUE));
+			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
+			super.appendHoverText(stack, context, tooltip, type);
+			return;
+		}
+		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.ELEMENTALIST)) {
+			tooltip.add(Component.literal("Right-click: Tome Bolt rolls an element. Hold to cast the roll at full power.").withStyle(ChatFormatting.BLUE));
 			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
 			super.appendHoverText(stack, context, tooltip, type);
 			return;

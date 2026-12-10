@@ -27,6 +27,9 @@ public final class BookOptions {
 			case SHADER_SAFE_WIND_CHARGES -> AuraClientConfig.SHADER_SAFE_WIND_CHARGES;
 			case BLACK_GHOST_SCREEN -> AuraClientConfig.BLACK_GHOST_SCREEN;
 			case CORRUPTION_SCREEN -> AuraClientConfig.CORRUPTION_SCREEN;
+			case ELEMENT_RUNES -> AuraClientConfig.ELEMENT_RUNES;
+			case ELEMENT_TOME_HELD -> AuraClientConfig.ELEMENT_TOME_HELD;
+			case ELEMENT_TOME_ORBIT_FIRST_PERSON -> AuraClientConfig.ELEMENT_TOME_ORBIT_FIRST_PERSON;
 		};
 	}
 

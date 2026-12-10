@@ -4503,5 +4503,77 @@
    }
   ],
   "subtitle": "subtitles.aurapoints.black.rite"
+ },
+ "elem.roll": {
+  "sounds": [
+   {
+    "name": "aurapoints:elem/roll1"
+   },
+   {
+    "name": "aurapoints:elem/roll2"
+   },
+   {
+    "name": "aurapoints:elem/roll3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.elem.roll"
+ },
+ "elem.slam": {
+  "sounds": [
+   {
+    "name": "aurapoints:elem/slam1"
+   },
+   {
+    "name": "aurapoints:elem/slam2"
+   },
+   {
+    "name": "aurapoints:elem/slam3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.elem.slam"
+ },
+ "elem.riffle": {
+  "sounds": [
+   {
+    "name": "aurapoints:elem/riffle1"
+   },
+   {
+    "name": "aurapoints:elem/riffle2"
+   },
+   {
+    "name": "aurapoints:elem/riffle3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.elem.riffle"
+ },
+ "elem.page": {
+  "sounds": [
+   {
+    "name": "aurapoints:elem/page1"
+   },
+   {
+    "name": "aurapoints:elem/page2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.elem.page"
+ },
+ "elem.keep": {
+  "sounds": [
+   {
+    "name": "aurapoints:elem/keep1"
+   },
+   {
+    "name": "aurapoints:elem/keep2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.elem.keep"
+ },
+ "elem.wild": {
+  "sounds": [
+   {
+    "name": "aurapoints:elem/wild"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.elem.wild"
  }
 }

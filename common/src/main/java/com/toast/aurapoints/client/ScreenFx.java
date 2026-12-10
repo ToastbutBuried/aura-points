@@ -146,6 +146,7 @@ public final class ScreenFx {
 			case FxPacket.CHRONO -> ChronoFx.onPacket(p.value(), p.text());
 			case FxPacket.WARDEN -> WardenFx.onPacket(p.value(), p.text());
 			case FxPacket.BLACK -> BlackMageFx.onPacket(p.value(), p.text());
+			case FxPacket.ELEMENT -> ElementFx.onPacket(p.value(), p.text());
 			case FxPacket.BLIZZARD -> Blizzard.start(p.value());
 			case FxPacket.RITUAL -> RitualCutscene.onPacket(p.value(), p.text());
 			case FxPacket.PORTAL -> StatusOverlays.portal(p.value(), p.text());

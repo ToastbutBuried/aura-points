@@ -18,7 +18,11 @@ public enum BookClientOpt {
 	SHADER_SAFE_WIND_CHARGES("shaderSafeWindCharges", "Shader-safe wind charges",
 			"On if wind charges (Air Bending, Super Wind Charge) look black with your shaders"),
 	BLACK_GHOST_SCREEN("blackGhostScreen", "Ghost screen", "A dark rim on your screen while you walk through walls"),
-	CORRUPTION_SCREEN("corruptionScreen", "Corruption screen", "Violet veins on your screen as Corruption fills, a flash when a curse strikes");
+	CORRUPTION_SCREEN("corruptionScreen", "Corruption screen", "Violet veins on your screen as Corruption fills, a flash when a curse strikes"),
+	ELEMENT_RUNES("elementRunes", "Tome runes", "Your screen edges flicker in the element's colour on a roll, and runes flash when the tome slams shut"),
+	ELEMENT_TOME_HELD("elementTomeHeld", "Hold the tome", "Tomes float open over the palm of the hand holding them instead of circling their holder"),
+	ELEMENT_TOME_ORBIT_FIRST_PERSON("elementTomeOrbitFirstPerson", "Circling tome in first person",
+			"Your tome circles you in first person too (it crosses your view now and then)");
 
 	/** The option's key in aurapoints-client.toml (also what the toggle request carries). */
 	public final String id;

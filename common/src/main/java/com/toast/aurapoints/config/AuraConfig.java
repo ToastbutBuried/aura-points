@@ -2370,6 +2370,29 @@ public final class AuraConfig {
 	public static double MAGE_WARDEN_TITHE_CAP_PER_SECOND = 6.0;
 	public static float MAGE_WARDEN_TITHE_WALL_SHOT_VALUE = 4.0f;
 
+	// ---- Mage · Elementalist branch (5.82.0, ability/Elementalist): a floating tome rolls the elements' abilities. Drafts (Toast 2026-12-09). ----
+	/** Tome Bolt (staff right-click, tap): roll a random element ability for ROLL_COST mana; every reroll in a row costs ROLL_STEP more, up to ROLL_MAX (it resets when you cast, keep or wait ROLL_RESET_TICKS). The roll never expires. */
+	public static double MAGE_ELEM_ROLL_COST = 12.0;
+	public static double MAGE_ELEM_ROLL_STEP = 6.0;
+	public static double MAGE_ELEM_ROLL_MAX = 36.0;
+	public static int MAGE_ELEM_ROLL_RESET_TICKS = 400;
+	/** Casting the roll: Conjure (key 3) pays CONJURE_COST; a Tome Bolt held past MAGE_BOLT_HOLD_TICKS casts at full power for FULL_FACTOR times that (the charged cast where the ability has one, else FULL_DAMAGE_FACTOR more damage). The roll is used up. */
+	public static double MAGE_ELEM_CONJURE_COST = 16.0;
+	public static double MAGE_ELEM_FULL_FACTOR = 1.5;
+	public static float MAGE_ELEM_FULL_DAMAGE_FACTOR = 1.5f;
+	public static int MAGE_ELEM_FULL_TICKS = 120;
+	/** Keep (key 2): bank the roll in one of KEEP_SLOTS slots for KEEP_COST; Page (key 1) swaps your roll with the next banked one for PAGE_COST. */
+	public static double MAGE_ELEM_KEEP_COST = 6.0;
+	public static double MAGE_ELEM_PAGE_COST = 4.0;
+	public static int MAGE_ELEM_KEEP_SLOTS = 3;
+	/** Wild Roll (Ultimate): WILD_CASTS tap-cast abilities rolled and cast WILD_GAP_TICKS apart for WILD_COST mana. */
+	public static double MAGE_ELEM_WILD_COST = 40.0;
+	public static int MAGE_ELEM_WILD_CASTS = 3;
+	public static int MAGE_ELEM_WILD_GAP_TICKS = 16;
+	/** Pity (passive): every weak roll adds PITY_STEP to the weight of each strong ability until one lands (weak = 1.0, strong = 1.0 + pity). */
+	public static double MAGE_ELEM_PITY_STEP = 0.5;
+	public static double MAGE_ELEM_PITY_MAX = 4.0;
+
 	// ---- Mage · Black Mage branch (5.81.0, ability/BlackMage): forbidden magic, every spell breaks a rule and feeds Corruption. Drafts (Toast 2026-12-09). ----
 	/** Hex Bolt (staff right-click, tap): COST, a dark bolt up to RANGE, DAMAGE; the target can't heal for HEX_PLAYER_TICKS (players) or HEX_MOB_TICKS (mobs). */
 	public static double MAGE_BLACK_HEX_COST = 8.0;

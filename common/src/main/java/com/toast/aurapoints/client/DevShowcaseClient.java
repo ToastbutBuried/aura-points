@@ -171,6 +171,15 @@ public final class DevShowcaseClient {
 				});
 			}
 		}
+		// -Daurapoints.camcycle=<ticks>: from tick 61 the camera cycles front, back, first person every that many ticks
+		int cycle = Integer.getInteger("aurapoints.camcycle", 0);
+		if (cycle > 0 && ticksIn >= 61 && (ticksIn - 61) % cycle == 0) {
+			mc.options.setCameraType(switch ((ticksIn - 61) / cycle % 3) {
+				case 0 -> net.minecraft.client.CameraType.THIRD_PERSON_FRONT;
+				case 1 -> net.minecraft.client.CameraType.THIRD_PERSON_BACK;
+				default -> net.minecraft.client.CameraType.FIRST_PERSON;
+			});
+		}
 		// -Daurapoints.presskey=<AbilityKeyPacket index>: that key pressed like a player would, then a shot of the HUD
 		int key = Integer.getInteger("aurapoints.presskey", -1);
 		if (key >= 0 && key < com.toast.aurapoints.network.ClientKeyHandler.KEYS.length) {

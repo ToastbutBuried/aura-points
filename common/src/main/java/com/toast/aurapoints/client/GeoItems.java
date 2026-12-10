@@ -57,6 +57,7 @@ public final class GeoItems {
 
 	@SubscribeEvent
 	public static void onRegisterExtensions(RegisterClientExtensionsEvent event) {
+		com.toast.aurapoints.item.ApprenticeStaffItem.clientAnims = ElementTome::animate; // the tome's per-player animations
 		event.registerItem(new IClientItemExtensions() {
 			private BlockEntityWithoutLevelRenderer renderer;
 
@@ -84,7 +85,7 @@ public final class GeoItems {
 
 			@Override
 			public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-				if (renderer == null) renderer = new StaffRenderer();
+				if (renderer == null) renderer = staffRenderer();
 				return renderer;
 			}
 		}, com.toast.aurapoints.AuraPoints.APPRENTICE_WAND.get());
@@ -187,7 +188,15 @@ public final class GeoItems {
 	 */
 	private static final float HOURGLASS_TURN = (float) -Math.PI;
 
-	private static final class StaffRenderer extends GeoItemRenderer<com.toast.aurapoints.item.ApprenticeStaffItem> {
+	private static StaffRenderer staff;
+
+	/** The one staff renderer (the hand and ElementTome's circling book share it). */
+	static StaffRenderer staffRenderer() {
+		if (staff == null) staff = new StaffRenderer();
+		return staff;
+	}
+
+	static final class StaffRenderer extends GeoItemRenderer<com.toast.aurapoints.item.ApprenticeStaffItem> {
 
 		StaffRenderer() {
 			super(new StaffModel());
@@ -199,14 +208,45 @@ public final class GeoItems {
 				net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
 			var cmd = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
 			int look = cmd == null ? 0 : com.toast.aurapoints.ability.Mage.lookOf(cmd.value());
-			if (look != 3 && look != 5) return; // (only looks 3 and 5 have builtin/entity models)
+			if (look != 3 && look != 5 && look != ElementTome.LOOK) return; // (only these have builtin/entity models)
 			((StaffModel) model).look = look;
+			if (look == ElementTome.LOOK) {
+				renderTome(stack, context, pose, buffers, light, overlay);
+				return;
+			}
 			if (look == 3) {
 				StaffHourglass.Pose glass = StaffHourglass.pose(context.firstPerson() ? Minecraft.getInstance().player : holder);
 				turn = glass.turn();
 				StaffHourglass.fills(glass.down(), sand);
 			}
 			super.renderByItem(stack, context, pose, buffers, light, overlay);
+		}
+
+		/**
+		 * The Elementalist's tome in a hand, the GUI, on the ground or in a frame. Circling style: a holder's hands draw
+		 * nothing in third person (ElementTome draws the book round them) and, with the first-person circling option on,
+		 * nothing in your first person either; everywhere else it floats open over the palm (the held animations).
+		 */
+		private void renderTome(ItemStack stack, ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose,
+				net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
+			if (ElementTome.isDrawing()) { // ElementTome's circling book
+				super.renderByItem(stack, context, pose, buffers, light, overlay);
+				return;
+			}
+			LivingEntity who = context.firstPerson() ? Minecraft.getInstance().player : holder;
+			boolean inHand = context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
+					|| context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+			if (!inHand) who = null;
+			if (who != null && !ElementTome.heldStyle()) {
+				if (!context.firstPerson()) return;
+				if (ElementTome.orbitFirstPerson()) return;
+			}
+			ElementTome.begin(who, true);
+			try {
+				super.renderByItem(stack, context, pose, buffers, light, overlay);
+			} finally {
+				ElementTome.end();
+			}
 		}
 
 		/** The hourglass of the staff drawn now: how far through a turn (0..1), how full each sand stage is. */
@@ -234,12 +274,14 @@ public final class GeoItems {
 					bone.setScaleY(Math.max(sand[i], 0.001f));
 				}
 			}
+			if (((StaffModel) model).look == ElementTome.LOOK) colour = ElementTome.bone(bone, colour);
 			super.renderRecursively(pose, animatable, bone, renderType, buffers, buffer, isReRender, partialTick, light, overlay, colour);
 		}
 
 		/** One animation clock per look, shared by every staff of that look (no per-stack GeckoLib id). */
 		@Override
 		public long getInstanceId(com.toast.aurapoints.item.ApprenticeStaffItem animatable) {
+			if (((StaffModel) model).look == ElementTome.LOOK && ElementTome.isDrawing()) return ElementTome.instanceId();
 			return -1000L - ((StaffModel) model).look;
 		}
 	}
@@ -248,12 +290,12 @@ public final class GeoItems {
 
 		int look;
 
-		private static final ResourceLocation[] GEO = {id("geo/item/staff_chrono.geo.json"), id("geo/item/staff_black.geo.json")};
-		private static final ResourceLocation[] TEX = {id("textures/item/staff_chrono.png"), id("textures/item/staff_black.png")};
-		private static final ResourceLocation[] ANIM = {id("animations/item/staff_chrono.animation.json"), id("animations/item/staff_black.animation.json")};
+		private static final ResourceLocation[] GEO = {id("geo/item/staff_chrono.geo.json"), id("geo/item/staff_black.geo.json"), id("geo/item/staff_elem.geo.json")};
+		private static final ResourceLocation[] TEX = {id("textures/item/staff_chrono.png"), id("textures/item/staff_black.png"), id("textures/item/staff_elem.png")};
+		private static final ResourceLocation[] ANIM = {id("animations/item/staff_chrono.animation.json"), id("animations/item/staff_black.animation.json"), id("animations/item/staff_elem.animation.json")};
 
 		private int i() {
-			return look == 5 ? 1 : 0;
+			return look == 5 ? 1 : look == ElementTome.LOOK ? 2 : 0;
 		}
 
 		@Override

@@ -93,7 +93,13 @@ public final class Icons {
 			Ability.NO_CLIP,
 			Ability.CHEAT_DEATH,
 			Ability.THEFT,
-			Ability.FORBIDDEN_RITE);
+			Ability.FORBIDDEN_RITE,
+			// 5.82.0 Elementalist (Mage branch): custom_model_data 70-74
+			Ability.ELEMENT_BOLT,
+			Ability.PAGE_TURN,
+			Ability.KEEP,
+			Ability.CONJURE,
+			Ability.WILD_ROLL);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

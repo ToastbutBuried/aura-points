@@ -72,18 +72,28 @@ public class BreathingAnimation implements IAnimation {
 		return ++still >= STILL_TICKS;
 	}
 
+	/** This player can breathe at all (setting, Mastery III+, an aura). */
+	private boolean on() {
+		return swayOn() && masteryStrength(ClientAuraState.playerMastery(player.getId())) > 0 && ClientAuraState.playerAura(player.getId()) != null;
+	}
+
 	@Override
 	public void tick() {
 		weightO = weight;
-		boolean on = swayOn() && masteryStrength(ClientAuraState.playerMastery(player.getId())) > 0 && ClientAuraState.playerAura(player.getId()) != null;
-		boolean breathe = idle() && on;
+		boolean breathe = idle() && on();
 		// fades in over 2 s, out over half a second (anything the player does stops it at once, nearly)
 		weight = breathe ? Math.min(1f, weight + 0.025f) : Math.max(0f, weight - 0.1f);
+		// dev check (-Paurapoints.breathlog=true): a line each time a player's breath has fully faded in
+		if (weight >= 1f && weightO < 1f && Boolean.getBoolean("aurapoints.breathlog")) {
+			com.toast.aurapoints.AuraPoints.LOGGER.info("[breathlog] {} breathing", player.getName().getString());
+		}
 	}
 
 	@Override
 	public boolean isActive() {
-		return weight > 0 || weightO > 0;
+		// Player Animator ticks only active layers: active whenever breathing is possible, so the stand-still count
+		// runs and the breath can start (5.82.0; before, it was only active once already breathing, so never)
+		return weight > 0 || weightO > 0 || on();
 	}
 
 	@Override

@@ -137,6 +137,13 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte BLACK = 28;
 
+	/**
+	 * Elementalist (5.82.0, ability/Elementalist -> client/ElementFx): value = the Elementalist's entity id, text =
+	 * "roll,RGB,ABILITY" (the tome flies to the hand, pages turn wildly), "slam,RGB,ABILITY" (it slams shut: runes in that colour),
+	 * "held,ABILITY|none" (the rolled ability, for the HUD), "keep,A|B|C" (the banked rolls). Older clients ignore it.
+	 */
+	public static final byte ELEMENT = 29;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

@@ -327,6 +327,11 @@ public final class NetworkHandler {
 		PacketDistributor.sendToPlayer(player, new FxPacket(kind, value, text == null ? "" : text));
 	}
 
+	/** The same, to the player and everyone tracking them (effects others should see, e.g. the Elementalist's tome). */
+	public static void sendFxTracking(ServerPlayer player, byte kind, int value, String text) {
+		PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new FxPacket(kind, value, text == null ? "" : text));
+	}
+
 	/** Updates the Fire Bending charge bar (active=false hides it). */
 	public static void sendFireBending(ServerPlayer player, boolean active, float charge, float readyAt) {
 		PacketDistributor.sendToPlayer(player, new FireBendingPacket(active, charge, readyAt));

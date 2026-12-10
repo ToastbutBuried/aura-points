@@ -539,6 +539,10 @@ public class AuraPoints {
 						victim.getX(), victim.getY() + victim.getBbHeight() * 0.6, victim.getZ(), 3, 0.25, 0.3, 0.25, 0.0);
 			}
 
+			// Elementalist: a full-power cast of an ability without a charged cast hits harder for a while
+			float empower = melee ? 1f : com.toast.aurapoints.ability.Elementalist.empower(attacker);
+			if (empower > 1f) event.setAmount(event.getAmount() * empower);
+
 			// Ability chains: the chained ability's hits do more and carry the link's effect
 			if (abilityHit) {
 				float before = event.getAmount();
