@@ -301,9 +301,9 @@ public final class Chronomancer {
 		if (s.t % 5 == 1) {
 			String key = "skip:" + id;
 			for (LivingEntity e : Handhelds.enemies(p, level, p.position(), r)) {
-				TimeScale.slow(e, key, AuraConfig.MAGE_CHRONO_SKIP_ENEMY_SCALE, 8, p, false);
+				TimeScale.slow(e, key, skipScale(e), 8, p, false);
 			}
-			slowShots(p, level, p.position(), r, key, AuraConfig.MAGE_CHRONO_SKIP_ENEMY_SCALE, 8);
+			slowShots(p, level, p.position(), r, key, -1, 8);
 		}
 		// afterimages for everyone without the mod's client: a faint teal trace at the feet
 		if (s.t % 3 == 0 && !p.isInvisible()) {
@@ -313,14 +313,19 @@ public final class Chronomancer {
 		return true;
 	}
 
-	/** Projectiles in the radius that aren't the caster's or a friend's crawl at {@code scale}. */
+	/** Time Skip: mobs crawl at MOB_SCALE, players at PLAYER_SCALE (5.82.1: only mobs got slower, Toast 2026-12-10). */
+	public static double skipScale(Entity e) {
+		return e instanceof Player ? AuraConfig.MAGE_CHRONO_SKIP_PLAYER_SCALE : AuraConfig.MAGE_CHRONO_SKIP_MOB_SCALE;
+	}
+
+	/** Projectiles in the radius that aren't the caster's or a friend's crawl at {@code scale} (below 0: the Time Skip scale of their owner, a player's or a mob's). */
 	private static void slowShots(ServerPlayer p, ServerLevel level, Vec3 c, double r, String key, double scale, int ticks) {
 		for (Projectile pr : level.getEntitiesOfClass(Projectile.class, new AABB(c, c).inflate(r), e -> !e.isRemoved() && e.position().distanceToSqr(c) <= r * r)) {
 			Entity owner = pr.getOwner();
 			// yours and your friends' shots fly on; anything else (players, mobs, dispensers) crawls
 			if (owner == p || owner != null && !Handhelds.enemy(p, owner)) continue;
 			if (pr.getDeltaMovement().lengthSqr() < 1.0e-4 && !TimeScale.slowed(pr)) continue; // stuck in the ground
-			TimeScale.slow(pr, key, scale, ticks, p, false);
+			TimeScale.slow(pr, key, scale >= 0 ? scale : skipScale(owner), ticks, p, false);
 		}
 	}
 

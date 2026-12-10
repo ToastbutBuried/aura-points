@@ -2241,14 +2241,16 @@ public final class AuraConfig {
 	public static float MAGE_CHRONO_STASIS_DAMAGE = 4.0f;
 	public static int MAGE_CHRONO_STASIS_TICKS = 40;
 	public static double MAGE_CHRONO_STASIS_PLAYER_SCALE = 0.2;
-	/** Time Skip (key 1): COST on press, DRAIN mana a tick while it runs. A tap runs TAP_TICKS; held past HOLD_TICKS it runs until you let go (MAX_TICKS at most). You run SPEED and swing ATTACK_SPEED faster; enemies and their projectiles within RADIUS run at ENEMY_SCALE. */
+	/** Time Skip (key 1): COST on press, DRAIN mana a tick while it runs. A tap runs TAP_TICKS; held past HOLD_TICKS it runs until you let go (MAX_TICKS at most). You run SPEED and swing ATTACK_SPEED faster; enemies and their projectiles within RADIUS run at MOB_SCALE (mobs) or PLAYER_SCALE (players). */
 	public static double MAGE_CHRONO_SKIP_COST = 10.0;
 	public static double MAGE_CHRONO_SKIP_DRAIN = 0.3;
 	public static int MAGE_CHRONO_SKIP_TAP_TICKS = 30;
 	public static int MAGE_CHRONO_SKIP_HOLD_TICKS = 8;
 	public static int MAGE_CHRONO_SKIP_MAX_TICKS = 100;
 	public static double MAGE_CHRONO_SKIP_RADIUS = 16.0;
-	public static double MAGE_CHRONO_SKIP_ENEMY_SCALE = 0.15;
+	/** Mobs (bosses too) and their shots in a Time Skip crawl at MOB_SCALE; enemy players and their shots at PLAYER_SCALE (still never below PLAYER_MIN_SCALE). 5.82.1: mobs 0.15 -> 0.05, players unchanged (Toast 2026-12-10). */
+	public static double MAGE_CHRONO_SKIP_MOB_SCALE = 0.05;
+	public static double MAGE_CHRONO_SKIP_PLAYER_SCALE = 0.15;
 	public static double MAGE_CHRONO_SKIP_SPEED = 0.0;
 	public static double MAGE_CHRONO_SKIP_ATTACK_SPEED = 0.0;
 	/** The price of a Time Skip: other spells cost SPELL_COST_FACTOR times as much while it runs (weapon swings stay free), one weapon crit per CRIT_TICKS (a crit sooner lands as a normal hit), and after it you run at AFTER_SCALE for AFTER_TICKS (AFTER_FULL_TICKS after a hold that ran to MAX_TICKS). */

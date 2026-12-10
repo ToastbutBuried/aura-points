@@ -266,6 +266,13 @@ final class ChronoDevTest {
 			log("Time Skip press " + skip + ", mana " + fmt(afterSkip) + ", spell factor " + fmt(Chronomancer.devCostFactor(c)) + ", fast "
 					+ (c.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("aurapoints", "chrono_skip")) != null)
 					+ " (must be true, " + fmt(60 - AuraConfig.MAGE_CHRONO_SKIP_COST) + ", " + fmt(AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + ", " + (AuraConfig.MAGE_CHRONO_SKIP_SPEED != 0) + ")");
+			// 5.82.1: mobs crawl slower than players in a skip
+			TimeScale.slow(z, "skiptest", Chronomancer.skipScale(z), 8, c, false);
+			TimeScale.slow(m, "skiptest", Chronomancer.skipScale(m), 8, c, false);
+			log("Time Skip slow: mob " + fmt(TimeScale.scale(z)) + ", player " + fmt(TimeScale.scale(m)) + " (must be "
+					+ fmt(AuraConfig.MAGE_CHRONO_SKIP_MOB_SCALE) + ", " + fmt(Math.max(AuraConfig.MAGE_CHRONO_SKIP_PLAYER_SCALE, AuraConfig.MAGE_CHRONO_PLAYER_MIN_SCALE)) + ")");
+			TimeScale.clear(z, "skiptest");
+			TimeScale.clear(m, "skiptest");
 			Mage.devReady(c);
 			Mage.boltPress(c, now + 1);
 			log("Chrono Bolt during the skip cost " + fmt(afterSkip - Mage.mana(c)) + " (must be " + fmt(AuraConfig.MAGE_CHRONO_BOLT_COST * AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + ")");

@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.82.1
+- Chronomancer Time Skip buffed: mobs (and their shots) now crawl at 5% speed instead of 15%. Players in it stay as slow as before.
+
 == 5.82.0
 - New Mage branch: Elementalist. Your tome rolls a random element spell - turn pages, keep the good ones, conjure them, Wild Roll as the Ultimate.
 - The Elementalist's tome circles you and swoops into your hand on a roll; or hold it and read it (option "Hold the tome"). Idle breathing now really shows.
