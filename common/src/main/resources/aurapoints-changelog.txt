@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.83.4
+- Elementalist: the Keep slot's kept pages now show as three small gems (hollow while free) instead of a dark bar.
+
 == 5.83.3
 - First person with Punchy: the tome now also sits right with shaders on and in your offhand (5.83.2 only caught it without shaders).
 

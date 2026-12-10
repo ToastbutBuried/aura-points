@@ -32,7 +32,7 @@ import java.util.Random;
  * <ul>
  * <li>The held roll: the Conjure slot shows the rolled ability's icon instead of its own (both HUDs), the Page slot the
  * next kept page's.</li>
- * <li>The kept pages: one small square per Keep slot along the bottom of the Keep slot, filled in the page's element
+ * <li>The kept pages: one small gem per Keep slot along the bottom of the Keep slot (hollow while free), filled in the page's element
  * colour.</li>
  * <li>A roll (5.83.0): a reel of the pool's ability names spins below the crosshair, names only (white, no element),
  * slows and lands on the roll as the tome slams; then the toast "Name (ELEMENT)" with its icon. Until then the Conjure
@@ -51,6 +51,15 @@ public final class ElementFx {
 	/** How many Keep slots the squares show (the server's default MAGE_ELEM_KEEP_SLOTS; more kept pages widen it). */
 	private static final int KEEP_SLOTS = 3;
 	private static final int GOLD = 0xFFC857;
+	/** A Keep gem, 6x6: per row the rim's inset (2,4,6,6,4,2 px wide), then the fill's inset on rows 1-4. */
+	private static final int[] GEM_ROWS = {2, 1, 0, 0, 1, 2}, INNER_ROWS = {2, 1, 1, 2};
+	private static final int EMPTY_GEM = 0xFF6E6E80;
+
+	/** The gem's top facet: its colour a third of the way to white. */
+	private static int lighten(int rgb) {
+		int r = rgb >> 16 & 0xFF, gr = rgb >> 8 & 0xFF, b = rgb & 0xFF;
+		return (r + (255 - r) / 3) << 16 | (gr + (255 - gr) / 3) << 8 | (b + (255 - b) / 3);
+	}
 	private static final long ROLL_MILLIS = 1400, SLAM_MILLIS = 650;
 
 	/**
@@ -184,13 +193,29 @@ public final class ElementFx {
 
 	private static void decorateTop(GuiGraphics g, Ability slot, int x0, int y0, int size) {
 		if (slot == Ability.KEEP) {
+			// one small gem per Keep slot, each with its own dark rim (5.83.4: was a row of squares that merged into one
+			// dark bar). Even sizes so the row centres exactly in the slot.
 			int n = Math.max(KEEP_SLOTS, KEPT.size());
-			int sq = 3, gap = 1, w = n * sq + (n - 1) * gap;
-			int sx = x0 + (size - w) / 2, sy = y0 + size - sq - 2;
+			int gem = GEM_ROWS.length;
+			// 1 px apart; more kept pages than fit inside the frame: they move closer (and overlap)
+			int step = n > 1 ? Math.min(gem + 1, (size - 2 - gem) / (n - 1)) : 0, w = gem + (n - 1) * step;
+			int sx = x0 + (size - w) / 2, sy = y0 + size - gem - 1;
 			for (int i = 0; i < n; i++) {
-				int x = sx + i * (sq + gap);
-				g.fill(x - 1, sy - 1, x + sq + 1, sy + sq + 1, 0xC0000000);
-				g.fill(x, sy, x + sq, sy + sq, i < KEPT.size() ? 0xFF000000 | KEPT_RGB.get(i) : 0xFF2A2A36);
+				int x = sx + i * step;
+				boolean kept = i < KEPT.size();
+				int rgb = kept ? KEPT_RGB.get(i) : 0;
+				for (int r = 0; r < gem; r++) {
+					int in = GEM_ROWS[r];
+					g.fill(x + in, sy + r, x + gem - in, sy + r + 1, 0xE0000000); // rim
+					if (r == 0 || r == gem - 1) continue;
+					int fi = INNER_ROWS[r - 1];
+					if (kept) g.fill(x + fi, sy + r, x + gem - fi, sy + r + 1, 0xFF000000 | (r == 1 ? lighten(rgb) : rgb));
+					else if (r == 1 || r == gem - 2) g.fill(x + fi, sy + r, x + gem - fi, sy + r + 1, EMPTY_GEM);
+					else { // an empty slot: just a faint hollow outline, so the free slots don't read as one dark bar
+						g.fill(x + fi, sy + r, x + fi + 1, sy + r + 1, EMPTY_GEM);
+						g.fill(x + gem - fi - 1, sy + r, x + gem - fi, sy + r + 1, EMPTY_GEM);
+					}
+				}
 			}
 		} else if (slot == Ability.CONJURE && held() != null) {
 			int rgb = rgbOf(held());
