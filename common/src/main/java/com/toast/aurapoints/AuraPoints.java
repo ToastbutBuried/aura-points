@@ -462,6 +462,11 @@ public class AuraPoints {
 				event.setCanceled(true);
 				return;
 			}
+			// Time Skip: a confused mob's swing can miss (mobs only, never players)
+			if (com.toast.aurapoints.ability.Chronomancer.confusedMiss(event.getEntity(), event.getSource())) {
+				event.setCanceled(true);
+				return;
+			}
 			if (event.getEntity() instanceof ServerPlayer victim && victim.getServer() != null) {
 				AuraPlayerData data = AuraState.get(victim.getServer()).getOrCreate(victim.getUUID());
 				// Stormborn: lightning does nothing
@@ -892,6 +897,8 @@ public class AuraPoints {
 			}
 			// Black Mage: a marked mob's shot gives its attack to the thief
 			com.toast.aurapoints.ability.BlackMage.mobActed(projectile.getOwner());
+			// Time Skip: a confused mob's shot flies off target
+			if (!event.loadedFromDisk()) com.toast.aurapoints.ability.Chronomancer.confusedShot(projectile);
 		}
 
 		@SubscribeEvent

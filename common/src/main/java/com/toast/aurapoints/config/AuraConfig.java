@@ -2251,6 +2251,10 @@ public final class AuraConfig {
 	/** Mobs (bosses too) and their shots in a Time Skip crawl at MOB_SCALE; enemy players and their shots at PLAYER_SCALE (still never below PLAYER_MIN_SCALE). 5.82.1: mobs 0.15 -> 0.05, players unchanged; 5.82.2: mobs 0.10 (Toast 2026-12-10). */
 	public static double MAGE_CHRONO_SKIP_MOB_SCALE = 0.10;
 	public static double MAGE_CHRONO_SKIP_PLAYER_SCALE = 0.15;
+	/** Confused (5.82.4, Toast 2026-12-10): mobs in a Time Skip (NEVER players) miss a melee hit with CONFUSE_MISS_CHANCE (0..1) and their shots fly CONFUSE_SPREAD_DEGREES off (half to full, any side). It wears off CONFUSE_TICKS after a mob leaves the radius or the skip ends. */
+	public static double MAGE_CHRONO_SKIP_CONFUSE_MISS_CHANCE = 0.5;
+	public static double MAGE_CHRONO_SKIP_CONFUSE_SPREAD_DEGREES = 12.0;
+	public static int MAGE_CHRONO_SKIP_CONFUSE_TICKS = 10;
 	public static double MAGE_CHRONO_SKIP_SPEED = 0.0;
 	public static double MAGE_CHRONO_SKIP_ATTACK_SPEED = 0.0;
 	/** The price of a Time Skip: other spells cost SPELL_COST_FACTOR times as much while it runs (weapon swings stay free), one weapon crit per CRIT_TICKS (a crit sooner lands as a normal hit), and after it you run at AFTER_SCALE for AFTER_TICKS (AFTER_FULL_TICKS after a hold that ran to MAX_TICKS). */

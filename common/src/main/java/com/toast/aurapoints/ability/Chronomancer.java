@@ -24,6 +24,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -302,6 +303,9 @@ public final class Chronomancer {
 			String key = "skip:" + id;
 			for (LivingEntity e : Handhelds.enemies(p, level, p.position(), r)) {
 				TimeScale.slow(e, key, skipScale(e), 8, p, false);
+				if (confuse(e, now) && s.t % 10 == 1) {
+					AuraFx.particles(level, AuraFx.dust(TEAL, 0.6f), e.getX(), e.getY() + e.getBbHeight() + 0.25, e.getZ(), 2, 0.25, 0.05, 0.25, 0);
+				}
 			}
 			slowShots(p, level, p.position(), r, key, -1, 8);
 		}
@@ -311,6 +315,66 @@ public final class Chronomancer {
 		}
 		if (s.t % 10 == 0) sendStrain(p, false);
 		return true;
+	}
+
+	// Confused (5.82.4, Toast 2026-12-10): mobs in a Time Skip miss. NEVER players.
+	/** Mob UUID -> the server tick its confusion wears off (refreshed every 5 ticks while it stays in a Time Skip). */
+	private static final Map<UUID, Long> CONFUSED = new HashMap<>();
+
+	/** Confuses {@code e} until CONFUSE_TICKS from now. Only mobs: players are never confused. True if it is now. */
+	private static boolean confuse(Entity e, long now) {
+		if (!(e instanceof Mob) || e instanceof Player) return false;
+		CONFUSED.put(e.getUUID(), now + Math.max(6, AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_TICKS));
+		return true;
+	}
+
+	/** A mob still confused by a Time Skip (never a player). */
+	public static boolean confused(Entity e) {
+		if (CONFUSED.isEmpty() || !(e instanceof Mob) || e instanceof Player || e.getServer() == null) return false;
+		Long until = CONFUSED.get(e.getUUID());
+		return until != null && e.getServer().getTickCount() <= until;
+	}
+
+	/**
+	 * A confused mob's melee hit (AuraPoints.onIncomingDamage): misses with CONFUSE_MISS_CHANCE, a whoosh and a teal
+	 * blur where it would have landed. True = cancel the hit. Only a mob's own melee: shots and explosions are not hits.
+	 */
+	public static boolean confusedMiss(LivingEntity victim, DamageSource source) {
+		if (CONFUSED.isEmpty() || !source.is(DamageTypes.MOB_ATTACK) && !source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)) return false;
+		Entity attacker = source.getDirectEntity();
+		if (attacker == null || attacker != source.getEntity() || !confused(attacker)) return false;
+		if (attacker.level().random.nextDouble() >= AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_MISS_CHANCE) return false;
+		devMisses++;
+		if (victim.level() instanceof ServerLevel level) {
+			level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.HOSTILE, 0.8f, 1.3f + level.random.nextFloat() * 0.2f);
+			AuraFx.particles(level, AuraFx.dust(TEAL, 0.8f), victim.getX(), victim.getY() + victim.getBbHeight() * 0.6, victim.getZ(), 6, 0.3, 0.3, 0.3, 0);
+		}
+		return true;
+	}
+
+	/**
+	 * A new shot of a confused mob (AuraPoints.onFrozenShoots): its flight turns CONFUSE_SPREAD_DEGREES off target (half to
+	 * full, any side). Speed stays; the shot faces where it now flies.
+	 */
+	public static void confusedShot(Projectile pr) {
+		if (CONFUSED.isEmpty() || !confused(pr.getOwner())) return;
+		double max = Math.toRadians(AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_SPREAD_DEGREES);
+		Vec3 v = pr.getDeltaMovement();
+		double speed = v.length();
+		if (max <= 0 || speed < 1.0e-4) return;
+		Vec3 dir = v.scale(1 / speed);
+		// two axes square to the flight, then a random side and a random angle in [max/2, max]
+		Vec3 a = dir.cross(Math.abs(dir.y) < 0.9 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0)).normalize();
+		Vec3 b = dir.cross(a);
+		double side = pr.level().random.nextDouble() * Math.PI * 2;
+		double angle = max * (0.5 + 0.5 * pr.level().random.nextDouble());
+		Vec3 off = a.scale(Math.cos(side)).add(b.scale(Math.sin(side)));
+		Vec3 nd = dir.scale(Math.cos(angle)).add(off.scale(Math.sin(angle)));
+		pr.setDeltaMovement(nd.scale(speed));
+		pr.setYRot((float) (Mth.atan2(nd.x, nd.z) * Mth.RAD_TO_DEG));
+		pr.setXRot((float) (Mth.atan2(nd.y, nd.horizontalDistance()) * Mth.RAD_TO_DEG));
+		pr.yRotO = pr.getYRot();
+		pr.xRotO = pr.getXRot();
 	}
 
 	/** Time Skip: mobs crawl at MOB_SCALE, players at PLAYER_SCALE (5.82.1: only mobs got slower, Toast 2026-12-10). */
@@ -1015,6 +1079,7 @@ public final class Chronomancer {
 		tickHasted(server, now);
 		if (!CLOCKS.isEmpty()) CLOCKS.values().removeIf(k -> !tickClock(server, k, now));
 		if (now % 200 == 0 && !CRIT_READY.isEmpty()) CRIT_READY.values().removeIf(t -> now - t > 200);
+		if (now % 40 == 0 && !CONFUSED.isEmpty()) CONFUSED.values().removeIf(t -> now > t);
 	}
 
 	/** Logged out: their holds and Time Skip end, the path is forgotten. Held-back damage waits for them. */
@@ -1060,6 +1125,7 @@ public final class Chronomancer {
 
 	static void clearAll() {
 		SKIPS.clear();
+		CONFUSED.clear();
 		STRAIN.clear();
 		STRAIN_SENT.clear();
 		CRIT_READY.clear();
@@ -1132,6 +1198,13 @@ public final class Chronomancer {
 
 	public static void devHaste(ServerPlayer p, long now) {
 		hasteCooldowns(p, now);
+	}
+
+	public static int devMisses;
+
+	/** Dev: confuse {@code e} as a Time Skip would (players refused). */
+	public static boolean devConfuse(Entity e) {
+		return e.getServer() != null && confuse(e, e.getServer().getTickCount());
 	}
 
 	public static boolean devSkipPress(ServerPlayer p, long now) {

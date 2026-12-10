@@ -318,6 +318,40 @@ final class ChronoDevTest {
 					+ fmt(AuraConfig.MAGE_CHRONO_SKIP_MOB_SCALE) + ", " + fmt(Math.max(AuraConfig.MAGE_CHRONO_SKIP_PLAYER_SCALE, AuraConfig.MAGE_CHRONO_PLAYER_MIN_SCALE)) + ")");
 			TimeScale.clear(z, "skiptest");
 			TimeScale.clear(m, "skiptest");
+			// 5.82.4: Confused (mobs miss, never players)
+			{
+				double chanceBefore = AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_MISS_CHANCE;
+				AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_MISS_CHANCE = 1.0;
+				try {
+					boolean zc = Chronomancer.devConfuse(z), mc = Chronomancer.devConfuse(m);
+					log("confuse: zombie " + zc + "/" + Chronomancer.confused(z) + ", player " + mc + "/" + Chronomancer.confused(m) + " (must be true/true, false/false)");
+					boolean miss = Chronomancer.confusedMiss(m, level.damageSources().mobAttack(z));
+					boolean shotNoMiss = Chronomancer.confusedMiss(m, level.damageSources().arrow(new Arrow(EntityType.ARROW, level), z));
+					Zombie victim = new Zombie(EntityType.ZOMBIE, level);
+					victim.moveTo(spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 4.5, 0, 0);
+					level.addFreshEntity(victim);
+					victim.hurt(level.damageSources().mobAttack(z), 4);
+					float victimLost = victim.getMaxHealth() - victim.getHealth();
+					victim.discard();
+					log("confused swing: misses " + miss + ", a shot is no swing " + !shotNoMiss + ", real hit took " + fmt(victimLost) + " (must be true, true, 0.00)");
+					// a confused zombie's shot turns off; an unconfused owner's flies straight
+					double[] angles = new double[2];
+					for (int i = 0; i < 2; i++) {
+						Arrow shot = new Arrow(EntityType.ARROW, level);
+						shot.setOwner(i == 0 ? z : m);
+						shot.moveTo(spawn.getX() + 0.5, spawn.getY() + 3, spawn.getZ() + 0.5, 0, 0);
+						shot.setDeltaMovement(1.5, 0, 0);
+						level.addFreshEntity(shot);
+						Vec3 v = shot.getDeltaMovement();
+						angles[i] = Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, v.x / v.length())))) + (Math.abs(v.length() - 1.5) > 1.0e-6 ? 1000 : 0);
+						shot.discard();
+					}
+					log("confused shot off by " + fmt(angles[0]) + " deg (must be " + fmt(AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_SPREAD_DEGREES / 2) + ".."
+							+ fmt(AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_SPREAD_DEGREES) + "), a player's shot " + fmt(angles[1]) + " (must be 0.00)");
+				} finally {
+					AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_MISS_CHANCE = chanceBefore;
+				}
+			}
 			Mage.devReady(c);
 			Mage.boltPress(c, now + 1);
 			log("Chrono Bolt during the skip cost " + fmt(afterSkip - Mage.mana(c)) + " (must be " + fmt(AuraConfig.MAGE_CHRONO_BOLT_COST * AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + ")");

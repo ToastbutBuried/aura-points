@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.82.4
+- Time Skip confuses mobs: half their hits miss you and their arrows fly off target. Players are never confused.
+
 == 5.82.3
 - Time Skip: a slowed creeper's fuse burns slowly too.
 - Balance Tome: all five Mage branches show (Warden, Black Mage and Elementalist were missing).

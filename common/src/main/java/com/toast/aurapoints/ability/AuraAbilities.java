@@ -496,7 +496,8 @@ public final class AuraAbilities {
 								: "you run " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_SPEED * 100) + "% faster and swing " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_ATTACK_SPEED * 100) + "% faster")
 						+ ", while enemies and their arrows within "
 						+ Math.round(AuraConfig.MAGE_CHRONO_SKIP_RADIUS) + " blocks crawl: mobs at " + Math.round(AuraConfig.MAGE_CHRONO_SKIP_MOB_SCALE * 100)
-						+ "% speed, players at " + Math.round(Math.max(AuraConfig.MAGE_CHRONO_SKIP_PLAYER_SCALE, AuraConfig.MAGE_CHRONO_PLAYER_MIN_SCALE) * 100) + "%. Hold it to stay in it, up to " + fmt(AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS / 20f) + "s (mana drains). The price: spells cost "
+						+ "% speed, players at " + Math.round(Math.max(AuraConfig.MAGE_CHRONO_SKIP_PLAYER_SCALE, AuraConfig.MAGE_CHRONO_PLAYER_MIN_SCALE) * 100) + "%. Mobs in it are confused: "
+						+ Math.round(AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_MISS_CHANCE * 100) + "% of their hits miss and their arrows fly off target (players are never confused). Hold it to stay in it, up to " + fmt(AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS / 20f) + "s (mana drains). The price: spells cost "
 						+ fmt((float) AuraConfig.MAGE_CHRONO_SKIP_SPELL_COST_FACTOR) + "x mana meanwhile (weapon swings are free), only one crit every "
 						+ fmt(AuraConfig.MAGE_CHRONO_SKIP_CRIT_TICKS / 20f) + "s, you are slowed after it, and strain builds up: from " + Math.round(AuraConfig.MAGE_CHRONO_STRAIN_HURT_AT * 100) + "% on, every second in a Time Skip costs "
 						+ fmt(AuraConfig.MAGE_CHRONO_STRAIN_DAMAGE_PER_SECOND / 2f) + " hearts, and it can kill you. " + fmt((float) AuraConfig.MAGE_CHRONO_SKIP_COST) + " mana to start."),
