@@ -32,7 +32,7 @@ import java.util.Random;
  * <ul>
  * <li>The held roll: the Conjure slot shows the rolled ability's icon instead of its own (both HUDs), the Page slot the
  * next kept page's.</li>
- * <li>The kept pages: one small gem per Keep slot along the bottom of the Keep slot (hollow while free), filled in the page's element
+ * <li>The kept pages: one small gem per Keep slot on the middle of the Keep icon's top, left and right sides (hollow while free), filled in the page's element
  * colour.</li>
  * <li>A roll (5.83.0): a reel of the pool's ability names spins below the crosshair, names only (white, no element),
  * slows and lands on the roll as the tome slams; then the toast "Name (ELEMENT)" with its icon. Until then the Conjure
@@ -193,15 +193,14 @@ public final class ElementFx {
 
 	private static void decorateTop(GuiGraphics g, Ability slot, int x0, int y0, int size) {
 		if (slot == Ability.KEEP) {
-			// one small gem per Keep slot, each with its own dark rim (5.83.4: was a row of squares that merged into one
-			// dark bar). Even sizes so the row centres exactly in the slot.
-			int n = Math.max(KEEP_SLOTS, KEPT.size());
-			int gem = GEM_ROWS.length;
-			// 1 px apart; more kept pages than fit inside the frame: they move closer (and overlap)
-			int step = n > 1 ? Math.min(gem + 1, (size - 2 - gem) / (n - 1)) : 0, w = gem + (n - 1) * step;
-			int sx = x0 + (size - w) / 2, sy = y0 + size - gem - 1;
+			// one small gem per Keep slot, each with its own dark rim, set on the middle of a side of the icon: top, left,
+			// right (5.83.5; a 4th Keep slot takes the bottom). Never the bottom-right corner: the key hint lives there.
+			// Even sizes so each gem centres exactly on its side.
+			int n = Math.min(4, Math.max(KEEP_SLOTS, KEPT.size()));
+			int gem = GEM_ROWS.length, mid = (size - gem) / 2, far = size - gem;
+			int[][] at = {{mid, 0}, {0, mid}, {far, mid}, {mid, far}};
 			for (int i = 0; i < n; i++) {
-				int x = sx + i * step;
+				int x = x0 + at[i][0], sy = y0 + at[i][1];
 				boolean kept = i < KEPT.size();
 				int rgb = kept ? KEPT_RGB.get(i) : 0;
 				for (int r = 0; r < gem; r++) {
