@@ -42,7 +42,7 @@ final class BranchDevTest {
 			tracking(ctx.getSource().getServer());
 			return 1;
 		})));
-		dispatcher.register(Commands.literal("auradev").then(Commands.literal("tome").executes(ctx -> {
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("tomebranches").executes(ctx -> {
 			tome(ctx.getSource().getServer());
 			return 1;
 		})));
@@ -448,7 +448,7 @@ final class BranchDevTest {
 		});
 	}
 
-	/** /auradev tome: the Balance Tome's Branches item, the branch pages and every branch's values (5.14.0). */
+	/** /auradev tomebranches (was "tome" until 5.82.2: the Elementalist book took that name): the Balance Tome's Branches item, the branch pages and every branch's values (5.14.0). */
 	private static void tome(net.minecraft.server.MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		net.minecraft.server.level.ServerPlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.fromString("5d1e3c1a-0000-4000-8000-00000000b4a9"), "Tomer"));
@@ -470,7 +470,7 @@ final class BranchDevTest {
 		log("tome branch values per branch: " + per + "(each non-Dark one > 0; Dark 0 because it shows the Void kit), branches without values " + missing + " (0), keys outside their branch group " + stray + " (0), total " + branchValues);
 		long general = entries.stream().filter(e -> e.group().equals("BRANCH_")).count();
 		log("general Branches group: " + general + " values (must be 3: BRANCHES_ENABLED, BRANCH_MASTERY_REQUIRED, BRANCH_SWITCH_COST) on page " + entries.stream().filter(e -> e.group().equals("BRANCH_")).map(e -> e.page()).distinct().toList() + " (general)");
-		for (String section : new String[]{"fire", "shadow", "frost", "verdant", "earth", "light", "blood", "water", "thunder", "wind", "resonance", "void", "general"}) {
+		for (String section : new String[]{"fire", "shadow", "frost", "verdant", "earth", "light", "blood", "water", "thunder", "wind", "resonance", "mage", "void", "general"}) {
 			log("tome " + com.toast.aurapoints.editor.BalanceEditor.devBranchPages(p, section));
 		}
 		var sample = entries.stream().filter(e -> e.group().equals(com.toast.aurapoints.config.AuraBalance.BRANCH_GROUP + "SACRIFICIAL")).map(e -> e.key()).toList();

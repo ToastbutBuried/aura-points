@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.82.3
+- Time Skip: a slowed creeper's fuse burns slowly too.
+- Balance Tome: all five Mage branches show (Warden, Black Mage and Elementalist were missing).
+
 == 5.82.2
 - Time Skip: mobs now at 10% speed. Slowed mobs are in real slow motion: jumps, spider leaps, knockback and falling are slow too, not only walking.
 

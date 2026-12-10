@@ -1046,7 +1046,16 @@ public final class BalanceEditor {
 
 	/** An aura's branches: pick one to see and change its values. */
 	private static final class BranchesPage extends Page {
-		private static final int[] SPOTS = {20, 24};
+		/** Where the branch items sit: two auras' worth side by side, Mage's five in a row (5.82.2: only two spots once, so three Mage branches never showed). */
+		static int[] spots(int n) {
+			return switch (n) {
+				case 0, 1, 2 -> new int[]{20, 24};
+				case 3 -> new int[]{20, 22, 24};
+				case 4 -> new int[]{19, 21, 23, 25};
+				case 5 -> new int[]{18, 20, 22, 24, 26};
+				default -> new int[]{18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35};
+			};
+		}
 		private final String section;
 		private final SectionPage parent;
 
@@ -1071,7 +1080,8 @@ public final class BalanceEditor {
 					text("At Mastery V a player picks one.", ChatFormatting.GRAY),
 					text("Click a branch for its values.", ChatFormatting.GRAY)), false);
 			var branches = branchesOf(section);
-			for (int i = 0; i < branches.size() && i < SPOTS.length; i++) {
+			int[] spots = spots(branches.size());
+			for (int i = 0; i < branches.size() && i < spots.length; i++) {
 				var b = branches.get(i);
 				List<Entry> entries = branchEntries(section, b);
 				List<Component> lore = new ArrayList<>();
@@ -1079,7 +1089,7 @@ public final class BalanceEditor {
 				for (String line : b.description()) lore.addAll(wrap(line, ChatFormatting.GRAY));
 				if (b == com.toast.aurapoints.ability.Branch.DARK) lore.addAll(wrap("Its values are the Void kit's (the abilities Dark gets).", ChatFormatting.DARK_GRAY));
 				lore.addAll(counts(s, entries));
-				slots[SPOTS[i]] = icon(b.icon, Component.literal(b.displayName).withStyle(Style.EMPTY.withItalic(false).withColor(b.color).withBold(true)), lore,
+				slots[spots[i]] = icon(b.icon, Component.literal(b.displayName).withStyle(Style.EMPTY.withItalic(false).withColor(b.color).withBold(true)), lore,
 						entries.stream().anyMatch(e -> s.pending.containsKey(e.key())));
 			}
 			bar(player, s, slots, 0);
@@ -1089,8 +1099,9 @@ public final class BalanceEditor {
 		void click(ServerPlayer player, Session s, int slot, int button, ClickType type) {
 			if (barClick(player, s, slot, 0)) return;
 			var branches = branchesOf(section);
-			for (int i = 0; i < branches.size() && i < SPOTS.length; i++) {
-				if (SPOTS[i] == slot) {
+			int[] spots = spots(branches.size());
+			for (int i = 0; i < branches.size() && i < spots.length; i++) {
+				if (spots[i] == slot) {
 					open(player, new GroupPage(section, AuraBalance.BRANCH_GROUP + branches.get(i).name(), this));
 					return;
 				}
@@ -1121,7 +1132,7 @@ public final class BalanceEditor {
 		BranchesPage bp = new BranchesPage(section, sp);
 		java.util.Arrays.fill(slots, ItemStack.EMPTY);
 		bp.fill(player, s, slots);
-		for (int spot : BranchesPage.SPOTS) {
+		for (int spot : BranchesPage.spots(branchesOf(section).size())) {
 			if (slots[spot].isEmpty()) continue;
 			out.append(" | ").append(slots[spot].getHoverName().getString());
 		}

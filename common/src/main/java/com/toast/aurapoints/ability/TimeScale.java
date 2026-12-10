@@ -75,6 +75,8 @@ public final class TimeScale {
 		double applied = 1;
 		/** Mob AI: share of a tick owed. */
 		double acc;
+		/** A creeper's fuse: share of a tick owed (5.82.2). */
+		double fuseAcc;
 		/** Projectiles: gravity and push taken away, the velocity while stopped. */
 		double gravity;
 		boolean noGravity;
@@ -232,6 +234,19 @@ public final class TimeScale {
 		// the move changed this axis: a collision (or a bounce, a slowing block) - that part stays whole
 		if (moved && Math.abs(post - pre) > 1.0e-9) return post + (v1 - post) * s;
 		return v0 + (v1 - v0) * s;
+	}
+
+	/** From mixin/CreeperTimeMixin: a slowed creeper's fuse moves only on its share of ticks (a stopped one is handled by hold). */
+	public static int fuseStep(Creeper creeper, int dir) {
+		if (dir == 0 || ENTRIES.isEmpty() || creeper.level().isClientSide()) return dir;
+		Entry entry = ENTRIES.get(creeper);
+		if (entry == null || entry.applied <= 0 || entry.applied >= 0.999) return dir;
+		entry.fuseAcc += entry.applied;
+		if (entry.fuseAcc >= 1) {
+			entry.fuseAcc -= 1;
+			return dir;
+		}
+		return 0;
 	}
 
 	/**

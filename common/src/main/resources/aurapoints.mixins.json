@@ -21,7 +21,8 @@
     "ShulkerBulletAccessor",
     "ProjectileMixin",
     "ServerLevelMixin",
-    "LivingEntityTimeMixin"
+    "LivingEntityTimeMixin",
+    "CreeperTimeMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessor",

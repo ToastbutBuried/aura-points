@@ -181,6 +181,25 @@ final class ChronoDevTest {
 				fast.discard();
 				slow.discard();
 			}
+			// ---- a slowed creeper's fuse burns slowly too (5.82.2)
+			{
+				var fast = new net.minecraft.world.entity.monster.Creeper(EntityType.CREEPER, level);
+				var slow = new net.minecraft.world.entity.monster.Creeper(EntityType.CREEPER, level);
+				fast.moveTo(spawn.getX() + 40.5, spawn.getY() + 1, spawn.getZ() + 0.5);
+				slow.moveTo(spawn.getX() + 40.5, spawn.getY() + 1, spawn.getZ() + 8.5);
+				level.addFreshEntity(fast);
+				level.addFreshEntity(slow);
+				TimeScale.slow(slow, "fuse", 0.1, 200, c, false);
+				fast.ignite();
+				slow.ignite();
+				for (int i = 0; i < 20; i++) {
+					fast.tick();
+					slow.tick();
+				}
+				log("creeper fuse after 20 ticks: normal " + fmt(fast.getSwelling(1f)) + ", slowed 0.1 " + fmt(slow.getSwelling(1f)) + " (must be about 0.75, under 0.1)");
+				fast.discard();
+				slow.discard();
+			}
 			TimeScale.clear(z, "a");
 			log("source a ended: scale " + fmt(TimeScale.scale(z)) + " (must be 0.60)");
 			TimeScale.clear(z, "b");
