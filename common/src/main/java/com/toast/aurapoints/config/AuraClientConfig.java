@@ -389,7 +389,7 @@ public final class AuraClientConfig {
 		POINTS_TOAST = b.comment("A toast in the corner when you earn Aura points.")
 				.translation("aurapoints.configuration.pointsToast")
 				.define("pointsToast", true);
-		ROLL_REEL = b.comment("The spinning reel on screen while /aura roll picks your aura.")
+		ROLL_REEL = b.comment("The spinning reel on screen while /aura roll picks your aura, and while an Elementalist tome rolls a spell.")
 				.translation("aurapoints.configuration.rollReel")
 				.define("rollReel", true);
 		TITLE_SIZE = b.comment("Size of the mod's titles (1.0 = the same share of the screen on every GUI scale). They never get wider than the screen.")

@@ -121,6 +121,11 @@ public final class Elementalist {
 		return out;
 	}
 
+	/** A strong roll (hurts or controls): Pity's target, and the slam is bigger (client ElementFx too). */
+	public static boolean isStrong(Ability a) {
+		return STRONG.contains(a);
+	}
+
 	public static int color(Ability a) {
 		AuraType t = elementOf(a);
 		return t == null ? Mage.VIOLET : t.rgb;
@@ -181,28 +186,54 @@ public final class Elementalist {
 		t.roll = rolled;
 		t.readyAt = now + ROLL_ANIM_TICKS;
 		settlePity(t, rolled);
-		AuraType el = elementOf(rolled);
 		int rgb = color(rolled);
 		ServerLevel level = p.serverLevel();
 		Vec3 c = AuraFx.chest(p);
 		level.playSound(null, c.x, c.y, c.z, AuraSounds.ELEM_ROLL.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
+		// no name yet: the client spins a reel of the pool's names that lands on this one at the slam, then shows the
+		// "Name (ELEMENT)" toast (client ElementFx)
 		NetworkHandler.sendFxTracking(p, FxPacket.ELEMENT, p.getId(), "roll," + rgb + "," + rolled.name());
-		say(p, "Rolled: " + rolled.displayName + (el == null ? "" : " (" + el.displayName + ")"), el == null ? ChatFormatting.GRAY : el.color);
 		syncHeld(p, t);
 		Mage.casted(p, now);
 		com.toast.aurapoints.AuraPoints.LOGGER.debug("[elementalist] {} rolled {} (pity {})", p.getGameProfile().getName(), rolled, t.pity);
 		return true;
 	}
 
-	/** At the slam (ROLL_ANIM_TICKS after the roll): runes in the element's colour burst from the tome. */
+	/**
+	 * While the tome rolls ({@code f} 0..1 to the slam): neutral glyphs and white motes spiral in on the tome from a
+	 * shrinking ring, more of them and faster towards the slam. No element colour: that is the slam's to show.
+	 */
+	private static void rollFx(ServerPlayer p, double f, long now) {
+		ServerLevel level = p.serverLevel();
+		Vec3 c = AuraFx.chest(p).add(p.getLookAngle().scale(0.6));
+		double r = 1.6 - 1.1 * f, spin = now * (0.25 + 0.35 * f);
+		int arms = f < 0.5 ? 2 : 3;
+		for (int i = 0; i < arms; i++) {
+			double a = spin + Math.PI * 2 * i / arms;
+			double y = c.y - 0.35 + 0.7 * ((now / 2 + i) % 4) / 4.0;
+			AuraFx.particles(level, ParticleTypes.ENCHANT, c.x + Math.cos(a) * r, y, c.z + Math.sin(a) * r, 2, 0.05, 0.05, 0.05, 0.3);
+		}
+		if (f > 0.55) AuraFx.particles(level, AuraFx.dust(0xFFF2C8, 0.6f), c.x, c.y, c.z, 2, 0.25 * (1 - f) + 0.05, 0.2, 0.25 * (1 - f) + 0.05, 0);
+	}
+
+	/**
+	 * At the slam (ROLL_ANIM_TICKS after the roll): runes in the element's colour burst from the tome, sparks of
+	 * light, a ring at the feet and a column of the element's colour; a strong roll bursts bigger and booms deeper.
+	 */
 	private static void slamFx(ServerPlayer p, Ability rolled) {
 		int rgb = color(rolled);
+		boolean strong = STRONG.contains(rolled);
 		ServerLevel level = p.serverLevel();
 		Vec3 c = AuraFx.chest(p).add(p.getLookAngle().scale(0.6));
 		AuraFx.ring(level, c.x, c.y, c.z, 1.1, AuraFx.dust(rgb, 1.2f), 28);
-		AuraFx.particles(level, ParticleTypes.ENCHANT, c.x, c.y, c.z, 30, 0.5, 0.4, 0.5, 0.6);
-		AuraFx.particles(level, AuraFx.dust(rgb, 1.0f), c.x, c.y, c.z, 16, 0.4, 0.3, 0.4, 0.02);
+		if (strong) AuraFx.ring(level, c.x, c.y, c.z, 1.7, AuraFx.dust(rgb, 1.5f), 36);
+		AuraFx.particles(level, ParticleTypes.ENCHANT, c.x, c.y, c.z, strong ? 50 : 30, 0.5, 0.4, 0.5, 0.6);
+		AuraFx.particles(level, AuraFx.dust(rgb, 1.0f), c.x, c.y, c.z, strong ? 26 : 16, 0.4, 0.3, 0.4, 0.02);
+		AuraFx.burst(level, c.x, c.y, c.z, ParticleTypes.END_ROD, strong ? 20 : 8, 0.1, 0.14);
+		AuraFx.ring(level, p.getX(), p.getY() + 0.1, p.getZ(), 1.3, AuraFx.dust(rgb, 1.3f), 24);
+		for (int i = 0; i < 6; i++) AuraFx.particles(level, AuraFx.dust(rgb, 1.1f), p.getX(), p.getY() + 0.3 + i * 0.4, p.getZ(), 2, 0.15, 0.1, 0.15, 0);
 		level.playSound(null, c.x, c.y, c.z, AuraSounds.ELEM_SLAM.value(), SoundSource.PLAYERS, 1.3f, 1.0f);
+		if (strong) level.playSound(null, c.x, c.y, c.z, AuraSounds.ELEM_SLAM.value(), SoundSource.PLAYERS, 0.9f, 0.7f);
 		NetworkHandler.sendFxTracking(p, FxPacket.ELEMENT, p.getId(), "slam," + rgb + "," + rolled.name());
 	}
 
@@ -381,6 +412,11 @@ public final class Elementalist {
 		if (!TOMES.isEmpty() && now % 2 == 0) {
 			for (var e : TOMES.entrySet()) {
 				Tome t = e.getValue();
+				// the roll building up: glyphs spiral in on the tome, faster and tighter towards the slam
+				if (t.roll != null && t.readyAt > now) {
+					ServerPlayer p = BlackMage.online(server, e.getKey());
+					if (p != null && p.isAlive()) rollFx(p, 1.0 - (t.readyAt - now) / (double) ROLL_ANIM_TICKS, now);
+				}
 				// the slam lands the tick the roll becomes castable
 				if (t.roll != null && t.readyAt > 0 && now >= t.readyAt && now - t.readyAt < 2) {
 					ServerPlayer p = BlackMage.online(server, e.getKey());

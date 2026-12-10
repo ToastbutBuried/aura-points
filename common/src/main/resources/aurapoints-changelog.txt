@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.83.0
+- Elementalist rolls now spin: a reel of spell names slows down and lands as the tome slams, then a toast shows the spell and its element. Bigger glyph spiral and slam, strong rolls land harder.
+- First person: the tome sits a bit bigger and higher, turned towards you, and stays in your hand while you cast instead of circling through your view.
+
 == 5.82.4
 - Time Skip confuses mobs: half their hits miss you and their arrows fly off target. Players are never confused.
 

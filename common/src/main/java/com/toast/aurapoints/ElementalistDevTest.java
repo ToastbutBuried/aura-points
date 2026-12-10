@@ -55,6 +55,15 @@ final class ElementalistDevTest {
 				.executes(ctx -> tomeSetup(ctx.getSource().getPlayerOrException(), InteractionHand.MAIN_HAND))
 				.then(Commands.literal("off").executes(ctx -> tomeSetup(ctx.getSource().getPlayerOrException(), InteractionHand.OFF_HAND)))
 				.then(Commands.literal("roll").executes(ctx -> tomeRoll(ctx.getSource().getPlayerOrException())))
+				// a known roll for a cast playtest: "auradev tome set FIREBALL" (then the Conjure key casts it)
+				.then(Commands.literal("set").then(Commands.argument("ability", com.mojang.brigadier.arguments.StringArgumentType.word())
+						.executes(ctx -> {
+							ServerPlayer p = ctx.getSource().getPlayerOrException();
+							Mage.devSetMana(p, 200);
+							Elementalist.devSet(p, com.toast.aurapoints.ability.AuraAbilities.Ability.valueOf(
+									com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "ability").toUpperCase(java.util.Locale.ROOT)));
+							return 1;
+						})))
 				// two rolls, 6 s and 14 s from now (a recorded playtest starts filming at the last command)
 				.then(Commands.literal("demo").executes(ctx -> {
 					ServerPlayer p = ctx.getSource().getPlayerOrException();

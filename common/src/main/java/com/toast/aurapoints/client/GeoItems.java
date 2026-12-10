@@ -237,14 +237,20 @@ public final class GeoItems {
 			boolean inHand = context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
 					|| context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
 			if (!inHand) who = null;
+			// your own arms in first person during a gesture (Player Animator, third-person hand context): the book
+			// stays in your hand there, turned towards your eye (5.83.0; it used to circle round your head instead)
+			boolean ownGesture = who != null && !context.firstPerson() && ElementTome.ownFirstPersonPass(who);
 			if (who != null && !ElementTome.heldStyle()) {
-				if (!context.firstPerson()) return;
+				if (!context.firstPerson() && !ownGesture) return;
 				if (ElementTome.orbitFirstPerson()) return;
 			}
 			ElementTome.begin(who, true);
+			pose.pushPose();
 			try {
+				if (ownGesture) ElementTome.faceEye(pose);
 				super.renderByItem(stack, context, pose, buffers, light, overlay);
 			} finally {
+				pose.popPose();
 				ElementTome.end();
 			}
 		}

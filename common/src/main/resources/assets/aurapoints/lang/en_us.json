@@ -295,7 +295,7 @@
   "aurapoints.configuration.pointsToast": "Points toast",
   "aurapoints.configuration.pointsToast.tooltip": "A toast in the corner when you earn Aura points.",
   "aurapoints.configuration.rollReel": "Roll reel",
-  "aurapoints.configuration.rollReel.tooltip": "The spinning reel on screen while /aura roll picks your aura.",
+  "aurapoints.configuration.rollReel.tooltip": "The spinning reel on screen while /aura roll picks your aura, and while an Elementalist tome rolls a spell.",
   "aurapoints.configuration.statusOverlays": "Status screen edges",
   "aurapoints.configuration.statusOverlays.tooltip": "The screen edges show it when you're frozen, entangled, stunned, in someone's bubble or healed by Lifesteal.",
   "aurapoints.configuration.overlayStrength": "Screen edge strength",

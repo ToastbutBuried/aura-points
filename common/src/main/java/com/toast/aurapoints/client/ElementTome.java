@@ -207,6 +207,9 @@ public final class ElementTome {
 	public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event) {
 		LivingEntity e = event.getEntity();
 		if (heldStyle() || e.isInvisible() || e.isSpectator()) return;
+		// you in first person during a gesture (Player Animator draws your arms through the player renderer): never the
+		// circling book round your own head; the hand holds it (GeoItems.renderTome), or onRenderLevel circles it (option)
+		if (ownFirstPersonPass(e)) return;
 		ItemStack s = held(e);
 		if (s.isEmpty()) return;
 		orbit(e, s, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), event.getPartialTick());
@@ -231,6 +234,68 @@ public final class ElementTome {
 		orbit(p, s, pose, buffers, light, partial);
 		buffers.endBatch();
 		pose.popPose();
+	}
+
+	// --------------------------------------------------------------- your own first person, gestures
+
+	/** Rendering {@code e} = you, seen from your own eyes (Player Animator's first-person arms during a gesture). */
+	static boolean ownFirstPersonPass(LivingEntity e) {
+		Minecraft mc = Minecraft.getInstance();
+		return e != null && e == mc.player && mc.getCameraEntity() == e && !mc.gameRenderer.getMainCamera().isDetached();
+	}
+
+	/** How far the book turns its pages towards your eye in your own first-person gestures (0 = as the hand holds it). */
+	private static final float FACE_EYE = 0.5f, FACE_EYE_MAX_DEG = 50f;
+	/** ... and a little bigger and higher (screen up, blocks), so the arm crosses it less (Toast 5.83.0, max FOV). */
+	private static final float FP_SCALE = 1.05f, FP_RAISE = 0.07f;
+	/** Never over the crosshair (two-handed gestures like Boulder Toss lift it right in front of the eye): the book's
+	 * middle stays at least this far off the view axis, slid straight outwards if it comes closer. */
+	private static final float CLEAR_DEG = 28f;
+	/** A hand right at the face (a wind-up) would blow the book up to half the screen: closer than this (blocks) it
+	 * shrinks with the distance, down to NEAR_MIN of its size. */
+	private static final float NEAR = 0.55f, NEAR_MIN = 0.6f;
+
+	/**
+	 * Your tome in your own hand in a first-person gesture (third-person hand context, pose = item space after the
+	 * display transform, camera-relative world axes, eye at the origin): turned part way to face your eye whatever
+	 * the arm does, a bit bigger, and raised towards the top of the screen. The pages face item +Y (tome_geo.py held
+	 * mode, rot [0, 0, 90]); the book's middle sits ~5.6 px above the item centre.
+	 */
+	static void faceEye(PoseStack pose) {
+		PoseStack.Pose last = pose.last();
+		org.joml.Matrix4f m = last.pose();
+		org.joml.Vector3f c = m.transformPosition(new org.joml.Vector3f(0.5f, 0.5f + 5.6f / 16f, 0.5f));
+		org.joml.Vector3f n = last.normal().transform(new org.joml.Vector3f(0, 1, 0)).normalize();
+		org.joml.Vector3f eye = new org.joml.Vector3f(c).negate();
+		if (eye.lengthSquared() < 1.0e-6f) return;
+		eye.normalize();
+		org.joml.Quaternionf turn = new org.joml.Quaternionf();
+		float angle = (float) Math.acos(Mth.clamp(n.dot(eye), -1f, 1f));
+		org.joml.Vector3f axis = new org.joml.Vector3f(n).cross(eye);
+		if (axis.lengthSquared() > 1.0e-8f && angle > 1.0e-3f) {
+			float by = Math.min(angle * FACE_EYE, (float) Math.toRadians(FACE_EYE_MAX_DEG));
+			turn.rotationAxis(by, axis.normalize());
+		}
+		var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+		org.joml.Vector3f upDir = new org.joml.Vector3f(camera.getUpVector());
+		org.joml.Vector3f up = new org.joml.Vector3f(upDir).mul(FP_RAISE);
+		// keep the crosshair clear: slide the middle out to CLEAR_DEG off the view axis
+		org.joml.Vector3f fwd = new org.joml.Vector3f(camera.getLookVector()).normalize();
+		org.joml.Vector3f at = new org.joml.Vector3f(c).add(up);
+		float depth = at.dot(fwd);
+		if (depth > 0.05f) {
+			org.joml.Vector3f lat = new org.joml.Vector3f(at).sub(new org.joml.Vector3f(fwd).mul(depth));
+			float len = lat.length(), min = depth * (float) Math.tan(Math.toRadians(CLEAR_DEG));
+			if (len < min) {
+				org.joml.Vector3f dir = len > 1.0e-4f ? lat.div(len) : upDir.negate();
+				up.add(dir.mul(min - len));
+			}
+		}
+		// W = T(c + up) * R * S * T(-c), applied on the world side of the pose
+		org.joml.Matrix4f w = new org.joml.Matrix4f().translation(c.x + up.x, c.y + up.y, c.z + up.z)
+				.rotate(turn).scale(FP_SCALE * Mth.clamp(c.length() / NEAR, NEAR_MIN, 1f)).translate(-c.x, -c.y, -c.z);
+		m.set(new org.joml.Matrix4f(w).mul(m));
+		last.normal().set(new org.joml.Matrix3f().set(turn).mul(last.normal()));
 	}
 
 	/** Draws the tome's orbit model at the entity's feet (pose already there), turned with its body. */

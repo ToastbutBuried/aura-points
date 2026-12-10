@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.82.4)
+# Aura Points – Changelog (4.10 → 5.83.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.83.0
+- Elementalist rolls now spin: a reel of spell names slows down and lands as the tome slams, then a toast shows the spell and its element. Bigger glyph spiral and slam, strong rolls land harder.
+- First person: the tome sits a bit bigger and higher, turned towards you, and stays in your hand while you cast instead of circling through your view.
 
 ## 5.82.4
 - Time Skip confuses mobs: half their hits miss you and their arrows fly off target. Players are never confused.
