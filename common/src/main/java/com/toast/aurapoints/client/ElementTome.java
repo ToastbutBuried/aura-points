@@ -239,8 +239,6 @@ public final class ElementTome {
 	// --------------------------------------------------------------- your own first person, gestures
 
 	/** Rendering {@code e} = you, seen from your own eyes (Player Animator's first-person arms during a gesture). */
-	/** True while GameRenderer draws the first-person hands (GameRendererHandPassMixin): see {@link #faceEye}. */
-	public static boolean handPass;
 	/** The book's size in a first-person arm mod's hand (Punchy holds it with the third-person scale). */
 	private static final float HAND_SCALE = 0.95f;
 	/** ... and how low its bottom edge may go there: this share of the lower half of the screen (the hearts start
@@ -286,7 +284,7 @@ public final class ElementTome {
 	 * mode, rot [0, 0, 90]); the open book's middle sits ~2.9 px above the item centre (HELD_Y 5.6, the open V hangs
 	 * 2.7 below it; measured in a dev client).
 	 */
-	static void faceEye(PoseStack pose, boolean leftHand) {
+	static void faceEye(PoseStack pose, boolean leftHand, boolean handPass) {
 		PoseStack.Pose last = pose.last();
 		org.joml.Matrix4f m = last.pose();
 		// the hand pass: the pose is not always in view space by itself (Punchy turns the model-view 180 deg round Y);

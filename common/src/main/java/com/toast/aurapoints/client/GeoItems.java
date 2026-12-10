@@ -233,18 +233,19 @@ public final class GeoItems {
 				super.renderByItem(stack, context, pose, buffers, light, overlay);
 				return;
 			}
-			// (the first-person hand pass is always your own hands, also when a first-person arm mod like Punchy
-			// draws the item there with a third-person context and no holder: 5.83.2)
-			LivingEntity who = context.firstPerson() || ElementTome.handPass ? Minecraft.getInstance().player : holder;
 			boolean inHand = context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
 					|| context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+			// a hand context outside any entity's render: a first-person arm mod (Punchy) drawing YOUR hand items with
+			// a third-person context, with or without shaders (Iris draws the hands its own way; 5.83.2)
+			boolean armMod = inHand && !context.firstPerson() && holder == null;
+			LivingEntity who = context.firstPerson() || armMod ? Minecraft.getInstance().player : holder;
 			if (!inHand) who = null;
 			// your own arms in first person during a gesture (Player Animator, third-person hand context): the book
 			// stays in your hand there, turned towards your eye (5.83.0; it used to circle round your head instead)
 			boolean ownGesture = who != null && !context.firstPerson() && ElementTome.ownFirstPersonPass(who);
 			// a first-person arm mod's hand (Punchy) during a cast gesture: the gesture's own arms hold the book then
 			// (vanilla hides its hand items meanwhile; that mod does not), so no second book here
-			if (ElementTome.handPass && !context.firstPerson() && ElementTome.gestureArmsShown()) return;
+			if (armMod && ElementTome.gestureArmsShown()) return;
 			if (who != null && !ElementTome.heldStyle()) {
 				if (!context.firstPerson() && !ownGesture) return;
 				if (ElementTome.orbitFirstPerson()) return;
@@ -252,7 +253,7 @@ public final class GeoItems {
 			ElementTome.begin(who, true);
 			pose.pushPose();
 			try {
-				if (ownGesture) ElementTome.faceEye(pose, context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+				if (ownGesture) ElementTome.faceEye(pose, context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND, armMod);
 				super.renderByItem(stack, context, pose, buffers, light, overlay);
 			} finally {
 				pose.popPose();
