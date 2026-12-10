@@ -38,6 +38,7 @@
     "GameRendererInvoker",
     "ItemPropertiesInvoker",
     "ItemInHandRendererMixin",
+    "GameRendererHandPassMixin",
     "DeathScreenMixin",
     "BossHealthOverlayAccessor"
   ],

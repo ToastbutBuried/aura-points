@@ -517,12 +517,16 @@ public final class ScreenFx {
 
 		@Override
 		public Visibility render(GuiGraphics g, ToastComponent toasts, long time) {
+			// wall clock, not {@code time}: that restarts when a hiding toast is shown again (a gain as it slides out),
+			// which made the age negative and blew the icon up (5.83.1)
+			long now = System.currentTimeMillis();
 			if (changed) {
-				changedAt = time;
+				changedAt = now;
 				changed = false;
 			}
+			long age = Math.max(0, now - changedAt);
 			g.blitSprite(BACKGROUND, 0, 0, width(), height());
-			float bump = AuraClientConfig.calm() ? 0f : Math.max(0f, 1f - (time - changedAt) / 250f);
+			float bump = AuraClientConfig.calm() ? 0f : Mth.clamp(1f - age / 250f, 0f, 1f);
 			g.pose().pushPose();
 			g.pose().translate(16, 16, 0);
 			g.pose().scale(1 + 0.25f * bump, 1 + 0.25f * bump, 1);
@@ -532,7 +536,7 @@ public final class ScreenFx {
 			g.drawString(font, Component.literal("+" + amount + " Aura").withStyle(ChatFormatting.BOLD), 30, 7,
 					0xFF000000 | HudColors.mix(0xFFD24A, 0xFFFFFF, bump), false);
 			g.drawString(font, "Total: " + total, 30, 18, 0xFFC8C8D0, false);
-			return time - changedAt >= 3500 ? Visibility.HIDE : Visibility.SHOW;
+			return age >= 3500 ? Visibility.HIDE : Visibility.SHOW;
 		}
 	}
 

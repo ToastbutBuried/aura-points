@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.83.2
+- The Elementalist roll toast is smaller (just "Vine Hook (VERDANT)", Clean HUD look); fixed its icon blowing up across the screen on a quick reroll (the Aura gain toast too).
+- First person with Punchy: the tome now sits above your hotbar facing you, and a cast no longer shows two books.
+
 == 5.83.1
 - The Elementalist roll reel now uses the Clean HUD look.
 - First person: the tome sits higher, above your hotbar, and while you cast it stays clear of the HUD and the crosshair.

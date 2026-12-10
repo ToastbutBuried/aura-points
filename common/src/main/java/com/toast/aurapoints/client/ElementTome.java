@@ -239,6 +239,22 @@ public final class ElementTome {
 	// --------------------------------------------------------------- your own first person, gestures
 
 	/** Rendering {@code e} = you, seen from your own eyes (Player Animator's first-person arms during a gesture). */
+	/** True while GameRenderer draws the first-person hands (GameRendererHandPassMixin): see {@link #faceEye}. */
+	public static boolean handPass;
+	/** The book's size in a first-person arm mod's hand (Punchy holds it with the third-person scale). */
+	private static final float HAND_SCALE = 0.95f;
+	/** ... and how low its bottom edge may go there: this share of the lower half of the screen (the hearts start
+	 * ~68 % down at GUI height 240, the hotbar ~85 %; Toast 5.83.2: 0.6 floated above the palm, 0.85 too low; that pass
+	 * draws with a fixed 70 deg FOV, whatever the FOV setting). */
+	private static final float HAND_FLOOR = 0.72f;
+
+	/** Your cast gesture shows its own first-person arms (Player Animator) with the book in hand right now. */
+	static boolean gestureArmsShown() {
+		var p = Minecraft.getInstance().player;
+		BendingAnimation a = p == null ? null : BendingAnimation.of(p);
+		return a != null && a.getFirstPersonMode(0f) == dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode.THIRD_PERSON_MODEL;
+	}
+
 	static boolean ownFirstPersonPass(LivingEntity e) {
 		Minecraft mc = Minecraft.getInstance();
 		return e != null && e == mc.player && mc.getCameraEntity() == e && !mc.gameRenderer.getMainCamera().isDetached();
@@ -254,8 +270,11 @@ public final class ElementTome {
 	/** ... and never low behind the hotbar and HUD (Toast 5.83.0: "still not high enough"): the book's bottom edge
 	 * stays at most this far below the view axis (the HUD band at GUI height 240 starts ~38 deg down at FOV 110). */
 	private static final float FLOOR_DEG = 30f;
-	/** Half the book's height and width in the world at hand (5 px and ~7 px of the model, display scale 0.6). */
-	private static final float HALF_H = 0.19f, HALF_W = 0.26f;
+	/** The open book's corners in item space round its middle (pages face item +Y: 14 px wide open, 10 px tall),
+	 * both ways round, as (x, z) in blocks: their size through the pose is the book's size on screen. */
+	private static final float[][] BOOK_CORNERS = {
+			{7 / 16f, 5 / 16f}, {-7 / 16f, 5 / 16f}, {7 / 16f, -5 / 16f}, {-7 / 16f, -5 / 16f},
+			{5 / 16f, 7 / 16f}, {-5 / 16f, 7 / 16f}, {5 / 16f, -7 / 16f}, {-5 / 16f, -7 / 16f}};
 	/** A hand right at the face (a wind-up) would blow the book up to half the screen: closer than this (blocks, along
 	 * the view) it shrinks with the distance, down to NEAR_MIN of its size. */
 	private static final float NEAR = 0.65f, NEAR_MIN = 0.5f;
@@ -265,13 +284,18 @@ public final class ElementTome {
 	 * display transform, camera-relative world axes, eye at the origin): turned part way to face your eye whatever
 	 * the arm does, a bit bigger, and raised towards the top of the screen. The pages face item +Y (tome_geo.py held
 	 * mode, rot [0, 0, 90]); the open book's middle sits ~2.9 px above the item centre (HELD_Y 5.6, the open V hangs
-	 * 2.7 below it; measured with -Daurapoints.fpdebug, which logged the numbers before this was taken out).
+	 * 2.7 below it; measured in a dev client).
 	 */
 	static void faceEye(PoseStack pose, boolean leftHand) {
 		PoseStack.Pose last = pose.last();
 		org.joml.Matrix4f m = last.pose();
-		org.joml.Vector3f c = m.transformPosition(new org.joml.Vector3f(0.5f, 0.51f + 2.9f / 16f, 0.5f));
-		org.joml.Vector3f n = last.normal().transform(new org.joml.Vector3f(0, 1, 0)).normalize();
+		// the hand pass: the pose is not always in view space by itself (Punchy turns the model-view 180 deg round Y);
+		// work in true view space = model-view * pose, and turn the correction back into the pose's frame at the end
+		org.joml.Matrix4f mv = handPass ? new org.joml.Matrix4f(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix()) : null;
+		org.joml.Matrix4f view = mv != null ? new org.joml.Matrix4f(mv).mul(m) : m;
+		org.joml.Matrix3f mvRot = mv != null ? new org.joml.Matrix3f(mv).normal() : new org.joml.Matrix3f();
+		org.joml.Vector3f c = view.transformPosition(new org.joml.Vector3f(0.5f, 0.51f + 2.9f / 16f, 0.5f));
+		org.joml.Vector3f n = mvRot.transform(last.normal().transform(new org.joml.Vector3f(0, 1, 0))).normalize();
 		org.joml.Vector3f eye = new org.joml.Vector3f(c).negate();
 		if (eye.lengthSquared() < 1.0e-6f) return;
 		eye.normalize();
@@ -282,23 +306,48 @@ public final class ElementTome {
 			float by = Math.min(angle * FACE_EYE, (float) Math.toRadians(FACE_EYE_MAX_DEG));
 			turn.rotationAxis(by, axis.normalize());
 		}
+		// the pose's axes: the world pass (Player Animator's first-person body) is camera-relative WORLD axes; the hand
+		// pass (a first-person arm mod like Punchy holding it THIRD_PERSON) is view space: x right, y up, -z forward
 		var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-		org.joml.Vector3f upDir = new org.joml.Vector3f(camera.getUpVector());
-		org.joml.Vector3f up = new org.joml.Vector3f(upDir).mul(FP_RAISE);
-		float near = Mth.clamp(new org.joml.Vector3f(camera.getLookVector()).dot(c) / NEAR, NEAR_MIN, 1f);
+		org.joml.Vector3f fwd, upDir, right;
+		// the hand pass draws with a fixed 70 deg FOV: limits in tangents scale by it to cover the same screen share
+		float k = 1f;
+		if (handPass) {
+			fwd = new org.joml.Vector3f(0, 0, -1);
+			upDir = new org.joml.Vector3f(0, 1, 0);
+			right = new org.joml.Vector3f(1, 0, 0);
+			int fov = Minecraft.getInstance().options.fov().get();
+			k = (float) (Math.tan(Math.toRadians(35)) / Math.tan(Math.toRadians(Mth.clamp(fov, 30, 110) / 2.0)));
+		} else {
+			fwd = new org.joml.Vector3f(camera.getLookVector()).normalize();
+			upDir = new org.joml.Vector3f(camera.getUpVector());
+			right = new org.joml.Vector3f(camera.getLeftVector()).negate().normalize();
+		}
+		org.joml.Vector3f up = new org.joml.Vector3f(upDir).mul(handPass ? 0f : FP_RAISE);
+		// (the near-face shrink is for gestures in the world pass; a hand-pass arm always holds it this close and
+		// with the bigger third-person scale: a fixed size there keeps it near the palm once lifted over the HUD)
+		float near = handPass ? HAND_SCALE : Mth.clamp(new org.joml.Vector3f(fwd).dot(c) / NEAR, NEAR_MIN, 1f);
 		float size = FP_SCALE * near;
 		// where the middle sits on screen (tangents off the view axis): never below FLOOR_DEG, never within CLEAR_DEG of
 		// the crosshair (then slid sideways to its hand's side, never down)
-		org.joml.Vector3f fwd = new org.joml.Vector3f(camera.getLookVector()).normalize();
-		org.joml.Vector3f right = new org.joml.Vector3f(camera.getLeftVector()).negate().normalize();
 		org.joml.Vector3f at = new org.joml.Vector3f(c).add(up);
 		float depth = at.dot(fwd);
 		if (depth > 0.05f) {
 			float h = at.dot(right) / depth, v = at.dot(upDir) / depth;
-			// (tangent units: the book's half height/width as seen from the eye)
-			float rv = HALF_H * size / depth, rh = HALF_W * size / depth;
-			float floor = rv - (float) Math.tan(Math.toRadians(FLOOR_DEG));
-			float clear = Math.max((float) Math.tan(Math.toRadians(CLEAR_DEG)), rh + 0.08f);
+			// (tangent units: the book's half height/width as seen from the eye, from its real corners through this
+			// pose, so any hold scale counts: vanilla first person, Player Animator's body, Punchy's arm)
+			float ev = 0f, eh = 0f;
+			for (float[] q : BOOK_CORNERS) {
+				org.joml.Vector3f d = view.transformDirection(new org.joml.Vector3f(q[0], 0, q[1]));
+				turn.transform(d).mul(size);
+				ev = Math.max(ev, Math.abs(d.dot(upDir)));
+				eh = Math.max(eh, Math.abs(d.dot(right)));
+			}
+			float rv = ev / depth, rh = eh / depth;
+			// (the hand pass: down to HAND_FLOOR of the lower half screen, just over the hearts, so it stays near the palm)
+			float floor = rv - (handPass ? HAND_FLOOR * (float) Math.tan(Math.toRadians(35))
+					: (float) Math.tan(Math.toRadians(FLOOR_DEG)));
+			float clear = Math.max(k * (float) Math.tan(Math.toRadians(CLEAR_DEG)), rh + 0.08f * k);
 			float v2 = Math.max(v, floor), h2 = h;
 			if (h2 * h2 + v2 * v2 < clear * clear) {
 				float side = Math.abs(h) > 1.0e-3f ? Math.signum(h) : (leftHand ? -1f : 1f);
@@ -309,8 +358,13 @@ public final class ElementTome {
 		// W = T(c + up) * R * S * T(-c), applied on the world side of the pose
 		org.joml.Matrix4f w = new org.joml.Matrix4f().translation(c.x + up.x, c.y + up.y, c.z + up.z)
 				.rotate(turn).scale(size).translate(-c.x, -c.y, -c.z);
+		org.joml.Matrix3f turnM = new org.joml.Matrix3f().set(turn);
+		if (mv != null) { // back into the pose's frame: mv^-1 * W * mv
+			w = new org.joml.Matrix4f(mv).invert().mul(w).mul(mv);
+			turnM = new org.joml.Matrix3f(mvRot).transpose().mul(turnM).mul(mvRot);
+		}
 		m.set(new org.joml.Matrix4f(w).mul(m));
-		last.normal().set(new org.joml.Matrix3f().set(turn).mul(last.normal()));
+		last.normal().set(turnM.mul(last.normal()));
 	}
 
 	/** Draws the tome's orbit model at the entity's feet (pose already there), turned with its body. */

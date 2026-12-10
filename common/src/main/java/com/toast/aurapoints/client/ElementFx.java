@@ -405,15 +405,20 @@ public final class ElementFx {
 
 	// --------------------------------------------------------------- the toast
 
-	/** "Fireball (FIRE)" with the ability's icon, after the reel lands; a reroll while it shows updates it. */
+	/**
+	 * One small line after the reel lands: the icon and "Fireball (FIRE)" on the Clean HUD's dark backing, outlined in
+	 * the element's colour; a reroll while it shows updates it. Timed with the wall clock: the time the ToastComponent
+	 * passes in restarts when a hiding toast is shown again (a reroll as it slides out), which made the old toast's
+	 * age go negative and blew its icon pop and underline up across the screen (5.83.1).
+	 */
 	private static final class RollToast implements Toast {
 		static final Object TOKEN = new Object();
-		private static final ResourceLocation BACKGROUND = ResourceLocation.withDefaultNamespace("toast/advancement");
-		private static final long SHOW = 3500;
+		private static final long SHOW = 3000, POP = 220;
+		private static final int H = 20, PAD = 5, ICON = 12;
 		private Ability ability;
 		private AuraType element;
-		private long changedAt = -1;
-		private boolean changed = true;
+		private long changedAt;
+		private int width = 120;
 
 		RollToast(Ability ability, AuraType element) {
 			set(ability, element);
@@ -422,7 +427,14 @@ public final class ElementFx {
 		void set(Ability ability, AuraType element) {
 			this.ability = ability;
 			this.element = element;
-			changed = true;
+			changedAt = System.currentTimeMillis();
+			width = PAD + ICON + 4 + Minecraft.getInstance().font.width(line()) + PAD + 1;
+		}
+
+		private Component line() {
+			int rgb = element == null ? GOLD : element.rgb;
+			return Component.literal(ability.displayName).withStyle(s -> s.withColor(0xF2F2F6))
+					.append(Component.literal(element == null ? "" : " (" + element.displayName.toUpperCase(Locale.ROOT) + ")").withStyle(s -> s.withColor(rgb)));
 		}
 
 		@Override
@@ -431,39 +443,34 @@ public final class ElementFx {
 		}
 
 		@Override
+		public int width() {
+			return width;
+		}
+
+		@Override
+		public int height() {
+			return H;
+		}
+
+		@Override
 		public Visibility render(GuiGraphics g, ToastComponent toasts, long time) {
-			if (changed) {
-				changedAt = time;
-				changed = false;
-			}
-			long age = time - changedAt;
+			long age = Math.max(0, System.currentTimeMillis() - changedAt);
 			boolean calm = AuraClientConfig.calm();
 			int rgb = element == null ? GOLD : element.rgb;
-			g.blitSprite(BACKGROUND, 0, 0, width(), height());
-			// a strip in the element's colour down the left edge
-			g.fill(3, 4, 5, height() - 4, 0xFF000000 | rgb);
-			float bump = calm ? 0f : Math.max(0f, 1f - age / 300f);
+			// the Clean HUD's rounded dark backing, an outline in the element's colour that flashes white as it arrives
+			float pop = calm ? 0f : Mth.clamp(1f - age / (float) POP, 0f, 1f);
+			com.toast.aurapoints.network.TrialHud.backing(g, 0, 0, width, H);
+			com.toast.aurapoints.network.TrialHud.outline(g, 0, 0, width, H, 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.6f * pop));
 			ItemStack icon = com.toast.aurapoints.item.Icons.ability(ability);
-			g.pose().pushPose();
-			g.pose().translate(17, 16, 0);
-			g.pose().scale(1 + 0.3f * bump, 1 + 0.3f * bump, 1);
-			if (!icon.isEmpty()) g.renderFakeItem(icon, -8, -8);
-			g.pose().popPose();
-			Font font = toasts.getMinecraft().font;
-			// "Name (ELEMENT)", shrunk to fit if long (Super Wind Charge (WIND))
-			Component line = Component.literal(ability.displayName).withStyle(s -> s.withBold(true).withColor(HudColors.mix(0xFFFFFF, rgb, 0.25f)))
-					.append(Component.literal(element == null ? "" : " (" + element.displayName.toUpperCase(Locale.ROOT) + ")").withStyle(s -> s.withBold(true).withColor(rgb)));
-			int room = width() - 32 - 4;
-			float fit = Math.min(1f, room / (float) Math.max(1, font.width(line)));
-			g.pose().pushPose();
-			g.pose().translate(32, 7 + (1 - fit) * 4, 0);
-			g.pose().scale(fit, fit, 1);
-			g.drawString(font, line, 0, 0, 0xFFFFFFFF, false);
-			// an underline in the element's colour draws itself in as it arrives
-			int uw = Math.round(font.width(line) * (calm ? 1f : Math.min(1f, age / 350f)));
-			g.fill(0, 9, uw, 10, HudColors.argb(0.8f, rgb));
-			g.pose().popPose();
-			g.drawString(font, "Rolled from your tome", 32, 19, 0xFFA8A8B4, false);
+			if (!icon.isEmpty()) {
+				float sc = ICON / 16f * (1 + 0.15f * pop);
+				g.pose().pushPose();
+				g.pose().translate(PAD + ICON / 2f, H / 2f, 0);
+				g.pose().scale(sc, sc, 1);
+				g.renderFakeItem(icon, -8, -8);
+				g.pose().popPose();
+			}
+			g.drawString(toasts.getMinecraft().font, line(), PAD + ICON + 4, (H - 8) / 2 + 1, 0xFFFFFFFF, true);
 			return age >= SHOW ? Visibility.HIDE : Visibility.SHOW;
 		}
 	}
