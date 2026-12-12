@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.84.6
+- Summoner: your minions come with you whenever you teleport (a match or Wave Survival start, /tp, a pearl), and one that gets stuck far behind you catches up after two seconds.
+
 == 5.84.5
 - Summoner: Pounce and your minions leave the arena's NPCs alone.
 

@@ -71,6 +71,9 @@ public final class Summoner {
 	}
 
 	public static final String TAG = "aurapoints_minion";
+	/** Blocks the owner moves in one tick that count as a teleport; how far an idle minion may be before it counts as lost; lost checks (half a second each) before it comes over. */
+	static final double JUMP = 8, LOST = 12;
+	static final int STUCK_CHECKS = 4;
 	/** Soul fire teal and bone white. */
 	public static final int SOUL = 0x4FE0D2, BONE = 0xE8E2CF, GRAVE = 0x2E6B5E;
 
@@ -127,6 +130,8 @@ public final class Summoner {
 		final long expires;
 		long lastHeal = Long.MIN_VALUE / 2;
 		int heals;
+		/** Half-second checks in a row it was idle and far from its owner (stuck behind a gate, a wall, a pit): at STUCK_CHECKS it comes over. */
+		int lost;
 
 		Minion(UUID owner, Mob mob, Role role, Kind kind, long expires) {
 			this.owner = owner;
@@ -152,6 +157,8 @@ public final class Summoner {
 		LivingEntity threat;
 		/** Follow: the nearest hostile mob (or one going for the owner) within FOLLOW_RANGE of the owner (every 5 ticks). */
 		LivingEntity near;
+		/** The owner's position last tick (null: not yet): a jump of more than JUMP blocks in one tick is a teleport, the army comes along. */
+		Vec3 ownerWas;
 
 		Army(UUID owner) {
 			this.owner = owner;
@@ -1075,13 +1082,29 @@ public final class Summoner {
 			}
 			double far = Math.max(8, AuraConfig.MAGE_SUMMON_TELEPORT_RANGE);
 			boolean ward = warding(a, now);
+			// the owner was teleported (a match or Wave Survival start, /tp, a pearl): everyone comes along (Toast 2026-12-12:
+			// minions left in the arena lobby stayed behind, or stood on the rim outside the closed gates)
+			boolean jumped = a.ownerWas != null && a.ownerWas.distanceToSqr(p.position()) > JUMP * JUMP;
+			a.ownerWas = p.position();
+			boolean check = now % 10 == 7;
 			for (Minion m : new ArrayList<>(a.list)) {
 				Mob mob = m.mob;
 				if (mob.level() != p.level()) {
 					transfer(m, p);
 					continue;
 				}
-				if (mob.distanceToSqr(p) > far * far) teleportNear(mob, p);
+				double d2 = mob.distanceToSqr(p);
+				if (d2 > far * far || jumped && d2 > 6 * 6) {
+					teleportNear(mob, p);
+					m.lost = 0;
+				} else if (check) {
+					// idle and far for a while: it can't find a way (closed gates, a wall, a pit)
+					m.lost = mob.getTarget() == null && d2 > LOST * LOST ? m.lost + 1 : 0;
+					if (m.lost >= STUCK_CHECKS) {
+						teleportNear(mob, p);
+						m.lost = 0;
+					}
+				}
 				if (retarget) {
 					LivingEntity want = wanted(a, mob, p, now);
 					if (want != mob.getTarget()) mob.setTarget(want);

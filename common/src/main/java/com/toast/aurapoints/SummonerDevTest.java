@@ -235,6 +235,17 @@ final class SummonerDevTest {
 			log("Defend after the owner hit the zombie: " + (defend == wild) + ", Follow far: " + (followFar == null) + ", Follow close: " + (followNear == wild)
 					+ " (must be true, true, true)");
 
+			// ---- the owner teleports 15 blocks (less than TELEPORT_RANGE): the army comes along at once (5.84.6)
+			Summoner.devTick(server);
+			double ox = c.getX(), oy = c.getY(), oz = c.getZ();
+			c.teleportTo(ox + 15, oy, oz);
+			Summoner.devTick(server);
+			double stayed = 0;
+			for (Mob m : Summoner.devMinions(c)) stayed = Math.max(stayed, m.distanceTo(c));
+			c.teleportTo(ox, oy, oz);
+			Summoner.devTick(server);
+			log("after a 15 block teleport the farthest minion is " + (stayed < 6) + " within 6 (must be true)");
+
 			// ---- raising: normal health, raised count toward the total, bosses/warden never
 			Mage.devSetMana(c, 200);
 			Zombie corpse = zombie(level, sx + 3, sy, sz + 2, spawned);
