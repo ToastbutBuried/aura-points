@@ -1149,6 +1149,20 @@ public final class Summoner {
 		mob.discard();
 	}
 
+	/**
+	 * Sneak + right-click with an empty main hand on your own minion: it crumbles (no death cost, no drops, no refund).
+	 * Toast 2026-12-12. Works on summoned, raised and the Giant; anyone else's minion is untouched. True = handled (cancel the click).
+	 */
+	public static boolean dismiss(ServerPlayer p, Entity target) {
+		if (target == null || MINIONS.isEmpty() || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty()) return false;
+		Minion m = MINIONS.get(target.getUUID());
+		if (m == null || !m.owner.equals(p.getUUID())) return false;
+		crumble(m, true);
+		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+		sync(p);
+		return true;
+	}
+
 	private static void crumbleAll(Army a, ServerPlayer owner, String message) {
 		for (Minion m : new ArrayList<>(a.list)) crumble(m, true);
 		a.list.clear();

@@ -137,6 +137,30 @@ final class SummonerDevTest {
 			log("army types zombie/skeleton (with bow)/spider/brute " + typesOk + ", all tagged " + army.stream().allMatch(m -> m.getTags().contains(Summoner.TAG))
 					+ ", minion " + Summoner.isMinion(army.get(0)) + " (must be true, true, true)");
 
+			// ---- sneak + empty hand on your own minion dismisses it (no mana change); with the staff in hand or not sneaking: nothing
+			{
+				Mob spider = army.get(2);
+				double before = Mage.mana(c);
+				c.setShiftKeyDown(false);
+				c.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				boolean standing = Summoner.dismiss(c, spider);
+				c.setShiftKeyDown(true);
+				c.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AuraPoints.APPRENTICE_WAND.get()));
+				boolean withStaff = Summoner.dismiss(c, spider);
+				c.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				ServerPlayer other = FakePlayerFactory.get(level, new GameProfile(java.util.UUID.nameUUIDFromBytes("summontest-other".getBytes()), "Other"));
+				other.setShiftKeyDown(true);
+				boolean stranger = Summoner.dismiss(other, spider);
+				boolean own = Summoner.dismiss(c, spider);
+				c.setShiftKeyDown(false);
+				c.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AuraPoints.APPRENTICE_WAND.get()));
+				log("dismiss: standing " + standing + ", with the staff " + withStaff + ", someone else's " + stranger + ", own " + own
+						+ ", gone " + !spider.isAlive() + ", army " + Summoner.devMinions(c).size() + ", mana kept " + (Mage.mana(c) == before)
+						+ " (must be false, false, false, true, true, 3, true)");
+				Summoner.devSetKind(c, Summoner.Kind.SPIDER);
+				Summoner.devSummon(c, false, now);
+			}
+
 			// ---- the price plus one: a raise that would leave 0 mana is refused
 			Mob first = army.get(0);
 			first.discard();

@@ -812,6 +812,9 @@ public class AuraPoints {
 		@SubscribeEvent
 		public static void onEntityInteract(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
 			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity())) event.setCanceled(true);
+			// Summoner: sneak + empty hand on your own minion sends it away (5.84.2)
+			else if (event.getEntity() instanceof ServerPlayer player && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+					&& com.toast.aurapoints.ability.Summoner.dismiss(player, event.getTarget())) event.setCanceled(true);
 			else if (event.getTarget() instanceof com.toast.aurapoints.arena.ArenaNpc npc && event.getEntity() instanceof ServerPlayer player) {
 				if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) npc.kind().use(player, npc);
 				event.setCanceled(true);
