@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.84.5
+- Summoner: Pounce and your minions leave the arena's NPCs alone.
+
 == 5.84.4
 - Summoner: minions in the arena only go for your opponent mid-fight, never people watching from the stands.
 - Summoner: the Attack order is gone. Follow now keeps them close and they fight only mobs right next to you, or whatever you mark with Pounce.

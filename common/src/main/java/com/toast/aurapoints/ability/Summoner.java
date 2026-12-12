@@ -250,6 +250,8 @@ public final class Summoner {
 	public static boolean mayHarm(ServerPlayer owner, Entity target) {
 		if (!(target instanceof LivingEntity) || !Handhelds.enemy(owner, target)) return false;
 		if (target instanceof AbstractVillager || target instanceof SnowGolem) return false;
+		// the arena's NPCs on their pedestals and anything else that can't be hurt (Toast 2026-12-12: Pounce sent them at the Duels NPC)
+		if (target instanceof com.toast.aurapoints.arena.ArenaNpc || target.isInvulnerable()) return false;
 		if (target instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return false;
 		if (target instanceof IronGolem golem && golem.isPlayerCreated()) return false;
 		if (target instanceof Player other) {

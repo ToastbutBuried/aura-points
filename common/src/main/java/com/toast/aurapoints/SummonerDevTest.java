@@ -209,6 +209,9 @@ final class SummonerDevTest {
 			level.addFreshEntity(wolf);
 			spawned.add(wolf);
 			wolf.tame(c);
+			var npc = AuraPoints.ARENA_NPC.get().create(level);
+			npc.moveTo(sx + 7, sy, sz);
+			log("may harm an arena NPC " + Summoner.mayHarm(c, npc) + " (must be false)");
 			log("may harm: zombie " + Summoner.mayHarm(c, wild) + ", villager " + Summoner.mayHarm(c, villager) + ", tamed wolf " + Summoner.mayHarm(c, wolf)
 					+ ", own minion " + Summoner.mayHarm(c, z) + ", yourself " + Summoner.mayHarm(c, c) + " (must be true, false, false, false, false)");
 			log("minion takes a villager as target: " + !Summoner.refusesTarget(z, villager) + ", the zombie " + !Summoner.refusesTarget(z, wild) + " (must be false, true)");
