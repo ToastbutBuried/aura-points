@@ -1053,7 +1053,13 @@ public final class BalanceEditor {
 				case 3 -> new int[]{20, 22, 24};
 				case 4 -> new int[]{19, 21, 23, 25};
 				case 5 -> new int[]{18, 20, 22, 24, 26};
-				default -> new int[]{18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35};
+				default -> {
+					// 5.84.1: 6 to 9 side by side, centred like the Aura Book's branch page (was left-aligned); more wrap into row 4
+					int k = Math.min(n, 18), row = Math.min(k, 9), start = 18 + (9 - row) / 2;
+					int[] at = new int[k];
+					for (int i = 0; i < k; i++) at[i] = i < 9 ? start + i : 27 + (i - 9);
+					yield at;
+				}
 			};
 		}
 		private final String section;

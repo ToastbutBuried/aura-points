@@ -1,10 +1,13 @@
-# Aura Points – Changelog (4.10 → 5.84.0)
+# Aura Points – Changelog (4.10 → 5.84.1)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.84.1
+- The Mage branch menu shows all branches again: Summoner and Default were cut off. The Balance Tome's branch page is centred too.
 
 ## 5.84.0
 - New Mage branch: Summoner. Raise an army of risen zombies, skeletons, spiders and a Brute, order them with the Summon key, and sacrifice them in the Soul Ritual for a Soul Giant. Clients must update.

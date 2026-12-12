@@ -756,9 +756,17 @@ public final class AuraBook {
 
 	/** The branches of the held aura (plus the Mage's Default): what each changes, the pick (free the first time, then BRANCH_SWITCH_COST). */
 	static final class BranchPage extends Page {
-		/** 5.79.3: centred in row 3 for 2, 3 or 4 entries (a fixed 2 hid the Warden and Default); 5.81.0: 5 (the Mage's 4 branches + Default) use the whole row. */
+		/** 5.79.3: centred in row 3 for 2, 3 or 4 entries (a fixed 2 hid the Warden and Default); 5.81.0: 5 use the whole row with gaps;
+		 *  5.84.1: 6 to 9 (the Mage's 6 branches + Default = 7) side by side, centred (5 spots hid the Summoner and Default). */
 		static int[] spots(int n) {
-			return n <= 2 ? new int[]{21, 23} : n == 3 ? new int[]{20, 22, 24} : n == 4 ? new int[]{19, 21, 23, 25} : new int[]{18, 20, 22, 24, 26};
+			if (n <= 2) return new int[]{21, 23};
+			if (n == 3) return new int[]{20, 22, 24};
+			if (n == 4) return new int[]{19, 21, 23, 25};
+			if (n == 5) return new int[]{18, 20, 22, 24, 26};
+			int k = Math.min(n, 9), start = 18 + (9 - k) / 2;
+			int[] at = new int[k];
+			for (int i = 0; i < k; i++) at[i] = start + i;
+			return at;
 		}
 
 		/** Branches first, then the Default spot when the aura has one. */
