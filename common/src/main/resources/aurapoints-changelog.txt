@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.84.4
+- Summoner: minions in the arena only go for your opponent mid-fight, never people watching from the stands.
+- Summoner: the Attack order is gone. Follow now keeps them close and they fight only mobs right next to you, or whatever you mark with Pounce.
+
 == 5.84.3
 - Summoner: the minion picker now shows the real models, each centred on its own rounded tile: the one you pick spins big in the middle, the others wait smaller and see-through beside it. The army badge follows the Clean or Legacy HUD style.
 

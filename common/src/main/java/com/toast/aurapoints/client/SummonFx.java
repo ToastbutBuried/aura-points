@@ -35,8 +35,8 @@ public final class SummonFx {
 
 	public static final int SOUL = 0x4FE0D2;
 	private static final long PICKER_MILLIS = 2200, PICKER_FADE = 350;
-	private static final String[] MODES = {"DEFEND", "ATTACK", "FOLLOW"};
-	private static final String[] MODE_NAMES = {"Defend", "Attack", "Follow"};
+	private static final String[] MODES = {"DEFEND", "FOLLOW"};
+	private static final String[] MODE_NAMES = {"Defend", "Follow"};
 	private static final String[] KINDS = {"ZOMBIE", "SKELETON", "SPIDER"};
 	private static final String[] KIND_NAMES = {"Zombie", "Skeleton", "Spider"};
 
@@ -168,8 +168,7 @@ public final class SummonFx {
 
 	private static ItemStack modeIcon(int mode) {
 		return new ItemStack(switch (mode) {
-			case 1 -> Items.IRON_SWORD;
-			case 2 -> Items.LEAD;
+			case 1 -> Items.LEAD;
 			default -> Items.SHIELD;
 		});
 	}

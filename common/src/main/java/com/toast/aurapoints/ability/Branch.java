@@ -249,7 +249,7 @@ public enum Branch {
 	SUMMONER(AuraType.MAGE, "Summoner", ChatFormatting.DARK_GREEN, "Army", Items.SKELETON_SKULL,
 			() -> List.of(
 					"Raise zombies, skeletons, spiders and a Brute that fight for you; each one drains a little mana, and at 0 mana they all crumble.",
-					"Soul Bolt raises the mobs it kills for a while and heals your own minions. Pounce, Bone Ward and the Summon key (Defend, Attack, Follow) lead them.",
+					"Soul Bolt raises the mobs it kills for a while and heals your own minions. Pounce, Bone Ward and the Summon key (Defend, Follow) lead them.",
 					"Soul Ritual replaces the Last Prism as your Ultimate: your minions give their souls for a Giant. Soul Harvest: their kills give mana. Focus stays.",
 					"The new spells are yours free when you pick it.")) {
 	};

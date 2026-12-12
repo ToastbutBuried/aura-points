@@ -216,14 +216,21 @@ final class SummonerDevTest {
 			float bite = Summoner.onIncoming(villager, level.damageSources().mobAttack(z), 4f);
 			log("owner hits own minion " + fmt(hit) + ", minion bites a villager " + fmt(bite) + " (must be -1.00, -1.00)");
 
-			// ---- orders: Follow never fights, Defend takes what the owner hit
+			// ---- orders: Defend takes what the owner hit, Follow only what is right at you
 			Summoner.onIncoming(wild, level.damageSources().playerAttack(c), 1f);
 			Summoner.devSetMode(c, Summoner.Mode.DEFEND);
 			var defend = Summoner.devWanted(c, z);
+			// Follow (5.84.4): only a mob right at the owner (FOLLOW_RANGE), a far one is left alone
 			Summoner.devSetMode(c, Summoner.Mode.FOLLOW);
-			var follow = Summoner.devWanted(c, z);
+			z.setTarget(null);
+			wild.teleportTo(c.getX() + 10, c.getY(), c.getZ());
+			var followFar = Summoner.devWanted(c, z);
+			wild.teleportTo(c.getX() + 2, c.getY(), c.getZ());
+			var followNear = Summoner.devWanted(c, z);
 			Summoner.devSetMode(c, Summoner.Mode.DEFEND);
-			log("Defend after the owner hit the zombie: " + (defend == wild) + ", Follow: " + (follow == null) + " (must be true, true)");
+			wild.teleportTo(sx + 4, sy, sz);
+			log("Defend after the owner hit the zombie: " + (defend == wild) + ", Follow far: " + (followFar == null) + ", Follow close: " + (followNear == wild)
+					+ " (must be true, true, true)");
 
 			// ---- raising: normal health, raised count toward the total, bosses/warden never
 			Mage.devSetMana(c, 200);

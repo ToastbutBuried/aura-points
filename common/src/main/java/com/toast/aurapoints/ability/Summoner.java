@@ -59,7 +59,7 @@ import java.util.function.Function;
  * <li>Soul Bolt (staff): a bolt whose kills rise as minions for a while (normal health, no upkeep); aimed at an own minion it
  * heals it (each quick repeat on the same minion heals less).</li>
  * <li>Pounce (key 1), Bone Ward (key 2), Soul Harvest (passive), Soul Ritual (Ultimate: the minions' souls raise a Giant).</li>
- * <li>Summon key: Defend / Attack / Follow.</li>
+ * <li>Summon key: Defend / Follow (no Attack order since 5.84.4, Toast 2026-12-12: Pounce picks targets).</li>
  * </ul>
  * Minions are never saved: summoned ones are noSave types (entity/), raised ones are vanilla mobs tagged {@link #TAG} and
  * thrown away when they load from disk ({@link #isLeftover}). Upkeep never pauses regen ({@link Mage#upkeep}); at 0 mana
@@ -77,8 +77,7 @@ public final class Summoner {
 	/** The army's orders (Summon key). */
 	public enum Mode {
 		DEFEND("Defend", "they guard you and fight what threatens you"),
-		ATTACK("Attack", "they go for what you look at"),
-		FOLLOW("Follow", "they follow you and don't fight");
+		FOLLOW("Follow", "they stay close and only fight what comes right up to you, or what you Pounce");
 
 		public final String label, hint;
 
@@ -141,8 +140,6 @@ public final class Summoner {
 	static final class Army {
 		final UUID owner;
 		final List<Minion> list = new ArrayList<>();
-		/** Attack mode: the last thing the owner looked at. */
-		LivingEntity looked;
 		/** Pounce: everyone on this until focusUntil. */
 		LivingEntity focus;
 		long focusUntil;
@@ -153,6 +150,8 @@ public final class Summoner {
 		long ownerHitAt;
 		/** Defend: the nearest mob going for the owner (every 5 ticks). */
 		LivingEntity threat;
+		/** Follow: the nearest hostile mob (or one going for the owner) within FOLLOW_RANGE of the owner (every 5 ticks). */
+		LivingEntity near;
 
 		Army(UUID owner) {
 			this.owner = owner;
@@ -253,7 +252,14 @@ public final class Summoner {
 		if (target instanceof AbstractVillager || target instanceof SnowGolem) return false;
 		if (target instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return false;
 		if (target instanceof IronGolem golem && golem.isPlayerCreated()) return false;
-		if (target instanceof Player other) return owner.getServer() != null && owner.getServer().isPvpAllowed() && owner.canHarmPlayer(other);
+		if (target instanceof Player other) {
+			if (owner.getServer() == null || !owner.getServer().isPvpAllowed() || !owner.canHarmPlayer(other)) return false;
+			// the arena (Toast 2026-12-12): only someone the owner may hurt right now there (the opponent mid-round, the Spar Pit),
+			// never the people watching from the stands, the lobby or between rounds
+			if (other instanceof ServerPlayer sp && com.toast.aurapoints.arena.Arena.in(sp))
+				return !com.toast.aurapoints.arena.Arena.blocksDamage(sp, owner.damageSources().playerAttack(owner));
+			return !com.toast.aurapoints.arena.Arena.in(owner);
+		}
 		return true;
 	}
 
@@ -277,13 +283,13 @@ public final class Summoner {
 		return a != null && now < a.wardUntil;
 	}
 
-	/** Free to walk back to the owner: nothing to fight, or Follow, or a Bone Ward. */
+	/** Free to walk back to the owner: nothing to fight, or a Bone Ward. */
 	public static boolean mayWander(Mob mob) {
 		Army a = armyOf(mob);
 		if (a == null) return false;
 		ServerPlayer o = ownerOf(mob);
 		if (o == null) return false;
-		return mode(o) == Mode.FOLLOW || warding(a, now(o)) || mob.getTarget() == null;
+		return warding(a, now(o)) || mob.getTarget() == null;
 	}
 
 	/** Where it heads: its slot in a Bone Ward ring, else the owner. */
@@ -363,10 +369,8 @@ public final class Summoner {
 			Mode m = Mode.values()[(mode(p).ordinal() + 1) % Mode.values().length];
 			MODES.put(p.getUUID(), m);
 			Army a = ARMIES.get(p.getUUID());
-			if (a != null) {
-				a.looked = null;
-				if (m == Mode.FOLLOW) for (Minion n : a.list) n.mob.setTarget(null);
-			}
+			// Follow: drop what they chase now; wanted() gives back only what is close to you or Pounced
+			if (a != null && m == Mode.FOLLOW) for (Minion n : a.list) n.mob.setTarget(null);
 			say(p, "Army: " + m.label + " - " + m.hint, ChatFormatting.DARK_AQUA);
 			sync(p);
 		}
@@ -1062,12 +1066,11 @@ public final class Summoner {
 					continue;
 				}
 			}
-			if (mode(p) == Mode.ATTACK && now % 4 == 0) {
-				LivingEntity l = looked(p, Math.max(4, AuraConfig.MAGE_SUMMON_ATTACK_RANGE));
-				if (l != null) a.looked = l;
-			}
 			boolean retarget = now % 5 == 0;
-			if (retarget) a.threat = threat(p);
+			if (retarget) {
+				a.threat = threat(p);
+				a.near = mode(p) == Mode.FOLLOW ? near(p) : null;
+			}
 			double far = Math.max(8, AuraConfig.MAGE_SUMMON_TELEPORT_RANGE);
 			boolean ward = warding(a, now);
 			for (Minion m : new ArrayList<>(a.list)) {
@@ -1103,6 +1106,22 @@ public final class Summoner {
 		return best;
 	}
 
+	/** Follow: the nearest mob within FOLLOW_RANGE of the owner that is hostile or going for them (never a player). */
+	private static LivingEntity near(ServerPlayer p) {
+		double r = Math.max(1, AuraConfig.MAGE_SUMMON_FOLLOW_RANGE);
+		LivingEntity best = null;
+		double bestD = r * r;
+		for (Mob mob : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(r),
+				e -> !isMinion(e) && (e instanceof net.minecraft.world.entity.monster.Enemy || e.getTarget() == p))) {
+			double d = mob.distanceToSqr(p);
+			if (d <= bestD && mayHarm(p, mob)) {
+				bestD = d;
+				best = mob;
+			}
+		}
+		return best;
+	}
+
 	private static boolean valid(ServerPlayer p, LivingEntity t, double maxFromOwner) {
 		return t != null && t.isAlive() && !t.isRemoved() && t.level() == p.level() && (maxFromOwner <= 0 || t.distanceToSqr(p) <= maxFromOwner * maxFromOwner)
 				&& mayHarm(p, t);
@@ -1110,11 +1129,16 @@ public final class Summoner {
 
 	/** The target a minion should have now (null: none). */
 	static LivingEntity wanted(Army a, Mob mob, ServerPlayer p, long now) {
-		Mode mode = mode(p);
-		if (mode == Mode.FOLLOW || warding(a, now)) return null;
+		if (warding(a, now)) return null;
 		double hunt = Math.max(4, AuraConfig.MAGE_SUMMON_ATTACK_RANGE) * 1.5;
 		if (a.focus != null && now < a.focusUntil && valid(p, a.focus, hunt)) return a.focus;
-		if (mode == Mode.ATTACK && valid(p, a.looked, hunt)) return a.looked;
+		if (mode(p) == Mode.FOLLOW) {
+			// only what is right at you: keep it while it stays a little past the range, then come back
+			double close = Math.max(1, AuraConfig.MAGE_SUMMON_FOLLOW_RANGE);
+			LivingEntity cur = mob.getTarget();
+			if (cur != a.focus && valid(p, cur, close * 1.5)) return cur;
+			return valid(p, a.near, close) ? a.near : null;
+		}
 		double guard = Math.max(2, AuraConfig.MAGE_SUMMON_DEFEND_RANGE) * 2;
 		LivingEntity cur = mob.getTarget();
 		if (valid(p, cur, guard)) return cur;
@@ -1348,6 +1372,8 @@ public final class Summoner {
 
 	public static LivingEntity devWanted(ServerPlayer p, Mob mob) {
 		Army a = ARMIES.get(p.getUUID());
-		return a == null ? null : wanted(a, mob, p, now(p));
+		if (a == null) return null;
+		a.near = mode(p) == Mode.FOLLOW ? near(p) : null;
+		return wanted(a, mob, p, now(p));
 	}
 }

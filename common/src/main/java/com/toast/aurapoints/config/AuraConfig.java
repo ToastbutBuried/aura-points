@@ -2432,8 +2432,9 @@ public final class AuraConfig {
 	public static double MAGE_SUMMON_BRUTE_SCALE = 1.35;
 	/** Damage minions deal to players (PvP). */
 	public static double MAGE_SUMMON_PVP_FACTOR = 0.6;
-	/** Behaviour: Defend keeps them within DEFEND_RANGE of you, Attack hunts what you look at within ATTACK_RANGE; farther than TELEPORT_RANGE they appear next to you. */
+	/** Behaviour: Defend keeps them within DEFEND_RANGE of you; Follow keeps them close and fights only mobs within FOLLOW_RANGE of you; a Pounce target is chased up to 1.5 x ATTACK_RANGE from you; farther than TELEPORT_RANGE they appear next to you. */
 	public static double MAGE_SUMMON_DEFEND_RANGE = 8.0;
+	public static double MAGE_SUMMON_FOLLOW_RANGE = 4.0;
 	public static double MAGE_SUMMON_ATTACK_RANGE = 32.0;
 	public static double MAGE_SUMMON_TELEPORT_RANGE = 24.0;
 	/** Soul Bolt (staff right-click): like the Arcane Bolt (COST, DAMAGE; held: CHARGED_DAMAGE, chains). A mob it kills (#aurapoints:raisable) rises for you with its normal health, no upkeep, for RAISED_TICKS. */
