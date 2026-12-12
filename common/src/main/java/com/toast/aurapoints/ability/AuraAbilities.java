@@ -596,7 +596,28 @@ public final class AuraAbilities {
 				"Press your Ultimate key: " + AuraConfig.MAGE_ELEM_WILD_CASTS + " abilities are rolled and cast one after the other, " + fmt((float) AuraConfig.MAGE_ELEM_WILD_COST)
 						+ " mana, then the Ultimate cooldown (" + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
 		PITY("Pity", false, () ->
-				"Every weak roll makes a strong one likelier (+" + Math.round(AuraConfig.MAGE_ELEM_PITY_STEP * 100) + "% a time) until one comes.");
+				"Every weak roll makes a strong one likelier (+" + Math.round(AuraConfig.MAGE_ELEM_PITY_STEP * 100) + "% a time) until one comes."),
+		// ---- Mage · Summoner branch (5.84.0, ability/Summoner): an army of the dead ----
+		SOUL_BOLT("Soul Bolt", false, () ->
+				"Right-click with your staff: a bolt of soul fire (" + fmt(AuraConfig.MAGE_SUMMON_BOLT_DAMAGE) + " damage, " + fmt((float) AuraConfig.MAGE_SUMMON_BOLT_COST)
+						+ " mana; hold for " + fmt(AuraConfig.MAGE_SUMMON_BOLT_CHARGED_DAMAGE) + " that jumps on). A mob it kills rises and fights for you for "
+						+ AuraConfig.MAGE_SUMMON_RAISED_TICKS / 1200 + " min. Aimed at your own minion it heals it (" + fmt(AuraConfig.MAGE_SUMMON_HEAL_AMOUNT / 2f) + " hearts, "
+						+ fmt((float) AuraConfig.MAGE_SUMMON_HEAL_COST) + " mana; quick repeats heal less)."),
+		POUNCE("Pounce", true, () ->
+				"Tap your Pounce key: your minions leap at what you look at and stay on it (" + fmt((float) AuraConfig.MAGE_SUMMON_POUNCE_COST) + " mana)."),
+		BONE_WARD("Bone Ward", true, () ->
+				"Tap your Bone Ward key: your minions gather in a ring around you for " + fmt(AuraConfig.MAGE_SUMMON_WARD_TICKS / 20f) + "s and take "
+						+ Math.round(AuraConfig.MAGE_SUMMON_WARD_SHARE * 100) + "% of every hit meant for you (" + fmt((float) AuraConfig.MAGE_SUMMON_WARD_COST) + " mana)."),
+		RAISE("Raise", true, () ->
+				"Tap your Raise key: summon the minion you picked with sneak + Summon (" + fmt((float) AuraConfig.MAGE_SUMMON_SMALL_COST) + " mana, "
+						+ AuraConfig.MAGE_SUMMON_SMALL_MAX + " at most). Hold it: a Brute (" + fmt((float) AuraConfig.MAGE_SUMMON_BIG_COST) + " mana, " + AuraConfig.MAGE_SUMMON_BIG_MAX
+						+ " at most). Each one drains a little mana while it is out; at 0 mana your whole army crumbles."),
+		SOUL_HARVEST("Soul Harvest", false, () ->
+				"Every kill your minions make gives you " + fmt((float) AuraConfig.MAGE_SUMMON_HARVEST_MANA) + " mana."),
+		SOUL_RITUAL("Soul Ritual", true, () ->
+				"Press your Ultimate key with at least " + AuraConfig.MAGE_SUMMON_RITUAL_MIN_MINIONS + " minions: they all give up their souls and a Giant climbs out of a ritual circle ("
+						+ fmt((float) AuraConfig.MAGE_SUMMON_RITUAL_COST) + " mana). More souls make it stronger and stay longer; raised minions count half. Then the Ultimate cooldown ("
+						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s).");
 
 		public final String displayName;
 		public final boolean active;
@@ -656,8 +677,9 @@ public final class AuraAbilities {
 				case NULL_ORB -> AuraConfig.VOID_ORB_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
-						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL ->
+						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
+						SOUL_BOLT, POUNCE, BONE_WARD, RAISE -> 0;
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -690,7 +712,8 @@ public final class AuraAbilities {
 					Ability.HEMORRHAGE, Ability.BLOOD_TETHER, Ability.CRIMSON_SACRIFICE, Ability.VOID_PULL, Ability.RIFT_STEP, Ability.NULL_ORB,
 					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.PURIFY, Ability.SPIRIT_TETHER, Ability.BLOOM_ORB,
 					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER,
-					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE);
+					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
+					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -985,6 +1008,8 @@ public final class AuraAbilities {
 			BlackMage.theftRelease(player, now);
 		} else if (ability == Ability.CONJURE) {
 			Elementalist.conjureRelease(player, now);
+		} else if (ability == Ability.RAISE) {
+			Summoner.raiseRelease(player, now);
 		}
 	}
 
@@ -1041,6 +1066,9 @@ public final class AuraAbilities {
 			case PAGE_TURN -> Elementalist.pagePress(player, now);
 			case KEEP -> Elementalist.keepPress(player, now);
 			case CONJURE -> Elementalist.conjurePress(player, now);
+			case POUNCE -> Summoner.pouncePress(player, now);
+			case BONE_WARD -> Summoner.wardPress(player, now);
+			case RAISE -> Summoner.raisePress(player, now);
 			case VOID_PULL -> VoidAura.pull(player, now);
 			case RIFT_STEP -> VoidAura.riftStep(player, now);
 			case NULL_ORB -> VoidAura.nullOrb(player, now);

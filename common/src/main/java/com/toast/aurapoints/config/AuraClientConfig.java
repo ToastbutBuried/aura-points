@@ -37,6 +37,8 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<ManaBarPlace> MANA_BAR;
 	public static final ModConfigSpec.IntValue MANA_OFFSET_X, MANA_OFFSET_Y;
 	public static final ModConfigSpec.DoubleValue MANA_SCALE;
+	public static final ModConfigSpec.BooleanValue ARMY_BADGE;
+	public static final ModConfigSpec.IntValue ARMY_OFFSET_X, ARMY_OFFSET_Y;
 	public static final ModConfigSpec.IntValue HUD_FADE_IDLE;
 	public static final ModConfigSpec.BooleanValue MASTERY_LINE, TRIAL_HUD;
 
@@ -305,6 +307,15 @@ public final class AuraClientConfig {
 		MANA_SCALE = b.comment("Size of the mana bar (1.0 = normal).")
 				.translation("aurapoints.configuration.manaScale")
 				.defineInRange("manaScale", 1.0, 0.5, 2.0);
+		ARMY_BADGE = b.comment("Summoner: the army badge (your orders and how many minions are out), top right below the effect icons.")
+				.translation("aurapoints.configuration.armyBadge")
+				.define("armyBadge", true);
+		ARMY_OFFSET_X = b.comment("Moves the army badge right (negative: left), in GUI pixels.")
+				.translation("aurapoints.configuration.armyOffsetX")
+				.defineInRange("armyOffsetX", 0, -4000, 4000);
+		ARMY_OFFSET_Y = b.comment("Moves the army badge down (negative: up), in GUI pixels.")
+				.translation("aurapoints.configuration.armyOffsetY")
+				.defineInRange("armyOffsetY", 0, -4000, 4000);
 		CHARGE_BAR = b.comment("Where the charge bar (Fire Bending, Air Bending, Chidori...) goes: LEFT, RIGHT or CROSSHAIR.")
 				.translation("aurapoints.configuration.chargeBar")
 				.defineEnum("chargeBar", BarPlace.LEFT);

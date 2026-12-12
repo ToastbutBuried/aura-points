@@ -118,4 +118,22 @@ public final class HudLayout {
 		float y = Math.max(12 * s, Math.min(guiH - 12 * s - size[1] * s, base[1] + AuraClientConfig.MANA_OFFSET_Y.get()));
 		return new float[]{x, y};
 	}
+
+	// ---- the Summoner's army badge (5.84.0) ----
+
+	/** The badge's size (unscaled): the 22 px slot plus the mode's name below it. */
+	public static final int ARMY_W = 22, ARMY_H = 31;
+
+	/** Top-left of the army badge without the offset: top right, below two rows of effect icons. */
+	public static int[] armyBase(int guiW, int guiH) {
+		return new int[]{guiW - 4 - ARMY_W, 54};
+	}
+
+	/** Top-left of the army badge with the offset, kept on screen. */
+	public static int[] army(int guiW, int guiH) {
+		int[] base = armyBase(guiW, guiH);
+		int x = Math.max(2, Math.min(guiW - 2 - ARMY_W, base[0] + AuraClientConfig.ARMY_OFFSET_X.get()));
+		int y = Math.max(2, Math.min(guiH - 2 - ARMY_H, base[1] + AuraClientConfig.ARMY_OFFSET_Y.get()));
+		return new int[]{x, y};
+	}
 }

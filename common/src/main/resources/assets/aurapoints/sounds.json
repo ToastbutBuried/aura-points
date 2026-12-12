@@ -4575,5 +4575,93 @@
    }
   ],
   "subtitle": "subtitles.aurapoints.elem.wild"
+ },
+ "summon.bolt": {
+  "sounds": [
+   {
+    "name": "aurapoints:summon/bolt1"
+   },
+   {
+    "name": "aurapoints:summon/bolt2"
+   },
+   {
+    "name": "aurapoints:summon/bolt3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.summon.bolt"
+ },
+ "summon.raise": {
+  "sounds": [
+   {
+    "name": "aurapoints:summon/raise1"
+   },
+   {
+    "name": "aurapoints:summon/raise2"
+   },
+   {
+    "name": "aurapoints:summon/raise3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.summon.raise"
+ },
+ "summon.heal": {
+  "sounds": [
+   {
+    "name": "aurapoints:summon/heal1"
+   },
+   {
+    "name": "aurapoints:summon/heal2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.summon.heal"
+ },
+ "summon.pounce": {
+  "sounds": [
+   {
+    "name": "aurapoints:summon/pounce1"
+   },
+   {
+    "name": "aurapoints:summon/pounce2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.summon.pounce"
+ },
+ "summon.ward": {
+  "sounds": [
+   {
+    "name": "aurapoints:summon/ward1"
+   },
+   {
+    "name": "aurapoints:summon/ward2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.summon.ward"
+ },
+ "summon.crumble": {
+  "sounds": [
+   {
+    "name": "aurapoints:summon/crumble1"
+   },
+   {
+    "name": "aurapoints:summon/crumble2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.summon.crumble"
+ },
+ "summon.ritual": {
+  "sounds": [
+   {
+    "name": "aurapoints:summon/ritual"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.summon.ritual"
+ },
+ "summon.giant": {
+  "sounds": [
+   {
+    "name": "aurapoints:summon/giant"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.summon.giant"
  }
 }

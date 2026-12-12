@@ -144,6 +144,13 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte ELEMENT = 29;
 
+	/**
+	 * Summoner (5.84.0, ability/Summoner -> client/SummonFx), yours only: text = "state,MODE,KIND,SMALL,BIG,RAISED,GIANT"
+	 * (your orders, the minion Raise makes, and how many of each are out: the mode badge), "scroll,KIND" (sneak + Summon
+	 * picked the next minion: the picker above the hotbar) or "off" (not a Summoner). Older clients ignore it.
+	 */
+	public static final byte SUMMON = 30;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

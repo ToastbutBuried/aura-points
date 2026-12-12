@@ -311,6 +311,15 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_PAGE = register("elem.page");
 	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_KEEP = register("elem.keep");
 	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_WILD = register("elem.wild");
+	// Summoner (5.84.0), made by minecraft-sound-design/assets/summon_sounds.py
+	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_BOLT = register("summon.bolt");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_RAISE = register("summon.raise");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_HEAL = register("summon.heal");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_POUNCE = register("summon.pounce");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_WARD = register("summon.ward");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_CRUMBLE = register("summon.crumble");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_RITUAL = register("summon.ritual");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_GIANT = register("summon.giant");
 
 	// music (own oggs, streamed)
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY1 = register("music.hurry1");

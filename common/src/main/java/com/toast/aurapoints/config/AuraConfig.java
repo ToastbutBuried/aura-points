@@ -2399,6 +2399,79 @@ public final class AuraConfig {
 	public static double MAGE_ELEM_PITY_STEP = 0.5;
 	public static double MAGE_ELEM_PITY_MAX = 4.0;
 
+	// ---- Mage · Summoner branch (5.84.0, ability/Summoner): an army of the dead. Drafts (Toast 2026-12-12). ----
+	/** Caps: SMALL_MAX small and BIG_MAX big summoned minions, TOTAL_MAX with the raised ones. */
+	public static int MAGE_SUMMON_SMALL_MAX = 3;
+	public static int MAGE_SUMMON_BIG_MAX = 1;
+	public static int MAGE_SUMMON_TOTAL_MAX = 8;
+	/** Raise (key 3): tap = the selected small minion for SMALL_COST, hold past HOLD_TICKS (fires by itself at MAX_HOLD_TICKS) = the big Brute for BIG_COST. You need the price plus 1 mana (0 mana makes the army crumble). */
+	public static double MAGE_SUMMON_SMALL_COST = 12.0;
+	public static double MAGE_SUMMON_BIG_COST = 30.0;
+	public static int MAGE_SUMMON_HOLD_TICKS = 12;
+	public static int MAGE_SUMMON_MAX_HOLD_TICKS = 40;
+	/** Upkeep: mana a second per summoned minion that is out (raised ones are free). It never stops regen (net: your regen minus this). At 0 mana every minion crumbles, raised ones too. */
+	public static double MAGE_SUMMON_UPKEEP_SMALL = 0.5;
+	public static double MAGE_SUMMON_UPKEEP_BIG = 1.0;
+	/** Mana lost when a summoned minion dies (not when it crumbles). A player killing your Brute costs BIG_PVP_DEATH_COST more. */
+	public static double MAGE_SUMMON_DEATH_COST_SMALL = 4.0;
+	public static double MAGE_SUMMON_DEATH_COST_BIG = 10.0;
+	public static double MAGE_SUMMON_BIG_PVP_DEATH_COST = 15.0;
+	/** The minions: health, melee damage (the skeleton: its arrows' base damage), movement speed. */
+	public static float MAGE_SUMMON_ZOMBIE_HEALTH = 30.0f;
+	public static float MAGE_SUMMON_ZOMBIE_DAMAGE = 3.0f;
+	public static double MAGE_SUMMON_ZOMBIE_SPEED = 0.28;
+	public static float MAGE_SUMMON_SKELETON_HEALTH = 22.0f;
+	public static double MAGE_SUMMON_SKELETON_ARROW_DAMAGE = 2.5;
+	public static double MAGE_SUMMON_SKELETON_SPEED = 0.27;
+	public static float MAGE_SUMMON_SPIDER_HEALTH = 24.0f;
+	public static float MAGE_SUMMON_SPIDER_DAMAGE = 3.0f;
+	public static double MAGE_SUMMON_SPIDER_SPEED = 0.36;
+	public static float MAGE_SUMMON_BRUTE_HEALTH = 80.0f;
+	public static float MAGE_SUMMON_BRUTE_DAMAGE = 6.0f;
+	public static double MAGE_SUMMON_BRUTE_SPEED = 0.25;
+	public static double MAGE_SUMMON_BRUTE_SCALE = 1.35;
+	/** Damage minions deal to players (PvP). */
+	public static double MAGE_SUMMON_PVP_FACTOR = 0.6;
+	/** Behaviour: Defend keeps them within DEFEND_RANGE of you, Attack hunts what you look at within ATTACK_RANGE; farther than TELEPORT_RANGE they appear next to you. */
+	public static double MAGE_SUMMON_DEFEND_RANGE = 8.0;
+	public static double MAGE_SUMMON_ATTACK_RANGE = 32.0;
+	public static double MAGE_SUMMON_TELEPORT_RANGE = 24.0;
+	/** Soul Bolt (staff right-click): like the Arcane Bolt (COST, DAMAGE; held: CHARGED_DAMAGE, chains). A mob it kills (#aurapoints:raisable) rises for you with its normal health, no upkeep, for RAISED_TICKS. */
+	public static double MAGE_SUMMON_BOLT_COST = 8.0;
+	public static float MAGE_SUMMON_BOLT_DAMAGE = 3.0f;
+	public static float MAGE_SUMMON_BOLT_CHARGED_DAMAGE = 7.0f;
+	public static int MAGE_SUMMON_RAISED_TICKS = 6000;
+	/** Soul Bolt on one of your own minions heals it instead: HEAL_COST mana, HEAL_AMOUNT health. Repeats on the same minion within HEAL_RESET_TICKS heal less: STEP_2/3/4 of it, then HEAL_FLOOR. A minion at full health costs nothing. */
+	public static double MAGE_SUMMON_HEAL_COST = 6.0;
+	public static float MAGE_SUMMON_HEAL_AMOUNT = 8.0f;
+	public static double MAGE_SUMMON_HEAL_STEP_2 = 0.7;
+	public static double MAGE_SUMMON_HEAL_STEP_3 = 0.45;
+	public static double MAGE_SUMMON_HEAL_STEP_4 = 0.25;
+	public static double MAGE_SUMMON_HEAL_FLOOR = 0.1;
+	public static int MAGE_SUMMON_HEAL_RESET_TICKS = 200;
+	/** Pounce (key 1): POUNCE_COST, every minion within TELEPORT_RANGE leaps at what you look at (POUNCE_RANGE) and stays on it for POUNCE_FOCUS_TICKS. */
+	public static double MAGE_SUMMON_POUNCE_COST = 8.0;
+	public static double MAGE_SUMMON_POUNCE_RANGE = 32.0;
+	public static int MAGE_SUMMON_POUNCE_FOCUS_TICKS = 200;
+	/** Bone Ward (key 2): WARD_COST, your minions gather in a ring (WARD_RADIUS) around you for WARD_TICKS; WARD_SHARE of each hit you take goes to the nearest of them instead. */
+	public static double MAGE_SUMMON_WARD_COST = 10.0;
+	public static int MAGE_SUMMON_WARD_TICKS = 120;
+	public static double MAGE_SUMMON_WARD_SHARE = 0.5;
+	public static double MAGE_SUMMON_WARD_RADIUS = 2.5;
+	/** Soul Harvest (passive): a kill by one of your minions gives HARVEST_MANA mana. */
+	public static double MAGE_SUMMON_HARVEST_MANA = 3.0;
+	/** Soul Ritual (Ultimate): RITUAL_COST mana, needs RITUAL_MIN_MINIONS minions; they all die over RITUAL_TICKS and their souls (1 per summoned, RITUAL_RAISED_SOUL per raised) raise a Giant for GIANT_TICKS + GIANT_SOUL_TICKS a soul, with GIANT_HEALTH/GIANT_DAMAGE + GIANT_SOUL_FACTOR a soul. Then the Ultimate cooldown. */
+	public static double MAGE_SUMMON_RITUAL_COST = 40.0;
+	public static int MAGE_SUMMON_RITUAL_MIN_MINIONS = 2;
+	public static int MAGE_SUMMON_RITUAL_TICKS = 60;
+	public static double MAGE_SUMMON_RITUAL_RAISED_SOUL = 0.5;
+	public static float MAGE_SUMMON_GIANT_HEALTH = 200.0f;
+	public static float MAGE_SUMMON_GIANT_DAMAGE = 10.0f;
+	public static double MAGE_SUMMON_GIANT_SCALE = 2.2;
+	public static int MAGE_SUMMON_GIANT_TICKS = 400;
+	public static int MAGE_SUMMON_GIANT_SOUL_TICKS = 60;
+	public static double MAGE_SUMMON_GIANT_SOUL_FACTOR = 0.1;
+
 	// ---- Mage · Black Mage branch (5.81.0, ability/BlackMage): forbidden magic, every spell breaks a rule and feeds Corruption. Drafts (Toast 2026-12-09). ----
 	/** Hex Bolt (staff right-click, tap): COST, a dark bolt up to RANGE, DAMAGE; the target can't heal for HEX_PLAYER_TICKS (players) or HEX_MOB_TICKS (mobs). */
 	public static double MAGE_BLACK_HEX_COST = 8.0;

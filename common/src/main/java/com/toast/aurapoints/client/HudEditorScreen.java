@@ -43,7 +43,7 @@ public class HudEditorScreen extends Screen {
 	}
 
 	private enum Part {
-		NONE, PANEL, BAR, MANA
+		NONE, PANEL, BAR, MANA, ARMY
 	}
 
 	private Part dragging = Part.NONE;
@@ -288,6 +288,23 @@ public class HudEditorScreen extends Screen {
 			outline(g, m, inside(m, mouseX, mouseY) || dragging == Part.MANA);
 			if (inside(m, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Mana bar (Mage)"), mouseX, mouseY);
 		}
+
+		// the army badge (Summoner)
+		if (armyShown()) {
+			int[] a = armyRect();
+			SummonFx.badgeNow(g, font, a[0], a[1]);
+			outline(g, a, inside(a, mouseX, mouseY) || dragging == Part.ARMY);
+			if (inside(a, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Army badge (Summoner)"), mouseX, mouseY);
+		}
+	}
+
+	private static boolean armyShown() {
+		return SummonFx.active() && AuraClientConfig.ARMY_BADGE.get();
+	}
+
+	private int[] armyRect() {
+		int[] at = HudLayout.army(width, height);
+		return new int[]{at[0], at[1], HudLayout.ARMY_W, HudLayout.ARMY_H};
 	}
 
 	/** A still panel for players without an aura yet (the live HUD has nothing to show). */
@@ -326,9 +343,10 @@ public class HudEditorScreen extends Screen {
 		if (super.mouseClicked(x, y, button)) return true;
 		if (button != 0) return false;
 		int[] p = panelRect(), b = barRect(), m = manaRect();
-		Part part = manaShown() && inside(m, x, y) ? Part.MANA : inside(b, x, y) ? Part.BAR : inside(p, x, y) ? Part.PANEL : Part.NONE;
+		int[] am = armyRect();
+		Part part = armyShown() && inside(am, x, y) ? Part.ARMY : manaShown() && inside(m, x, y) ? Part.MANA : inside(b, x, y) ? Part.BAR : inside(p, x, y) ? Part.PANEL : Part.NONE;
 		if (part == Part.NONE) return false;
-		int[] r = part == Part.MANA ? m : part == Part.BAR ? b : p;
+		int[] r = part == Part.ARMY ? am : part == Part.MANA ? m : part == Part.BAR ? b : p;
 		dragging = part;
 		grabX = x - r[0];
 		grabY = y - r[1];
@@ -349,6 +367,12 @@ public class HudEditorScreen extends Screen {
 			float s = HudLayout.chargeScale();
 			AuraClientConfig.CHARGE_OFFSET_X.set((int) Math.round(x - grabX + 4 * s) - base[0]);
 			AuraClientConfig.CHARGE_OFFSET_Y.set((int) Math.round(y - grabY + 24 * s) - base[1]);
+			return true;
+		}
+		if (dragging == Part.ARMY) {
+			int[] base = HudLayout.armyBase(width, height);
+			AuraClientConfig.ARMY_OFFSET_X.set((int) Math.round(x - grabX) - base[0]);
+			AuraClientConfig.ARMY_OFFSET_Y.set((int) Math.round(y - grabY) - base[1]);
 			return true;
 		}
 		if (dragging == Part.MANA) {
@@ -384,6 +408,9 @@ public class HudEditorScreen extends Screen {
 		float[] mana = HudLayout.mana(width, height), manaBase = HudLayout.manaBase(width, height);
 		AuraClientConfig.MANA_OFFSET_X.set(Math.round(mana[0] - manaBase[0]));
 		AuraClientConfig.MANA_OFFSET_Y.set(Math.round(mana[1] - manaBase[1]));
+		int[] army = HudLayout.army(width, height), armyBase = HudLayout.armyBase(width, height);
+		AuraClientConfig.ARMY_OFFSET_X.set(army[0] - armyBase[0]);
+		AuraClientConfig.ARMY_OFFSET_Y.set(army[1] - armyBase[1]);
 	}
 
 	@Override

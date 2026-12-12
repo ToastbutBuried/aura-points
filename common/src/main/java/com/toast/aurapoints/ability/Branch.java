@@ -244,6 +244,14 @@ public enum Branch {
 					"Page, Keep and Conjure turn, bank (three slots) and cast your rolls. Wild Roll replaces the Last Prism as your Ultimate: three rolls cast in a row.",
 					"Pity: bad rolls make a better one likelier. Focus stays.",
 					"The new spells are yours free when you pick it.")) {
+	},
+	// 5.84.0: the Mage's sixth branch (ability/Summoner): an army of the dead, kept alive with mana
+	SUMMONER(AuraType.MAGE, "Summoner", ChatFormatting.DARK_GREEN, "Army", Items.SKELETON_SKULL,
+			() -> List.of(
+					"Raise zombies, skeletons, spiders and a Brute that fight for you; each one drains a little mana, and at 0 mana they all crumble.",
+					"Soul Bolt raises the mobs it kills for a while and heals your own minions. Pounce, Bone Ward and the Summon key (Defend, Attack, Follow) lead them.",
+					"Soul Ritual replaces the Last Prism as your Ultimate: your minions give their souls for a Giant. Soul Harvest: their kills give mana. Focus stays.",
+					"The new spells are yours free when you pick it.")) {
 	};
 
 	public final AuraType aura;
@@ -288,6 +296,7 @@ public enum Branch {
 			case WARDEN -> List.of("MAGE_WARDEN_");
 			case BLACK_MAGE -> List.of("MAGE_BLACK_");
 			case ELEMENTALIST -> List.of("MAGE_ELEM_");
+			case SUMMONER -> List.of("MAGE_SUMMON_");
 			case GLACIAL -> List.of("FROST_GLACIAL_");
 			case FROSTBITE -> List.of("FROST_BITE_", "BRITTLE_");
 			case VENOMWEAVER -> List.of("VERDANT_VENOM_");
@@ -353,6 +362,12 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.PAGE_TURN, AuraAbilities.Ability.KEEP, AuraAbilities.Ability.CONJURE),
 			AuraAbilities.Ability.WILD_ROLL, null);
 
+	private static final Kit SUMMON_KIT = new Kit(
+			List.of(AuraAbilities.Ability.POUNCE, AuraAbilities.Ability.BONE_WARD, AuraAbilities.Ability.RAISE,
+					AuraAbilities.Ability.FOCUS, AuraAbilities.Ability.SOUL_BOLT, AuraAbilities.Ability.SOUL_HARVEST),
+			List.of(AuraAbilities.Ability.POUNCE, AuraAbilities.Ability.BONE_WARD, AuraAbilities.Ability.RAISE),
+			AuraAbilities.Ability.SOUL_RITUAL, null);
+
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
 		return switch (this) {
@@ -362,6 +377,7 @@ public enum Branch {
 			case WARDEN -> WARDEN_KIT;
 			case BLACK_MAGE -> BLACK_KIT;
 			case ELEMENTALIST -> ELEMENT_KIT;
+			case SUMMONER -> SUMMON_KIT;
 			default -> null;
 		};
 	}
@@ -470,7 +486,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
+			case DARK, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
 		};
 	}
 

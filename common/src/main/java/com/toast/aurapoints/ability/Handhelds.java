@@ -129,6 +129,9 @@ public final class Handhelds {
 		if (AuraConfig.COMBO_PARTY_PROTECTION && e instanceof ServerPlayer p && Allies.party(owner, p)) return false;
 		// the same side of an arena match (Team Battle, Wave Survival): never a target
 		if (e instanceof ServerPlayer mate && com.toast.aurapoints.arena.Match.teammates(owner, mate)) return false;
+		// a Summoner's minions (5.84.0): never your own, nor a friend's
+		ServerPlayer minionOwner = Summoner.ownerOf(e);
+		if (minionOwner != null && (minionOwner == owner || !enemy(owner, minionOwner))) return false;
 		return e.getRootVehicle() != owner.getRootVehicle()
 				&& !(e instanceof OwnableEntity pet && owner.getUUID().equals(pet.getOwnerUUID()));
 	}

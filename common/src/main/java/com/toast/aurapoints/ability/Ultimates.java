@@ -58,7 +58,7 @@ public final class Ultimates {
 
 	/** In gesture-variant order (BendingAnimPacket.GESTURE_ULTIMATE). */
 	public static final Ability[] ORDER = {Ability.ECLIPSE, Ability.TIDAL_ASCENSION, Ability.PHOENIX, Ability.TEMPEST,
-			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL};
+			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL};
 
 	public static Ability of(AuraType aura) {
 		if (aura == null) return null;
@@ -194,6 +194,14 @@ public final class Ultimates {
 		// the Elementalist's Wild Roll: mana, three rolls cast in a row, then the Ultimate cooldown (Elementalist)
 		if (ult == Ability.WILD_ROLL) {
 			if (Elementalist.wildRoll(player, now)) {
+				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
+				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
+			}
+			return;
+		}
+		// the Summoner's Soul Ritual: mana and minions, the Giant after the ritual, then the Ultimate cooldown (Summoner)
+		if (ult == Ability.SOUL_RITUAL) {
+			if (Summoner.ritual(player, now)) {
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
 			}

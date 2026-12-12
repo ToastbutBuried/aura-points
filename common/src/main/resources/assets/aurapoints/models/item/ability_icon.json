@@ -450,6 +450,36 @@
   },
   {
    "predicate": {
+    "custom_model_data": 75
+   },
+   "model": "aurapoints:item/ability_icon/pounce"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 76
+   },
+   "model": "aurapoints:item/ability_icon/bone_ward"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 77
+   },
+   "model": "aurapoints:item/ability_icon/raise"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 78
+   },
+   "model": "aurapoints:item/ability_icon/soul_ritual"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 79
+   },
+   "model": "aurapoints:item/ability_icon/soul_bolt"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -1799,6 +1829,71 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/wild_roll"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2075
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2075,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/pounce"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2076
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2076,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/bone_ward"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2077
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2077,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/raise"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2078
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2078,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/soul_ritual"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2079
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2079,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/soul_bolt"
   }
  ]
 }

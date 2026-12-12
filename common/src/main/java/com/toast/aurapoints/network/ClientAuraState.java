@@ -126,6 +126,12 @@ public final class ClientAuraState {
 			case CONJURE -> c[2];
 			case WILD_ROLL -> c[3];
 			case PAGE_TURN -> c[4];
+			// and a Summoner's
+			case SOUL_BOLT -> c[0];
+			case BONE_WARD -> c[1];
+			case RAISE -> c[2];
+			case SOUL_RITUAL -> c[3];
+			case POUNCE -> c[4];
 			default -> 0;
 		};
 	}

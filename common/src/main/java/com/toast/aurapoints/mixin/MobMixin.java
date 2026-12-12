@@ -27,6 +27,26 @@ public abstract class MobMixin {
 		if (com.toast.aurapoints.ability.TimeScale.skipAi((Mob) (Object) this)) ci.cancel();
 	}
 
+	/** A Summoner's minion (5.84.0) never takes a target its owner may not harm (party, pets, villagers, other minions...). */
+	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$minionTarget(LivingEntity target, CallbackInfo ci) {
+		Mob self = (Mob) (Object) this;
+		if (target != null && !self.level().isClientSide() && com.toast.aurapoints.ability.Summoner.refusesTarget(self, target)) ci.cancel();
+	}
+
+	/** Minions don't burn in daylight (5.84.0). */
+	@Inject(method = "isSunBurnTick", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$minionNoSun(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this)) cir.setReturnValue(false);
+	}
+
+	/** Minions never turn into another mob (a raised zombie under water, a skeleton in powder snow): the new one would be wild. */
+	@Inject(method = "convertTo", at = @At("HEAD"), cancellable = true)
+	private <T extends Mob> void aurapoints$minionNoConvert(net.minecraft.world.entity.EntityType<T> type, boolean keepEquipment,
+			org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<T> cir) {
+		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this)) cir.setReturnValue(null);
+	}
+
 	/** A cloaked Shadow player can't be taken as a target at all, not even by a mob they just hit (5.42.1). */
 	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$notCloaked(LivingEntity target, CallbackInfo ci) {

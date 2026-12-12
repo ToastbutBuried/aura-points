@@ -119,6 +119,9 @@ public class ApprenticeStaffItem extends Item implements software.bernie.geckoli
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.ELEMENTALIST)) {
 			return Component.translatable("item.aurapoints.apprentice_wand.elementalist");
 		}
+		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.SUMMONER)) {
+			return Component.translatable("item.aurapoints.apprentice_wand.summoner");
+		}
 		return super.getName(stack);
 	}
 
@@ -140,6 +143,13 @@ public class ApprenticeStaffItem extends Item implements software.bernie.geckoli
 		}
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.ELEMENTALIST)) {
 			tooltip.add(Component.literal("Right-click: Tome Bolt rolls an element. Hold to cast the roll at full power.").withStyle(ChatFormatting.BLUE));
+			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
+			super.appendHoverText(stack, context, tooltip, type);
+			return;
+		}
+		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.SUMMONER)) {
+			tooltip.add(Component.literal("Right-click: Soul Bolt; what it kills rises for you. Hold to charge it.").withStyle(ChatFormatting.BLUE));
+			tooltip.add(Component.literal("On your own minion: heal it.").withStyle(ChatFormatting.BLUE));
 			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
 			super.appendHoverText(stack, context, tooltip, type);
 			return;

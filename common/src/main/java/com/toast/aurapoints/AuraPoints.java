@@ -61,6 +61,28 @@ public class AuraPoints {
 					.<com.toast.aurapoints.geo.FrostBear>of(com.toast.aurapoints.geo.FrostBear::new, net.minecraft.world.entity.MobCategory.MONSTER)
 					.sized(1.4f, 1.5f).fireImmune().clientTrackingRange(16).updateInterval(2).build("frost_bear"));
 
+	/** The Mage Summoner's minions (5.84.0, entity/ + ability/Summoner): never saved, vanilla looks for now. */
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.entity.SummonZombie>> SUMMON_ZOMBIE =
+			ENTITY_TYPES.register("summon_zombie", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.entity.SummonZombie>of(com.toast.aurapoints.entity.SummonZombie::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(0.6f, 1.95f).eyeHeight(1.74f).noSave().noSummon().clientTrackingRange(10).updateInterval(2).build("summon_zombie"));
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.entity.SummonSkeleton>> SUMMON_SKELETON =
+			ENTITY_TYPES.register("summon_skeleton", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.entity.SummonSkeleton>of(com.toast.aurapoints.entity.SummonSkeleton::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(0.6f, 1.99f).eyeHeight(1.74f).noSave().noSummon().clientTrackingRange(10).updateInterval(2).build("summon_skeleton"));
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.entity.SummonSpider>> SUMMON_SPIDER =
+			ENTITY_TYPES.register("summon_spider", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.entity.SummonSpider>of(com.toast.aurapoints.entity.SummonSpider::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(1.4f, 0.9f).eyeHeight(0.65f).noSave().noSummon().clientTrackingRange(10).updateInterval(2).build("summon_spider"));
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.entity.SummonBrute>> SUMMON_BRUTE =
+			ENTITY_TYPES.register("summon_brute", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.entity.SummonBrute>of(com.toast.aurapoints.entity.SummonBrute::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(0.6f, 1.95f).eyeHeight(1.74f).noSave().noSummon().clientTrackingRange(10).updateInterval(2).build("summon_brute"));
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.entity.SummonBrute>> SUMMON_GIANT =
+			ENTITY_TYPES.register("summon_giant", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.entity.SummonBrute>of(com.toast.aurapoints.entity.SummonBrute::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(0.6f, 1.95f).eyeHeight(1.74f).noSave().noSummon().clientTrackingRange(12).updateInterval(2).build("summon_giant"));
+
 	/** The Relic Trials' guardian (rift/RelicWarden): never saved, one skin per relic aura. */
 	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.rift.RelicWarden>> RELIC_WARDEN =
 			ENTITY_TYPES.register("relic_warden", () -> net.minecraft.world.entity.EntityType.Builder
@@ -260,6 +282,11 @@ public class AuraPoints {
 			event.put(REAPER.get(), com.toast.aurapoints.geo.Reaper.createAttributes().build());
 			event.put(FROST_BEAR.get(), com.toast.aurapoints.geo.FrostBear.createAttributes().build());
 			event.put(RELIC_WARDEN.get(), com.toast.aurapoints.rift.RelicWarden.createAttributes().build());
+			event.put(SUMMON_ZOMBIE.get(), com.toast.aurapoints.entity.SummonZombie.createAttributes().build());
+			event.put(SUMMON_SKELETON.get(), com.toast.aurapoints.entity.SummonSkeleton.createAttributes().build());
+			event.put(SUMMON_SPIDER.get(), com.toast.aurapoints.entity.SummonSpider.createAttributes().build());
+			event.put(SUMMON_BRUTE.get(), com.toast.aurapoints.entity.SummonBrute.createAttributes().build());
+			event.put(SUMMON_GIANT.get(), com.toast.aurapoints.entity.SummonBrute.createGiantAttributes().build());
 		});
 		com.toast.aurapoints.ability.AuraSounds.SOUNDS.register(modEventBus);
 		AuraConditions.CONDITIONS.register(modEventBus);
@@ -423,6 +450,13 @@ public class AuraPoints {
 				event.setCanceled(true);
 				return;
 			}
+			// Summoner (5.84.0): minions never hurt who their owner may not, nor get hurt by their owner or friends; x PvP factor on players
+			float minionDamage = com.toast.aurapoints.ability.Summoner.onIncoming(event.getEntity(), event.getSource(), event.getAmount());
+			if (minionDamage < 0) {
+				event.setCanceled(true);
+				return;
+			}
+			if (minionDamage != event.getAmount()) event.setAmount(minionDamage);
 			// Verdant Thornless: berry bushes and cacti hurt less, or not at all
 			if (com.toast.aurapoints.ability.Gardening.onIncomingDamage(event)) return;
 			// ability damage goes through protection enchantments (armor points still count)
@@ -795,7 +829,8 @@ public class AuraPoints {
 					|| com.toast.aurapoints.arena.ComboTrainer.isLeftover(event.getEntity())
 					|| com.toast.aurapoints.ability.Ultimates.isLeftover(event.getEntity())
 					|| com.toast.aurapoints.ability.Earth.isLeftover(event.getEntity())
-					|| com.toast.aurapoints.ability.Mage.isLeftover(event.getEntity()))) event.setCanceled(true);
+					|| com.toast.aurapoints.ability.Mage.isLeftover(event.getEntity())
+					|| com.toast.aurapoints.ability.Summoner.isLeftover(event.getEntity()))) event.setCanceled(true);
 		}
 
 		/** The shadow dragon's body (item displays holding its segments) is drawn from further away. */
@@ -916,6 +951,8 @@ public class AuraPoints {
 		/** Accessories drop with the rest of the inventory. */
 		@SubscribeEvent
 		public static void onDrops(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingDropsEvent event) {
+			// a Summoner's raised mob drops nothing a second time
+			if (com.toast.aurapoints.ability.Summoner.isMinion(event.getEntity())) event.getDrops().clear();
 			if (event.getEntity() instanceof ServerPlayer player) {
 				AccessorySlots.onDrops(player, event.getDrops());
 				// the owner's Mjölnir stays out of the drops (and a grave): it stands up next to the death point
@@ -1020,6 +1057,8 @@ public class AuraPoints {
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Chronomancer.onDamage(victim, event.getNewDamage(), event.getSource()));
 			// Healer: a friendly Sanctum takes its share off, a Spirit Tether spreads the rest
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Healer.onDamage(victim, event.getNewDamage(), event.getSource()));
+			// Summoner: a Bone Ward puts a share of the hit on the nearest minion
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Summoner.onOwnerDamage(victim, event.getNewDamage(), event.getSource()));
 			// Black Mage: an armed Cheat Death turns a killing blow into a corpse and a step behind the killer
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.BlackMage.cheatDeath(victim, event.getNewDamage(), event.getSource()));
 		}
@@ -1123,6 +1162,7 @@ public class AuraPoints {
 			if (event.getEntity() instanceof ServerPlayer player) {
 				com.toast.aurapoints.arena.Arena.onChangedDimension(player, event.getFrom(), event.getTo());
 				com.toast.aurapoints.rift.Rifts.onChangedDimension(player, event.getFrom(), event.getTo());
+				com.toast.aurapoints.ability.Summoner.onChangedDimension(player);
 			}
 		}
 
@@ -1233,6 +1273,8 @@ public class AuraPoints {
 			}
 			// a mob killed near a Mage may leave mana wisps
 			if (dead instanceof net.minecraft.world.entity.LivingEntity wispDead) com.toast.aurapoints.ability.Mage.onDeath(wispDead);
+			// Summoner: a minion lost (mana), a minion's kill (Soul Harvest), the owner's death (the army crumbles)
+			if (dead instanceof net.minecraft.world.entity.LivingEntity minionDead) com.toast.aurapoints.ability.Summoner.onDeath(minionDead, event.getSource());
 			// an aura-touched mob pays its killer
 			if (dead instanceof net.minecraft.world.entity.LivingEntity deadMob) com.toast.aurapoints.ability.TouchedMobs.onDeath(deadMob, event.getSource());
 			// Bloodlust: any kill

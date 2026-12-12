@@ -66,6 +66,12 @@ public final class ClientAnimations {
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.REAPER.get(), ReaperRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.FROST_BEAR.get(), FrostBearRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.RELIC_WARDEN.get(), RelicWardenRenderer::new);
+		// the Summoner's minions (5.84.0): vanilla looks for now
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SUMMON_ZOMBIE.get(), c -> new MinionRenderers.Undead(c, "summon_zombie"));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SUMMON_BRUTE.get(), c -> new MinionRenderers.Undead(c, "summon_brute"));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SUMMON_GIANT.get(), c -> new MinionRenderers.Undead(c, "summon_giant"));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SUMMON_SKELETON.get(), MinionRenderers.Bones::new);
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SUMMON_SPIDER.get(), MinionRenderers.Crawler::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SENTINEL_TREE.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "thorn_sentinel"));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.KRAKEN_TENTACLE.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "maelstrom_tentacle"));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SONIC_BLOSSOM.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "sonic_blossom", true));

@@ -28,7 +28,7 @@ public final class NetworkHandler {
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar("52");
+		PayloadRegistrar registrar = event.registrar("53");
 		registrar.playToServer(
 				AbilityKeyPacket.TYPE,
 				AbilityKeyPacket.STREAM_CODEC,
@@ -490,6 +490,8 @@ public final class NetworkHandler {
 			// the Summon key: hands off to the aura's datapack summon
 			if (packet.key() == AbilityKeyPacket.SUMMON) {
 				com.toast.aurapoints.ability.Summons.press(player, packet.down());
+				// a Summoner's army orders (sneak: the next minion to raise); the score above is set either way
+				if (packet.down() && com.toast.aurapoints.ability.Summoner.summonKey(player)) return;
 				// Thunder with a bonded Mjölnir: the key calls it (sneak: lets it go); the score above is set either way
 				if (packet.down() && !com.toast.aurapoints.ability.IceSpike.isFrozen(player)) com.toast.aurapoints.ability.MjolnirSummon.onSummonKey(player);
 				return;

@@ -912,13 +912,14 @@ public final class BlackMage {
 	/**
 	 * Can {@code thief} take this? Keyed actives only, never an Ultimate. The spells of the Mage's branches (Healer,
 	 * Chronomancer, Warden) only at MAGE_BLACK_STEAL_MAGE_MASTERY (Mastery V by default, Toast 2026-12-09); the Black
-	 * Mage's own never (you have them). {@code thief} null = no Mastery (a mob's aura).
+	 * Mage's own never (you have them), nor the Summoner's (5.84.0: they command an army the thief doesn't have).
+	 * {@code thief} null = no Mastery (a mob's aura).
 	 */
 	static boolean stealable(Ability a, ServerPlayer thief) {
 		if (a == null || !a.active || !AuraAbilities.KEY_ORDER.contains(a) || Ultimates.auraOf(a) != null) return false;
 		Branch b = branchOf(a);
 		if (b == null) return true;
-		return b != Branch.BLACK_MAGE && thief != null && Mastery.level(thief) >= AuraConfig.MAGE_BLACK_STEAL_MAGE_MASTERY;
+		return b != Branch.BLACK_MAGE && b != Branch.SUMMONER && thief != null && Mastery.level(thief) >= AuraConfig.MAGE_BLACK_STEAL_MAGE_MASTERY;
 	}
 
 	/** The Mage branch whose own kit has {@code a} (null: any other ability, the Apprentice's spells included). */

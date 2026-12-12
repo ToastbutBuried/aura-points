@@ -97,6 +97,7 @@ public final class Mage {
 			case WARDEN -> 4;
 			case BLACK_MAGE -> 5;
 			case ELEMENTALIST -> 6;
+			case SUMMONER -> 7;
 			default -> 0;
 		};
 	}
@@ -216,6 +217,20 @@ public final class Mage {
 		addXp(p, data, amount * AuraConfig.MAGE_XP_PER_MANA);
 		sync(p, data, false);
 		return true;
+	}
+
+	/**
+	 * Takes {@code amount} for something that is out, not a cast (the Summoner's minions, 5.84.0): no regen pause, no mana XP.
+	 * Returns the mana left (the max when spells are free).
+	 */
+	public static double upkeep(ServerPlayer p, double amount) {
+		AuraPlayerData data = data(p);
+		if (free(p)) return maxMana(data);
+		double left = Math.max(0, mana(p) - Math.max(0, amount));
+		data.mageMana = left;
+		if (left <= 0) setMana(p, data, 0);
+		else sync(p, data, false);
+		return left;
 	}
 
 	static long now(ServerPlayer p) {
@@ -343,6 +358,11 @@ public final class Mage {
 			case PAGE_TURN -> AuraConfig.MAGE_ELEM_PAGE_COST;
 			case KEEP -> AuraConfig.MAGE_ELEM_KEEP_COST;
 			case CONJURE -> AuraConfig.MAGE_ELEM_CONJURE_COST;
+			case SOUL_BOLT -> AuraConfig.MAGE_SUMMON_BOLT_COST;
+			case POUNCE -> AuraConfig.MAGE_SUMMON_POUNCE_COST;
+			case BONE_WARD -> AuraConfig.MAGE_SUMMON_WARD_COST;
+			case RAISE -> AuraConfig.MAGE_SUMMON_SMALL_COST;
+			case SOUL_RITUAL -> AuraConfig.MAGE_SUMMON_RITUAL_COST;
 			default -> 0;
 		};
 	}
@@ -354,6 +374,10 @@ public final class Mage {
 	 * health), No-clip's Phase). Positional: the client maps them in ClientAuraState.manaCost.
 	 */
 	private static String costs(ServerPlayer p) {
+		if (Branch.is(p, Branch.SUMMONER)) {
+			return Math.round(AuraConfig.MAGE_SUMMON_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_SUMMON_WARD_COST) + "," + Math.round(AuraConfig.MAGE_SUMMON_SMALL_COST)
+					+ "," + Math.round(AuraConfig.MAGE_SUMMON_RITUAL_COST) + "," + Math.round(AuraConfig.MAGE_SUMMON_POUNCE_COST);
+		}
 		if (Branch.is(p, Branch.ELEMENTALIST)) {
 			return Math.round(AuraConfig.MAGE_ELEM_ROLL_COST) + "," + Math.round(AuraConfig.MAGE_ELEM_KEEP_COST) + "," + Math.round(AuraConfig.MAGE_ELEM_CONJURE_COST)
 					+ ",0," + Math.round(AuraConfig.MAGE_ELEM_PAGE_COST);
@@ -629,6 +653,8 @@ public final class Mage {
 		final boolean black;
 		/** An Elementalist's Tome Bolt (tap = roll, held = cast the rolled ability at full power; Elementalist.fireBolt). */
 		final boolean elem;
+		/** A Summoner's Soul Bolt (its kills rise as minions; Summoner.fireBolt). */
+		boolean summon;
 		int t;
 		boolean charged;
 
@@ -642,7 +668,8 @@ public final class Mage {
 		}
 
 		Ability ability() {
-			return healer ? Ability.MENDING_BOLT : chrono ? Ability.CHRONO_BOLT : warden ? Ability.RUNE_WHIP : black ? Ability.HEX_BOLT : elem ? Ability.ELEMENT_BOLT : Ability.ARCANE_BOLT;
+			return healer ? Ability.MENDING_BOLT : chrono ? Ability.CHRONO_BOLT : warden ? Ability.RUNE_WHIP : black ? Ability.HEX_BOLT : elem ? Ability.ELEMENT_BOLT
+					: summon ? Ability.SOUL_BOLT : Ability.ARCANE_BOLT;
 		}
 	}
 
@@ -656,16 +683,25 @@ public final class Mage {
 		boolean warden = !healer && !chrono && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.RUNE_WHIP);
 		boolean black = !healer && !chrono && !warden && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.HEX_BOLT);
 		boolean elem = !healer && !chrono && !warden && !black && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.ELEMENT_BOLT);
-		if (p.getServer() == null || !healer && !chrono && !warden && !black && !elem && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
+		boolean summon = !healer && !chrono && !warden && !black && !elem && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.SOUL_BOLT);
+		if (p.getServer() == null || !healer && !chrono && !warden && !black && !elem && !summon && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
 			p.displayClientMessage(Component.literal("Only a Mage can cast with the Apprentice Staff.").withStyle(ChatFormatting.BLUE), true);
 			return false;
 		}
 		if (IceSpike.isFrozen(p) || Stun.isBusy(p) || Entanglement.isEntangled(p) || com.toast.aurapoints.arena.Duel.holdsStill(p)) return false;
 		double cost = healer ? AuraConfig.MAGE_HEALER_BOLT_COST : chrono ? AuraConfig.MAGE_CHRONO_BOLT_COST
-				: warden ? AuraConfig.MAGE_WARDEN_WHIP_COST : black ? AuraConfig.MAGE_BLACK_HEX_COST : elem ? 0 : AuraConfig.MAGE_BOLT_COST;
-		if (!castReady(p, now) || !wandReady(p) || !spend(p, cost)) return false;
+				: warden ? AuraConfig.MAGE_WARDEN_WHIP_COST : black ? AuraConfig.MAGE_BLACK_HEX_COST : elem ? 0 : summon ? AuraConfig.MAGE_SUMMON_BOLT_COST : AuraConfig.MAGE_BOLT_COST;
+		if (!castReady(p, now) || !wandReady(p)) return false;
+		// a Summoner aiming at one of their own minions heals it instead (its own price, no bolt)
+		if (summon && Summoner.healPress(p, now)) {
+			casted(p, now);
+			return true;
+		}
+		if (!spend(p, cost)) return false;
 		casted(p, now);
-		BOLTS.put(p.getUUID(), new Bolt(now, healer, chrono, warden, black, elem));
+		Bolt bolt = new Bolt(now, healer, chrono, warden, black, elem);
+		bolt.summon = summon;
+		BOLTS.put(p.getUUID(), bolt);
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_POINT);
 		return true;
 	}
@@ -722,12 +758,14 @@ public final class Mage {
 			} else if (b.warden) {
 				Warden.chargeFx(level, tip, b.t);
 				Warden.reelHeld(p, now);
+			} else if (b.summon) {
+				Summoner.chargeFx(level, tip, b.t);
 			} else {
 				AuraFx.particles(level, ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 2, 0.08, 0.08, 0.08, 0.05);
 				if (b.t % 2 == 0) AuraFx.particles(level, AuraFx.dust(CYAN, 0.6f), tip.x, tip.y, tip.z, 1, 0.05, 0.05, 0.05, 0);
 			}
 		} else if (b.t % 3 == 0) {
-			AuraFx.particles(level, AuraFx.dust(b.healer ? Healer.GREEN : b.chrono ? Chronomancer.BRASS : b.warden ? Warden.RUNE : b.black ? BlackMage.HEX : VIOLET, 0.5f), tip.x, tip.y, tip.z, 1, 0.03, 0.03, 0.03, 0);
+			AuraFx.particles(level, AuraFx.dust(b.healer ? Healer.GREEN : b.chrono ? Chronomancer.BRASS : b.warden ? Warden.RUNE : b.black ? BlackMage.HEX : b.summon ? Summoner.SOUL : VIOLET, 0.5f), tip.x, tip.y, tip.z, 1, 0.03, 0.03, 0.03, 0);
 		}
 		return true;
 	}
@@ -751,6 +789,10 @@ public final class Mage {
 		}
 		if (b.elem) {
 			Elementalist.fireBolt(p, b.charged, now);
+			return;
+		}
+		if (b.summon) {
+			Summoner.fireBolt(p, b.charged, tipPointed(p), now);
 			return;
 		}
 		ServerLevel level = p.serverLevel();
@@ -1926,7 +1968,7 @@ public final class Mage {
 	/** Any Mage hold running (no other spell starts meanwhile). */
 	static boolean busy(ServerPlayer p) {
 		UUID id = p.getUUID();
-		return BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id) || Healer.busy(p) || Chronomancer.busy(p) || Warden.busy(p) || BlackMage.busy(p) || Elementalist.busy(p);
+		return BOLTS.containsKey(id) || ORBS.containsKey(id) || PRISMS.containsKey(id) || RAYS.containsKey(id) || Healer.busy(p) || Chronomancer.busy(p) || Warden.busy(p) || BlackMage.busy(p) || Elementalist.busy(p) || Summoner.busy(p);
 	}
 
 	/** A Mage branch was left (/aura branch default, or another branch): what it had running ends now. */
@@ -1936,6 +1978,7 @@ public final class Mage {
 		else if (old == Branch.WARDEN) Warden.endBranch(p);
 		else if (old == Branch.BLACK_MAGE) BlackMage.endBranch(p);
 		else if (old == Branch.ELEMENTALIST) Elementalist.endBranch(p);
+		else if (old == Branch.SUMMONER) Summoner.endBranch(p);
 	}
 
 	/** Frozen, stunned, dead or logged out: whatever the Mage held falls apart (the bolt fizzles, the orb pops, the Prism ends). */
@@ -1951,6 +1994,7 @@ public final class Mage {
 		Warden.dropHeld(p);
 		BlackMage.dropHeld(p);
 		Elementalist.dropHeld(p);
+		Summoner.dropHeld(p);
 	}
 
 	// ---------------------------------------------------------------
@@ -2146,6 +2190,7 @@ public final class Mage {
 		Warden.tickAll(server);
 		BlackMage.tickAll(server);
 		Elementalist.tickAll(server);
+		Summoner.tickAll(server);
 	}
 
 	public static void onLogout(ServerPlayer p) {
@@ -2164,6 +2209,7 @@ public final class Mage {
 		Warden.onLogout(p);
 		BlackMage.onLogout(p);
 		Elementalist.onLogout(p);
+		Summoner.onLogout(p);
 	}
 
 	/** Respawned: the held spells are gone (the pool keeps what it had). */
@@ -2209,6 +2255,7 @@ public final class Mage {
 		Warden.clearAll();
 		BlackMage.clearAll();
 		Elementalist.clearAll();
+		Summoner.clearAll();
 		LAST_SPEND.clear();
 		LAST_CAST.clear();
 		SENT.clear();

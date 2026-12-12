@@ -2060,6 +2060,12 @@
   },
   {
    "predicate": {
+    "custom_model_data": 7
+   },
+   "model": "aurapoints:item/staff_summoner"
+  },
+  {
+   "predicate": {
     "custom_model_data": 104
    },
    "model": "aurapoints:item/staff_warden_out"

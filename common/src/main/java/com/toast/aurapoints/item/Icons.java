@@ -99,7 +99,13 @@ public final class Icons {
 			Ability.PAGE_TURN,
 			Ability.KEEP,
 			Ability.CONJURE,
-			Ability.WILD_ROLL);
+			Ability.WILD_ROLL,
+			// 5.84.0 Summoner
+			Ability.POUNCE,
+			Ability.BONE_WARD,
+			Ability.RAISE,
+			Ability.SOUL_RITUAL,
+			Ability.SOUL_BOLT);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

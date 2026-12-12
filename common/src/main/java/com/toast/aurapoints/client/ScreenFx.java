@@ -147,6 +147,7 @@ public final class ScreenFx {
 			case FxPacket.WARDEN -> WardenFx.onPacket(p.value(), p.text());
 			case FxPacket.BLACK -> BlackMageFx.onPacket(p.value(), p.text());
 			case FxPacket.ELEMENT -> ElementFx.onPacket(p.value(), p.text());
+			case FxPacket.SUMMON -> SummonFx.onPacket(p.value(), p.text());
 			case FxPacket.BLIZZARD -> Blizzard.start(p.value());
 			case FxPacket.RITUAL -> RitualCutscene.onPacket(p.value(), p.text());
 			case FxPacket.PORTAL -> StatusOverlays.portal(p.value(), p.text());
@@ -578,6 +579,9 @@ public final class ScreenFx {
 			Ability ult = com.toast.aurapoints.ability.Ultimates.of(aura, ClientAuraState.branch);
 			if (ult != null && ClientAuraState.isOwned(ult) && !ClientAuraState.isDisabled(ult))
 				keyProblem(mc, ClientKeyHandler.KEYS[com.toast.aurapoints.network.AbilityKeyPacket.ULTIMATE], "Ultimate (" + ult.displayName + ")", problems);
+			// a Summoner gives orders with the Summon key (unbound by default)
+			if (ClientAuraState.branch == com.toast.aurapoints.ability.Branch.SUMMONER)
+				keyProblem(mc, ClientKeyHandler.SUMMON, "Summon (army orders; sneak: pick the minion)", problems);
 		}
 		List<String> unboundItems = new ArrayList<>();
 		if (!itemKeysChecked) {

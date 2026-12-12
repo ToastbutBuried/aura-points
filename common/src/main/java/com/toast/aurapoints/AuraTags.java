@@ -21,6 +21,10 @@ public final class AuraTags {
 	public static final TagKey<EntityType<?>> BOSSES =
 			TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("aurapoints", "bosses"));
 
+	/** Mobs a Summoner's Soul Bolt may raise when it kills them (5.84.0): goal-driven only (brain mobs like piglins ignore the minion goals). Bosses never. */
+	public static final TagKey<EntityType<?>> RAISABLE =
+			TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("aurapoints", "raisable"));
+
 	/*
 	 * EASY_MOBS: the common monsters (zombies, skeletons, spiders, creepers...). Every ability's own
 	 * damage hits them EASY_MOB_DAMAGE_MULTIPLIER times as hard, so abilities are worth using on them.

@@ -6,6 +6,7 @@
   "mixins": [
     "EntityMixin",
     "MobMixin",
+    "MobAccessor",
     "InventoryMenuMixin",
     "AbstractContainerMenuInvoker",
     "SlotRangesMixin",
