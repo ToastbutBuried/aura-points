@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.84.3
+- Summoner: the minion picker now shows the real models, each centred on its own rounded tile: the one you pick spins big in the middle, the others wait smaller and see-through beside it. The army badge follows the Clean or Legacy HUD style.
+
 == 5.84.2
 - Summoner: sneak and right-click one of your minions with an empty hand to send it away.
 

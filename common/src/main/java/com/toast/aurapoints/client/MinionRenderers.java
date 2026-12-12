@@ -25,8 +25,13 @@ public final class MinionRenderers {
 	private MinionRenderers() {
 	}
 
-	private static ResourceLocation tex(String name) {
+	static ResourceLocation tex(String name) {
 		return ResourceLocation.fromNamespaceAndPath("aurapoints", "textures/entity/summoner/" + name + ".png");
+	}
+
+	/** The glow layer's render type of a minion texture (RenderType.eyes is memoized: the same instance the layer uses). */
+	static RenderType eyes(String name) {
+		return RenderType.eyes(tex(name + "_eyes"));
 	}
 
 	/** Summoned zombie, Brute or Soul Giant (same model, own texture). */
