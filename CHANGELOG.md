@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.86.0)
+# Aura Points – Changelog (4.10 → 5.87.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.87.0
+- Mage abilities now earn Mastery XP.
+- Lots of new quests: Mage Mastery and a new "Aura Trials II" chapter for Frost, Verdant, Thunder, Earth, Light, Blood and Mage.
 
 ## 5.86.0
 - New for datapack makers: the Collision Platform (aurapoints:platform), a solid flat box you can stand on, with seats, Motion, rotation and scaling - give mounts and models a floor. It can be made invisible with the Invisibility effect. Set it up with /aura platform or NBT; details in the docs (Collision platform).
