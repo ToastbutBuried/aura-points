@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.85.2
+- The HUD editor (/aurahud) got a cleaner look: one compact menu in the middle that stays off your HUD; Tab folds it away, and it hides while you drag.
+- The settings screen no longer lists the staff light and crosshair colours as hex codes: a button opens the colour picker instead.
+
 == 5.85.1
 - Crosshair: now takes its colour on any mob or player in range, whatever your abilities do. Pick a style (dot, small cross, cross with gap, circle, corners) and set what it reacts to in /crosshair > Filters: range, ignore players, ignore friendly mobs, and a list of mobs to ignore (type a name or add the mob you just looked at).
 - Charged-cast previews also work for abilities you swapped onto a key with a loadout.

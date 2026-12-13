@@ -44,7 +44,14 @@ public final class ConfigScreen extends Screen {
 		list = new OptionList(minecraft, width, height - 64, 32, 24);
 		for (ModConfigSpec.Op op : AuraClientConfig.SPEC.ops()) {
 			if (op instanceof ModConfigSpec.Push push) list.add(new Heading(label(push.translation(), push.name())));
-			else if (op instanceof ModConfigSpec.Value v) list.add(row(v.value()));
+			else if (op instanceof ModConfigSpec.Value v) {
+				// rows with their own menu: a button that opens it, or hidden (ConfigPickers, 5.85.2)
+				String key = v.value().getPath().get(v.value().getPath().size() - 1);
+				if (com.toast.aurapoints.client.ConfigPickers.hidden(key)) continue;
+				if (com.toast.aurapoints.client.ConfigPickers.picker(key))
+					list.add(new Row(com.toast.aurapoints.client.ConfigPickers.name(key), com.toast.aurapoints.client.ConfigPickers.button(key, 120)));
+				else list.add(row(v.value()));
+			}
 		}
 		addRenderableWidget(list);
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 100, height - 27, 200, 20).build());

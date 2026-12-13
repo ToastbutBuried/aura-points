@@ -54,11 +54,19 @@ final class NeoClientPlatform implements ClientPlatform {
 
 	@Override
 	public void registerConfigScreen() {
-		container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+		container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> configScreen(parent));
 	}
 
 	@Override
 	public net.minecraft.client.gui.screens.Screen configScreen(net.minecraft.client.gui.screens.Screen parent) {
-		return new ConfigurationScreen(container, parent);
+		// rows with their own menu: a button that opens it, or hidden (ConfigPickers, 5.85.2)
+		return new ConfigurationScreen(container, parent, (ctx, key, original) -> {
+			if (com.toast.aurapoints.client.ConfigPickers.hidden(key)) return null;
+			if (com.toast.aurapoints.client.ConfigPickers.picker(key))
+				return new net.neoforged.neoforge.client.gui.ConfigurationScreen.ConfigurationSectionScreen.Element(
+						com.toast.aurapoints.client.ConfigPickers.name(key), com.toast.aurapoints.client.ConfigPickers.tooltip(key),
+						com.toast.aurapoints.client.ConfigPickers.button(key, net.minecraft.client.gui.components.Button.DEFAULT_WIDTH), false);
+			return original;
+		});
 	}
 }

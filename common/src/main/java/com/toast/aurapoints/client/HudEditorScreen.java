@@ -26,7 +26,7 @@ import java.util.List;
 
 /**
  * CLIENT ONLY. Drag the ability panel and the charge bar wherever you like; the mouse wheel over one
- * resizes it. Opened with /aurahud or the "Edit Aura HUD" key (unbound at first). Saved into the client
+ * resizes it. 5.85.2: the buttons live in one compact card in the middle (Tab folds it, it hides while dragging). Opened with /aurahud or the "Edit Aura HUD" key (unbound at first). Saved into the client
  * config as offsets from the chosen anchor, so it stays put across window sizes as well as it can.
  */
 public class HudEditorScreen extends Screen {
@@ -89,62 +89,79 @@ public class HudEditorScreen extends Screen {
 		}
 	}
 
+	// ---- the menu card (5.85.2 restyle, Toast): one compact card in the middle of the screen (no HUD part sits
+	// there), folded away with Tab or its "-" button, hidden while you drag something
+	private static boolean folded = false;
+	private static final int PAD = 6, ROW = 18, BH = 16, CARD_H = 172;
+	private int cardX, cardY, cardW;
+
+	private int cardW() {
+		return Math.min(width - 16, 252);
+	}
+
 	@Override
 	protected void init() {
-		// presets along the top (5.68.0, Y9)
+		cardW = cardW();
+		cardX = width / 2 - cardW / 2;
+		cardY = Math.max(4, (height - CARD_H) / 2 - 10); // a little high: the hearts row stays free
+		if (folded) {
+			addRenderableWidget(tip(Button.builder(Component.literal("Show menu (Tab)"), b -> toggleFold()).bounds(width / 2 - 50, 4, 100, BH).build(),
+					"The HUD editor's buttons. Tab folds and unfolds them."));
+			return;
+		}
+		addRenderableWidget(tip(Button.builder(Component.literal("-"), b -> toggleFold()).bounds(cardX + cardW - PAD - 14, cardY + 4, 14, 12).build(),
+				"Fold the menu away to see the whole HUD (Tab)."));
+		int inner = cardW - 2 * PAD, half = (inner - 4) / 2, x0 = cardX + PAD, x1 = x0 + half + 4;
+
+		// presets, 2 x 2
 		ClientPresets.Preset[] presets = ClientPresets.Preset.values();
-		int pw = Math.min(86, (width - 20) / presets.length - 4), px = width / 2 - (presets.length * (pw + 4) - 4) / 2;
+		int y = cardY + 30;
 		for (int i = 0; i < presets.length; i++) {
 			ClientPresets.Preset preset = presets[i];
 			Button b = Button.builder(Component.literal(preset.label), x -> {
 				ClientPresets.apply(preset);
 				snapStored();
 				rebuildWidgets();
-			}).bounds(px + i * (pw + 4), height / 2 - 62, pw, 20).build();
+			}).bounds(i % 2 == 0 ? x0 : x1, y + (i / 2) * ROW, half, BH).build();
 			b.setTooltip(Tooltip.create(Component.literal(preset.tip)));
 			addRenderableWidget(b);
 		}
+		y += ((presets.length + 1) / 2) * ROW + 14;
 
-		// what goes where, and how it looks
-		// the controls sit in the middle band of the screen: no HUD anchor uses it, so nothing you drag hides under a button
-		int bw = Math.min(80, (width - 20) / 5 - 4), bx = width / 2 - (5 * (bw + 4) - 4) / 2, y1 = height / 2 + 40, y2 = height / 2 + 64;
+		// what goes where, and how it looks, 2 columns
+		layoutY = y - 10;
 		addRenderableWidget(tip(Button.builder(Component.literal("Style: " + pretty(AuraClientConfig.HUD_STYLE.get().name())), b -> {
 			AuraClientConfig.HudStyle[] all = AuraClientConfig.HudStyle.values();
 			AuraClientConfig.HUD_STYLE.set(all[(AuraClientConfig.HUD_STYLE.get().ordinal() + 1) % all.length]);
 			rebuildWidgets();
-		}).bounds(bx, y1, bw, 20).build(), "Clean: floating icons, living mana bar, charge ring. Legacy: the framed panel with the aura's name."));
+		}).bounds(x0, y, half, BH).build(), "Clean: floating icons, living mana bar, charge ring. Legacy: the framed panel with the aura's name."));
 		addRenderableWidget(tip(Button.builder(Component.literal("Panel: " + pretty(AuraClientConfig.HUD_ANCHOR.get().name())), b -> {
 			AuraClientConfig.Anchor[] all = AuraClientConfig.Anchor.values();
 			AuraClientConfig.HUD_ANCHOR.set(all[(AuraClientConfig.HUD_ANCHOR.get().ordinal() + 1) % all.length]);
 			AuraClientConfig.HUD_OFFSET_X.set(0);
 			AuraClientConfig.HUD_OFFSET_Y.set(0);
 			rebuildWidgets();
-		}).bounds(bx + (bw + 4), y1, bw, 20).build(), "Where the ability panel starts from. Drag it for the fine placing."));
+		}).bounds(x1, y, half, BH).build(), "Where the ability panel starts from. Drag it for the fine placing."));
+		y += ROW;
 		addRenderableWidget(tip(Button.builder(Component.literal("Charge: " + pretty(AuraClientConfig.CHARGE_BAR.get().name())), b -> {
 			AuraClientConfig.BarPlace[] all = AuraClientConfig.BarPlace.values();
 			AuraClientConfig.CHARGE_BAR.set(all[(AuraClientConfig.CHARGE_BAR.get().ordinal() + 1) % all.length]);
 			AuraClientConfig.CHARGE_OFFSET_X.set(0);
 			AuraClientConfig.CHARGE_OFFSET_Y.set(0);
 			rebuildWidgets();
-		}).bounds(bx + 2 * (bw + 4), y1, bw, 20).build(), "The charge bar of Fire Bending, Air Bending, Chidori... (the Clean HUD also rings the crosshair)."));
+		}).bounds(x0, y, half, BH).build(), "The charge bar of Fire Bending, Air Bending, Chidori... (the Clean HUD also rings the crosshair)."));
 		addRenderableWidget(tip(Button.builder(Component.literal("Mana: " + pretty(AuraClientConfig.MANA_BAR.get().name())), b -> {
 			AuraClientConfig.ManaBarPlace[] all = AuraClientConfig.ManaBarPlace.values();
 			AuraClientConfig.MANA_BAR.set(all[(AuraClientConfig.MANA_BAR.get().ordinal() + 1) % all.length]);
 			AuraClientConfig.MANA_OFFSET_X.set(0);
 			AuraClientConfig.MANA_OFFSET_Y.set(0);
 			rebuildWidgets();
-		}).bounds(bx + 3 * (bw + 4), y1, bw, 20).build(), "The Mage's mana bar: a screen edge, above the hearts, or off."));
+		}).bounds(x1, y, half, BH).build(), "The Mage's mana bar: a screen edge, above the hearts, or off."));
+		y += ROW;
 		addRenderableWidget(tip(Button.builder(Component.literal("Preview: " + (HudPreview.enabled ? "On" : "Off")), b -> {
 			HudPreview.enabled = !HudPreview.enabled;
 			rebuildWidgets();
-		}).bounds(bx + 4 * (bw + 4), y1, bw, 20).build(), "Runs made-up cooldowns (and mana spends for a Mage) through your real HUD, so you can judge it without a fight. Nothing real is touched."));
-
-		int cw = Math.min(100, (width - 20) / 3 - 4), cx = width / 2 - (3 * (cw + 4) - 4) / 2;
-		addRenderableWidget(tip(Button.builder(Component.literal("All settings..."), b -> {
-			AuraClientConfig.SPEC.save();
-			HudPreview.stop();
-			minecraft.setScreen(com.toast.aurapoints.shim.ClientPlatform.get().configScreen(this));
-		}).bounds(cx, y2, cw, 20).build(), "Every client option of the mod, in six sections."));
+		}).bounds(x0, y, half, BH).build(), "Runs made-up cooldowns (and mana spends for a Mage) through your real HUD, so you can judge it without a fight. Nothing real is touched."));
 		addRenderableWidget(tip(Button.builder(Component.literal("Reset places"), b -> {
 			AuraClientConfig.HUD_ANCHOR.set(AuraClientConfig.Anchor.HOTBAR);
 			AuraClientConfig.HUD_OFFSET_X.set(0);
@@ -159,8 +176,60 @@ public class HudEditorScreen extends Screen {
 			AuraClientConfig.MANA_OFFSET_Y.set(0);
 			AuraClientConfig.MANA_SCALE.set(1.0);
 			rebuildWidgets();
-		}).bounds(cx + (cw + 4), y2, cw, 20).build(), "Panel, charge bar and mana bar back to where and how big they start. Other options stay."));
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(cx + 2 * (cw + 4), y2, cw, 20).build());
+		}).bounds(x1, y, half, BH).build(), "Panel, charge bar and mana bar back to where and how big they start. Other options stay."));
+		y += ROW + 6;
+
+		// footer
+		addRenderableWidget(tip(Button.builder(Component.literal("All settings..."), b -> {
+			AuraClientConfig.SPEC.save();
+			HudPreview.stop();
+			minecraft.setScreen(com.toast.aurapoints.shim.ClientPlatform.get().configScreen(this));
+		}).bounds(x0, y, half, BH + 2).build(), "Every client option of the mod, in six sections."));
+		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(x1, y, half, BH + 2).build());
+	}
+
+	private int layoutY;
+
+	private void toggleFold() {
+		folded = !folded;
+		rebuildWidgets();
+	}
+
+	@Override
+	public boolean keyPressed(int key, int scan, int mods) {
+		if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) {
+			toggleFold();
+			return true;
+		}
+		return super.keyPressed(key, scan, mods);
+	}
+
+	/** The card behind the buttons: dark glass, an aura-coloured edge and title, section labels, the sizes. */
+	private void drawCard(GuiGraphics g) {
+		if (folded) return;
+		int rgb = HudColors.of(aura()), x = cardX, y = cardY, w = cardW, h = CARD_H;
+		// rounded by one pixel at the corners
+		g.fill(x + 1, y, x + w - 1, y + h, 0xD8101016);
+		g.fill(x, y + 1, x + 1, y + h - 1, 0xD8101016);
+		g.fill(x + w - 1, y + 1, x + w, y + h - 1, 0xD8101016);
+		int edge = 0xFF000000 | HudColors.mix(rgb, 0x000000, 0.25f);
+		g.fill(x + 1, y, x + w - 1, y + 1, edge);
+		g.fill(x + 1, y + h - 1, x + w - 1, y + h, 0x60000000 | rgb);
+		g.fill(x, y + 1, x + 1, y + h - 1, 0x60000000 | rgb);
+		g.fill(x + w - 1, y + 1, x + w, y + h - 1, 0x60000000 | rgb);
+		// title bar
+		g.fillGradient(x + 1, y + 1, x + w - 1, y + 20, 0x50000000 | rgb, 0x00000000 | rgb);
+		g.drawString(font, "Aura HUD", x + PAD, y + 6, 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.55f), true);
+		String hint = "drag a part · wheel: size";
+		g.drawString(font, hint, x + w - PAD - 18 - font.width(hint), y + 6, 0xFF8A8A96, false);
+		// section labels
+		int label = 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.35f);
+		g.drawString(font, "Presets", x + PAD, y + 20, label, false);
+		g.drawString(font, "Layout", x + PAD, layoutY, label, false);
+		// sizes, under the footer
+		String sizes = "Panel " + Math.round(HudLayout.scale() * 100) + "%  ·  Charge " + Math.round(AuraClientConfig.CHARGE_SCALE.get() * 100)
+				+ "%  ·  Mana " + Math.round(HudLayout.manaScale() * 100) + "%";
+		g.drawCenteredString(font, sizes, x + w / 2, y + h - 12, 0xFF8A8A96);
 	}
 
 	private static Button tip(Button b, String text) {
@@ -242,13 +311,9 @@ public class HudEditorScreen extends Screen {
 	/** With an aura the real HUD shows under this screen (live, through the preview): no blur, no dark veil over it. */
 	@Override
 	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+		// with an aura: no veil at all, the card has its own background (5.85.2)
 		if (ClientAuraState.aura == null) super.renderBackground(g, mouseX, mouseY, partialTick);
-		else {
-			// only behind the text and the controls
-			g.fillGradient(0, 0, width, 36, 0xA0000000, 0x00000000);
-			g.fill(0, height / 2 - 78, width, height / 2 - 38, 0x60000000);
-			g.fill(0, height / 2 + 36, width, height / 2 + 88, 0x60000000);
-		}
+		if (dragging == Part.NONE) drawCard(g);
 	}
 
 	@Override
@@ -256,12 +321,10 @@ public class HudEditorScreen extends Screen {
 		long now = System.currentTimeMillis();
 		boolean live = ClientAuraState.aura != null;
 		if (live) HudPreview.tick(ClientAuraHud.shownAbilities(ClientAuraState.aura), now);
-		super.render(g, mouseX, mouseY, partialTick);
+		boolean showMenu = dragging == Part.NONE;
+		for (var c : children()) if (c instanceof net.minecraft.client.gui.components.AbstractWidget w) w.visible = showMenu;
+		super.render(g, mouseX, mouseY, partialTick); // background + card (renderBackground), then the buttons
 		int rgb = HudColors.of(aura());
-		g.drawCenteredString(font, "Drag the panel and the bars. Mouse wheel over one: bigger / smaller.", width / 2, 8, 0xFFFFFFFF);
-		g.drawCenteredString(font, "Panel " + Math.round(HudLayout.scale() * 100) + "%  ·  Charge bar " + Math.round(AuraClientConfig.CHARGE_SCALE.get() * 100)
-				+ "%  ·  Mana bar " + Math.round(HudLayout.manaScale() * 100) + "%", width / 2, 22, 0xFFAAAAAA);
-		g.drawCenteredString(font, "Presets", width / 2, height / 2 - 74, 0xFFFFE080);
 
 		// the panel: the real one draws under this screen when you have an aura, else a still sample
 		int[] p = panelRect();
