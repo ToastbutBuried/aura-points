@@ -55,6 +55,7 @@ final class DevTest {
 		MjolnirSteerDevTest.register(dispatcher);
 		CloakDevTest.register(dispatcher);
 		UtilDevTest.register(dispatcher);
+		PlatformDevTest.register(dispatcher);
 		AltarDevTest.register(dispatcher);
 		TomeDevTest.register(dispatcher);
 		MjolnirSummonDevTest.register(dispatcher);

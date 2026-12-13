@@ -107,6 +107,12 @@ public class AuraPoints {
 					.<com.toast.aurapoints.arena.ArenaCamera>of(com.toast.aurapoints.arena.ArenaCamera::new, net.minecraft.world.entity.MobCategory.MISC)
 					.sized(0.1f, 0.1f).noSave().clientTrackingRange(16).updateInterval(1).build("arena_camera"));
 
+	/** A solid flat box players stand on, a collision box for mounts and datapack models (entity/CollisionPlatform). */
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.entity.CollisionPlatform>> PLATFORM =
+			ENTITY_TYPES.register("platform", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.entity.CollisionPlatform>of(com.toast.aurapoints.entity.CollisionPlatform::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(2.0f, 0.5f).fireImmune().clientTrackingRange(10).updateInterval(1).build("platform"));
+
 	/** Verdant Viper's head, drawn by GeckoLib (geo/ViperHead). */
 	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.geo.ViperHead>> VIPER_HEAD =
 			ENTITY_TYPES.register("viper_head", () -> net.minecraft.world.entity.EntityType.Builder
@@ -279,6 +285,7 @@ public class AuraPoints {
 			event.put(TRAINING_DUMMY.get(), com.toast.aurapoints.arena.TrainingDummy.createAttributes().build());
 			event.put(ARENA_NPC.get(), com.toast.aurapoints.arena.ArenaNpc.createAttributes().build());
 			event.put(DRAGON_HEAD.get(), com.toast.aurapoints.geo.DragonHead.createAttributes().build());
+			event.put(PLATFORM.get(), com.toast.aurapoints.entity.CollisionPlatform.createAttributes().build());
 			event.put(REAPER.get(), com.toast.aurapoints.geo.Reaper.createAttributes().build());
 			event.put(FROST_BEAR.get(), com.toast.aurapoints.geo.FrostBear.createAttributes().build());
 			event.put(RELIC_WARDEN.get(), com.toast.aurapoints.rift.RelicWarden.createAttributes().build());
@@ -1421,6 +1428,7 @@ public class AuraPoints {
 		public static void onRegisterCommands(RegisterCommandsEvent event) {
 			AuraCommand.register(event.getDispatcher());
 			com.toast.aurapoints.arena.ArenaCommand.register(event.getDispatcher());
+			com.toast.aurapoints.entity.PlatformCommand.register(event.getDispatcher());
 			MasteryCommand.register(event.getDispatcher());
 			Changelog.register(event.getDispatcher());
 			Tickets.register(event.getDispatcher());

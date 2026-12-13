@@ -29,6 +29,18 @@ public abstract class EntityMixin {
 		return com.toast.aurapoints.ability.TimeScale.scaleMove((Entity) (Object) this, movement);
 	}
 
+	/**
+	 * Big aurapoints:platform boxes: vanilla only finds entities whose position is within 2 blocks of the searched box,
+	 * so the edges of a wide platform would let you fall through. require = 0: a mod that rewrites collide only loses
+	 * the edges of platforms over 3.5 blocks.
+	 */
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "collide", require = 0, at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/level/Level;getEntityCollisions(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;"))
+	private java.util.List<net.minecraft.world.phys.shapes.VoxelShape> aurapoints$bigPlatforms(net.minecraft.world.level.Level level, Entity entity,
+			net.minecraft.world.phys.AABB box, com.llamalad7.mixinextras.injector.wrapoperation.Operation<java.util.List<net.minecraft.world.phys.shapes.VoxelShape>> original) {
+		return com.toast.aurapoints.entity.CollisionPlatform.withBigPlatforms((Entity) (Object) this, box, original.call(level, entity, box));
+	}
+
 	@Inject(method = "move", at = @At("RETURN"))
 	private void aurapoints$afterSlowMove(CallbackInfo ci) {
 		com.toast.aurapoints.ability.TimeScale.afterMove((Entity) (Object) this);

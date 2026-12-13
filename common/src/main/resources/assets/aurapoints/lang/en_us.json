@@ -24,6 +24,7 @@
   "item.aurapoints.dragon_segment_b": "Shadow Dragon Segment B",
   "entity.aurapoints.training_dummy": "Training Dummy",
   "entity.aurapoints.arena_camera": "Arena Camera",
+  "entity.aurapoints.platform": "Collision Platform",
   "entity.aurapoints.arena_npc": "Arena NPC",
   "stat.aurapoints.vanish_uses": "Vanish Used",
   "stat.aurapoints.dash_uses": "Dash Used",

@@ -19,6 +19,7 @@ Start at the [overview and matchups](auras/overview.md), or read one directly. E
 - [Commands](reference/commands.md)
 - [Configuration](reference/configuration.md) (all config files, the chain table)
 - [For datapack makers](reference/datapacks.md): scoreboards, function tags, entity tags, loot conditions
+- [Collision platform](reference/collision-platform.md): the `aurapoints:platform` entity, a standing floor for mounts and models
 - [For mod developers](reference/developers.md): layout, building, adding content, dev tests
 
 [← back to the main README](../README.md)

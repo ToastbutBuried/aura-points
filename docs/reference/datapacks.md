@@ -60,6 +60,9 @@ Many things are counted as custom stats under `aurapoints:` (for example `master
 ## Shadow dragon segments
 The dragon's body is a chain of **item displays** holding `dragon_segment_a/b`, spawned by your datapack. The mod raises their view range (`SHADOW_DRAGON_SEGMENT_VIEW_RANGE`) and tracks them from further away so a long dragon does not lose its far half. A larger view range you set yourself is left alone.
 
+## Collision platform
+`aurapoints:platform` is a solid flat box players can stand on, for mounts, display-entity models and moving floors: several seats, Motion, Rotation, scale, invisible with the Invisibility effect. NBT keys and `/aura platform` commands: [Collision platform](collision-platform.md).
+
 ## Quest rewards
 Aura rewards in quest books (FTB Quests) are paid by function: the mod's `aura_points` scoreboard is the only thing you need. See [QUESTS.md](../../QUESTS.md) for the shipped book.
 

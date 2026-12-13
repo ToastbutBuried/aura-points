@@ -63,6 +63,7 @@ public final class ClientAnimations {
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.VIPER_HEAD.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "verdant_viper"));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SHADOW_CLONE.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "shadow_clone", true));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.DRAGON_HEAD.get(), DragonHeadRenderer::new);
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.PLATFORM.get(), CollisionPlatformRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.REAPER.get(), ReaperRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.FROST_BEAR.get(), FrostBearRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.RELIC_WARDEN.get(), RelicWardenRenderer::new);
