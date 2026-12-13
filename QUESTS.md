@@ -1,6 +1,6 @@
 # How to earn Aura
 
-_238 quests, generated from the live quest book._
+_323 quests, generated from the live quest book._
 
 Aura is the currency on the `aura_points` scoreboard. Spend it on abilities, rerolls, skill points and cosmetics.
 
@@ -220,7 +220,7 @@ Master your aura's abilities.
 | Long Shot | Kill a mob with an arrow, trident or other projectile from 100+ blocks away. | 35 Aura | once |
 | Arbalistic | Kill five different kinds of mobs with a single piercing crossbow shot. | 35 Aura | once |
 
-### Aura Mastery (65)
+### Aura Mastery (71)
 
 Master your aura, level by level.
 
@@ -270,6 +270,10 @@ Master your aura, level by level.
 | Blood Mastery II | Earn 300 Blood mastery XP (use your aura - /aura mastery shows it). | Blood Mastery II, 10 Aura | once |
 | Blood Mastery III | Earn 750 Blood mastery XP (use your aura - /aura mastery shows it). | Blood Mastery III, 20 Aura | once |
 | Blood Mastery IV | Earn 1500 Blood mastery XP (use your aura - /aura mastery shows it). | Blood Mastery IV, 35 Aura | once |
+| Mage Mastery I | Earn 100 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery I, 10 Aura | once |
+| Mage Mastery II | Earn 300 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery II, 10 Aura | once |
+| Mage Mastery III | Earn 750 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery III, 20 Aura | once |
+| Mage Mastery IV | Earn 1500 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery IV, 35 Aura | once |
 | Shadow Mastery V | Earn 3000 Shadow mastery XP (use your aura - /aura mastery shows it). | Shadow Mastery V, 50 Aura | once |
 | Water Mastery V | Earn 3000 Water mastery XP (use your aura - /aura mastery shows it). | Water Mastery V, 50 Aura | once |
 | Fire Mastery V | Earn 3000 Fire mastery XP (use your aura - /aura mastery shows it). | Fire Mastery V, 50 Aura | once |
@@ -281,6 +285,7 @@ Master your aura, level by level.
 | Earth Mastery V | Earn 3000 Earth mastery XP (use your aura - /aura mastery shows it). | Earth Mastery V, 50 Aura | once |
 | Light Mastery V | Earn 3000 Light mastery XP (use your aura - /aura mastery shows it). | Light Mastery V, 50 Aura | once |
 | Blood Mastery V | Earn 3000 Blood mastery XP (use your aura - /aura mastery shows it). | Blood Mastery V, 50 Aura | once |
+| Mage Mastery V | Earn 3000 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery V, 50 Aura | once |
 | Shadow Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Shadow ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Water Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Water ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Fire Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Fire ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
@@ -291,3 +296,90 @@ Master your aura, level by level.
 | Earth Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Earth ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Light Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Light ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Blood Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Blood ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
+| Mage Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Mage ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
+
+### Aura Trials II (79)
+
+Trials for the newer auras.
+
+| Quest | Task | Reward | Claim |
+|---|---|---|---|
+| Sharpshooter I | Ice Spikes Thrown: 25 | 10 Aura | once |
+| Sharpshooter II | Ice Spikes Thrown: 75 | 20 Aura | once |
+| Sharpshooter III | Ice Spikes Thrown: 200 | 35 Aura | once |
+| Impaler I | Ice Spike Hits: 15 | 10 Aura | once |
+| Impaler II | Ice Spike Hits: 45 | 20 Aura | once |
+| Impaler III | Ice Spike Hits: 120 | 35 Aura | once |
+| Deep Freeze I | Targets Frozen by Ice Spike: 5 | 10 Aura | once |
+| Deep Freeze II | Targets Frozen by Ice Spike: 15 | 20 Aura | once |
+| Deep Freeze III | Targets Frozen by Ice Spike: 40 | 35 Aura | once |
+| Shatterer I | Shatter Combos: 5 | 10 Aura | once |
+| Shatterer II | Shatter Combos: 15 | 20 Aura | once |
+| Shatterer III | Shatter Combos: 40 | 35 Aura | once |
+| Hookshot I | Targets Pulled by Vine Hook: 15 | 10 Aura | once |
+| Hookshot II | Targets Pulled by Vine Hook: 45 | 20 Aura | once |
+| Hookshot III | Targets Pulled by Vine Hook: 120 | 35 Aura | once |
+| Snare I | Targets Caught by Entanglement: 10 | 10 Aura | once |
+| Snare II | Targets Caught by Entanglement: 30 | 20 Aura | once |
+| Snare III | Targets Caught by Entanglement: 80 | 35 Aura | once |
+| Viper I | Verdant Viper Bites: 10 | 10 Aura | once |
+| Viper II | Verdant Viper Bites: 30 | 20 Aura | once |
+| Viper III | Verdant Viper Bites: 80 | 35 Aura | once |
+| Gardener I | Plants Grown by Bloom: 20 | 10 Aura | once |
+| Gardener II | Plants Grown by Bloom: 60 | 20 Aura | once |
+| Gardener III | Plants Grown by Bloom: 160 | 35 Aura | once |
+| Stormcaller I | Thunderbolts Thrown: 25 | 10 Aura | once |
+| Stormcaller II | Thunderbolts Thrown: 75 | 20 Aura | once |
+| Stormcaller III | Thunderbolts Thrown: 200 | 35 Aura | once |
+| Struck I | Lightning Hits: 15 | 10 Aura | once |
+| Struck II | Lightning Hits: 45 | 20 Aura | once |
+| Struck III | Lightning Hits: 120 | 35 Aura | once |
+| Lunger I | Chidori Lunges: 25 | 10 Aura | once |
+| Lunger II | Chidori Lunges: 75 | 20 Aura | once |
+| Lunger III | Chidori Lunges: 200 | 35 Aura | once |
+| Thousand Birds I | Chidori Hits: 15 | 10 Aura | once |
+| Thousand Birds II | Chidori Hits: 45 | 20 Aura | once |
+| Thousand Birds III | Chidori Hits: 120 | 35 Aura | once |
+| Pillars I | Pillar Lift Uses: 20 | 10 Aura | once |
+| Pillars II | Pillar Lift Uses: 60 | 20 Aura | once |
+| Pillars III | Pillar Lift Uses: 160 | 35 Aura | once |
+| Boulders I | Boulder Toss Uses: 20 | 10 Aura | once |
+| Boulders II | Boulder Toss Uses: 60 | 20 Aura | once |
+| Boulders III | Boulder Toss Uses: 160 | 35 Aura | once |
+| Quakes I | Quake Uses: 15 | 10 Aura | once |
+| Quakes II | Quake Uses: 45 | 20 Aura | once |
+| Quakes III | Quake Uses: 120 | 35 Aura | once |
+| Pulses I | Radiant Pulse Uses: 20 | 10 Aura | once |
+| Pulses II | Radiant Pulse Uses: 60 | 20 Aura | once |
+| Pulses III | Radiant Pulse Uses: 160 | 35 Aura | once |
+| Flashes I | Solar Flash Uses: 15 | 10 Aura | once |
+| Flashes II | Solar Flash Uses: 45 | 20 Aura | once |
+| Flashes III | Solar Flash Uses: 120 | 35 Aura | once |
+| Prisms I | Prism Beam Uses: 15 | 10 Aura | once |
+| Prisms II | Prism Beam Uses: 45 | 20 Aura | once |
+| Prisms III | Prism Beam Uses: 120 | 35 Aura | once |
+| Cuts I | Hemorrhage Uses: 25 | 10 Aura | once |
+| Cuts II | Hemorrhage Uses: 75 | 20 Aura | once |
+| Cuts III | Hemorrhage Uses: 200 | 35 Aura | once |
+| Tethers I | Blood Tether Uses: 15 | 10 Aura | once |
+| Tethers II | Blood Tether Uses: 45 | 20 Aura | once |
+| Tethers III | Blood Tether Uses: 120 | 35 Aura | once |
+| Sacrifice I | Crimson Sacrifice Uses: 10 | 10 Aura | once |
+| Sacrifice II | Crimson Sacrifice Uses: 30 | 20 Aura | once |
+| Sacrifice III | Crimson Sacrifice Uses: 80 | 35 Aura | once |
+| Rays I | Arcane Ray Uses: 20 | 10 Aura | once |
+| Rays II | Arcane Ray Uses: 60 | 20 Aura | once |
+| Rays III | Arcane Ray Uses: 160 | 35 Aura | once |
+| Barriers I | Arcane Barrier Uses: 15 | 10 Aura | once |
+| Barriers II | Arcane Barrier Uses: 45 | 20 Aura | once |
+| Barriers III | Arcane Barrier Uses: 120 | 35 Aura | once |
+| Orbs I | Arcane Orb Uses: 15 | 10 Aura | once |
+| Orbs II | Arcane Orb Uses: 45 | 20 Aura | once |
+| Orbs III | Arcane Orb Uses: 120 | 35 Aura | once |
+| Frost Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Verdant Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Thunder Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Earth Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Light Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Blood Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Mage Trial Master | Kill 1 Zombie | 50 Aura | once |
