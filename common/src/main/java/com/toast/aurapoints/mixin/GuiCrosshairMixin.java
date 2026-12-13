@@ -33,7 +33,8 @@ public abstract class GuiCrosshairMixin {
 	@WrapOperation(method = "renderCrosshair", at = @At(value = "INVOKE", ordinal = 0,
 			target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"))
 	private void aurapoints$redCrosshair(GuiGraphics g, ResourceLocation sprite, int x, int y, int w, int h, Operation<Void> original) {
-		// the vanilla crosshair first, untouched (its inverting look and opacity stay, Toast 2026-12-13)
+		// the crosshair first in vanilla's inverting look (Toast 2026-12-13), in the style picked in /crosshair (5.85.1)
+		sprite = com.toast.aurapoints.client.CrosshairColorScreen.styleSprite(sprite);
 		original.call(g, sprite, x, y, w, h);
 		if (!AimAssist.red()) return;
 		// then a see-through red copy on top: it reads red but still lets the vanilla look through

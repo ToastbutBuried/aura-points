@@ -75,7 +75,8 @@ public final class AimSpecs {
 	public static String wire(ServerPlayer p, AuraPlayerData data) {
 		if (data.aura == null) return "";
 		StringBuilder sb = new StringBuilder();
-		for (Ability a : data.aura.keySlots(Branch.current(data))) {
+		// every ability, not only the branch's default keys: a loadout can put any of them on a key (5.85.1)
+		for (Ability a : Ability.values()) {
 			double tap = tapRange(p, a);
 			double[] c = charged(p, a);
 			if (tap <= 0 && c[0] == NONE) continue;

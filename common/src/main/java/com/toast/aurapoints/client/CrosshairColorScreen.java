@@ -27,7 +27,8 @@ import java.util.List;
 /**
  * CLIENT ONLY (5.85.0). The on-target crosshair (option aimHint, {@link AimAssist}): a colour picker like /stafflight's
  * (saturation/brightness square, hue bar, hex box, eyedropper, the shared last five colours), how strongly the colour
- * covers the vanilla crosshair, on/off, and a live preview over sky, grass and a dark wall, normal and on target.
+ * covers the vanilla crosshair, on/off, the style (5.85.1), a live preview over sky, grass and a dark wall, normal and on
+ * target, and Filters... ({@link CrosshairFiltersScreen}).
  * Opened with /crosshair or the "Crosshair colour menu" key (unbound at first). Writes the client config as you drag.
  */
 public class CrosshairColorScreen extends Screen {
@@ -36,10 +37,26 @@ public class CrosshairColorScreen extends Screen {
 			InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.aurapoints");
 	private static final ResourceLocation CROSSHAIR = ResourceLocation.withDefaultNamespace("hud/crosshair");
 	private static final int PW = 170, SQ_H = 96, HUE_H = 10;
+	/** Crosshair styles (option aimHintStyle): 0 = vanilla's own sprite, the rest are aurapoints:crosshair/<id>. */
+	static final String[] STYLE_IDS = {"", "dot", "small_cross", "gap_cross", "circle", "corners"};
+	static final String[] STYLE_NAMES = {"Vanilla", "Dot", "Small cross", "Cross with gap", "Circle", "Corners"};
+	private static final ResourceLocation[] STYLE_SPRITES = new ResourceLocation[STYLE_IDS.length];
+
+	static {
+		STYLE_SPRITES[0] = CROSSHAIR;
+		for (int i = 1; i < STYLE_IDS.length; i++) STYLE_SPRITES[i] = ResourceLocation.fromNamespaceAndPath("aurapoints", "crosshair/" + STYLE_IDS[i]);
+	}
+
+	/** The sprite of the picked style; {@code vanilla} (whatever the resource pack has) for style 0. */
+	public static ResourceLocation styleSprite(ResourceLocation vanilla) {
+		int i = AuraClientConfig.AIM_HINT_STYLE.get();
+		return i <= 0 || i >= STYLE_SPRITES.length ? vanilla : STYLE_SPRITES[i];
+	}
+
 	/** Preview backgrounds: sky, grass, a dark wall. */
 	private static final int[] BACKS = {0xFF86B1FF, 0xFF5E8C3A, 0xFF24222A};
 
-	private static boolean openNextTick = false;
+	private static boolean openNextTick = false, openFilters = false;
 	private final Screen parent;
 	private float hue, sat, val;
 	private EditBox hexBox;
@@ -50,7 +67,15 @@ public class CrosshairColorScreen extends Screen {
 	public CrosshairColorScreen(Screen parent) {
 		super(Component.literal("Crosshair on target"));
 		this.parent = parent;
+		this.looked = AimAssist.lastLooked();
 		loadHsv(AuraClientConfig.aimHintRgb());
+	}
+
+	/** The mob last under the crosshair before this menu opened (for Filters' "ignore the mob you looked at"). */
+	private final net.minecraft.world.entity.EntityType<?> looked;
+
+	net.minecraft.world.entity.EntityType<?> looked() {
+		return looked;
 	}
 
 	@EventBusSubscriber(modid = "aurapoints", value = Dist.CLIENT)
@@ -68,7 +93,11 @@ public class CrosshairColorScreen extends Screen {
 			event.getDispatcher().register(net.minecraft.commands.Commands.literal("crosshair").executes(ctx -> {
 				openNextTick = true;
 				return 1;
-			}));
+			}).then(net.minecraft.commands.Commands.literal("filters").executes(ctx -> {
+				openNextTick = true;
+				openFilters = true;
+				return 1;
+			})));
 		}
 
 		@SubscribeEvent
@@ -77,21 +106,24 @@ public class CrosshairColorScreen extends Screen {
 			while (OPEN.consumeClick()) openNextTick = true;
 			if (openNextTick && mc.player != null && (mc.screen == null || mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) {
 				openNextTick = false;
-				mc.setScreen(new CrosshairColorScreen(null));
+				CrosshairColorScreen colours = new CrosshairColorScreen(null);
+				mc.setScreen(openFilters ? new CrosshairFiltersScreen(colours) : colours);
+				openFilters = false;
 			}
 		}
 	}
 
 	/** Draws the crosshair at (x, y) as the game does: vanilla's inverting look, the colour on top when {@code onTarget}. */
 	static void drawCrosshair(GuiGraphics g, int x, int y, boolean onTarget, int rgb, float strength) {
+		ResourceLocation sprite = styleSprite(CROSSHAIR);
 		RenderSystem.enableBlend();
 		RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
 				GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-		g.blitSprite(CROSSHAIR, x, y, 15, 15);
+		g.blitSprite(sprite, x, y, 15, 15);
 		RenderSystem.defaultBlendFunc();
 		if (onTarget) {
 			g.setColor(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, strength);
-			g.blitSprite(CROSSHAIR, x, y, 15, 15);
+			g.blitSprite(sprite, x, y, 15, 15);
 			g.setColor(1f, 1f, 1f, 1f);
 		}
 	}
@@ -193,16 +225,35 @@ public class CrosshairColorScreen extends Screen {
 			b.setMessage(onOff());
 		}).bounds(rx, ry, PW, 20).build());
 		ry += 24;
+		addRenderableWidget(Button.builder(styleText(), b -> {
+			AuraClientConfig.AIM_HINT_STYLE.set((AuraClientConfig.AIM_HINT_STYLE.get() + 1) % STYLE_IDS.length);
+			b.setMessage(styleText());
+		}).bounds(rx, ry, PW, 20).build());
+		ry += 24;
 		addRenderableWidget(new StrengthSlider(rx, ry, PW));
-		ry += 24 + 80;
+		ry += 24 + PREVIEW_H + 14;
+		Button filters = Button.builder(Component.literal("Filters..."), b -> {
+			commit();
+			minecraft.setScreen(new CrosshairFiltersScreen(this));
+		}).bounds(rx, ry, PW, 20).build();
+		filters.setTooltip(Tooltip.create(Component.literal("What the colour reacts to: range, players, friendly mobs, mobs to ignore.")));
+		addRenderableWidget(filters);
+		ry += 24;
 		addRenderableWidget(Button.builder(Component.literal("Reset"), b -> {
 			int c = Integer.parseInt(AuraClientConfig.DEFAULT_AIM_HINT_RGB.substring(1), 16);
 			loadHsv(c);
 			apply(c);
 			AuraClientConfig.AIM_HINT_STRENGTH.set(AuraClientConfig.DEFAULT_AIM_HINT_STRENGTH);
+			AuraClientConfig.AIM_HINT_STYLE.set(0);
 			rebuildWidgets();
 		}).bounds(rx, ry, PW / 2 - 2, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(rx + PW / 2 + 2, ry, PW / 2 - 2, 20).build());
+	}
+
+	private static final int PREVIEW_H = 44;
+
+	private static Component styleText() {
+		return Component.literal("Style: " + STYLE_NAMES[Mth.clamp(AuraClientConfig.AIM_HINT_STYLE.get(), 0, STYLE_NAMES.length - 1)]);
 	}
 
 	private static Component onOff() {
@@ -239,17 +290,17 @@ public class CrosshairColorScreen extends Screen {
 		for (int i = 0; i < Math.min(5, hist.size()); i++) g.fill(px + i * 35 + 2, sy + 2, px + i * 35 + 28, sy + 16, 0xFF000000 | hist.get(i));
 
 		// preview: three backgrounds, normal (top row) and on target (bottom row)
-		int pyv = py + 52, cell = PW / 3;
+		int pyv = py + 72, cell = PW / 3;
 		float strength = AuraClientConfig.AIM_HINT_STRENGTH.get() / 100f;
 		boolean on = AuraClientConfig.AIM_HINT.get();
 		for (int i = 0; i < 3; i++) {
 			int cx = rx + i * cell;
-			g.fill(cx, pyv, cx + cell - 2, pyv + 56, BACKS[i]);
-			drawCrosshair(g, cx + (cell - 2) / 2 - 7, pyv + 6, false, rgb(), strength);
-			drawCrosshair(g, cx + (cell - 2) / 2 - 7, pyv + 34, on, rgb(), strength);
+			g.fill(cx, pyv, cx + cell - 2, pyv + PREVIEW_H, BACKS[i]);
+			drawCrosshair(g, cx + (cell - 2) / 2 - 7, pyv + 4, false, rgb(), strength);
+			drawCrosshair(g, cx + (cell - 2) / 2 - 7, pyv + 25, on, rgb(), strength);
 		}
-		g.renderOutline(rx - 1, pyv - 1, cell * 3, 58, 0xFF000000);
-		g.drawString(font, "top: normal · bottom: on a target", rx, pyv + 60, 0xA0A0A0, false);
+		g.renderOutline(rx - 1, pyv - 1, cell * 3, PREVIEW_H + 2, 0xFF000000);
+		g.drawString(font, "top: normal · bottom: on a target", rx, pyv + PREVIEW_H + 3, 0xA0A0A0, false);
 	}
 
 	// ---- input

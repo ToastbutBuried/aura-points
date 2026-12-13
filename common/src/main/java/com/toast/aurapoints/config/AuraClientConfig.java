@@ -66,6 +66,21 @@ public final class AuraClientConfig {
 	/** The on-target crosshair's colour and how strongly it covers the vanilla crosshair (10-100 %), set in /crosshair. */
 	public static final ModConfigSpec.ConfigValue<String> AIM_HINT_RGB;
 	public static final ModConfigSpec.IntValue AIM_HINT_STRENGTH;
+	/** 5.85.1: crosshair style (0 vanilla, see CrosshairStyles), how far the colour reacts, what it ignores. */
+	public static final ModConfigSpec.IntValue AIM_HINT_STYLE, AIM_HINT_RANGE;
+	public static final ModConfigSpec.BooleanValue AIM_IGNORE_PLAYERS, AIM_IGNORE_FRIENDLY;
+	public static final ModConfigSpec.ConfigValue<String> AIM_IGNORED_MOBS;
+
+	/** The ignore list of the on-target crosshair as entity ids ("minecraft:pig"). */
+	public static java.util.Set<String> aimIgnoredMobs() {
+		java.util.Set<String> out = new java.util.LinkedHashSet<>();
+		for (String t : AIM_IGNORED_MOBS.get().split(",")) if (!t.isBlank()) out.add(t.trim());
+		return out;
+	}
+
+	public static void setAimIgnoredMobs(java.util.Collection<String> ids) {
+		AIM_IGNORED_MOBS.set(String.join(",", ids));
+	}
 	public static final String DEFAULT_AIM_HINT_RGB = "#FF2626";
 	public static final int DEFAULT_AIM_HINT_STRENGTH = 60;
 
@@ -372,7 +387,7 @@ public final class AuraClientConfig {
 		DEATH_RECAP = b.comment("After you die, a card on the death screen shows what hit you in your last ten seconds.")
 				.translation("aurapoints.configuration.deathRecap")
 				.define("deathRecap", true);
-		AIM_HINT = b.comment("The crosshair turns red when it is on an enemy that one of your ready abilities would lock onto from here (Vine Hook, Blood Tether, Thunderbolt...). Projectiles can still miss, so they don't count.")
+		AIM_HINT = b.comment("The crosshair takes a colour (red by default) when it is on a mob or player in range. What it reacts to, its style and colour: /crosshair.")
 				.translation("aurapoints.configuration.aimHint")
 				.define("aimHint", true);
 		AIM_PREVIEW = b.comment("While you hold a key for a charged cast, a ring on the ground (only you see it) shows where it lands and how big it is.")
@@ -384,6 +399,21 @@ public final class AuraClientConfig {
 		AIM_HINT_STRENGTH = b.comment("How strongly that colour covers the normal crosshair, 10-100 (100 = solid colour, lower lets the vanilla crosshair show through).")
 				.translation("aurapoints.configuration.aimHintStrength")
 				.defineInRange("aimHintStrength", DEFAULT_AIM_HINT_STRENGTH, 10, 100);
+		AIM_HINT_STYLE = b.comment("Crosshair style: 0 vanilla, 1 dot, 2 small cross, 3 cross with a gap, 4 circle, 5 corners.")
+				.translation("aurapoints.configuration.aimHintStyle")
+				.defineInRange("aimHintStyle", 0, 0, 5);
+		AIM_HINT_RANGE = b.comment("How far away (blocks) a mob or player still colours the crosshair.")
+				.translation("aurapoints.configuration.aimHintRange")
+				.defineInRange("aimHintRange", 32, 4, 64);
+		AIM_IGNORE_PLAYERS = b.comment("The crosshair colour ignores players.")
+				.translation("aurapoints.configuration.aimIgnorePlayers")
+				.define("aimIgnorePlayers", false);
+		AIM_IGNORE_FRIENDLY = b.comment("The crosshair colour ignores friendly mobs (everything that is not a monster: animals, villagers, golems...).")
+				.translation("aurapoints.configuration.aimIgnoreFriendly")
+				.define("aimIgnoreFriendly", false);
+		AIM_IGNORED_MOBS = b.comment("Mobs the crosshair colour never reacts to, as entity ids split by commas (minecraft:pig,minecraft:cow). Easier in /crosshair > Filters.")
+				.translation("aurapoints.configuration.aimIgnoredMobs")
+				.define("aimIgnoredMobs", "", o -> o instanceof String);
 		CAST_BUFFER = b.comment("An ability key pressed in the last 0.2 seconds of its cooldown is held and cast the moment it is ready.")
 				.translation("aurapoints.configuration.castBuffer")
 				.define("castBuffer", true);

@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.85.1
+- Crosshair: now takes its colour on any mob or player in range, whatever your abilities do. Pick a style (dot, small cross, cross with gap, circle, corners) and set what it reacts to in /crosshair > Filters: range, ignore players, ignore friendly mobs, and a list of mobs to ignore (type a name or add the mob you just looked at).
+- Charged-cast previews also work for abilities you swapped onto a key with a loadout.
+
 == 5.85.0
 - Aim help: the crosshair turns red on an enemy a ready ability would lock onto (Vine Hook, Blood Tether, Thunderbolt...), and while you hold a charged cast a ring on the ground shows where it lands and how big it is. Pick the crosshair's colour and strength in /crosshair; both can be turned off.
 - Earth, Light, Blood and Mage get their own "ability ready" sounds, as loud as the other auras' (Light's was nearly silent).

@@ -36,8 +36,8 @@ import java.util.Map;
 /**
  * CLIENT ONLY. QoL release A (5.85.0), data from FxPacket.AIM ({@link AimSpecs}):
  * <ul>
- * <li>Red crosshair (option combat.aimHint): on an enemy that a READY ability on your keys locks onto from this distance.
- * The crosshair itself is tinted in {@code mixin/GuiCrosshairMixin}.</li>
+ * <li>Coloured crosshair (option combat.aimHint): on any mob or player in range that the /crosshair filters allow
+ * (5.85.1; 5.85.0 needed a ready lock-on ability). Tinted and restyled in {@code mixin/GuiCrosshairMixin}.</li>
  * <li>Charged cast preview (option combat.aimPreview): while a key is held for a charged cast, a ring of dust only you
  * see: round you (Shockwave, Quake...), where you aim (Meteor, Thicket), the cone (Nova) or under the enemy you'd lock
  * onto (grey at the end of the range when there is none). It brightens once the charge is full. Particles, not drawn
@@ -121,25 +121,43 @@ public final class AimAssist {
 		}
 		long now = System.currentTimeMillis();
 		List<Ability> keys = ClientAuraState.keySlots();
-		red = AuraClientConfig.AIM_HINT.get() && mc.screen == null && redNow(mc, keys, now);
+		red = AuraClientConfig.AIM_HINT.get() && mc.screen == null && redNow(mc);
 		if (AuraClientConfig.AIM_PREVIEW.get()) preview(mc, keys, now);
 	}
 
-	private static boolean redNow(Minecraft mc, List<Ability> keys, long now) {
-		double reach = 0;
-		for (Ability a : keys) {
-			Spec s = spec(a);
-			if (s != null && s.tap() > 0 && ready(a, now)) reach = Math.max(reach, s.tap());
-		}
-		if (reach <= 0) return false;
-		EntityHitResult hit = aimed(mc, reach);
+	/** 5.85.1 (Toast): coloured on ANY allowed mob or player in range, whatever your abilities do; filters in /crosshair. */
+	private static boolean redNow(Minecraft mc) {
+		Player me = mc.player;
+		java.util.Set<String> ignored = AuraClientConfig.aimIgnoredMobs();
+		boolean noPlayers = AuraClientConfig.AIM_IGNORE_PLAYERS.get(), noFriendly = AuraClientConfig.AIM_IGNORE_FRIENDLY.get();
+		double range = AuraClientConfig.AIM_HINT_RANGE.get();
+		Vec3 eye = me.getEyePosition(), end = eye.add(me.getViewVector(1f).scale(range));
+		Vec3 to = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, me)).getLocation();
+		// the nearest entity in the line decides: an ignored pig in front of a zombie keeps the crosshair plain
+		EntityHitResult hit = ProjectileUtil.getEntityHitResult(mc.level, me, eye, to, new AABB(eye, to).inflate(1.0),
+				e -> e instanceof LivingEntity l && l.isAlive() && e != me && !e.isSpectator() && !e.isInvisibleTo(me) && !(e instanceof ArmorStand), 0.1f);
 		if (hit == null) return false;
-		double d = mc.player.getEyePosition().distanceTo(hit.getLocation());
-		for (Ability a : keys) {
-			Spec s = spec(a);
-			if (s != null && s.tap() >= d && ready(a, now)) return true;
+		if (!(hit.getEntity() instanceof Player)) {
+			lastLooked = hit.getEntity().getType();
+			lastLookedAt = System.currentTimeMillis();
 		}
-		return false;
+		return counts(me, hit.getEntity(), ignored, noPlayers, noFriendly);
+	}
+
+	private static net.minecraft.world.entity.EntityType<?> lastLooked;
+	private static long lastLookedAt;
+
+	/** The mob type last under the crosshair in the past 3 s (the Filters screen's "add the one I looked at"), or null. */
+	public static net.minecraft.world.entity.EntityType<?> lastLooked() {
+		return System.currentTimeMillis() - lastLookedAt < 3000 ? lastLooked : null;
+	}
+
+	/** Whether this entity colours the crosshair under the filters. Own pets, party mates and teammates never do. */
+	static boolean counts(Player me, Entity e, java.util.Set<String> ignored, boolean noPlayers, boolean noFriendly) {
+		if (!enemy(me, e)) return false;
+		if (e instanceof Player) return !noPlayers;
+		if (noFriendly && !(e instanceof net.minecraft.world.entity.monster.Enemy)) return false;
+		return !ignored.contains(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString());
 	}
 
 	// ---------------------------------------------------------------
