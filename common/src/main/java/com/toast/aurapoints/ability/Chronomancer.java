@@ -302,7 +302,14 @@ public final class Chronomancer {
 		if (s.t % 5 == 1) {
 			String key = "skip:" + id;
 			for (LivingEntity e : Handhelds.enemies(p, level, p.position(), r)) {
+				// ticket #30 (5.84.7): Time Skippers share the fast time - two of them in each other's skip move normally
+				if (e instanceof ServerPlayer other && SKIPS.containsKey(other.getUUID())) {
+					TimeScale.clear(other, key);
+					continue;
+				}
 				TimeScale.slow(e, key, skipScale(e), 8, p, false);
+				// ticket #29: a slowed player is told, for the "caught in a Time Skip" rim (ChronoFx)
+				if (e instanceof ServerPlayer caught) NetworkHandler.sendFx(caught, FxPacket.CHRONO, p.getId(), "caught,0");
 				if (confuse(e, now) && s.t % 10 == 1) {
 					AuraFx.particles(level, AuraFx.dust(TEAL, 0.6f), e.getX(), e.getY() + e.getBbHeight() + 0.25, e.getZ(), 2, 0.25, 0.05, 0.25, 0);
 				}

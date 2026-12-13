@@ -53,7 +53,8 @@ public final class TimeScale {
 	private TimeScale() {
 	}
 
-	private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("aurapoints", "time_scale");
+	/** The speed modifier on slowed things (public: the client FOV mixin looks for it). */
+	public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("aurapoints", "time_scale");
 	/** On entities whose gravity we switched off; AuraPoints' entity-join hook gives it back if one was saved like that. */
 	public static final String HELD_TAG = "aurapoints_time_held";
 	/** With HELD_TAG: it had no gravity of its own (fireballs, wind charges, no-gravity mobs). */
@@ -325,7 +326,11 @@ public final class TimeScale {
 		boolean player = l instanceof Player;
 		modifier(l.getAttribute(Attributes.MOVEMENT_SPEED), player ? s - 1 : 0);
 		modifier(l.getAttribute(Attributes.FLYING_SPEED), player ? s - 1 : 0);
-		modifier(l.getAttribute(Attributes.JUMP_STRENGTH), s <= 0 ? -1 : 0);
+		// ticket #31 (5.84.7): a slowed player falls slowly too - gravity x SLOWED_PLAYER_GRAVITY, the jump cut to its square
+		// root so a jump still reaches the same height, only slower (low gravity alone made them jump far higher)
+		double grav = player && s < 0.999 ? Math.max(0.05, Math.min(1.0, AuraConfig.MAGE_CHRONO_SLOWED_PLAYER_GRAVITY)) : 1.0;
+		modifier(l.getAttribute(Attributes.GRAVITY), grav - 1);
+		modifier(l.getAttribute(Attributes.JUMP_STRENGTH), s <= 0 ? -1 : Math.sqrt(grav) - 1);
 		if (l instanceof Player) modifier(l.getAttribute(Attributes.ATTACK_SPEED), s - 1);
 		if (s <= 0 && was > 0 && !(l instanceof Player)) {
 			// stopped: it hangs where it is, facing where it looked

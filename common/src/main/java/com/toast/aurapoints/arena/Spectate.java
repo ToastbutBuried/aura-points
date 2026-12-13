@@ -60,6 +60,7 @@ public final class Spectate {
 	/** No longer watching (teleported elsewhere in the arena, or out): their own view back. Their game mode is the caller's business. */
 	static void stop(ServerPlayer player) {
 		if (!WATCHING.remove(player.getUUID())) return;
+		com.toast.aurapoints.network.NetworkHandler.sendFx(player, com.toast.aurapoints.network.FxPacket.WATCH, 0, "");
 		if (player.getCamera() != player && !com.toast.aurapoints.shim.Platform.get().isFakePlayer(player)) player.setCamera(player);
 	}
 
@@ -92,8 +93,42 @@ public final class Spectate {
 		}
 	}
 
+	/**
+	 * 5.85.0 (QoL release B): what the watchers' panel shows (FxPacket.WATCH -> network/WatchFrames), every 5 ticks:
+	 * per fighter "name|rgb|health|max|ABILITY:ticksLeft,...|mana%" (mana -1 if no Mage), fighters split by '\u001E'.
+	 */
+	private static void sendPanel(MinecraftServer server) {
+		ServerPlayer[] fighters = Duel.fighters(server);
+		String text = "";
+		if (fighters != null) {
+			long now = server.getTickCount();
+			StringBuilder sb = new StringBuilder();
+			for (ServerPlayer f : fighters) {
+				if (!sb.isEmpty()) sb.append('\u001E');
+				var data = com.toast.aurapoints.data.AuraState.get(server).getOrCreate(f.getUUID());
+				sb.append(f.getGameProfile().getName()).append('|').append(Integer.toHexString(ArenaFx.rgbOf(data.aura)))
+						.append('|').append(Math.round(f.getHealth() * 10) / 10f).append('|').append(Math.round(f.getMaxHealth()));
+				sb.append('|');
+				if (data.aura != null) {
+					boolean first = true;
+					for (var a : com.toast.aurapoints.ability.Loadouts.keySlots(data)) {
+						if (!first) sb.append(',');
+						first = false;
+						sb.append(a.name()).append(':').append(com.toast.aurapoints.ability.AuraAbilities.cooldownTicksLeft(f, a, now));
+					}
+				}
+				int mana = data.aura == com.toast.aurapoints.ability.AuraType.MAGE
+						? Math.round(100f * (float) com.toast.aurapoints.ability.Mage.mana(f) / Math.max(1f, (float) com.toast.aurapoints.ability.Mage.maxMana(data))) : -1;
+				sb.append('|').append(mana);
+			}
+			text = sb.toString();
+		}
+		for (ServerPlayer w : watchers(server)) com.toast.aurapoints.network.NetworkHandler.sendFx(w, com.toast.aurapoints.network.FxPacket.WATCH, 0, text);
+	}
+
 	/** Every tick: watchers who wander out of the ring's space are put back over it. */
 	static void tick(MinecraftServer server) {
+		if (!WATCHING.isEmpty() && server.getTickCount() % 5 == 0) sendPanel(server);
 		for (Iterator<UUID> it = WATCHING.iterator(); it.hasNext(); ) {
 			ServerPlayer p = server.getPlayerList().getPlayer(it.next());
 			if (p == null || !Arena.in(p) || !p.isSpectator()) {

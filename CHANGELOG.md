@@ -1,10 +1,16 @@
-# Aura Points – Changelog (4.10 → 5.84.6)
+# Aura Points – Changelog (4.10 → 5.85.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.85.0
+- Aim help: the crosshair turns red on an enemy a ready ability would lock onto (Vine Hook, Blood Tether, Thunderbolt...), and while you hold a charged cast a ring on the ground shows where it lands and how big it is. Pick the crosshair's colour and strength in /crosshair; both can be turned off.
+- Earth, Light, Blood and Mage get their own "ability ready" sounds, as loud as the other auras' (Light's was nearly silent).
+- Duels: a [Rematch] button after every duel (same rounds, wager and map) with a running series score, and spectators see both fighters' health and cooldowns at the top of the screen. Clients must update.
+- Time Skip: caught in someone's Time Skip, a teal rim tells you and the view no longer zooms in so hard; two Time Skippers in each other's range move normally; players slowed by time fall slowly too (half gravity, same jump height).
 
 ## 5.84.6
 - Summoner: your minions come with you whenever you teleport (a match or Wave Survival start, /tp, a pearl), and one that gets stuck far behind you catches up after two seconds.

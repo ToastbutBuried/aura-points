@@ -254,6 +254,7 @@ public final class BalanceEditor {
 			if (e != null) before.put(key, e.current());
 		}
 		List<String> report = AuraBalance.apply(changes);
+		com.toast.aurapoints.ability.AimSpecs.sendAll(player.getServer());
 		List<Change> done = new ArrayList<>();
 		for (var b : before.entrySet()) {
 			Object now = AuraBalance.entry(b.getKey()).current();

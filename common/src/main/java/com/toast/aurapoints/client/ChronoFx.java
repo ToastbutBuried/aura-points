@@ -108,6 +108,13 @@ public final class ChronoFx {
 			case "strain" -> {
 				if (self) strain = n / 1000f;
 			}
+			// ticket #29 (5.84.7): someone's Time Skip has you; refreshed every 5 ticks while you stay in it
+			case "caught" -> {
+				if (!self) {
+					if (now > caughtUntil) caughtFrom = now;
+					caughtUntil = now + 450;
+				}
+			}
 			case "clock" -> clockUntil = now + 600;
 			// your own Rewind: the client plays your path back (RewindFx)
 			case "rewind" -> {
@@ -120,6 +127,17 @@ public final class ChronoFx {
 			default -> {
 			}
 		}
+	}
+
+	/** Caught in someone else's Time Skip (ticket #29): when it began and when the rim fades (ms). */
+	private static long caughtFrom, caughtUntil;
+
+	/** 0..1: how strong the "caught" rim is now (fades in over 0.25 s, out over 0.3 s after the last packet). */
+	private static float caughtStrength(long now) {
+		if (now >= caughtUntil + 300) return 0;
+		float in = Mth.clamp((now - caughtFrom) / 250f, 0f, 1f);
+		float out = now <= caughtUntil ? 1f : 1f - (now - caughtUntil) / 300f;
+		return in * out;
 	}
 
 	/** 0..1 of the strain meter (for the mana bar). */
@@ -286,6 +304,12 @@ public final class ChronoFx {
 			StatusOverlays.edges(g, w, h, AMBER, 0.45f * c, Math.round(h * 0.12f));
 		}
 		if (!AuraClientConfig.TIME_SKIP_SCREEN.get()) return;
+		float caught = caughtStrength(now);
+		if (caught > 0) {
+			// a slow teal rim that breathes like a clock's tick (steady with reduced motion)
+			float beat = AuraClientConfig.calm() ? 1f : 0.8f + 0.2f * Mth.cos((now % 1000) / 1000f * Mth.TWO_PI);
+			StatusOverlays.edges(g, w, h, TEAL, 0.38f * caught * beat, Math.round(h * 0.16f));
+		}
 		float s = selfStrength();
 		if (s <= 0) return;
 		g.fill(StatusOverlays.FX, 0, 0, w, h, HudColors.argb(0.06f * s, TEAL));

@@ -40,7 +40,8 @@
     "ItemPropertiesInvoker",
     "ItemInHandRendererMixin",
     "DeathScreenMixin",
-    "BossHealthOverlayAccessor"
+    "BossHealthOverlayAccessor",
+    "AbstractClientPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

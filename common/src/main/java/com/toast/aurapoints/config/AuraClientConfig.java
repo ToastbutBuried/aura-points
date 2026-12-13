@@ -61,6 +61,22 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.BooleanValue BLACK_GHOST_SCREEN, CORRUPTION_SCREEN, ELEMENT_RUNES, ELEMENT_TOME_HELD,
 			ELEMENT_TOME_ORBIT_FIRST_PERSON;
 	/** 5.76 W-list: cast buffer (W4), auto performance (W6), party HUD (W1), combo prompt (W2), duel cards (W3), weekly recap (W8). */
+	/** QoL release A (5.85.0): the crosshair turns red over an enemy a ready ability locks onto; a ground preview of a charged cast while you hold it. */
+	public static final ModConfigSpec.BooleanValue AIM_HINT, AIM_PREVIEW;
+	/** The on-target crosshair's colour and how strongly it covers the vanilla crosshair (10-100 %), set in /crosshair. */
+	public static final ModConfigSpec.ConfigValue<String> AIM_HINT_RGB;
+	public static final ModConfigSpec.IntValue AIM_HINT_STRENGTH;
+	public static final String DEFAULT_AIM_HINT_RGB = "#FF2626";
+	public static final int DEFAULT_AIM_HINT_STRENGTH = 60;
+
+	/** The on-target crosshair colour as 0xRRGGBB (bad text = the default red). */
+	public static int aimHintRgb() {
+		try {
+			return Integer.parseInt(AIM_HINT_RGB.get().substring(1), 16) & 0xFFFFFF;
+		} catch (RuntimeException e) {
+			return Integer.parseInt(DEFAULT_AIM_HINT_RGB.substring(1), 16);
+		}
+	}
 	public static final ModConfigSpec.BooleanValue CAST_BUFFER, AUTO_PERFORMANCE, PARTY_HUD, COMBO_PROMPT, DUEL_CARDS, WEEKLY_RECAP;
 	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB, SHADER_CHRONO_RGB, SHADER_WARDEN_RGB, SHADER_BLACK_RGB, STAFF_LIGHT_HISTORY;
 	public static final ModConfigSpec.IntValue SHADER_STAFF_BRIGHTNESS, STAFF_BLOCK_LIGHT;
@@ -356,6 +372,18 @@ public final class AuraClientConfig {
 		DEATH_RECAP = b.comment("After you die, a card on the death screen shows what hit you in your last ten seconds.")
 				.translation("aurapoints.configuration.deathRecap")
 				.define("deathRecap", true);
+		AIM_HINT = b.comment("The crosshair turns red when it is on an enemy that one of your ready abilities would lock onto from here (Vine Hook, Blood Tether, Thunderbolt...). Projectiles can still miss, so they don't count.")
+				.translation("aurapoints.configuration.aimHint")
+				.define("aimHint", true);
+		AIM_PREVIEW = b.comment("While you hold a key for a charged cast, a ring on the ground (only you see it) shows where it lands and how big it is.")
+				.translation("aurapoints.configuration.aimPreview")
+				.define("aimPreview", true);
+		AIM_HINT_RGB = b.comment("The colour the crosshair takes on a target (aimHint), as #RRGGBB. Pick it in /crosshair.")
+				.translation("aurapoints.configuration.aimHintRgb")
+				.define("aimHintRgb", DEFAULT_AIM_HINT_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
+		AIM_HINT_STRENGTH = b.comment("How strongly that colour covers the normal crosshair, 10-100 (100 = solid colour, lower lets the vanilla crosshair show through).")
+				.translation("aurapoints.configuration.aimHintStrength")
+				.defineInRange("aimHintStrength", DEFAULT_AIM_HINT_STRENGTH, 10, 100);
 		CAST_BUFFER = b.comment("An ability key pressed in the last 0.2 seconds of its cooldown is held and cast the moment it is ready.")
 				.translation("aurapoints.configuration.castBuffer")
 				.define("castBuffer", true);

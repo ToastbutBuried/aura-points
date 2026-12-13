@@ -79,6 +79,13 @@ public final class ArenaDevTest {
 			AuraFx.later(server, t + knockout + 5, () -> {
 				log("end: " + Duel.debugState() + ", red aura " + aura + " -> " + com.toast.aurapoints.AuraCurrency.get(red)
 						+ ", red at " + red.position() + " mode " + red.gameMode.getGameModeForPlayer() + ", blue mode " + blue.gameMode.getGameModeForPlayer());
+				// 5.85.0: rematch + series
+				log("series: red " + Duel.series(red.getUUID(), blue.getUUID()) + ", blue " + Duel.series(blue.getUUID(), red.getUUID()) + " (must be Series 1 – 0, Series 0 – 1)");
+				String map = Duel.debugLayout();
+				log("rematch: red " + Duel.rematch(red) + ", red again " + Duel.rematch(red) + ", blue " + Duel.rematch(blue) + " (must be 1, 0, 1) -> " + Duel.debugState()
+						+ ", map " + Duel.debugLayout() + " (must be " + map + ")");
+				log("rematch after it started: " + Duel.rematch(red) + " (must be 0)");
+				Duel.stop(server);
 				Duel.TEST_PLAYERS.clear();
 			});
 			return 1;

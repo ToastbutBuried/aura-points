@@ -1558,6 +1558,8 @@ public final class AuraConfig {
 	public static int DUEL_MAX_ROUNDS = 9;
 	/** After a duel is accepted both fighters vote for the map (ring layout) for this many seconds; 0 = no vote, a random layout. */
 	public static int DUEL_VOTE_SECONDS = 15;
+	/** After a duel fought to the end, both get a [Rematch] button for this long (same rounds, wager and map). 0 = no rematches. */
+	public static int DUEL_REMATCH_SECONDS = 30;
 	/** Aura the winner of a duel gets on top of the wager pot (0 = only the pot). */
 	public static int DUEL_PRIZE_AURA = 50;
 	/** The highest wager a challenge may name (each player puts it in; the winner takes both). */
@@ -2231,6 +2233,8 @@ public final class AuraConfig {
 	// ---- Mage · Chronomancer branch (5.78.0, ability/Chronomancer + ability/TimeScale): time control, all mana. Drafts (Toast 2026-12-08). ----
 	/** Time scale = how fast a slowed thing still runs (1 = normal, 0 = stopped): movement, mob AI and projectiles. Players never go below PLAYER_MIN_SCALE (no full freeze on players). */
 	public static double MAGE_CHRONO_PLAYER_MIN_SCALE = 0.2;
+	/** A player slowed by time (Time Skip, Chrono Bolt, Tempo Field...) falls with this much gravity (0.5 = half); the jump is cut to match, so it reaches the same height in slow motion. 1 = off. */
+	public static double MAGE_CHRONO_SLOWED_PLAYER_GRAVITY = 0.5;
 	/** Dilation (passive): a Chrono Bolt or Stasis on a target that is already slowed gives back DILATION_REFUND of its mana. */
 	public static double MAGE_CHRONO_DILATION_REFUND = 0.25;
 	/** Chrono Bolt (staff right-click, Arcane Bolt's aim lock): DAMAGE and the target slowed to BOLT_SCALE for BOLT_SLOW_TICKS. Held (Arcane Bolt's hold/drain) = Stasis: STASIS_DAMAGE and the target stopped for STASIS_TICKS (players and bosses: STASIS_PLAYER_SCALE). */

@@ -59,10 +59,10 @@ public final class ClientSounds {
 			case VERDANT -> AuraSounds.UI_READY_VERDANT.value();
 			case THUNDER -> AuraSounds.UI_READY_THUNDER.value();
 			case RESONANCE -> AuraSounds.UI_READY_RESONANCE.value();
-			case EARTH -> AuraSounds.BASALT_PLACE.value();
-			case LIGHT -> AuraSounds.AMETHYST_BLOCK_CHIME.value();
-			case BLOOD -> AuraSounds.WARDEN_HEARTBEAT.value();
-			case MAGE -> AuraSounds.AMETHYST_BLOCK_RESONATE.value();
+			case EARTH -> AuraSounds.UI_READY_EARTH.value();
+			case LIGHT -> AuraSounds.UI_READY_LIGHT.value();
+			case BLOOD -> AuraSounds.UI_READY_BLOOD.value();
+			case MAGE -> AuraSounds.UI_READY_MAGE.value();
 		};
 		if (voice != null) ui(voice, 1.0f, 1.0f);
 	}

@@ -251,6 +251,10 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_VERDANT = register("ui.ready.verdant");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_THUNDER = register("ui.ready.thunder");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_RESONANCE = register("ui.ready.resonance");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_EARTH = register("ui.ready.earth");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_LIGHT = register("ui.ready.light");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_BLOOD = register("ui.ready.blood");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_MAGE = register("ui.ready.mage");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_NOT_READY = register("ui.not_ready");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_ALMOST_READY = register("ui.almost_ready");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_HIT = register("ui.hit");

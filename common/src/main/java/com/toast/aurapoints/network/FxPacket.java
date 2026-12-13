@@ -151,6 +151,18 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte SUMMON = 30;
 
+	/**
+	 * Aim data for your keys (5.85.0, ability/AimSpecs -> client/AimAssist): text = "ABILITY,tapRange,kind,range,radius,angle;..."
+	 * - the red crosshair over an enemy a ready tap cast would lock onto, and the ground preview of a charged cast.
+	 */
+	public static final byte AIM = 31;
+
+	/**
+	 * The duel watchers' panel (5.85.0, arena/Spectate -> network/WatchFrames), every 5 ticks while you spectate: text =
+	 * per fighter "name|rgb hex|health|max|ABILITY:ticksLeft,...|mana% (-1 = no Mage)", split by '\u001E'; empty = hide.
+	 */
+	public static final byte WATCH = 32;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 

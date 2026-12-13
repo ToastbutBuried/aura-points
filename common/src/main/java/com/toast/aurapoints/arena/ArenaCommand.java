@@ -37,6 +37,7 @@ public final class ArenaCommand {
 		LiteralArgumentBuilder<CommandSourceStack> duel = Commands.literal("duel")
 				.then(Commands.literal("accept").executes(ctx -> Duel.accept(ctx.getSource().getPlayerOrException())))
 				.then(Commands.literal("decline").executes(ctx -> Duel.decline(ctx.getSource().getPlayerOrException())))
+				.then(Commands.literal("rematch").executes(ctx -> Duel.rematch(ctx.getSource().getPlayerOrException())))
 				.then(Commands.literal("vote").then(Commands.argument("map", com.mojang.brigadier.arguments.StringArgumentType.word())
 						.suggests((c, b) -> {
 							for (RingLayout l : RingLayout.values()) b.suggest(l.id());

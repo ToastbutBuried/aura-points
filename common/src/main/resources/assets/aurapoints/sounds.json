@@ -2123,6 +2123,102 @@
    }
   ]
  },
+ "ui.ready.earth": {
+  "sounds": [
+   {
+    "name": "block/deepslate/place1",
+    "pitch": 1.35,
+    "volume": 0.35
+   },
+   {
+    "name": "block/deepslate/place2",
+    "pitch": 1.35,
+    "volume": 0.35
+   },
+   {
+    "name": "block/deepslate/place3",
+    "pitch": 1.35,
+    "volume": 0.35
+   },
+   {
+    "name": "block/deepslate/place4",
+    "pitch": 1.35,
+    "volume": 0.35
+   },
+   {
+    "name": "block/deepslate/place5",
+    "pitch": 1.35,
+    "volume": 0.35
+   },
+   {
+    "name": "block/deepslate/place6",
+    "pitch": 1.35,
+    "volume": 0.35
+   }
+  ]
+ },
+ "ui.ready.light": {
+  "sounds": [
+   {
+    "name": "block/bell/bell_use01",
+    "pitch": 1.77,
+    "volume": 0.4
+   },
+   {
+    "name": "block/bell/bell_use02",
+    "pitch": 1.77,
+    "volume": 0.4
+   }
+  ]
+ },
+ "ui.ready.blood": {
+  "sounds": [
+   {
+    "name": "mob/slime/small1",
+    "pitch": 0.7,
+    "volume": 0.18
+   },
+   {
+    "name": "mob/slime/small2",
+    "pitch": 0.7,
+    "volume": 0.18
+   },
+   {
+    "name": "mob/slime/small3",
+    "pitch": 0.7,
+    "volume": 0.18
+   },
+   {
+    "name": "mob/slime/small4",
+    "pitch": 0.7,
+    "volume": 0.18
+   },
+   {
+    "name": "mob/slime/small5",
+    "pitch": 0.7,
+    "volume": 0.18
+   }
+  ]
+ },
+ "ui.ready.mage": {
+  "sounds": [
+   {
+    "name": "block/enchantment_table/enchant1",
+    "pitch": 1.35,
+    "volume": 0.24
+   },
+   {
+    "name": "block/enchantment_table/enchant2",
+    "pitch": 1.35,
+    "volume": 0.24
+   },
+   {
+    "name": "block/enchantment_table/enchant3",
+    "pitch": 1.35,
+    "volume": 0.24
+   }
+  ]
+ },
  "ui.not_ready": {
   "sounds": [
    {

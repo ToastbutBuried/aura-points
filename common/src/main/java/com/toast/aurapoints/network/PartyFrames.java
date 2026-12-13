@@ -42,6 +42,12 @@ public final class PartyFrames {
 	/** The health each frame shows, eased toward the real value (by name), and a fading "just lost" part. */
 	private static final Map<String, float[]> SHOWN_HP = new HashMap<>();
 
+	/** Whether {@code name} is in your party (5.85.0: never a red-crosshair target). */
+	public static boolean isMate(String name) {
+		for (Mate m : mates) if (m.name().equals(name)) return true;
+		return false;
+	}
+
 	public static void onPacket(int value, String text) {
 		if (value <= 0 || text.isEmpty()) {
 			mates = List.of();

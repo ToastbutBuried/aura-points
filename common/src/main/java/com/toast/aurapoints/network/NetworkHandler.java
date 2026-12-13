@@ -28,7 +28,7 @@ public final class NetworkHandler {
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar("53");
+		PayloadRegistrar registrar = event.registrar("54");
 		registrar.playToServer(
 				AbilityKeyPacket.TYPE,
 				AbilityKeyPacket.STREAM_CODEC,
@@ -241,6 +241,7 @@ public final class NetworkHandler {
 		com.toast.aurapoints.AuraHooks.syncAura(player, data);
 		sendBloodBar(player, data.bloodBar);
 		com.toast.aurapoints.ability.Mage.sync(player, data, true);
+		com.toast.aurapoints.ability.AimSpecs.send(player, data);
 		// and the label over their name for everyone who sees them; the player always gets their own
 		// (their HUD reads their Mastery from it for the sneak/charged cast cues, even with nametags off)
 		PacketDistributor.sendToPlayersTrackingEntity(player, new PlayerAuraPacket(player.getId(), labelOf(data)));

@@ -49,6 +49,25 @@ final class ChronoDevTest {
 			return 1;
 		})));
 		dispatcher.register(Commands.literal("auradev").then(Commands.literal("chronoshow").executes(ctx -> show(ctx.getSource()))));
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("chronocaught").executes(ctx -> caught(ctx.getSource()))));
+	}
+
+	/**
+	 * /auradev chronocaught (aura-playtest, tickets #29/#31): for 6 s you are caught in a Time Skip as an enemy is - the
+	 * same slow (player scale, refreshed every 5 ticks) and the same "caught" packet, so the rim, FOV and gravity show.
+	 */
+	private static int caught(CommandSourceStack src) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer p = src.getPlayerOrException();
+		MinecraftServer server = src.getServer();
+		for (int t = 0; t <= 120; t += 5) {
+			com.toast.aurapoints.ability.AuraFx.later(server, Math.max(1, t), () -> {
+				if (!p.isAlive()) return;
+				TimeScale.slow(p, "devcaught", Chronomancer.skipScale(p), 8, p, false);
+				com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.CHRONO, p.getId() + 1, "caught,0");
+			});
+		}
+		AuraPoints.LOGGER.info("[chronocaught] start, speed x{}", p.getAttributeValue(Attributes.MOVEMENT_SPEED));
+		return 1;
 	}
 
 	/**
@@ -316,8 +335,16 @@ final class ChronoDevTest {
 			TimeScale.slow(m, "skiptest", Chronomancer.skipScale(m), 8, c, false);
 			log("Time Skip slow: mob " + fmt(TimeScale.scale(z)) + ", player " + fmt(TimeScale.scale(m)) + " (must be "
 					+ fmt(AuraConfig.MAGE_CHRONO_SKIP_MOB_SCALE) + ", " + fmt(Math.max(AuraConfig.MAGE_CHRONO_SKIP_PLAYER_SCALE, AuraConfig.MAGE_CHRONO_PLAYER_MIN_SCALE)) + ")");
+			// ticket #31 (5.84.7): a slowed player falls at SLOWED_PLAYER_GRAVITY, the jump cut to its square root (same height)
+			double g = AuraConfig.MAGE_CHRONO_SLOWED_PLAYER_GRAVITY;
+			log("slowed player: gravity x" + fmt(m.getAttributeValue(Attributes.GRAVITY) / m.getAttributeBaseValue(Attributes.GRAVITY))
+					+ ", jump x" + fmt(m.getAttributeValue(Attributes.JUMP_STRENGTH) / m.getAttributeBaseValue(Attributes.JUMP_STRENGTH))
+					+ ", zombie gravity x" + fmt(z.getAttributeValue(Attributes.GRAVITY) / z.getAttributeBaseValue(Attributes.GRAVITY))
+					+ " (must be " + fmt(g) + ", " + fmt(Math.sqrt(g)) + ", 1.00)");
 			TimeScale.clear(z, "skiptest");
 			TimeScale.clear(m, "skiptest");
+			log("time runs again: player gravity x" + fmt(m.getAttributeValue(Attributes.GRAVITY) / m.getAttributeBaseValue(Attributes.GRAVITY))
+					+ ", jump x" + fmt(m.getAttributeValue(Attributes.JUMP_STRENGTH) / m.getAttributeBaseValue(Attributes.JUMP_STRENGTH)) + " (must be 1.00, 1.00)");
 			// 5.82.4: Confused (mobs miss, never players)
 			{
 				double chanceBefore = AuraConfig.MAGE_CHRONO_SKIP_CONFUSE_MISS_CHANCE;

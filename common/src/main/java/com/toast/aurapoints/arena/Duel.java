@@ -67,6 +67,8 @@ public final class Duel {
 		/** The end card's tallies (5.76 W3), index 0 = side a, 1 = side b: damage dealt to the other, hits, chains, reactions. */
 		final float[] damage = new float[2];
 		final int[] hits = new int[2], chains = new int[2], reactions = new int[2];
+		/** The map it is fought on (set by the intro): a rematch keeps it. */
+		RingLayout layout;
 
 		Match(ServerPlayer a, ServerPlayer b, int rounds, int wager) {
 			this.a = a.getUUID();
@@ -133,33 +135,111 @@ public final class Duel {
 		if (server == null || c == null || c.expires < server.getTickCount()) return fail(to, "Nobody has challenged you (or it ran out).");
 		ServerPlayer from = player(server, c.from);
 		if (from == null) return fail(to, "Your challenger is gone.");
+		return begin(server, from, to, c.rounds, c.wager, null);
+	}
+
+	/** Starts a duel of {@code from} vs {@code to} (a challenge accepted, or a rematch: {@code layout} set = same map, no vote). */
+	private static int begin(MinecraftServer server, ServerPlayer from, ServerPlayer to, int rounds, int wager, RingLayout layout) {
 		if (current != null) return fail(to, "The arena is busy (" + current.score() + "). Try again after.");
 		if (com.toast.aurapoints.arena.Match.running()) return fail(to, "The ring is taken by a " + com.toast.aurapoints.arena.Match.describe() + ". Try again after.");
 		if (isIn(from) || isIn(to)) return fail(to, "One of you is already in a duel.");
-		if (c.wager > 0) {
-			if (AuraCurrency.get(from) < c.wager || AuraCurrency.get(to) < c.wager) {
-				fail(from, "The duel is off: someone can't cover the " + c.wager + " Aura wager.");
-				return fail(to, "The duel is off: someone can't cover the " + c.wager + " Aura wager.");
+		if (wager > 0) {
+			if (AuraCurrency.get(from) < wager || AuraCurrency.get(to) < wager) {
+				fail(from, "The duel is off: someone can't cover the " + wager + " Aura wager.");
+				return fail(to, "The duel is off: someone can't cover the " + wager + " Aura wager.");
 			}
-			AuraCurrency.take(from, c.wager);
-			AuraCurrency.take(to, c.wager);
+			AuraCurrency.take(from, wager);
+			AuraCurrency.take(to, wager);
 		}
 		if (!Arena.in(from) && !Arena.enter(from) || !Arena.in(to) && !Arena.enter(to)) {
 			// refund: the arena didn't take them
-			if (c.wager > 0) {
-				AuraCurrency.add(from, c.wager);
-				AuraCurrency.add(to, c.wager);
+			if (wager > 0) {
+				AuraCurrency.add(from, wager);
+				AuraCurrency.add(to, wager);
 			}
 			return 0;
 		}
-		current = new Match(from, to, c.rounds, c.wager);
+		current = new Match(from, to, rounds, wager);
 		// everyone hears of it, with a link to watch
-		com.toast.aurapoints.AuraPoints.LOGGER.info("[arena] duel {} vs {}", current.nameA, current.nameB);
-		server.getPlayerList().broadcastSystemMessage(Component.literal("⚔ " + current.nameA + " vs " + current.nameB + " in the Aura Arena - " + c.rounds
-				+ (c.rounds == 1 ? " round" : " rounds") + (c.wager > 0 ? ", " + c.wager * 2 + " Aura pot" : "") + "! ").withStyle(ChatFormatting.GOLD)
+		com.toast.aurapoints.AuraPoints.LOGGER.info("[arena] duel {} vs {}{}", current.nameA, current.nameB, layout != null ? " (rematch)" : "");
+		server.getPlayerList().broadcastSystemMessage(Component.literal("⚔ " + current.nameA + " vs " + current.nameB + (layout != null ? " - rematch!" : "") + " in the Aura Arena - " + rounds
+				+ (rounds == 1 ? " round" : " rounds") + (wager > 0 ? ", " + wager * 2 + " Aura pot" : "") + "! ").withStyle(ChatFormatting.GOLD)
 				.append(button("[Watch]", ChatFormatting.AQUA, "/aura arena spectate", "Spectate the duel")), false);
-		startVote(server);
+		if (layout != null) startIntro(server, layout);
+		else startVote(server);
 		return 1;
+	}
+
+	// ---------------------------------------------------------------
+	// Rematch and series (5.85.0, QoL release B): after a duel both get a [Rematch] button for DUEL_REMATCH_SECONDS;
+	// when both click it the same duel starts again (same rounds, wager and map, no vote). The pair's series score
+	// (wins since the server started) shows on the intro and with the button.
+	// ---------------------------------------------------------------
+
+	private record Offer(UUID a, UUID b, int rounds, int wager, RingLayout layout, long expires, java.util.Set<UUID> yes) {
+	}
+
+	private static Offer rematch;
+	/** Duel wins per pair since the server started: key = the two UUIDs sorted, value = {wins of the first, of the second}. */
+	private static final Map<String, int[]> SERIES = new HashMap<>();
+
+	private static String seriesKey(UUID x, UUID y) {
+		return x.compareTo(y) < 0 ? x + ":" + y : y + ":" + x;
+	}
+
+	/** "Series: 2 – 1" from {@code me}'s side first (empty before their first finished duel). */
+	static String series(UUID me, UUID them) {
+		int[] w = SERIES.get(seriesKey(me, them));
+		if (w == null) return "";
+		boolean first = me.compareTo(them) < 0;
+		return "Series " + (first ? w[0] : w[1]) + " – " + (first ? w[1] : w[0]);
+	}
+
+	private static void countWin(UUID winner, UUID loser) {
+		int[] w = SERIES.computeIfAbsent(seriesKey(winner, loser), k -> new int[2]);
+		w[winner.compareTo(loser) < 0 ? 0 : 1]++;
+	}
+
+	private static void offerRematch(MinecraftServer server, Match m) {
+		int seconds = Math.max(0, AuraConfig.DUEL_REMATCH_SECONDS);
+		if (seconds <= 0) return;
+		rematch = new Offer(m.a, m.b, m.rounds, m.wager, m.layout, server.getTickCount() + seconds * 20L, new java.util.HashSet<>());
+		// after the titles, so the button isn't lost under them
+		AuraFx.later(server, 40, () -> {
+			for (UUID id : new UUID[]{m.a, m.b}) {
+				ServerPlayer p = player(server, id);
+				if (p == null) continue;
+				String s = series(id, m.other(id));
+				p.sendSystemMessage(Component.literal("⚔ ").withStyle(ChatFormatting.GOLD)
+						.append(button("[Rematch]", ChatFormatting.GREEN, "/aura arena duel rematch", "Same rounds, wager and map. Starts when both of you click it."))
+						.append(Component.literal("  " + (s.isEmpty() ? "" : s + " · ") + seconds + " s").withStyle(ChatFormatting.GRAY)));
+			}
+		});
+	}
+
+	/** /aura arena duel rematch */
+	public static int rematch(ServerPlayer p) {
+		MinecraftServer server = p.getServer();
+		Offer o = rematch;
+		if (server == null || o == null || o.expires < server.getTickCount() || !(o.a.equals(p.getUUID()) || o.b.equals(p.getUUID()))) {
+			return fail(p, "No rematch to take right now.");
+		}
+		if (!o.yes.add(p.getUUID())) return fail(p, "You already asked - waiting for your opponent.");
+		UUID otherId = o.a.equals(p.getUUID()) ? o.b : o.a;
+		ServerPlayer other = player(server, otherId);
+		if (other == null) {
+			rematch = null;
+			return fail(p, "Your opponent is gone.");
+		}
+		if (o.yes.size() < 2) {
+			p.sendSystemMessage(Component.literal("Rematch asked - waiting for " + other.getGameProfile().getName() + ".").withStyle(ChatFormatting.GRAY));
+			other.sendSystemMessage(Component.literal("⚔ " + p.getGameProfile().getName() + " wants a rematch! ").withStyle(ChatFormatting.GOLD)
+					.append(button("[Rematch]", ChatFormatting.GREEN, "/aura arena duel rematch", "Same rounds, wager and map")));
+			return 1;
+		}
+		rematch = null;
+		ServerPlayer a = player(server, o.a), b = player(server, o.b);
+		return a == null || b == null ? fail(p, "Your opponent is gone.") : begin(server, a, b, o.rounds, o.wager, o.layout);
 	}
 
 	// ---------------------------------------------------------------
@@ -243,6 +323,8 @@ public final class Duel {
 		ServerPlayer a = player(server, m.a), b = player(server, m.b);
 		if (arena == null || a == null || b == null) return;
 		RingLayout layout = RingLayout.roll(arena.getRandom(), false, wanted);
+		m.layout = layout;
+		String series = series(m.a, m.b);
 		ArenaBuilder.resetRing(arena);
 		RingPillars.reset(arena.getGameTime());
 		RingPillars.stop();
@@ -255,7 +337,7 @@ public final class Duel {
 		}
 		Component versus = Component.empty().append(name(a)).append(Component.literal("  ⚔  ").withStyle(ChatFormatting.GOLD)).append(name(b));
 		Component terms = Component.literal(layout.displayName + " · " + (m.rounds == 1 ? "1 round" : m.rounds + " rounds") + (m.wager > 0 ? " · " + m.wager * 2 + " Aura pot" : "")
-				+ " · sneak to skip").withStyle(ChatFormatting.GRAY);
+				+ (series.isEmpty() ? "" : " · " + series) + " · sneak to skip").withStyle(ChatFormatting.GRAY);
 		for (ServerPlayer p : new ServerPlayer[]{a, b}) {
 			p.setGameMode(GameType.SPECTATOR);
 			p.teleportTo(arena, Arena.PAD_A.x, Arena.PAD_A.y + 6, Arena.PAD_A.z, 0f, 0f);
@@ -599,6 +681,11 @@ public final class Duel {
 		}
 		String winnerName = winner != null ? winner.getGameProfile().getName() : "?";
 		String loserName = winnerName.equals(m.nameA) ? m.nameB : m.nameA;
+		// rematch + series (5.85.0): only a duel fought to the end, both still here
+		if (winner != null && loser != null && forfeit == null) {
+			countWin(winner.getUUID(), loser.getUUID());
+			offerRematch(server, m);
+		}
 		if (winner != null) {
 			TrainingHall.recordDuel(server, winner.getUUID(), winnerName, m.other(winner.getUUID()), loserName);
 			// for quests (Aura Mastery III asks for a won duel); a forfeit counts too
@@ -679,6 +766,20 @@ public final class Duel {
 	}
 
 	/** In a duel or a running match. */
+	/** The two fighters of the running duel (for the watchers' panel), or null when none runs or one is gone. */
+	static ServerPlayer[] fighters(MinecraftServer server) {
+		Match m = current;
+		if (m == null) return null;
+		ServerPlayer a = player(server, m.a), b = player(server, m.b);
+		return a == null || b == null ? null : new ServerPlayer[]{a, b};
+	}
+
+	/** Dev test: the running (or last offered) duel's map. */
+	static String debugLayout() {
+		Match m = current;
+		return m != null && m.layout != null ? m.layout.id() : rematch != null && rematch.layout() != null ? rematch.layout().id() : "none";
+	}
+
 	public static boolean isIn(ServerPlayer player) {
 		return current != null && current.has(player.getUUID()) || com.toast.aurapoints.arena.Match.isIn(player);
 	}

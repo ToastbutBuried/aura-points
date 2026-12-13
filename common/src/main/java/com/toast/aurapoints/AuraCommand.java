@@ -1021,6 +1021,7 @@ public final class AuraCommand {
 		report.addAll(com.toast.aurapoints.config.CommandRules.load());
 		report.addAll(Tickets.reloadConfig());
 		CommandSourceStack source = ctx.getSource();
+		com.toast.aurapoints.ability.AimSpecs.sendAll(source.getServer());
 		if (report.isEmpty()) {
 			source.sendSuccess(() -> Component.literal("Balance reloaded - no values changed.").withStyle(ChatFormatting.GRAY), false);
 			return 1;

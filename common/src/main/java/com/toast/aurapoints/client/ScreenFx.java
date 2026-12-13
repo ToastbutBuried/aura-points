@@ -160,6 +160,8 @@ public final class ScreenFx {
 			case FxPacket.PARTY_HUD -> com.toast.aurapoints.network.PartyFrames.onPacket(p.value(), p.text());
 			case FxPacket.RIFT_SKY -> RiftSky.set(p.text());
 			case FxPacket.RIFT_MUSIC -> AuraMusic.onPacket(p.value(), p.text());
+			case FxPacket.AIM -> AimAssist.onPacket(p.text());
+			case FxPacket.WATCH -> com.toast.aurapoints.network.WatchFrames.onPacket(p.text());
 			default -> {
 			}
 		}
