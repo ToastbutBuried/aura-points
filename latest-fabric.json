@@ -6,6 +6,8 @@
   "loader": "fabric",
   "minecraft": "1.21.1",
   "loader_version": "0.20.1",
+  "updater_version": "2026.12.13",
+  "crash_webhook": "https://discord.com/api/webhooks/1581713478995935233/mUufVn_8VsXf5EWJe3PfV-fCE7tyTjkO2XH82q1CqurJnl-tSIQsVQcrRvkqV1Ld09uH",
   "requires": [
     {"modid": "fabric-api", "name": "Fabric API", "side": "both", "file": "fabric-api-0.116.17+1.21.1.jar", "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/Mys3P7lK/fabric-api-0.116.17%2B1.21.1.jar", "sha256": "79ac44b40780acbd884b34c50be1e39af682847e5f5cb3b1fddeeaa768dce800"},
     {"modid": "geckolib", "name": "GeckoLib", "side": "both", "file": "geckolib-fabric-1.21.1-4.9.3.jar", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/tmxM7U4W/geckolib-fabric-1.21.1-4.9.3.jar", "sha256": "70186c70660e8de6c58f5b28625f71ae9e80eb0ad81b5d47b62fd5809bef2ee0"},

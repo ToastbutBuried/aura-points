@@ -6,6 +6,8 @@
   "loader": "neoforge",
   "minecraft": "1.21.1",
   "loader_version": "21.1.251",
+  "updater_version": "2026.12.13",
+  "crash_webhook": "https://discord.com/api/webhooks/1581713478995935233/mUufVn_8VsXf5EWJe3PfV-fCE7tyTjkO2XH82q1CqurJnl-tSIQsVQcrRvkqV1Ld09uH",
   "requires": [
     {"modid": "geckolib", "name": "GeckoLib", "side": "both", "file": "geckolib-neoforge-1.21.1-4.9.3.jar", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/Grwn5rUB/geckolib-neoforge-1.21.1-4.9.3.jar", "sha256": "20a1995e4074f387ff549e2c57ea79dd7d41ee83c6afb9dd6a6e840e592d1c47"},
     {"modid": "puffish_skills", "name": "Pufferfish's Skills", "side": "both", "file": "puffish_skills-0.19.1-1.21-neoforge.jar", "url": "https://cdn.modrinth.com/data/hqQqvaa4/versions/uqAz8XFU/puffish_skills-0.19.1-1.21-neoforge.jar", "sha256": "e37b27e89d997ad39a0d85aae9cfdaa65cfb367f3e13a99013c9d314dd828e87"},
