@@ -31,8 +31,14 @@ public final class GuiLayers {
 		if (layers != null) render(layers, g, delta);
 	}
 
+	/** In front of vanilla's last layers too (chat, player list: about 3000), far from the near plane at 10000. */
+	private static final float TOP_DEPTH = 4000;
+
 	public static void renderTop(GuiGraphics g, DeltaTracker delta) {
+		g.pose().pushPose();
+		g.pose().translate(0.0F, 0.0F, TOP_DEPTH);
 		render(TOP, g, delta);
+		g.pose().popPose();
 	}
 
 	private static void render(List<LayeredDraw.Layer> layers, GuiGraphics g, DeltaTracker delta) {

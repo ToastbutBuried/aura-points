@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.88.0)
+# Aura Points – Changelog (4.10 → 5.88.1)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.88.1
+- Fixed: the twist card in Wave Survival was empty when many mods are installed. The same fix covers the mod's other HUD panels.
+- The blessing cards and the Wild Magic spinner now sit in front of the chat, and the weekly recap waits until you have picked.
 
 ## 5.88.0
 - Wave Survival overhaul, for solo players and groups. Beat a boss and you pick a Blessing: a bonus for the rest of the run, such as Echo (free extra casts), Vampire, Glass Cannon or Second Wind.

@@ -12,7 +12,6 @@ import com.toast.aurapoints.shim.bus.api.SubscribeEvent;
 import com.toast.aurapoints.shim.fml.common.EventBusSubscriber;
 import com.toast.aurapoints.shim.neoforge.client.event.ClientTickEvent;
 import com.toast.aurapoints.shim.neoforge.client.event.RegisterGuiLayersEvent;
-import com.toast.aurapoints.shim.neoforge.client.gui.VanillaGuiLayers;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -165,6 +164,11 @@ public final class BlessingPicker {
 		SPARKS.clear();
 		FLICKS.clear();
 		manaFlick = 0;
+	}
+
+	/** Cards or the Wild Magic spinner are up: other popups wait. */
+	public static boolean busy() {
+		return !CARDS.isEmpty() || WildMagicSpinner.busy();
 	}
 
 	private static boolean choosing() {
@@ -464,6 +468,7 @@ public final class BlessingPicker {
 
 	@SubscribeEvent
 	public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-		event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath("aurapoints", "blessings"), BlessingPicker::render);
+		// above the chat: a long one covered it
+		event.registerAboveAll(ResourceLocation.fromNamespaceAndPath("aurapoints", "blessings"), BlessingPicker::render);
 	}
 }

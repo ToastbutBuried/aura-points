@@ -42,6 +42,30 @@ final class NeoClientBridge {
 		return null;
 	}
 
+	/** How far forward our own HUD layers draw at most (offsets, item icons and the text above them). */
+	private static final float LAYER_DEPTH = 1500;
+
+	/**
+	 * NeoForge draws every HUD layer 200 further forward than the one before. With many mods the last layers end up right
+	 * at the near plane, and whatever they draw in front of themselves is cut off (the empty twist card, 5.88.1). So a
+	 * layer is flattened to the room that is left. Only the positions: the normals, and with them the light on item icons,
+	 * stay as they are.
+	 */
+	private static net.minecraft.client.gui.LayeredDraw.Layer fitDepth(net.minecraft.client.gui.LayeredDraw.Layer layer) {
+		return (g, delta) -> {
+			// the near plane, see ClientHooks.getGuiFarPlane and GameRenderer.render
+			float room = net.neoforged.neoforge.client.ClientHooks.getGuiFarPlane() - 11_000F - g.pose().last().pose().m32();
+			if (room >= LAYER_DEPTH || room <= 0) {
+				layer.render(g, delta);
+				return;
+			}
+			g.pose().pushPose();
+			g.pose().last().pose().scale(1, 1, room / LAYER_DEPTH);
+			layer.render(g, delta);
+			g.pose().popPose();
+		};
+	}
+
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	static void register(IEventBus mod, IEventBus game) {
 		// --- mod bus: client setup and registration ---
@@ -51,8 +75,8 @@ final class NeoClientBridge {
 				e -> new com.toast.aurapoints.shim.neoforge.client.event.RegisterKeyMappingsEvent(e::register), NeoBridge::none);
 		bridge(mod, RegisterGuiLayersEvent.class, com.toast.aurapoints.shim.neoforge.client.event.RegisterGuiLayersEvent.class,
 				e -> new com.toast.aurapoints.shim.neoforge.client.event.RegisterGuiLayersEvent((above, id, layer) -> {
-					if (above == null) e.registerAboveAll(id, layer);
-					else e.registerAbove(above, id, layer);
+					if (above == null) e.registerAboveAll(id, fitDepth(layer));
+					else e.registerAbove(above, id, fitDepth(layer));
 				}), NeoBridge::none);
 		bridge(mod, EntityRenderersEvent.RegisterLayerDefinitions.class, com.toast.aurapoints.shim.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions.class,
 				e -> new com.toast.aurapoints.shim.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions(e::registerLayerDefinition), NeoBridge::none);

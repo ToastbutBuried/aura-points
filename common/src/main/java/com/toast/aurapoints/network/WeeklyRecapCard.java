@@ -100,6 +100,11 @@ public final class WeeklyRecapCard {
 		Map<String, String> m = values;
 		Minecraft mc = Minecraft.getInstance();
 		if (m == null || mc.player == null || mc.options.hideGui) return;
+		if (com.toast.aurapoints.client.BlessingPicker.busy()) {
+			// never over the cards: it comes once the pick is done
+			shownAt = System.currentTimeMillis();
+			return;
+		}
 		long t = System.currentTimeMillis() - shownAt;
 		if (t > SHOW_MILLIS) {
 			values = null;

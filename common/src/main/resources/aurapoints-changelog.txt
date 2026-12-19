@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.88.1
+- Fixed: the twist card in Wave Survival was empty when many mods are installed. The same fix covers the mod's other HUD panels.
+- The blessing cards and the Wild Magic spinner now sit in front of the chat, and the weekly recap waits until you have picked.
+
 == 5.88.0
 - Wave Survival overhaul, for solo players and groups. Beat a boss and you pick a Blessing: a bonus for the rest of the run, such as Echo (free extra casts), Vampire, Glass Cannon or Second Wind.
 - Wild Magic blessing: a spinner gives each of your abilities a random cooldown from 20% to 150%. Don't like it? Reroll.

@@ -14,7 +14,6 @@ import com.toast.aurapoints.shim.bus.api.SubscribeEvent;
 import com.toast.aurapoints.shim.fml.common.EventBusSubscriber;
 import com.toast.aurapoints.shim.neoforge.client.event.ClientTickEvent;
 import com.toast.aurapoints.shim.neoforge.client.event.RegisterGuiLayersEvent;
-import com.toast.aurapoints.shim.neoforge.client.gui.VanillaGuiLayers;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -968,7 +967,8 @@ public final class WildMagicSpinner {
 
 	@SubscribeEvent
 	public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-		event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath("aurapoints", "wild_magic"), WildMagicSpinner::render);
+		// above the chat: a long one covered it
+		event.registerAboveAll(ResourceLocation.fromNamespaceAndPath("aurapoints", "wild_magic"), WildMagicSpinner::render);
 	}
 
 	private static void render(GuiGraphics g, DeltaTracker delta) {
