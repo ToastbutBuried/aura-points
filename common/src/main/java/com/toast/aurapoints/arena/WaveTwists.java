@@ -38,7 +38,7 @@ import java.util.UUID;
  * Wave Survival twists (5.15.0): after every WAVES_TWIST_EVERY-th cleared wave the party votes for one of three
  * twists (chat buttons, or three items in the hotbar), and the winner stays for the rest of the run. Repeatable ones
  * stack (additive), the one-offs can be taken once. Match owns the break and calls open / resolve; Waves asks for the
- * numbers (mob bonuses, pay, cooldowns). Hotbar mode keeps the real hotbar in {@code AuraPlayerData.twistHotbar}
+ * numbers (mob bonuses, pay). Hotbar mode keeps the real hotbar in {@code AuraPlayerData.twistHotbar}
  * (saved) so a crash mid-vote loses nothing: {@link #restore} puts it back when the vote ends, they leave, or on login.
  */
 public final class WaveTwists {
@@ -51,7 +51,6 @@ public final class WaveTwists {
 		SWARM("swarm", "Swarm", true, true, Items.RABBIT_FOOT, ChatFormatting.DARK_RED),
 		SWIFT("swift", "Swift monsters", true, true, Items.FEATHER, ChatFormatting.AQUA),
 		BONUS_XP("bonus_xp", "Bonus XP", true, false, Items.EXPERIENCE_BOTTLE, ChatFormatting.GREEN),
-		NO_COOLDOWNS("no_cooldowns", "No cooldowns", false, true, Items.CLOCK, ChatFormatting.LIGHT_PURPLE),
 		HALF_PAY("half_pay", "Half time pay", false, false, Items.GOLD_NUGGET, ChatFormatting.GOLD);
 
 		public final String id;
@@ -72,6 +71,10 @@ public final class WaveTwists {
 			this.color = color;
 		}
 
+		int rgb() {
+			return color.getColor() == null ? 0xFFFFFF : color.getColor();
+		}
+
 		/** One line for the vote, from the live config. */
 		String blurb(int stacks) {
 			return switch (this) {
@@ -79,7 +82,6 @@ public final class WaveTwists {
 				case SWARM -> "+" + pct(AuraConfig.WAVES_TWIST_SWARM) + " more mobs per wave. +" + AuraConfig.WAVES_TWIST_HARD_AURA + " Aura a wave.";
 				case SWIFT -> "Mobs +" + pct(AuraConfig.WAVES_TWIST_SWIFT) + " faster. +" + AuraConfig.WAVES_TWIST_HARD_AURA + " Aura a wave.";
 				case BONUS_XP -> "+" + AuraConfig.WAVES_TWIST_XP_BONUS + " Mastery XP for every cleared wave.";
-				case NO_COOLDOWNS -> "Your abilities have no cooldown (Mage spells cost no mana). Mobs get +" + pct(AuraConfig.WAVES_TWIST_NO_COOLDOWN_HEALTH) + " health.";
 				case HALF_PAY -> "Aura and XP are paid every 2nd wave only, doubled.";
 			};
 		}
@@ -101,6 +103,8 @@ public final class WaveTwists {
 		final Map<UUID, Integer> votes = new HashMap<>();
 		boolean open;
 		boolean hotbar;
+		/** The wave this vote belongs to. */
+		int wave;
 
 		int stacks(Twist t) {
 			return stacks.getOrDefault(t, 0);
@@ -121,10 +125,6 @@ public final class WaveTwists {
 		if (run == null) return false;
 		for (var e : run.twists.stacks.entrySet()) if (e.getKey().hard && e.getValue() > 0) return true;
 		return false;
-	}
-
-	public static boolean noCooldowns(Waves.Run run) {
-		return run != null && run.twists.stacks(Twist.NO_COOLDOWNS) > 0;
 	}
 
 	/** Mob count factor for a wave (1.25 = a quarter more). */
@@ -152,7 +152,6 @@ public final class WaveTwists {
 		if (s.stacks.isEmpty()) return;
 		double hp = s.stacks(Twist.STRONGER) * Math.max(0.0, AuraConfig.WAVES_TWIST_STRONGER);
 		double dmg = hp;
-		if (s.stacks(Twist.NO_COOLDOWNS) > 0) hp += Math.max(0.0, AuraConfig.WAVES_TWIST_NO_COOLDOWN_HEALTH);
 		double speed = s.stacks(Twist.SWIFT) * Math.max(0.0, AuraConfig.WAVES_TWIST_SWIFT);
 		add(m, Attributes.MAX_HEALTH, hp);
 		add(m, Attributes.ATTACK_DAMAGE, dmg);
@@ -166,7 +165,7 @@ public final class WaveTwists {
 		if (a != null) a.addPermanentModifier(new AttributeModifier(TWIST_ID, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 	}
 
-	/** "Stronger monsters x2, No cooldowns" for the chat. */
+	/** "Stronger monsters x2, Half time pay" for the chat. */
 	public static String summary(Waves.Run run) {
 		List<String> parts = new ArrayList<>();
 		for (Twist t : Twist.values()) {
@@ -189,11 +188,17 @@ public final class WaveTwists {
 
 	/** Offers three twists to the players. False when there is nothing to vote on. */
 	static boolean open(MinecraftServer server, Waves.Run run, List<ServerPlayer> players, int breakSeconds) {
+		return openFor(server, run, players, run.wave);
+	}
+
+	/** {@code wave} = the wave after which this vote belongs (a checkpoint start catches up on the skipped ones). */
+	static boolean openFor(MinecraftServer server, Waves.Run run, List<ServerPlayer> players, int wave) {
 		State s = run.twists;
+		s.wave = wave;
 		List<Twist> pool = new ArrayList<>();
 		for (Twist t : Twist.values()) if (available(s, t)) pool.add(t);
 		if (pool.size() < 2 || players.isEmpty()) return false;
-		Collections.shuffle(pool, new java.util.Random(run.seed * 17L + run.wave));
+		Collections.shuffle(pool, new java.util.Random(run.seed * 17L + wave));
 		s.offered.clear();
 		s.offered.addAll(pool.subList(0, Math.min(3, pool.size())));
 		s.votes.clear();
@@ -248,7 +253,7 @@ public final class WaveTwists {
 		for (ServerPlayer p : players) p.displayClientMessage(bar, true);
 	}
 
-	/** Counts the votes (a tie or no votes = a random pick among the best), applies the winner, closes the vote. */
+	/** Counts the votes (a tie or no votes = a pick among the best, the same one for the same seed), applies the winner, closes the vote. */
 	static void resolve(MinecraftServer server, Waves.Run run, List<ServerPlayer> players) {
 		State s = run.twists;
 		if (!s.open) return;
@@ -259,15 +264,17 @@ public final class WaveTwists {
 		for (int c : count) top = Math.max(top, c);
 		List<Integer> best = new ArrayList<>();
 		for (int i = 0; i < count.length; i++) if (count[i] == top) best.add(i);
-		Twist won = s.offered.get(best.get(new java.util.Random().nextInt(best.size())));
+		Twist won = s.offered.get(best.get(new java.util.Random(run.seed * 29L + s.wave).nextInt(best.size())));
 		s.stacks.merge(won, 1, Integer::sum);
 		int n = s.stacks(won);
 		for (ServerPlayer p : players) {
 			restore(p);
-			ArenaFx.title(p, Component.literal(won.displayName + (n > 1 ? " x" + n : "")).withStyle(won.color, ChatFormatting.BOLD),
-					Component.literal(won.blurb(n)).withStyle(ChatFormatting.GRAY));
+			// the card that slams down in the twist's colour (network/WaveRunHud)
+			com.toast.aurapoints.network.NetworkHandler.sendFx(p, com.toast.aurapoints.network.FxPacket.WAVE_RUN, 2,
+					Integer.toHexString(won.rgb()) + "\u001F" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(won.icon) + "\u001F" + won.displayName + (n > 1 ? " x" + n : "") + "\u001F" + won.blurb(n));
+			AuraFx.ring(p.serverLevel(), p.getX(), p.getY() + 0.1, p.getZ(), 1.8, AuraFx.dust(won.rgb(), 1.4f), 18);
 			p.sendSystemMessage(Component.literal("✦ Twist: " + won.displayName + (n > 1 ? " x" + n : "") + "  (votes " + java.util.Arrays.toString(count) + "). Active: " + summary(run)).withStyle(won.color));
-			AuraFx.sound(p.serverLevel(), p, AuraSounds.ENDER_DRAGON_GROWL.value(), 0.35f, 1.4f);
+			AuraFx.sound(p.serverLevel(), p, AuraSounds.WAVE_CARD.value(), 1f, 1f);
 		}
 		s.votes.clear();
 		s.offered.clear();

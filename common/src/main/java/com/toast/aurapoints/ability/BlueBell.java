@@ -167,6 +167,7 @@ public final class BlueBell {
 		Vec3 at = AuraFx.chest(target);
 		Vec3 away = at.subtract(f.pos);
 		away = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize();
+		HitOrigin.mark(target, f.pos);
 		Handhelds.hurt(owner, target, AuraConfig.BLUE_BELL_DAMAGE_BASE + AuraConfig.BLUE_BELL_DAMAGE_STEP * n);
 		target.setDeltaMovement(target.getDeltaMovement().add(away.scale(0.3 + 0.7 * k).add(0, 0.2 + 0.4 * k, 0)));
 		target.hurtMarked = true;

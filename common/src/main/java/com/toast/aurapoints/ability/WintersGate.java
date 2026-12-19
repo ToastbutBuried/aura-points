@@ -259,6 +259,7 @@ final class WintersGate {
 			double dx = Math.max(0, Math.abs(l.x) - half);
 			if (Math.sqrt(dx * dx + l.z * l.z) > r) continue;
 			e.invulnerableTime = 0;
+			HitOrigin.mark(e, AuraFx.chest(e).subtract(g.fwd.scale(l.z)));
 			Handhelds.hurt(owner, e, AuraConfig.WINTERS_GATE_SHARD_DAMAGE);
 			Vec3 c = AuraFx.chest(e);
 			AuraFx.particles(level, ParticleTypes.SNOWFLAKE, c.x, c.y, c.z, 10, 0.3, 0.4, 0.3, 0.05);

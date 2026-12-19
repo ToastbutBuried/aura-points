@@ -204,6 +204,7 @@ public final class Warden {
 	private static final float LASH_W0 = 0.15f, LASH_W1 = 0.06f, CRACKER_S = 0.13f;
 
 	private static final class Lash {
+		final float echo = WaveEcho.share();
 		final UUID owner;
 		final ServerLevel level;
 		final RootCanvas canvas;
@@ -409,7 +410,7 @@ public final class Warden {
 			if (l.target != null && l.target.isAlive()) l.end = AuraFx.chest(l.target);
 			double f = (l.t + 1.0) / LASH_OUT;
 			l.draw(from, l.end, f, 0, LASH_LIFT * (1 - f), 1);
-			if (l.t + 1 >= LASH_OUT) land(p, l, now);
+			if (l.t + 1 >= LASH_OUT) WaveEcho.as(l.echo, () -> land(p, l, now));
 			return true;
 		}
 		if (l.phase == 1) {
@@ -491,7 +492,7 @@ public final class Warden {
 
 	static boolean cryPress(ServerPlayer p, long now) {
 		if (CRY.containsKey(p.getUUID()) || Mage.busy(p) || !isWarden(p)) return false;
-		if (!Mage.castReady(p, now) || !canAfford(p, AuraConfig.MAGE_WARDEN_CRY_COST)) return false;
+		if (!Mage.castReady(p, now) || !canAfford(p, Mage.price(p, Ability.WAR_CRY, AuraConfig.MAGE_WARDEN_CRY_COST))) return false;
 		Mage.casted(p, now);
 		CRY.put(p.getUUID(), new Charge());
 		return true;
@@ -502,7 +503,7 @@ public final class Warden {
 		if (c == null) return;
 		if (c.held) {
 			endRoar(p);
-		} else if (Mage.spend(p, AuraConfig.MAGE_WARDEN_CRY_COST)) {
+		} else if (Mage.spend(p, Mage.price(p, Ability.WAR_CRY, AuraConfig.MAGE_WARDEN_CRY_COST))) {
 			roar(p, now, true);
 			AuraAbilities.markUsed(p, Ability.WAR_CRY, now);
 		}
@@ -546,14 +547,14 @@ public final class Warden {
 		int hold = Math.max(1, AuraConfig.MAGE_WARDEN_CRY_HOLD_TICKS);
 		if (!c.held) {
 			if (c.t < hold) return true;
-			if (!Mage.spend(p, AuraConfig.MAGE_WARDEN_CRY_COST)) return false;
+			if (!Mage.spend(p, Mage.price(p, Ability.WAR_CRY, AuraConfig.MAGE_WARDEN_CRY_COST))) return false;
 			c.held = true;
 			roar(p, now, true);
 			NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_RAISE);
 			AuraAbilities.markUsed(p, Ability.WAR_CRY, now);
 			return true;
 		}
-		if (c.t - hold > AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_WARDEN_CRY_MAX_TICKS)) || !Mage.drain(p, AuraConfig.MAGE_WARDEN_CRY_DRAIN)) {
+		if (c.t - hold > AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_WARDEN_CRY_MAX_TICKS)) || !Mage.drain(p, Mage.price(p, Ability.WAR_CRY, AuraConfig.MAGE_WARDEN_CRY_DRAIN))) {
 			endRoar(p);
 			return false;
 		}
@@ -593,7 +594,7 @@ public final class Warden {
 
 	static boolean barrierPress(ServerPlayer p, long now) {
 		if (KEY2.containsKey(p.getUUID()) || Mage.busy(p) || !isWarden(p)) return false;
-		if (!Mage.castReady(p, now) || !canAfford(p, Math.min(AuraConfig.MAGE_WARDEN_WALL_COST, AuraConfig.MAGE_WARDEN_SLATE_COST))) return false;
+		if (!Mage.castReady(p, now) || !canAfford(p, Mage.price(p, Ability.RUNE_WALL, Math.min(AuraConfig.MAGE_WARDEN_WALL_COST, AuraConfig.MAGE_WARDEN_SLATE_COST)))) return false;
 		Mage.casted(p, now);
 		KEY2.put(p.getUUID(), new Charge());
 		return true;
@@ -624,7 +625,7 @@ public final class Warden {
 				c.dead = true;
 				return true;
 			}
-			if (!Mage.spend(p, AuraConfig.MAGE_WARDEN_SLATE_COST)) {
+			if (!Mage.spend(p, Mage.price(p, Ability.RUNE_WALL, AuraConfig.MAGE_WARDEN_SLATE_COST))) {
 				c.dead = true;
 				return true;
 			}
@@ -637,7 +638,7 @@ public final class Warden {
 		int max = Math.max(1, AuraConfig.MAGE_WARDEN_SLATE_MAX_TICKS);
 		double f = Mth.clamp((double) s.t / max, 0, 1);
 		double drain = Mth.lerp(f, AuraConfig.MAGE_WARDEN_SLATE_DRAIN_START, AuraConfig.MAGE_WARDEN_SLATE_DRAIN_END);
-		if (s.t > max || !Mage.drain(p, drain)) {
+		if (s.t > max || !Mage.drain(p, Mage.price(p, Ability.RUNE_WALL, drain))) {
 			endSlate(p, s, true, now);
 			return false;
 		}
@@ -835,7 +836,7 @@ public final class Warden {
 	private static final List<Wall> WALLS = new ArrayList<>();
 
 	private static void wall(ServerPlayer p, long now) {
-		if (!Mage.wandReady(p) || !Mage.spend(p, AuraConfig.MAGE_WARDEN_WALL_COST)) return;
+		if (!Mage.wandReady(p) || !Mage.spend(p, Mage.price(p, Ability.RUNE_WALL, AuraConfig.MAGE_WARDEN_WALL_COST))) return;
 		ServerLevel level = p.serverLevel();
 		Vec3 look = p.getLookAngle();
 		Vec3 fwd = new Vec3(look.x, 0, look.z);
@@ -967,7 +968,7 @@ public final class Warden {
 	static boolean orbPress(ServerPlayer p, long now) {
 		if (KEY3.containsKey(p.getUUID()) || Mage.busy(p) || !isWarden(p)) return false;
 		if (!Mage.castReady(p, now) || !Mage.wandReady(p)
-				|| !canAfford(p, Math.min(AuraConfig.MAGE_WARDEN_BOULDER_COST, AuraConfig.MAGE_WARDEN_SLAM_COST))) return false;
+				|| !canAfford(p, Mage.price(p, Ability.RUNE_BOULDER, Math.min(AuraConfig.MAGE_WARDEN_BOULDER_COST, AuraConfig.MAGE_WARDEN_SLAM_COST)))) return false;
 		Mage.casted(p, now);
 		KEY3.put(p.getUUID(), new Charge());
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_POINT);
@@ -1008,7 +1009,7 @@ public final class Warden {
 	}
 
 	private static void boulder(ServerPlayer p, long now) {
-		if (!Mage.spend(p, AuraConfig.MAGE_WARDEN_BOULDER_COST)) return;
+		if (!Mage.spend(p, Mage.price(p, Ability.RUNE_BOULDER, AuraConfig.MAGE_WARDEN_BOULDER_COST))) return;
 		Vec3 start = Mage.tipPointed(p);
 		Vec3 vel = p.getLookAngle().scale(Math.max(0.3, AuraConfig.MAGE_WARDEN_BOULDER_SPEED));
 		Rock r = new Rock(p, start, vel);
@@ -1062,6 +1063,7 @@ public final class Warden {
 		sound(level, at, AuraSounds.STONE_BREAK, 1.3f, 0.6f);
 		if (target == null) return;
 		sound(level, at, AuraSounds.ANVIL_LAND, 0.5f, 1.4f);
+		HitOrigin.flying(target, r.vel);
 		Mage.hit(p, target, AuraConfig.MAGE_WARDEN_BOULDER_DAMAGE);
 		if (target.isAlive()) stagger(p, target);
 	}
@@ -1086,7 +1088,7 @@ public final class Warden {
 	}
 
 	private static void slam(ServerPlayer p, long now) {
-		if (!Mage.spend(p, AuraConfig.MAGE_WARDEN_SLAM_COST)) return;
+		if (!Mage.spend(p, Mage.price(p, Ability.RUNE_BOULDER, AuraConfig.MAGE_WARDEN_SLAM_COST))) return;
 		ServerLevel level = p.serverLevel();
 		double r = Math.max(1, AuraConfig.MAGE_WARDEN_SLAM_RADIUS);
 		for (LivingEntity e : Handhelds.enemies(p, level, p.position(), r)) {
@@ -1136,7 +1138,7 @@ public final class Warden {
 			p.displayClientMessage(Component.literal("Your Aegis still stands.").withStyle(ChatFormatting.GRAY), true);
 			return false;
 		}
-		if (Mage.busy(p) || !Mage.spend(p, AuraConfig.MAGE_WARDEN_AEGIS_COST)) return false;
+		if (Mage.busy(p) || !Mage.spend(p, Mage.price(p, Ability.AEGIS, AuraConfig.MAGE_WARDEN_AEGIS_COST))) return false;
 		ServerLevel level = p.serverLevel();
 		AEGIS.put(p.getUUID(), new Aegis(p.getUUID(), level, Math.max(20, AuraConfig.MAGE_WARDEN_AEGIS_TICKS)));
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, Ultimates.variant(Ability.AEGIS));

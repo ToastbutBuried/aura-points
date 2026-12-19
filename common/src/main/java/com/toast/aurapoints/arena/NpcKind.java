@@ -160,6 +160,15 @@ public enum NpcKind {
 				.append(button("[Tough]", ChatFormatting.GOLD, "/aura arena match create waves tough", hoverFor(com.toast.aurapoints.arena.Waves.Modifier.TOUGH)))
 				.append(Component.literal(" "))
 				.append(button("[Flow]", ChatFormatting.LIGHT_PURPLE, "/aura arena match create waves flow", hoverFor(com.toast.aurapoints.arena.Waves.Modifier.FLOW))));
+		if (com.toast.aurapoints.config.AuraConfig.WAVES_WEEKLY_ENABLED) player.sendSystemMessage(Component.literal("  Weekly wave run: ").withStyle(ChatFormatting.YELLOW)
+				.append(button("[Play]", ChatFormatting.DARK_RED, "/aura arena match create waves weekly", "The same waves for everyone until Monday. One start, no retries, its own board."))
+				.append(Component.literal(" "))
+				.append(button("[Board]", ChatFormatting.GOLD, "/aura arena match weekly", "This week's best runs")));
+		var starts = WaveProgress.starts(AuraState.get(player.getServer()).getOrCreate(player.getUUID()));
+		if (starts.isEmpty()) return;
+		MutableComponent line = Component.literal("  Wave Survival from a checkpoint: ").withStyle(ChatFormatting.YELLOW);
+		for (int start : starts) line.append(button("[Wave " + start + "]", ChatFormatting.GOLD, "/aura arena match create waves " + start, Match.startHover(start))).append(Component.literal(" "));
+		player.sendSystemMessage(line);
 	}
 
 	private static String hoverFor(com.toast.aurapoints.arena.Waves.Modifier mod) {

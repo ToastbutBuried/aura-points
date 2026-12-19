@@ -302,7 +302,7 @@ public final class BlackMage {
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 0);
 		AuraAbilities.markUsed(p, Ability.HEX_BOLT, now);
 		// Corruption only for a bolt that hit (Toast, 5.81.1): a miss or a hit eaten by hit immunity costs mana only
-		if (landed) corrupt(p, AuraConfig.MAGE_BLACK_CORRUPTION_HEX, now);
+		if (landed && !WaveEcho.on()) corrupt(p, AuraConfig.MAGE_BLACK_CORRUPTION_HEX, now);
 	}
 
 	/** A dark, wavering bolt: violet core with sickly sparks. */
@@ -359,7 +359,7 @@ public final class BlackMage {
 				|| level.clip(new ClipContext(p.getEyePosition(), AuraFx.chest(e), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) {
 			return false;
 		}
-		if (t > AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_BLACK_DRAIN_MAX_TICKS)) || !Mage.drain(p, AuraConfig.MAGE_BLACK_DRAIN_MANA)) return false;
+		if (t > AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_BLACK_DRAIN_MAX_TICKS)) || !Mage.drain(p, Mage.price(p, Ability.HEX_BOLT, AuraConfig.MAGE_BLACK_DRAIN_MANA))) return false;
 		// the beam: motes flow from the victim to your crystal
 		Vec3 from = AuraFx.chest(e);
 		Vec3 span = tip.subtract(from);
@@ -432,7 +432,7 @@ public final class BlackMage {
 
 	static boolean noClipPress(ServerPlayer p, long now) {
 		if (KEY1.containsKey(p.getUUID()) || Mage.busy(p) || !isBlack(p)) return false;
-		if (!Mage.castReady(p, now) || !canAfford(p, Math.min(AuraConfig.MAGE_BLACK_PHASE_COST, AuraConfig.MAGE_BLACK_GHOST_COST))) return false;
+		if (!Mage.castReady(p, now) || !canAfford(p, Mage.price(p, Ability.NO_CLIP, Math.min(AuraConfig.MAGE_BLACK_PHASE_COST, AuraConfig.MAGE_BLACK_GHOST_COST)))) return false;
 		Mage.casted(p, now);
 		KEY1.put(p.getUUID(), new Charge());
 		return true;
@@ -462,7 +462,7 @@ public final class BlackMage {
 				c.dead = true;
 				return true;
 			}
-			if (p.isSpectator() || !Mage.spend(p, AuraConfig.MAGE_BLACK_GHOST_COST)) {
+			if (p.isSpectator() || !Mage.spend(p, Mage.price(p, Ability.NO_CLIP, AuraConfig.MAGE_BLACK_GHOST_COST))) {
 				c.dead = true;
 				return true;
 			}
@@ -475,7 +475,7 @@ public final class BlackMage {
 		int max = AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_BLACK_GHOST_MAX_TICKS));
 		double f = Mth.clamp((double) g.t / Math.max(1, AuraConfig.MAGE_BLACK_GHOST_MAX_TICKS), 0, 1);
 		double drain = Mth.lerp(f, AuraConfig.MAGE_BLACK_GHOST_DRAIN_START, AuraConfig.MAGE_BLACK_GHOST_DRAIN_END);
-		if (g.t > max || p.level() != g.level || !Mage.drain(p, drain)) {
+		if (g.t > max || p.level() != g.level || !Mage.drain(p, Mage.price(p, Ability.NO_CLIP, drain))) {
 			endGhost(p, g, now);
 			return false;
 		}
@@ -495,7 +495,7 @@ public final class BlackMage {
 		}
 		Vec3 to = phaseSpot(p, p.position(), dir);
 		if (to == null) return false;
-		if (!Mage.spend(p, AuraConfig.MAGE_BLACK_PHASE_COST)) return false;
+		if (!Mage.spend(p, Mage.price(p, Ability.NO_CLIP, AuraConfig.MAGE_BLACK_PHASE_COST))) return false;
 		Vec3 from = p.position();
 		shadowBurst(level, from);
 		move(p, level, to.x, to.y, to.z, p.getYRot(), p.getXRot());
@@ -647,7 +647,7 @@ public final class BlackMage {
 
 	static boolean barrierPress(ServerPlayer p, long now) {
 		if (KEY2.containsKey(p.getUUID()) || Mage.busy(p) || !isBlack(p)) return false;
-		if (!Mage.castReady(p, now) || !canAfford(p, Math.min(AuraConfig.MAGE_BLACK_CHEAT_COST, AuraConfig.MAGE_BLACK_SWAP_COST))) return false;
+		if (!Mage.castReady(p, now) || !canAfford(p, Mage.price(p, Ability.CHEAT_DEATH, Math.min(AuraConfig.MAGE_BLACK_CHEAT_COST, AuraConfig.MAGE_BLACK_SWAP_COST)))) return false;
 		Mage.casted(p, now);
 		KEY2.put(p.getUUID(), new Charge());
 		return true;
@@ -683,7 +683,7 @@ public final class BlackMage {
 			say(p, String.format(Locale.ROOT, "Death won't be cheated again so soon: %.1fs", (until - now) / 20f), ChatFormatting.GRAY);
 			return false;
 		}
-		if (!Mage.spend(p, AuraConfig.MAGE_BLACK_CHEAT_COST)) return false;
+		if (!Mage.spend(p, Mage.price(p, Ability.CHEAT_DEATH, AuraConfig.MAGE_BLACK_CHEAT_COST))) return false;
 		ARMED.put(p.getUUID(), now + Math.max(1, AuraConfig.MAGE_BLACK_CHEAT_WINDOW_TICKS));
 		p.playNotifySound(AuraSounds.BLACK_CHEAT_ARM.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
 		AuraAbilities.markUsed(p, Ability.CHEAT_DEATH, now);
@@ -779,7 +779,7 @@ public final class BlackMage {
 			say(p, "It is too strong to move", ChatFormatting.GRAY);
 			return false;
 		}
-		if (!Mage.spend(p, AuraConfig.MAGE_BLACK_SWAP_COST)) return false;
+		if (!Mage.spend(p, Mage.price(p, Ability.CHEAT_DEATH, AuraConfig.MAGE_BLACK_SWAP_COST))) return false;
 		ServerLevel level = p.serverLevel();
 		Vec3 mine = p.position(), theirs = t.position();
 		if (p.isPassenger()) p.stopRiding();
@@ -1041,7 +1041,7 @@ public final class BlackMage {
 
 	/** Mark the aimed target: its next ability (a mob: its next attack) is stolen. */
 	static boolean steal(ServerPlayer p, long now) {
-		if (!canAfford(p, AuraConfig.MAGE_BLACK_STEAL_COST)) return false;
+		if (!canAfford(p, Mage.price(p, Ability.THEFT, AuraConfig.MAGE_BLACK_STEAL_COST))) return false;
 		LivingEntity t = Mage.lockOn(p, Math.max(2, AuraConfig.MAGE_BLACK_STEAL_RANGE));
 		if (t == null) {
 			say(p, "No one to mark", ChatFormatting.GRAY);
@@ -1056,7 +1056,7 @@ public final class BlackMage {
 			say(p, name + " has nothing worth stealing", ChatFormatting.GRAY);
 			return false;
 		}
-		if (!Mage.spend(p, AuraConfig.MAGE_BLACK_STEAL_COST)) return false;
+		if (!Mage.spend(p, Mage.price(p, Ability.THEFT, AuraConfig.MAGE_BLACK_STEAL_COST))) return false;
 		Mage.casted(p, now);
 		int ticks = Math.max(20, AuraConfig.MAGE_BLACK_STEAL_MARK_TICKS);
 		Mark old = MARKS.put(p.getUUID(), new Mark(p.getUUID(), t, now + ticks));
@@ -1643,7 +1643,7 @@ public final class BlackMage {
 
 	/** Dev: mark {@code t} straight away (fake players are not in the level, so no lock-on finds them). */
 	public static boolean devMarkFrom(ServerPlayer p, LivingEntity t, long now) {
-		if (!canAfford(p, AuraConfig.MAGE_BLACK_STEAL_COST)) return false;
+		if (!canAfford(p, Mage.price(p, Ability.THEFT, AuraConfig.MAGE_BLACK_STEAL_COST))) return false;
 		return mark(p, t, now);
 	}
 

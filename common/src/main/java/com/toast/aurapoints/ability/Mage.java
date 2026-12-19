@@ -161,6 +161,12 @@ public final class Mage {
 		sync(p, data, false);
 	}
 
+	/** A Mage's mana is full again (Wave Survival: after every cleared wave). Nothing for other auras. */
+	public static void fillMana(ServerPlayer p) {
+		AuraPlayerData data = data(p);
+		if (data.aura == AuraType.MAGE) setMana(p, data, maxMana(data));
+	}
+
 	/** Gives mana back (wisps, dev commands). */
 	public static void addMana(ServerPlayer p, double amount) {
 		if (amount <= 0) return;
@@ -169,12 +175,16 @@ public final class Mage {
 	}
 
 	/**
-	 * True if the spells are free right now: /aura cooldowns off, the Training Hall with its cooldowns off, or a Wave
-	 * Survival run with the "No cooldowns" twist (5.74.1, ticket #22: mana is the Mage's cooldown).
+	 * True if the spells are free right now: /aura cooldowns off, the Training Hall with its cooldowns off, or a Black
+	 * Mage's rite.
 	 */
 	public static boolean free(ServerPlayer p) {
-		return AuraAbilities.cooldownsDisabled(p) || BlackMage.riteFree(p)
-				|| (com.toast.aurapoints.arena.Match.inWaves(p) && com.toast.aurapoints.arena.WaveTwists.noCooldowns(com.toast.aurapoints.arena.Match.waveRun()));
+		return AuraAbilities.cooldownsDisabled(p) || BlackMage.riteFree(p);
+	}
+
+	/** {@code cost} of this spell for this player: in Wave Survival the blessings (Quick Hands, Wild Magic) change it. */
+	static double price(ServerPlayer p, Ability ability, double cost) {
+		return cost * com.toast.aurapoints.arena.WaveBlessings.costFactor(p, ability);
 	}
 
 	/** Spends {@code cost} (times a running Time Skip's price, Chronomancer) or says how much is missing (and returns false). */
@@ -245,6 +255,7 @@ public final class Mage {
 
 	static void casted(ServerPlayer p, long now) {
 		LAST_CAST.put(p.getUUID(), now);
+		com.toast.aurapoints.arena.WaveBlessings.spellCast(p);
 	}
 
 	/** Mana XP, with the level-ups it brings (nothing while progress is paused: arena, cooldowns off). */
@@ -375,31 +386,31 @@ public final class Mage {
 	 */
 	private static String costs(ServerPlayer p) {
 		if (Branch.is(p, Branch.SUMMONER)) {
-			return Math.round(AuraConfig.MAGE_SUMMON_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_SUMMON_WARD_COST) + "," + Math.round(AuraConfig.MAGE_SUMMON_SMALL_COST)
-					+ "," + Math.round(AuraConfig.MAGE_SUMMON_RITUAL_COST) + "," + Math.round(AuraConfig.MAGE_SUMMON_POUNCE_COST);
+			return Math.round(price(p, Ability.SOUL_BOLT, AuraConfig.MAGE_SUMMON_BOLT_COST)) + "," + Math.round(price(p, Ability.BONE_WARD, AuraConfig.MAGE_SUMMON_WARD_COST)) + "," + Math.round(price(p, Ability.RAISE, AuraConfig.MAGE_SUMMON_SMALL_COST))
+					+ "," + Math.round(price(p, Ability.SOUL_RITUAL, AuraConfig.MAGE_SUMMON_RITUAL_COST)) + "," + Math.round(price(p, Ability.POUNCE, AuraConfig.MAGE_SUMMON_POUNCE_COST));
 		}
 		if (Branch.is(p, Branch.ELEMENTALIST)) {
-			return Math.round(AuraConfig.MAGE_ELEM_ROLL_COST) + "," + Math.round(AuraConfig.MAGE_ELEM_KEEP_COST) + "," + Math.round(AuraConfig.MAGE_ELEM_CONJURE_COST)
-					+ ",0," + Math.round(AuraConfig.MAGE_ELEM_PAGE_COST);
+			return Math.round(price(p, Ability.ELEMENT_BOLT, AuraConfig.MAGE_ELEM_ROLL_COST)) + "," + Math.round(price(p, Ability.KEEP, AuraConfig.MAGE_ELEM_KEEP_COST)) + "," + Math.round(price(p, Ability.CONJURE, AuraConfig.MAGE_ELEM_CONJURE_COST))
+					+ ",0," + Math.round(price(p, Ability.PAGE_TURN, AuraConfig.MAGE_ELEM_PAGE_COST));
 		}
 		if (Branch.is(p, Branch.BLACK_MAGE)) {
-			return Math.round(AuraConfig.MAGE_BLACK_HEX_COST) + "," + Math.round(AuraConfig.MAGE_BLACK_CHEAT_COST) + ","
-					+ Math.round(AuraConfig.MAGE_BLACK_STEAL_COST) + ",0," + Math.round(AuraConfig.MAGE_BLACK_PHASE_COST);
+			return Math.round(price(p, Ability.HEX_BOLT, AuraConfig.MAGE_BLACK_HEX_COST)) + "," + Math.round(price(p, Ability.CHEAT_DEATH, AuraConfig.MAGE_BLACK_CHEAT_COST)) + ","
+					+ Math.round(price(p, Ability.THEFT, AuraConfig.MAGE_BLACK_STEAL_COST)) + ",0," + Math.round(price(p, Ability.NO_CLIP, AuraConfig.MAGE_BLACK_PHASE_COST));
 		}
 		if (Branch.is(p, Branch.WARDEN)) {
-			return Math.round(AuraConfig.MAGE_WARDEN_WHIP_COST) + "," + Math.round(AuraConfig.MAGE_WARDEN_WALL_COST) + ","
-					+ Math.round(AuraConfig.MAGE_WARDEN_BOULDER_COST) + "," + Math.round(AuraConfig.MAGE_WARDEN_AEGIS_COST) + "," + Math.round(AuraConfig.MAGE_WARDEN_CRY_COST);
+			return Math.round(price(p, Ability.RUNE_WHIP, AuraConfig.MAGE_WARDEN_WHIP_COST)) + "," + Math.round(price(p, Ability.RUNE_WALL, AuraConfig.MAGE_WARDEN_WALL_COST)) + ","
+					+ Math.round(price(p, Ability.RUNE_BOULDER, AuraConfig.MAGE_WARDEN_BOULDER_COST)) + "," + Math.round(price(p, Ability.AEGIS, AuraConfig.MAGE_WARDEN_AEGIS_COST)) + "," + Math.round(price(p, Ability.WAR_CRY, AuraConfig.MAGE_WARDEN_CRY_COST));
 		}
 		if (Branch.is(p, Branch.CHRONOMANCER)) {
-			return Math.round(AuraConfig.MAGE_CHRONO_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_CHRONO_DELAY_COST) + ","
-					+ Math.round(AuraConfig.MAGE_CHRONO_BUBBLE_COST) + "," + Math.round(AuraConfig.MAGE_CHRONO_CLOCK_COST) + "," + Math.round(AuraConfig.MAGE_CHRONO_SKIP_COST);
+			return Math.round(price(p, Ability.CHRONO_BOLT, AuraConfig.MAGE_CHRONO_BOLT_COST)) + "," + Math.round(price(p, Ability.DELAY, AuraConfig.MAGE_CHRONO_DELAY_COST)) + ","
+					+ Math.round(price(p, Ability.TEMPO_FIELD, AuraConfig.MAGE_CHRONO_BUBBLE_COST)) + "," + Math.round(price(p, Ability.STOPPED_CLOCK, AuraConfig.MAGE_CHRONO_CLOCK_COST)) + "," + Math.round(price(p, Ability.TIME_SKIP, AuraConfig.MAGE_CHRONO_SKIP_COST));
 		}
 		if (Branch.is(p, Branch.HEALER)) {
-			return Math.round(AuraConfig.MAGE_HEALER_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_HEALER_TETHER_COST) + ","
-					+ Math.round(AuraConfig.MAGE_HEALER_BLOOM_COST) + "," + Math.round(AuraConfig.MAGE_HEALER_SANCTUM_COST) + "," + Math.round(AuraConfig.MAGE_HEALER_PURIFY_COST);
+			return Math.round(price(p, Ability.MENDING_BOLT, AuraConfig.MAGE_HEALER_BOLT_COST)) + "," + Math.round(price(p, Ability.SPIRIT_TETHER, AuraConfig.MAGE_HEALER_TETHER_COST)) + ","
+					+ Math.round(price(p, Ability.BLOOM_ORB, AuraConfig.MAGE_HEALER_BLOOM_COST)) + "," + Math.round(price(p, Ability.SANCTUM, AuraConfig.MAGE_HEALER_SANCTUM_COST)) + "," + Math.round(price(p, Ability.PURIFY, AuraConfig.MAGE_HEALER_PURIFY_COST));
 		}
-		return Math.round(AuraConfig.MAGE_BOLT_COST) + "," + Math.round(AuraConfig.MAGE_BARRIER_COST) + ","
-				+ Math.round(AuraConfig.MAGE_ORB_COST) + "," + Math.round(AuraConfig.MAGE_PRISM_COST) + "," + Math.round(AuraConfig.MAGE_RAY_COST);
+		return Math.round(price(p, Ability.ARCANE_BOLT, AuraConfig.MAGE_BOLT_COST)) + "," + Math.round(price(p, Ability.ARCANE_BARRIER, AuraConfig.MAGE_BARRIER_COST)) + ","
+				+ Math.round(price(p, Ability.ARCANE_ORB, AuraConfig.MAGE_ORB_COST)) + "," + Math.round(price(p, Ability.LAST_PRISM, AuraConfig.MAGE_PRISM_COST)) + "," + Math.round(price(p, Ability.ARCANE_RAY, AuraConfig.MAGE_RAY_COST));
 	}
 
 	/** Every server tick for every player: regen, Focus, the wand back after the Prism. */
@@ -596,6 +607,7 @@ public final class Mage {
 		LivingEntity best = null;
 		double bestDot = cos;
 		for (LivingEntity e : Handhelds.enemies(p, level, eye.add(look.scale(range / 2)), range / 2 + 1)) {
+			HitOrigin.mark(e, eye);
 			Vec3 to = AuraFx.chest(e).subtract(eye);
 			double len = to.length();
 			if (len < 1.0e-3 || len > range) continue;
@@ -691,6 +703,7 @@ public final class Mage {
 		if (IceSpike.isFrozen(p) || Stun.isBusy(p) || Entanglement.isEntangled(p) || com.toast.aurapoints.arena.Duel.holdsStill(p)) return false;
 		double cost = healer ? AuraConfig.MAGE_HEALER_BOLT_COST : chrono ? AuraConfig.MAGE_CHRONO_BOLT_COST
 				: warden ? AuraConfig.MAGE_WARDEN_WHIP_COST : black ? AuraConfig.MAGE_BLACK_HEX_COST : elem ? 0 : summon ? AuraConfig.MAGE_SUMMON_BOLT_COST : AuraConfig.MAGE_BOLT_COST;
+		cost = price(p, healer ? Ability.MENDING_BOLT : chrono ? Ability.CHRONO_BOLT : warden ? Ability.RUNE_WHIP : black ? Ability.HEX_BOLT : summon ? Ability.SOUL_BOLT : Ability.ARCANE_BOLT, cost);
 		if (!castReady(p, now) || !wandReady(p)) return false;
 		// a Summoner aiming at one of their own minions heals it instead (its own price, no bolt)
 		if (summon && Summoner.healPress(p, now)) {
@@ -741,7 +754,7 @@ public final class Mage {
 			return true;
 		}
 		// held: mana drains from the first tick (a quick tap costs a little more than its price, a charge a lot more)
-		if (!drain(p, AuraConfig.MAGE_BOLT_DRAIN) || b.t >= AuraAbilities.holdLimit(p, Math.max(AuraConfig.MAGE_BOLT_HOLD_TICKS + 1, AuraConfig.MAGE_BOLT_MAX_HOLD_TICKS))) {
+		if (!drain(p, price(p, b.ability(), AuraConfig.MAGE_BOLT_DRAIN)) || b.t >= AuraAbilities.holdLimit(p, Math.max(AuraConfig.MAGE_BOLT_HOLD_TICKS + 1, AuraConfig.MAGE_BOLT_MAX_HOLD_TICKS))) {
 			fireBolt(p, b, now);
 			return false;
 		}
@@ -771,6 +784,7 @@ public final class Mage {
 	}
 
 	private static void fireBolt(ServerPlayer p, Bolt b, long now) {
+		if (!b.charged && !b.elem) WaveEcho.cast(p, b.ability(), () -> fireBolt(p, b, now(p)));
 		if (b.healer) {
 			Healer.fireBolt(p, b.charged, tipPointed(p), now);
 			return;
@@ -843,6 +857,7 @@ public final class Mage {
 					for (LivingEntity e : chain) {
 						Vec3 c = AuraFx.chest(e);
 						arc(level, prev, c, 1.0f);
+						HitOrigin.mark(e, prev);
 						hit(p, e, each);
 						prev = c;
 					}
@@ -871,7 +886,7 @@ public final class Mage {
 
 	static boolean rayPress(ServerPlayer p, long now) {
 		if (RAYS.containsKey(p.getUUID()) || busy(p)) return false;
-		if (!castReady(p, now) || !wandReady(p) || !spend(p, AuraConfig.MAGE_RAY_COST)) return false;
+		if (!castReady(p, now) || !wandReady(p) || !spend(p, price(p, Ability.ARCANE_RAY, AuraConfig.MAGE_RAY_COST))) return false;
 		casted(p, now);
 		Ray r = new Ray();
 		r.spot = raySpot(p);
@@ -921,7 +936,7 @@ public final class Mage {
 			sound(p.serverLevel(), p.position(), AuraSounds.EVOKER_PREPARE_ATTACK.value(), 0.8f, 1.3f);
 		}
 		boolean growing = r.t < Math.max(min + 1, AuraConfig.MAGE_RAY_MAX_HOLD_TICKS);
-		if (growing && !drain(p, AuraConfig.MAGE_RAY_DRAIN)) {
+		if (growing && !drain(p, price(p, Ability.ARCANE_RAY, AuraConfig.MAGE_RAY_DRAIN))) {
 			fireRay(p, r, now);
 			return false;
 		}
@@ -961,6 +976,7 @@ public final class Mage {
 		Vec3 spot = charged ? r.spot : raySpot(p);
 		double radius = rayRadius(c);
 		float damage = charged ? (float) Mth.lerp(c, AuraConfig.MAGE_RAY_DAMAGE, AuraConfig.MAGE_RAY_CHARGED_DAMAGE) : AuraConfig.MAGE_RAY_DAMAGE;
+		if (!charged) WaveEcho.cast(p, Ability.ARCANE_RAY, () -> fireRay(p, r, now(p)));
 		float boost = AuraFx.boost;
 		AuraFx.boost = Mastery.particleBoost(p);
 		try {
@@ -996,6 +1012,7 @@ public final class Mage {
 			double hitR = charged ? radius : 1.0;
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(spot, spot).inflate(hitR, 3, hitR),
 					e -> Handhelds.enemy(p, e) && horizontal(e.position(), spot) <= hitR + e.getBbWidth() / 2)) {
+				HitOrigin.mark(e, spot);
 				hit(p, e, damage);
 			}
 		} finally {
@@ -1068,7 +1085,7 @@ public final class Mage {
 	private static final Map<UUID, Long> BARRIERS = new HashMap<>();
 
 	static boolean barrier(ServerPlayer p, long now) {
-		if (busy(p) || !castReady(p, now) || !wandReady(p) || !spend(p, AuraConfig.MAGE_BARRIER_COST)) return false;
+		if (busy(p) || !castReady(p, now) || !wandReady(p) || !spend(p, price(p, Ability.ARCANE_BARRIER, AuraConfig.MAGE_BARRIER_COST))) return false;
 		casted(p, now);
 		int ticks = Math.max(20, AuraConfig.MAGE_BARRIER_TICKS);
 		float amount = Math.max(1f, AuraConfig.MAGE_BARRIER_ABSORB);
@@ -1448,7 +1465,7 @@ public final class Mage {
 	/** Arcane Orb, or ({@code bloom}) the Healer's Bloom Orb: the same growth and flight, a heal at the end. */
 	static boolean orbPress(ServerPlayer p, long now, boolean bloom) {
 		if (ORBS.containsKey(p.getUUID()) || busy(p)) return false;
-		if (!castReady(p, now) || !wandReady(p) || !spend(p, bloom ? AuraConfig.MAGE_HEALER_BLOOM_COST : AuraConfig.MAGE_ORB_COST)) return false;
+		if (!castReady(p, now) || !wandReady(p) || !spend(p, price(p, bloom ? Ability.BLOOM_ORB : Ability.ARCANE_ORB, bloom ? AuraConfig.MAGE_HEALER_BLOOM_COST : AuraConfig.MAGE_ORB_COST))) return false;
 		casted(p, now);
 		ServerLevel level = p.serverLevel();
 		Orb o = new Orb(p.getUUID(), level, fx(level, orbSpot(p, 0), bloom ? FX_BLOOM : FX_ORB, orbScale(0)), bloom);
@@ -1480,7 +1497,7 @@ public final class Mage {
 			return false;
 		}
 		boolean grow = o.t < Math.max(1, AuraConfig.MAGE_ORB_MAX_HOLD_TICKS);
-		if (grow && !drain(p, o.bloom ? AuraConfig.MAGE_HEALER_BLOOM_DRAIN : AuraConfig.MAGE_ORB_DRAIN)) {
+		if (grow && !drain(p, price(p, o.bloom ? Ability.BLOOM_ORB : Ability.ARCANE_ORB, o.bloom ? AuraConfig.MAGE_HEALER_BLOOM_DRAIN : AuraConfig.MAGE_ORB_DRAIN))) {
 			// dry: it goes off with what it has
 			fireOrb(p, o, now);
 			return false;
@@ -1684,7 +1701,7 @@ public final class Mage {
 
 	static boolean prismPress(ServerPlayer p, long now) {
 		if (PRISMS.containsKey(p.getUUID()) || busy(p)) return false;
-		if (!castReady(p, now) || !spend(p, AuraConfig.MAGE_PRISM_COST)) return false;
+		if (!castReady(p, now) || !spend(p, price(p, Ability.LAST_PRISM, AuraConfig.MAGE_PRISM_COST))) return false;
 		casted(p, now);
 		dropHeld(p);
 		ServerLevel level = p.serverLevel();
@@ -1755,7 +1772,7 @@ public final class Mage {
 			return false;
 		}
 		double c = converged(pr);
-		if (!drain(p, Mth.lerp(c, AuraConfig.MAGE_PRISM_DRAIN_START, AuraConfig.MAGE_PRISM_DRAIN_FULL))) {
+		if (!drain(p, price(p, Ability.LAST_PRISM, Mth.lerp(c, AuraConfig.MAGE_PRISM_DRAIN_START, AuraConfig.MAGE_PRISM_DRAIN_FULL)))) {
 			p.displayClientMessage(Component.literal("Out of mana").withStyle(ChatFormatting.BLUE), true);
 			endPrism(p, pr);
 			return false;

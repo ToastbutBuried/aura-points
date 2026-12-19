@@ -109,6 +109,7 @@ public final class Holograms {
 		for (NpcKind kind : NpcKind.values()) set("live_" + kind.name().toLowerCase(java.util.Locale.ROOT), kind.liveLine(level));
 		set("ring_live", ringBoard(level));
 		if (t % 600 == 0) updateBoards(level);
+		else if (t % 200 == 0) set("board_waves", waveBoard(AuraState.get(level.getServer()), t));
 	}
 
 	/** Over the ring's south rim: the duel or match being fought, or that the ring is free. */
@@ -130,15 +131,22 @@ public final class Holograms {
 		List<AuraState.ArenaRecord> dps = TrainingHall.top(state.dpsRecords, r -> r.best);
 		set("board_duels", board("⚔ TOP DUELISTS", ChatFormatting.RED, duels, r -> r.wins + " W  ·  " + r.losses + " L"));
 		set("board_weekly", com.toast.aurapoints.cosmetic.Weekly.board());
-		set("board_waves", waveBoard(TrainingHall.top(state.waveRecords, r -> r.best), TrainingHall.top(state.partyWaveRecords, r -> r.best)));
+		set("board_waves", waveBoard(state, level.getGameTime()));
 		set("board_dps", board("★ DPS RECORDS", ChatFormatting.GOLD, dps, r -> String.format(java.util.Locale.ROOT, "%.1f DPS", r.best)));
 		set("board_rotation", board("✦ ROTATION RECORDS", ChatFormatting.AQUA, TrainingHall.top(state.rotationRecords, r -> r.best),
 				r -> String.format(java.util.Locale.ROOT, "%.0f pts", r.best)));
 	}
 
+	/** The wave board takes turns, 10 s each: the records, then this week's run (arena/WaveWeekly). */
+	private static Component waveBoard(AuraState state, long time) {
+		boolean weekly = com.toast.aurapoints.config.AuraConfig.WAVES_WEEKLY_ENABLED && time / 200 % 2 == 1;
+		return weekly ? waveBoard("☠ WEEKLY WAVE RUN", TrainingHall.top(WaveWeekly.board(state, false), r -> r.best), TrainingHall.top(WaveWeekly.board(state, true), r -> r.best))
+				: waveBoard("☠ WAVE RECORDS", TrainingHall.top(state.waveRecords, r -> r.best), TrainingHall.top(state.partyWaveRecords, r -> r.best));
+	}
+
 	/** Wave records: the best solo runs on top, the best party runs under them. */
-	private static Component waveBoard(List<AuraState.ArenaRecord> solo, List<AuraState.ArenaRecord> party) {
-		MutableComponent text = Component.literal("☠ WAVE RECORDS").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
+	private static Component waveBoard(String title, List<AuraState.ArenaRecord> solo, List<AuraState.ArenaRecord> party) {
+		MutableComponent text = Component.literal(title).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
 		waveSection(text, "SOLO", solo, false);
 		waveSection(text, "PARTY", party, true);
 		return text;

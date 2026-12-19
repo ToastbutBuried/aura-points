@@ -277,6 +277,7 @@ final class ThornSentinel {
 			AuraFx.particles(level, ParticleTypes.CRIT, end.x, end.y, end.z, 1, 0, 0, 0, 0);
 			if (hit != null && hit.getEntity() instanceof LivingEntity victim) {
 				victim.invulnerableTime = 0;
+				HitOrigin.mark(victim, th.pos);
 				Handhelds.hurt(owner, victim, AuraConfig.THORN_SENTINEL_SHOT_DAMAGE);
 				if (AuraConfig.THORN_SENTINEL_POISON_AMPLIFIER >= 0 && AuraConfig.THORN_SENTINEL_POISON_TICKS > 0) {
 					victim.addEffect(new MobEffectInstance(MobEffects.POISON, AuraConfig.THORN_SENTINEL_POISON_TICKS, AuraConfig.THORN_SENTINEL_POISON_AMPLIFIER), owner);

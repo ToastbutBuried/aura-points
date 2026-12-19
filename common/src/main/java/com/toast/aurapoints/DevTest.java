@@ -20,6 +20,12 @@ final class DevTest {
 	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		if (!Boolean.getBoolean("aurapoints.devtest")) return;
 		com.toast.aurapoints.arena.ArenaDevTest.register(dispatcher);
+		com.toast.aurapoints.arena.WaveBlessingsDevTest.register(dispatcher);
+		com.toast.aurapoints.arena.WaveRulesDevTest.register(dispatcher);
+		com.toast.aurapoints.arena.WaveMobsDevTest.register(dispatcher);
+		com.toast.aurapoints.arena.WaveEventsDevTest.register(dispatcher);
+		com.toast.aurapoints.arena.WaveBossesDevTest.register(dispatcher);
+		com.toast.aurapoints.arena.WaveFightDev.register(dispatcher);
 		registerResetTest(dispatcher);
 		registerBookTest(dispatcher);
 		registerVirulenceTest(dispatcher);

@@ -157,7 +157,7 @@ public final class Light {
 				Vec3 ec = AuraFx.chest(e);
 				AuraFx.particles(level, ParticleTypes.FLAME, ec.x, ec.y, ec.z, 8, 0.3, 0.4, 0.3, 0.02);
 			} else if (friend(p, e)) {
-				e.heal((float) Math.max(0, pulseHeal(p) * factor));
+				e.heal((float) Math.max(0, pulseHeal(p) * factor * WaveEcho.share()));
 				if (AuraConfig.LIGHT_PULSE_REGEN_TICKS > 0) e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, AuraConfig.LIGHT_PULSE_REGEN_TICKS, 0), p);
 				AuraFx.particles(level, ParticleTypes.HEART, e.getX(), e.getY() + 2.1, e.getZ(), 1, 0.2, 0.1, 0.2, 0);
 				AuraFx.particles(level, AuraFx.dust(GOLD, 1.0f), e.getX(), e.getY() + 1, e.getZ(), 10, 0.3, 0.5, 0.3, 0);

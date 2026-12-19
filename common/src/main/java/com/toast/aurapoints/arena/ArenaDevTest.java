@@ -160,6 +160,7 @@ public final class ArenaDevTest {
 			MinecraftServer server = ctx.getSource().getServer();
 			ServerLevel arena = Arena.level(server);
 			if (arena == null) return 0;
+			com.toast.aurapoints.config.AuraConfig.WAVES_RETRY_ENABLED = false; // everyone down is the end here; buying the wave back: /auradev waverules
 			for (String line : Waves.describePlan(1, 30)) log("solo " + line);
 			for (String line : Waves.describePlan(4, 10)) log("4p " + line);
 			AuraState state = AuraState.get(server);
@@ -258,6 +259,7 @@ public final class ArenaDevTest {
 						+ (rec == null ? "none" : rec.best + " with " + rec.party) + " (must be 5.0), W1 aura " + aura0 + " -> " + com.toast.aurapoints.AuraCurrency.get(ps[0]));
 				var d1 = state.getOrCreate(ps[0].getUUID());
 				log("W1 after the run: aura " + d1.aura + " real " + d1.arenaRealAura + " (must be FIRE / null)");
+				com.toast.aurapoints.config.AuraConfig.WAVES_RETRY_ENABLED = true;
 				Duel.TEST_PLAYERS.clear();
 			});
 			return 1;
@@ -456,10 +458,10 @@ public final class ArenaDevTest {
 				two.put(UUID.fromString("5d1e3c1a-0000-4000-8000-00000000e011"), "W2");
 				var one = new java.util.LinkedHashMap<UUID, String>();
 				one.put(p.getUUID(), "W1");
-				log("record with a modifier: " + Waves.record(server, 7, one, Waves.Modifier.BRUTAL) + " (must be false)");
-				log("party record: " + Waves.record(server, 8, two, Waves.Modifier.NONE) + " (must be true), party board " + state.partyWaveRecords.get(p.getUUID()).best
+				log("record with a modifier: " + Waves.record(server, 7, one, recordRun(one, Waves.Modifier.BRUTAL, false)) + " (must be false)");
+				log("party record: " + Waves.record(server, 8, two, recordRun(two, Waves.Modifier.NONE, false)) + " (must be true), party board " + state.partyWaveRecords.get(p.getUUID()).best
 						+ " (must be 8), solo board " + (state.waveRecords.get(p.getUUID()) == null ? "none" : "set") + " (must be none)");
-				log("solo record: " + Waves.record(server, 5, one, Waves.Modifier.NONE) + " (must be true), solo board " + state.waveRecords.get(p.getUUID()).best + " (must be 5)");
+				log("solo record: " + Waves.record(server, 5, one, recordRun(one, Waves.Modifier.NONE, false)) + " (must be true), solo board " + state.waveRecords.get(p.getUUID()).best + " (must be 5)");
 				state.waveRecords.remove(p.getUUID());
 				state.partyWaveRecords.remove(p.getUUID());
 				Duel.TEST_PLAYERS.clear();
@@ -526,7 +528,7 @@ public final class ArenaDevTest {
 			pay.wave = 4;
 			int[] even = WaveTwists.pay(pay, 2, 15);
 			log("half pay odd " + java.util.Arrays.toString(odd) + " (must be [0, 0]); even " + java.util.Arrays.toString(even) + " (must be [6, 34]: (2+1)x2, (15+2)x2)");
-			log("record with a hard twist: " + Waves.record(server, 6, java.util.Map.of(p.getUUID(), "T1"), Waves.Modifier.NONE, true) + " (must be false)");
+			log("record with a hard twist: " + Waves.record(server, 6, java.util.Map.of(p.getUUID(), "T1"), recordRun(java.util.Map.of(p.getUUID(), "T1"), Waves.Modifier.NONE, true)) + " (must be false)");
 			com.toast.aurapoints.config.AuraConfig.WAVES_TWIST_VOTE_MODE = oldMode;
 			return 1;
 		})).then(Commands.literal("twistrun").executes(ctx -> {
@@ -559,19 +561,6 @@ public final class ArenaDevTest {
 					var mob = run.alive.get(0);
 					var hp = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
 					log("wave 5 twists: " + WaveTwists.summary(run) + "; first mob " + mob.getType().getDescriptionId() + " max health " + hp.getValue() + " base " + hp.getBaseValue() + "; queue " + (run.alive.size() + run.queue.size()));
-					// ticket #22: "No cooldowns" also makes Mage spells free (cooldowns switched on for the check: the dev world has them off)
-					AuraState st = AuraState.get(server);
-					boolean cdOff = st.cooldownsDisabled;
-					st.cooldownsDisabled = false;
-					Integer had = run.twists.stacks.get(WaveTwists.Twist.NO_COOLDOWNS);
-					run.twists.stacks.remove(WaveTwists.Twist.NO_COOLDOWNS);
-					boolean freeWithout = com.toast.aurapoints.ability.Mage.free(p);
-					run.twists.stacks.put(WaveTwists.Twist.NO_COOLDOWNS, 1);
-					boolean freeWith = com.toast.aurapoints.ability.Mage.free(p);
-					if (had == null) run.twists.stacks.remove(WaveTwists.Twist.NO_COOLDOWNS);
-					else run.twists.stacks.put(WaveTwists.Twist.NO_COOLDOWNS, had);
-					st.cooldownsDisabled = cdOff;
-					log("mage spells free: without the twist " + freeWithout + ", with No cooldowns " + freeWith + " (must be false true)");
 					Match.stop(server);
 					Duel.TEST_PLAYERS.clear();
 					log("after stop: stash " + (AuraState.get(server).getOrCreate(p.getUUID()).twistHotbar == null) + " (must be true)");
@@ -631,5 +620,14 @@ public final class ArenaDevTest {
 
 	private static void log(String what) {
 		AuraPoints.LOGGER.info("[arenatest] {}", what);
+	}
+
+	/** A run these players were in from wave 1, for the record rules. */
+	static Waves.Run recordRun(java.util.Map<java.util.UUID, String> players, Waves.Modifier mod, boolean hardTwist) {
+		Waves.Run run = new Waves.Run(1);
+		run.mod = mod;
+		for (java.util.UUID id : players.keySet()) run.joinedAt.put(id, 1);
+		if (hardTwist) run.twists.stacks.put(WaveTwists.Twist.SWARM, 1);
+		return run;
 	}
 }

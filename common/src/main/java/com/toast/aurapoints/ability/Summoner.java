@@ -455,7 +455,7 @@ public final class Summoner {
 			say(p, "Your army is full (" + AuraConfig.MAGE_SUMMON_TOTAL_MAX + ").", ChatFormatting.GRAY);
 			return false;
 		}
-		double cost = big ? AuraConfig.MAGE_SUMMON_BIG_COST : AuraConfig.MAGE_SUMMON_SMALL_COST;
+		double cost = Mage.price(p, Ability.RAISE, big ? AuraConfig.MAGE_SUMMON_BIG_COST : AuraConfig.MAGE_SUMMON_SMALL_COST);
 		// the price plus one: a raise that leaves you at 0 would make the whole army crumble
 		if (!Mage.free(p) && Mage.mana(p) < cost + 1) {
 			say(p, String.format("Not enough mana to hold them: %d / %d", (int) Math.floor(Mage.mana(p)), (int) Math.ceil(cost + 1)), ChatFormatting.BLUE);
@@ -621,6 +621,7 @@ public final class Summoner {
 					for (LivingEntity e : chain) {
 						Vec3 c = AuraFx.chest(e);
 						soulArc(level, prev, c, 1.0f);
+						HitOrigin.mark(e, prev);
 						boltHit(p, e, each, now);
 						prev = c;
 					}
@@ -710,7 +711,7 @@ public final class Summoner {
 			say(p, "It is already whole.", ChatFormatting.GRAY);
 			return true;
 		}
-		if (!Mage.spend(p, AuraConfig.MAGE_SUMMON_HEAL_COST)) return true;
+		if (!Mage.spend(p, Mage.price(p, Ability.SOUL_BOLT, AuraConfig.MAGE_SUMMON_HEAL_COST))) return true;
 		if (now - m.lastHeal > Math.max(0, AuraConfig.MAGE_SUMMON_HEAL_RESET_TICKS)) m.heals = 0;
 		double f = healFactor(m.heals);
 		m.heals++;
@@ -754,7 +755,7 @@ public final class Summoner {
 			say(p, "Look at what they should pounce on.", ChatFormatting.GRAY);
 			return false;
 		}
-		if (!Mage.spend(p, AuraConfig.MAGE_SUMMON_POUNCE_COST)) return false;
+		if (!Mage.spend(p, Mage.price(p, Ability.POUNCE, AuraConfig.MAGE_SUMMON_POUNCE_COST))) return false;
 		Mage.casted(p, now);
 		a.focus = t;
 		a.focusUntil = now + Math.max(20, AuraConfig.MAGE_SUMMON_POUNCE_FOCUS_TICKS);
@@ -791,7 +792,7 @@ public final class Summoner {
 			say(p, "You have no minions to call.", ChatFormatting.GRAY);
 			return false;
 		}
-		if (!Mage.spend(p, AuraConfig.MAGE_SUMMON_WARD_COST)) return false;
+		if (!Mage.spend(p, Mage.price(p, Ability.BONE_WARD, AuraConfig.MAGE_SUMMON_WARD_COST))) return false;
 		Mage.casted(p, now);
 		a.wardUntil = now + Math.max(20, AuraConfig.MAGE_SUMMON_WARD_TICKS);
 		a.focus = null;
@@ -844,7 +845,7 @@ public final class Summoner {
 			say(p, "The ritual needs at least " + need + " minions (you have " + n + ").", ChatFormatting.GRAY);
 			return false;
 		}
-		if (!Mage.spend(p, AuraConfig.MAGE_SUMMON_RITUAL_COST)) return false;
+		if (!Mage.spend(p, Mage.price(p, Ability.SOUL_RITUAL, AuraConfig.MAGE_SUMMON_RITUAL_COST))) return false;
 		ServerLevel level = p.serverLevel();
 		Vec3 center = spot(level, ahead(p, 3.5), AuraPoints.SUMMON_GIANT.get()::getSpawnAABB, p.position());
 		double souls = 0;
@@ -1364,7 +1365,7 @@ public final class Summoner {
 		if (m == null) return false;
 		if (now - m.lastHeal > Math.max(0, AuraConfig.MAGE_SUMMON_HEAL_RESET_TICKS)) m.heals = 0;
 		double f = healFactor(m.heals);
-		if (!Mage.spend(p, AuraConfig.MAGE_SUMMON_HEAL_COST)) return false;
+		if (!Mage.spend(p, Mage.price(p, Ability.SOUL_BOLT, AuraConfig.MAGE_SUMMON_HEAL_COST))) return false;
 		m.heals++;
 		m.lastHeal = now;
 		mob.heal((float) (AuraConfig.MAGE_SUMMON_HEAL_AMOUNT * f));

@@ -290,7 +290,7 @@ public final class Healer {
 
 	static boolean purifyPress(ServerPlayer p, long now) {
 		if (PURIFIES.containsKey(p.getUUID()) || Mage.busy(p)) return false;
-		if (!Mage.castReady(p, now) || !Mage.wandReady(p) || !Mage.spend(p, AuraConfig.MAGE_HEALER_PURIFY_COST)) return false;
+		if (!Mage.castReady(p, now) || !Mage.wandReady(p) || !Mage.spend(p, Mage.price(p, Ability.PURIFY, AuraConfig.MAGE_HEALER_PURIFY_COST))) return false;
 		Mage.casted(p, now);
 		PURIFIES.put(p.getUUID(), new Pulse());
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_RAISE);
@@ -318,7 +318,7 @@ public final class Healer {
 		pu.t++;
 		int hold = Math.max(1, AuraConfig.MAGE_HEALER_PURIFY_HOLD_TICKS);
 		if (pu.t >= hold) {
-			if (!Mage.drain(p, AuraConfig.MAGE_HEALER_PURIFY_DRAIN) || pu.t >= Math.max(hold + 1, AuraConfig.MAGE_HEALER_PURIFY_MAX_HOLD_TICKS)) {
+			if (!Mage.drain(p, Mage.price(p, Ability.PURIFY, AuraConfig.MAGE_HEALER_PURIFY_DRAIN)) || pu.t >= Math.max(hold + 1, AuraConfig.MAGE_HEALER_PURIFY_MAX_HOLD_TICKS)) {
 				firePurify(p, pu, now);
 				return false;
 			}
@@ -482,7 +482,7 @@ public final class Healer {
 			p.displayClientMessage(Component.literal("Look at a friend to link them.").withStyle(ChatFormatting.GREEN), true);
 			return false;
 		}
-		if (!Mage.spend(p, AuraConfig.MAGE_HEALER_TETHER_COST)) return false;
+		if (!Mage.spend(p, Mage.price(p, Ability.SPIRIT_TETHER, AuraConfig.MAGE_HEALER_TETHER_COST))) return false;
 		Mage.casted(p, now);
 		Tether t = new Tether(p.getUUID(), p.serverLevel());
 		t.until = now + Math.max(20, AuraConfig.MAGE_HEALER_TETHER_TICKS);
@@ -547,14 +547,14 @@ public final class Healer {
 		// held: sweep over more friends to link them
 		if (t.holding) {
 			t.holdT++;
-			if (!Mage.drain(p, AuraConfig.MAGE_HEALER_TETHER_DRAIN) || t.holdT >= AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_HEALER_TETHER_MAX_HOLD_TICKS))) {
+			if (!Mage.drain(p, Mage.price(p, Ability.SPIRIT_TETHER, AuraConfig.MAGE_HEALER_TETHER_DRAIN)) || t.holdT >= AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_HEALER_TETHER_MAX_HOLD_TICKS))) {
 				t.holding = false;
 				NetworkHandler.sendBendAnim(p, BendingAnimPacket.NONE);
 			} else if (t.links.size() < Math.max(1, AuraConfig.MAGE_HEALER_TETHER_MAX_LINKS)) {
 				Set<UUID> have = new HashSet<>();
 				for (Link l : t.links) have.add(l.mate);
 				LivingEntity more = lockFriend(p, Math.max(2, AuraConfig.MAGE_HEALER_TETHER_RANGE), have);
-				if (more != null && Mage.spend(p, AuraConfig.MAGE_HEALER_TETHER_EXTRA_COST)) addLink(p, t, more);
+				if (more != null && Mage.spend(p, Mage.price(p, Ability.SPIRIT_TETHER, AuraConfig.MAGE_HEALER_TETHER_EXTRA_COST))) addLink(p, t, more);
 			}
 		}
 		double breakR = Math.max(2, AuraConfig.MAGE_HEALER_TETHER_BREAK_RANGE);
@@ -749,6 +749,7 @@ public final class Healer {
 						heal(p, e, heal);
 						bloomOn(level, e, true, g > 0.6);
 					} else if (Handhelds.enemy(p, e)) {
+						HitOrigin.mark(e, at);
 						hurt(p, e, damage);
 						bloomOn(level, e, false, false);
 					}
@@ -851,7 +852,7 @@ public final class Healer {
 			p.displayClientMessage(Component.literal("Your Sanctum still stands.").withStyle(ChatFormatting.GREEN), true);
 			return false;
 		}
-		if (Mage.busy(p) || !Mage.spend(p, AuraConfig.MAGE_HEALER_SANCTUM_COST)) return false;
+		if (Mage.busy(p) || !Mage.spend(p, Mage.price(p, Ability.SANCTUM, AuraConfig.MAGE_HEALER_SANCTUM_COST))) return false;
 		ServerLevel level = p.serverLevel();
 		// on the ground under you (up to 6 blocks down), else where you are
 		Vec3 feet = p.position();

@@ -759,13 +759,13 @@ public final class AuraAbilities {
 
 	public static void markUsed(ServerPlayer player, Ability ability, long now) {
 		// a stolen cast (Theft): no cooldown, no stats or datapack hooks for the thief
-		if (BlackMage.borrowUsed(player, ability, now)) return;
+		if (WaveEcho.on() || BlackMage.borrowUsed(player, ability, now)) return;
 		com.toast.aurapoints.AuraHooks.abilityUsed(player, ability);
 		LAST_USE.computeIfAbsent(player.getUUID(), k -> new EnumMap<>(Ability.class)).put(ability, now);
 		EnumMap<Ability, Integer> overrides = LENGTH_OVERRIDE.get(player.getUUID());
 		if (overrides != null) overrides.remove(ability);
 		int ticks = ability.cooldownTicks();
-		int flowed = com.toast.aurapoints.arena.Waves.cooldown(player, com.toast.aurapoints.weather.Storms.cooldown(player, flowCooldown(player, Mastery.cooldown(player, Branch.cooldown(player, ability, ticks)))));
+		int flowed = com.toast.aurapoints.arena.Waves.cooldown(player, ability, com.toast.aurapoints.weather.Storms.cooldown(player, flowCooldown(player, Mastery.cooldown(player, Branch.cooldown(player, ability, ticks)))));
 		if (flowed != ticks) LENGTH_OVERRIDE.computeIfAbsent(player.getUUID(), k -> new EnumMap<>(Ability.class)).put(ability, flowed);
 		if (!cooldownsDisabled(player)) NetworkHandler.sendCooldown(player, ability, flowed);
 	}
@@ -791,10 +791,10 @@ public final class AuraAbilities {
 
 	/** Restarts an ability's cooldown now with a custom length (and tells the HUD). */
 	public static void startCooldown(ServerPlayer player, Ability ability, int ticks, long now) {
-		if (BlackMage.borrowUsed(player, ability, now)) return;
+		if (WaveEcho.on() || BlackMage.borrowUsed(player, ability, now)) return;
 		com.toast.aurapoints.AuraHooks.abilityUsed(player, ability);
 		if (cooldownsDisabled(player)) return;
-		ticks = com.toast.aurapoints.arena.Waves.cooldown(player, com.toast.aurapoints.weather.Storms.cooldown(player, flowCooldown(player, Mastery.cooldown(player, ticks))));
+		ticks = com.toast.aurapoints.arena.Waves.cooldown(player, ability, com.toast.aurapoints.weather.Storms.cooldown(player, flowCooldown(player, Mastery.cooldown(player, ticks))));
 		LAST_USE.computeIfAbsent(player.getUUID(), k -> new EnumMap<>(Ability.class)).put(ability, now);
 		LENGTH_OVERRIDE.computeIfAbsent(player.getUUID(), k -> new EnumMap<>(Ability.class)).put(ability, ticks);
 		NetworkHandler.sendCooldown(player, ability, ticks);
@@ -805,7 +805,7 @@ public final class AuraAbilities {
 	 * Not a use: no datapack hook, no Flow shortening.
 	 */
 	public static void atLeastCooldown(ServerPlayer player, Ability ability, int ticks, long now) {
-		if (cooldownsDisabled(player) || ticks <= 0) return;
+		if (WaveEcho.on() || cooldownsDisabled(player) || ticks <= 0) return;
 		if (cooldownLeft(player, ability, ability.cooldownTicks(), now) >= ticks) return;
 		LAST_USE.computeIfAbsent(player.getUUID(), k -> new EnumMap<>(Ability.class)).put(ability, now);
 		LENGTH_OVERRIDE.computeIfAbsent(player.getUUID(), k -> new EnumMap<>(Ability.class)).put(ability, ticks);
@@ -859,6 +859,15 @@ public final class AuraAbilities {
 		return com.toast.aurapoints.data.AuraState.get(server).cooldownsDisabled || com.toast.aurapoints.arena.Arena.in(player);
 	}
 
+	/** Like {@link #clearCooldowns}, but a cooling Ultimate keeps cooling (Wave Survival, between waves). */
+	public static void clearNormalCooldowns(ServerPlayer player) {
+		EnumMap<Ability, Long> uses = LAST_USE.get(player.getUUID());
+		if (uses != null) uses.keySet().removeIf(a -> Ultimates.auraOf(a) == null);
+		EnumMap<Ability, Integer> lengths = LENGTH_OVERRIDE.get(player.getUUID());
+		if (lengths != null) lengths.keySet().removeIf(a -> Ultimates.auraOf(a) == null);
+		EXTRA.remove(player.getUUID());
+	}
+
 	/** Forgets this player's running cooldowns (the caller re-syncs their HUD). */
 	public static void clearCooldowns(ServerPlayer player) {
 		LAST_USE.remove(player.getUUID());
@@ -885,7 +894,7 @@ public final class AuraAbilities {
 	private static final Map<UUID, EnumMap<Slot, EnumMap<Ability, long[]>>> EXTRA = new HashMap<>();
 
 	static boolean checkCooldown(ServerPlayer player, Ability ability, Slot slot, long now) {
-		if (BlackMage.borrowing(player, ability)) return true;
+		if (WaveEcho.on() || BlackMage.borrowing(player, ability)) return true;
 		if (cooldownsDisabled(player)) return true;
 		var slots = EXTRA.get(player.getUUID());
 		long[] cd = slots == null || !slots.containsKey(slot) ? null : slots.get(slot).get(ability);
@@ -902,17 +911,17 @@ public final class AuraAbilities {
 	}
 
 	static void startCooldown(ServerPlayer player, Ability ability, Slot slot, int ticks, long now) {
-		if (BlackMage.borrowUsed(player, ability, now)) return;
+		if (WaveEcho.on() || BlackMage.borrowUsed(player, ability, now)) return;
 		com.toast.aurapoints.AuraHooks.abilityUsed(player, ability);
 		if (cooldownsDisabled(player)) return;
-		ticks = com.toast.aurapoints.arena.Waves.cooldown(player, ticks);
+		ticks = com.toast.aurapoints.arena.Waves.cooldown(player, ability, ticks);
 		EXTRA.computeIfAbsent(player.getUUID(), k -> new EnumMap<>(Slot.class))
 				.computeIfAbsent(slot, k -> new EnumMap<>(Ability.class)).put(ability, new long[]{now, ticks});
 		NetworkHandler.sendCooldown(player, ability, slot, ticks);
 	}
 
 	public static boolean checkCooldown(ServerPlayer player, Ability ability, int cooldownTicks, long now) {
-		if (cooldownsDisabled(player) || BlackMage.borrowing(player, ability)) return true;
+		if (WaveEcho.on() || cooldownsDisabled(player) || BlackMage.borrowing(player, ability)) return true;
 		long left = cooldownLeft(player, ability, cooldownTicks, now);
 		if (left > 0) {
 			player.displayClientMessage(
@@ -957,6 +966,7 @@ public final class AuraAbilities {
 				Chains.onPressed(player, ability, Chains.castMode);
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ability, Chains.castMode);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ability, Chains.castMode);
+				if (Chains.castMode == CastMode.TAP) WaveEcho.pressed(player, ability);
 			}
 			return fired;
 		} finally {
@@ -1015,6 +1025,20 @@ public final class AuraAbilities {
 
 	/** Set by a press that worked but is no cast (Rift Anchor's mark): no chain, Aura Trial or Combo Trainer step. */
 	static boolean markOnly;
+
+	/** The Echo blessing (WaveEcho): the normal cast once more; only called while an echo is on. */
+	static void echo(ServerPlayer player, Ability ability) {
+		float boost = AuraFx.boost;
+		AuraFx.boost = Mastery.particleBoost(player);
+		try {
+			// not the Heat Wave key: with a charged flame in hand that would be the Inferno Slam
+			if (ability == Ability.HEAT_WAVE) heatWave(player, false);
+			else activate(player, ability, player.getServer().getTickCount(), CastMode.TAP);
+		} finally {
+			AuraFx.boost = boost;
+			markOnly = false;
+		}
+	}
 
 	private static boolean activate(ServerPlayer player, Ability ability, long now, CastMode mode) {
 		if (mode != CastMode.TAP && CastMode.has(ability, mode)) return Casts.activate(player, ability, now, mode);
@@ -1297,6 +1321,7 @@ public final class AuraAbilities {
 		// the hurt() this damage is about to go into is an ability's: see isAbilityHit
 		abilityHitTarget = target;
 		abilityHitTick = target.level().getGameTime();
+		abilityStruck = target;
 		return scaled(target, damage);
 	}
 
@@ -1311,6 +1336,13 @@ public final class AuraAbilities {
 	/** The entity an ability's hurt() is aimed at right now (set by vsMob, just before the hurt call), and when. */
 	private static net.minecraft.world.entity.Entity abilityHitTarget = null;
 	private static long abilityHitTick = -1;
+	/** The last entity an ability was aimed at; unlike the mark above it stays for the death that may follow. */
+	private static net.minecraft.world.entity.Entity abilityStruck = null;
+
+	/** In the death event: did an ability's hit kill it (this very tick)? */
+	public static boolean killedByAbility(net.minecraft.world.entity.Entity dead) {
+		return abilityStruck == dead && dead.level().getGameTime() == abilityHitTick;
+	}
 
 	/**
 	 * In the incoming-damage event: true if this damage is the ability hit vsMob just marked (same
@@ -1847,7 +1879,7 @@ public final class AuraAbilities {
 		AuraFireball fireball = new AuraFireball(world, player, look);
 		fireball.setPos(start.x, start.y - 0.1, start.z);
 		fireball.boost(player);
-		fireball.tune(damageFactor, speedFactor, blastRadius);
+		fireball.tune(damageFactor * WaveEcho.share(), speedFactor, blastRadius);
 		world.addFreshEntity(fireball);
 
 		AuraFx.burst(world, start.x, start.y, start.z, ParticleTypes.FLAME, 12, 0.15, 0.05);

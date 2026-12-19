@@ -315,6 +315,15 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_PAGE = register("elem.page");
 	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_KEEP = register("elem.keep");
 	public static final DeferredHolder<SoundEvent, SoundEvent> ELEM_WILD = register("elem.wild");
+	// Wave Survival run moments (5.88.0): the refill after a wave, a twist's card, the retry, a checkpoint
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_REFILL = register("wave.refill");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_CARD = register("wave.card");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_RETRY_ASK = register("wave.retry_ask");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_CHIP_IN = register("wave.chip_in");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_COINS = register("wave.coins");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_RISE = register("wave.rise");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_CHECKPOINT = register("wave.checkpoint");
+
 	// Summoner (5.84.0), made by minecraft-sound-design/assets/summon_sounds.py
 	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_BOLT = register("summon.bolt");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_RAISE = register("summon.raise");
@@ -324,6 +333,31 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_CRUMBLE = register("summon.crumble");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_RITUAL = register("summon.ritual");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_GIANT = register("summon.giant");
+
+	// Wave Survival blessings (5.88.0): one sound for each at work (layered vanilla, sounds.json), the pick's pop
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_PICK = register("wave.blessing.pick");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_ECHO = register("wave.blessing.echo");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_CHAIN = register("wave.blessing.chain");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_WIND = register("wave.blessing.wind");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_GLASS = register("wave.blessing.glass");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_MARK = register("wave.blessing.mark");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_VAMPIRE = register("wave.blessing.vampire");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_MOMENTUM = register("wave.blessing.momentum");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_STAND = register("wave.blessing.stand");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_FLICK = register("wave.blessing.flick");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WAVE_BLESSING_GUARDIAN = register("wave.blessing.guardian");
+	// Wild Magic's spinner (own oggs from the sound skill)
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_LIFT = register("wild.lift");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_TICK = register("wild.tick");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_SLAM = register("wild.slam");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_TIP = register("wild.tip");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_FINAL = register("wild.final");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_GOOD = register("wild.good");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_JACKPOT = register("wild.jackpot");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_CRACK = register("wild.crack");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_SHATTER = register("wild.shatter");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_BUILD = register("wild.build");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_SET = register("wild.set");
 
 	// music (own oggs, streamed)
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY1 = register("music.hurry1");

@@ -4672,6 +4672,68 @@
   ],
   "subtitle": "subtitles.aurapoints.elem.wild"
  },
+ "wave.refill": {
+  "sounds": [
+   {
+    "name": "aurapoints:wave/refill1"
+   },
+   {
+    "name": "aurapoints:wave/refill2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.refill"
+ },
+ "wave.card": {
+  "sounds": [
+   {
+    "name": "aurapoints:wave/card"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.card"
+ },
+ "wave.retry_ask": {
+  "sounds": [
+   {
+    "name": "aurapoints:wave/retry_ask"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.retry_ask"
+ },
+ "wave.chip_in": {
+  "sounds": [
+   {
+    "name": "aurapoints:wave/chip_in1"
+   },
+   {
+    "name": "aurapoints:wave/chip_in2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.chip_in"
+ },
+ "wave.coins": {
+  "sounds": [
+   {
+    "name": "aurapoints:wave/coins"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.coins"
+ },
+ "wave.rise": {
+  "sounds": [
+   {
+    "name": "aurapoints:wave/rise"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.rise"
+ },
+ "wave.checkpoint": {
+  "sounds": [
+   {
+    "name": "aurapoints:wave/checkpoint"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.checkpoint"
+ },
  "summon.bolt": {
   "sounds": [
    {
@@ -4759,5 +4821,224 @@
    }
   ],
   "subtitle": "subtitles.aurapoints.summon.giant"
+ },
+ "wave.blessing.pick": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/pick1"
+   },
+   {
+    "name": "aurapoints:wild/pick2"
+   },
+   {
+    "name": "aurapoints:wild/pick3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.pick"
+ },
+ "wave.blessing.echo": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.illusioner.mirror_move",
+    "type": "event",
+    "pitch": 1.4,
+    "volume": 0.8
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.echo"
+ },
+ "wave.blessing.chain": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.firework_rocket.blast",
+    "type": "event",
+    "pitch": 0.8,
+    "volume": 1.0
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.chain"
+ },
+ "wave.blessing.wind": {
+  "sounds": [
+   {
+    "name": "minecraft:item.totem.use",
+    "type": "event",
+    "pitch": 1.3,
+    "volume": 0.6
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.wind"
+ },
+ "wave.blessing.glass": {
+  "sounds": [
+   {
+    "name": "minecraft:block.glass.break",
+    "type": "event",
+    "pitch": 1.25,
+    "volume": 0.8
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.glass"
+ },
+ "wave.blessing.mark": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.player.attack.crit",
+    "type": "event",
+    "pitch": 0.7,
+    "volume": 1.0
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.mark"
+ },
+ "wave.blessing.vampire": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.generic.drink",
+    "type": "event",
+    "pitch": 1.3,
+    "volume": 0.6
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.vampire"
+ },
+ "wave.blessing.momentum": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.player.attack.sweep",
+    "type": "event",
+    "pitch": 1.5,
+    "volume": 0.6
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.momentum"
+ },
+ "wave.blessing.stand": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.warden.heartbeat",
+    "type": "event",
+    "pitch": 1.2,
+    "volume": 0.9
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.stand"
+ },
+ "wave.blessing.flick": {
+  "sounds": [
+   {
+    "name": "minecraft:block.note_block.hat",
+    "type": "event",
+    "pitch": 1.6,
+    "volume": 0.5
+   }
+  ]
+ },
+ "wave.blessing.guardian": {
+  "sounds": [
+   {
+    "name": "minecraft:item.shield.block",
+    "type": "event",
+    "pitch": 1.4,
+    "volume": 0.5
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wave.blessing.guardian"
+ },
+ "wild.lift": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/lift"
+   }
+  ]
+ },
+ "wild.tick": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/tick1"
+   },
+   {
+    "name": "aurapoints:wild/tick2"
+   },
+   {
+    "name": "aurapoints:wild/tick3"
+   }
+  ]
+ },
+ "wild.slam": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/slam1"
+   },
+   {
+    "name": "aurapoints:wild/slam2"
+   },
+   {
+    "name": "aurapoints:wild/slam3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wild.slam"
+ },
+ "wild.tip": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/tip"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wild.tip"
+ },
+ "wild.final": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/final"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wild.final"
+ },
+ "wild.good": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/good"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wild.good"
+ },
+ "wild.jackpot": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/jackpot"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wild.jackpot"
+ },
+ "wild.crack": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/crack"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wild.crack"
+ },
+ "wild.shatter": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/shatter"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.wild.shatter"
+ },
+ "wild.build": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/build"
+   }
+  ]
+ },
+ "wild.set": {
+  "sounds": [
+   {
+    "name": "aurapoints:wild/set"
+   }
+  ]
  }
 }

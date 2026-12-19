@@ -172,7 +172,8 @@ public final class TouchedMobs {
 			if (!mob.isAlive() || !(mob.level() instanceof ServerLevel level)) continue;
 			AuraType aura = entry.getValue();
 			if (halo && !mob.isInvisible()) AuraHalo.mobHalo(level, mob, aura, now);
-			if (think && AuraConfig.TOUCHED_ABILITIES && now >= READY.getOrDefault(mob, 0L)) {
+			// a wave boss has moves of its own, each announced on the floor
+			if (think && AuraConfig.TOUCHED_ABILITIES && !(mob instanceof com.toast.aurapoints.arena.WaveBoss) && now >= READY.getOrDefault(mob, 0L)) {
 				LivingEntity target = mob.getTarget();
 				if (target != null && target.isAlive() && !(target instanceof Player p && (p.isCreative() || p.isSpectator()))
 						&& target.level() == level && mob.distanceTo(target) <= AuraConfig.TOUCHED_ABILITY_RANGE && mob.hasLineOfSight(target)

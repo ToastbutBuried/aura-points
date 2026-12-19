@@ -103,7 +103,10 @@ public final class Waves {
 	private static final ResourceLocation MOD_ID = ResourceLocation.fromNamespaceAndPath(AuraPoints.MOD_ID, "wave_modifier");
 
 	/** A mob a wave can buy: its cost and the first wave it shows up in. */
-	record Kind(EntityType<? extends Mob> type, int cost, int fromWave) {
+	record Kind(String id, EntityType<? extends Mob> type, int cost, int fromWave) {
+		Kind(EntityType<? extends Mob> type, int cost, int fromWave) {
+			this(EntityType.getKey(type).getPath(), type, cost, fromWave);
+		}
 	}
 
 	static final List<Kind> KINDS = List.of(
@@ -125,14 +128,26 @@ public final class Waves {
 		final long seed;
 		Modifier mod = Modifier.NONE;
 		int wave;
+		/** The weekly run: everyone gets the same seed, no retries, no paid rerolls (WaveRunRules sets it). */
+		boolean weekly;
+		/** The first wave played (1, or 11 / 21 / ... from a checkpoint). */
+		int firstWave = 1;
+		/** Bought at least one retry: no records. */
+		boolean retried;
 		/** Mobs still to come this wave (spawned as room frees up). */
-		final List<EntityType<? extends Mob>> queue = new ArrayList<>();
+		final List<Kind> queue = new ArrayList<>();
+		/** What the modules keep for this run (by their state class). */
+		private final Map<Class<?>, Object> state = new HashMap<>();
 		/** The touched ones among the queue: index in the queue at roll time -> aura (consumed as they spawn). */
 		final List<AuraType> queueAura = new ArrayList<>();
 		/** This wave's mobs that count toward clearing it. */
 		final List<Mob> alive = new ArrayList<>();
 		/** Mobs that came with them (vexes, jockey riders): cleared with the wave, not counted. */
 		final Set<Mob> extras = new HashSet<>();
+		/** Extras that must die too (Splitter's small ones, Cursed Chest elites, the Bounty): counted in {@link #left()}. */
+		final Set<Mob> counted = new HashSet<>();
+		/** Places under WAVES_MAX_ALIVE kept free for mobs that are sure to come (what living Splitters break into). */
+		int reserved;
 		Mob boss;
 		ServerBossEvent bar;
 		long waveStarted;
@@ -149,8 +164,17 @@ public final class Waves {
 			this.seed = seed;
 		}
 
+		<T> T state(Class<T> type, java.util.function.Supplier<T> fresh) {
+			return type.cast(state.computeIfAbsent(type, k -> fresh.get()));
+		}
+
+		/** A checkpoint run before its first wave: nothing was cleared yet, {@code wave} is the skipped one before it. */
+		boolean preparing() {
+			return wave < firstWave;
+		}
+
 		int left() {
-			return alive.size() + queue.size();
+			return alive.size() + queue.size() + counted.size();
 		}
 
 		boolean bossWave() {
@@ -175,8 +199,10 @@ public final class Waves {
 	public static boolean isLastOfWave(net.minecraft.world.entity.LivingEntity victim) {
 		Run run = active;
 		if (run == null || !run.queue.isEmpty()) return false;
-		if (victim != run.boss && !run.alive.contains(victim)) return false;
+		if (victim != run.boss && !run.alive.contains(victim) && !run.counted.contains(victim)) return false;
+		if (WaveMobs.splits(victim) || WaveModules.any(m -> m.blocksClear(run))) return false; // more is to come
 		for (Mob m : run.alive) if (m != victim && m.isAlive() && !m.isRemoved()) return false;
+		for (Mob m : run.counted) if (m != victim && m.isAlive() && !m.isRemoved()) return false;
 		return run.boss == null || run.boss == victim || !run.boss.isAlive();
 	}
 
@@ -213,18 +239,20 @@ public final class Waves {
 		int left = Math.max(1, (int) Math.round(budget(run.wave, players) * WaveTwists.swarm(run)));
 		List<Kind> open = new ArrayList<>();
 		for (Kind k : KINDS) if (run.wave >= k.fromWave) open.add(k);
+		for (WaveModule m : WaveModules.ALL) for (Kind k : m.kinds()) if (run.wave >= k.fromWave) open.add(k);
 		while (left > 0) {
 			List<Kind> fits = new ArrayList<>();
 			for (Kind k : open) if (k.cost <= left) fits.add(k);
 			if (fits.isEmpty()) break;
 			Kind k = fits.get(r.nextInt(fits.size()));
-			run.queue.add(k.type);
+			run.queue.add(k);
 			left -= k.cost;
 		}
 		java.util.Collections.shuffle(run.queue, r);
 		double share = touchedShare(run.wave);
 		AuraType[] auras = AuraType.values();
 		for (int i = 0; i < run.queue.size(); i++) run.queueAura.add(r.nextDouble() < share ? auras[r.nextInt(auras.length)] : null);
+		WaveModules.each(m -> m.onRoll(run, players, r));
 	}
 
 	/** Dev test: "wave 7: budget 27, 14 mobs {ZOMBIE=5, ...}, touched 4, +0%" for waves 1..n. */
@@ -235,11 +263,11 @@ public final class Waves {
 			run.wave = w;
 			roll(run, players);
 			Map<String, Integer> count = new java.util.TreeMap<>();
-			for (EntityType<?> t : run.queue) count.merge(EntityType.getKey(t).getPath(), 1, Integer::sum);
+			for (Kind k : run.queue) count.merge(k.id, 1, Integer::sum);
 			int touched = 0;
 			for (AuraType a : run.queueAura) if (a != null) touched++;
 			out.add("wave " + w + ": budget " + budget(w, players) + ", " + run.queue.size() + " mobs " + count + ", touched " + touched
-					+ ", +" + Math.round(scaling(w) * 100) + "%" + (isBossWave(w) ? ", BOSS " + EntityType.getKey(bossType(w)).getPath() + " " + Math.round(bossHealth(w, players)) + " hp" : ""));
+					+ ", +" + Math.round(scaling(w) * 100) + "%" + (isBossWave(w) ? ", BOSS " + EntityType.getKey(bossType(w)).getPath() + " " + Math.round(bossHealth(w, players)) + " hp" : "") + WaveBosses.plan(w) + WaveEvents.plan(run, w));
 		}
 		return out;
 	}
@@ -254,7 +282,11 @@ public final class Waves {
 	// ---------------------------------------------------------------
 
 	static Run newRun(MinecraftServer server, Modifier mod) {
-		Run run = new Run(server.overworld().getRandom().nextLong());
+		return newRun(server.overworld().getRandom().nextLong(), mod);
+	}
+
+	static Run newRun(long seed, Modifier mod) {
+		Run run = new Run(seed);
 		run.mod = mod == null ? Modifier.NONE : mod;
 		active = run;
 		return run;
@@ -263,17 +295,23 @@ public final class Waves {
 	/** The next wave: rolled, announced; its mobs start coming in through the gates. */
 	static void startWave(MinecraftServer server, ServerLevel arena, Run run, List<ServerPlayer> players) {
 		run.wave++;
+		beginWave(server, arena, run, players);
+	}
+
+	/** The wave {@code run.wave} from its start: the next one, or a bought retry of the same one. */
+	static void beginWave(MinecraftServer server, ServerLevel arena, Run run, List<ServerPlayer> players) {
 		run.waveStarted = server.getTickCount();
 		roll(run, players.size());
 		ArenaBuilder.setGates(arena, false);
 		ArenaFx.sound(arena, new Vec3(0.5, Arena.RING_FLOOR + 2, Arena.RING_Z + 0.5), AuraSounds.IRON_DOOR_OPEN.value(), 1.5f, 0.6f);
 		Component title = Component.literal("Wave " + run.wave).withStyle(run.bossWave() ? ChatFormatting.DARK_RED : ChatFormatting.GOLD, ChatFormatting.BOLD);
-		Component sub = Component.literal(run.bossWave() ? "A champion comes!" : run.left() + " mobs incoming").withStyle(ChatFormatting.GRAY);
+		Component sub = Component.literal(run.bossWave() ? WaveBosses.title(run.wave) : run.left() + " mobs incoming").withStyle(ChatFormatting.GRAY);
 		for (ServerPlayer p : players) {
 			ArenaFx.title(p, title, sub);
 			AuraFx.sound(arena, p, run.bossWave() ? AuraSounds.RAID_HORN.value() : AuraSounds.NOTE_BLOCK_BELL.value(), run.bossWave() ? 0.6f : 1f, 0.8f);
 		}
-		if (run.bossWave()) spawnBoss(arena, run, players.size());
+		if (run.bossWave() && !WaveModules.any(m -> m.spawnBoss(arena, run, players.size()))) spawnBoss(arena, run, players.size());
+		WaveModules.each(m -> m.onWaveStart(arena, run, players));
 	}
 
 	/** Every tick of a wave. True once it's cleared. */
@@ -281,6 +319,7 @@ public final class Waves {
 		long now = server.getTickCount();
 		run.alive.removeIf(m -> m.isRemoved() || !m.isAlive());
 		run.extras.removeIf(m -> m.isRemoved() || !m.isAlive());
+		run.counted.removeIf(m -> m.isRemoved() || !m.isAlive());
 		if (run.boss != null && (run.boss.isRemoved() || !run.boss.isAlive())) {
 			run.boss = null;
 			if (run.bar != null) run.bar.removeAllPlayers();
@@ -288,11 +327,12 @@ public final class Waves {
 		}
 		// let them in, a few at a time
 		if (now % 10 == 0) {
-			int room = Math.max(1, AuraConfig.WAVES_MAX_ALIVE) - run.alive.size();
-			for (int i = 0; i < Math.min(4, room) && !run.queue.isEmpty(); i++) {
-				EntityType<? extends Mob> type = run.queue.remove(0);
-				AuraType aura = run.queueAura.isEmpty() ? null : run.queueAura.remove(0);
-				Mob m = spawn(arena, run, type, aura, gate(arena.getRandom().nextInt(4)));
+			for (int i = 0; i < 4 && room(run) > 0 && !run.queue.isEmpty(); i++) {
+				int next = WaveMobs.nextInQueue(run);
+				if (next < 0) break; // only mobs that wait their turn (a third Mender)
+				Kind kind = run.queue.remove(next);
+				AuraType aura = run.queueAura.size() <= next ? null : run.queueAura.remove(next);
+				Mob m = spawn(arena, run, kind, aura, gate(arena.getRandom().nextInt(4)));
 				if (m != null) run.alive.add(m);
 			}
 		}
@@ -301,6 +341,7 @@ public final class Waves {
 			boolean glow = now - run.waveStarted > Math.max(5, AuraConfig.WAVES_GLOW_AFTER_SECONDS) * 20L && run.left() <= 3;
 			List<Mob> all = new ArrayList<>(run.alive);
 			all.addAll(run.extras);
+			all.addAll(run.counted);
 			if (run.boss != null) all.add(run.boss);
 			for (Mob m : all) {
 				// off the ring floor (over the wall, knocked up high): back through a gate
@@ -340,7 +381,14 @@ public final class Waves {
 				AuraFx.ring(arena, g.x, g.y + 0.1, g.z, 1.4, AuraFx.dust(0xFFC83D, 1.2f), 12);
 			}
 		}
-		return run.left() == 0 && run.boss == null;
+		WaveModules.each(m -> m.onWaveTick(arena, run, fighters, everyone));
+		return run.left() == 0 && run.boss == null && !WaveModules.any(m -> m.blocksClear(run));
+	}
+
+	/** How many more mobs fit under WAVES_MAX_ALIVE: whatever came along and what Splitters will break into counts as well. */
+	static int room(Run run) {
+		int room = Math.max(1, AuraConfig.WAVES_MAX_ALIVE) - run.alive.size() - run.extras.size() - run.counted.size() - run.reserved;
+		return run.alive.isEmpty() && run.counted.isEmpty() ? Math.max(1, room) : room;
 	}
 
 	/** How long the break after the wave just cleared lasts (longer after a boss wave: aura switching). */
@@ -357,15 +405,19 @@ public final class Waves {
 		int xp = paid[1];
 		for (ServerPlayer p : players) {
 			if (run.joinedAt.getOrDefault(p.getUUID(), Integer.MAX_VALUE) > run.wave) continue;
-			if (aura > 0) AuraCurrency.add(p, aura);
-			run.earned.merge(p.getUUID(), aura, Integer::sum);
+			int earned = WaveRunRules.pay(run, p.getUUID(), aura);
+			if (earned > 0) AuraCurrency.add(p, earned);
+			run.earned.merge(p.getUUID(), earned, Integer::sum);
 			if (xp > 0) Mastery.addXp(p, xp);
 			p.awardStat(AuraStats.WAVES_CLEARED);
-			var best = Stats.CUSTOM.get(AuraStats.BEST_WAVE);
-			if (p.getStats().getValue(best) < run.wave) p.getStats().setValue(p, best, run.wave);
-			com.toast.aurapoints.cosmetic.Weekly.onWaveCleared(p, run.wave);
+			if (run.firstWave <= 1) { // a checkpoint run skipped waves: not a best wave for the stat, not a weekly challenge
+				var best = Stats.CUSTOM.get(AuraStats.BEST_WAVE);
+				if (p.getStats().getValue(best) < run.wave) p.getStats().setValue(p, best, run.wave);
+				com.toast.aurapoints.cosmetic.Weekly.onWaveCleared(p, run.wave);
+			}
+			WaveProgress.cleared(run, p);
 			ArenaFx.title(p, Component.literal("Wave " + run.wave + " cleared").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
-					Component.literal((aura > 0 ? "+" + aura + " Aura · " : "") + "next wave in " + breakSeconds(run) + "s").withStyle(ChatFormatting.GRAY));
+					Component.literal((earned > 0 ? "+" + earned + " Aura · " : "") + "next wave in " + breakSeconds(run) + "s").withStyle(ChatFormatting.GRAY));
 			AuraFx.sound(p.serverLevel(), p, AuraSounds.PLAYER_LEVELUP.value(), 0.7f, 1.2f);
 		}
 		// what came along (vexes, riders) goes with the wave
@@ -373,19 +425,38 @@ public final class Waves {
 		run.extras.clear();
 	}
 
+	/** This wave's mobs, what is still to come and the boss bar go. */
+	private static void dropMobs(Run run) {
+		for (Mob m : run.alive) m.discard();
+		for (Mob m : run.extras) m.discard();
+		for (Mob m : run.counted) m.discard();
+		run.counted.clear();
+		if (run.boss != null) run.boss.discard();
+		if (run.bar != null) run.bar.removeAllPlayers();
+		run.alive.clear();
+		run.extras.clear();
+		run.queue.clear();
+		run.queueAura.clear();
+		run.boss = null;
+		run.bar = null;
+	}
+
+	/** Everyone is down but the run may go on (a retry): the wave goes, as if it had never begun. */
+	static void resetWave(ServerLevel arena, Run run) {
+		WaveModules.each(m -> m.onWaveReset(arena, run));
+		dropMobs(run);
+		if (arena == null) return;
+		ArenaBuilder.setGates(arena, true);
+		for (Mob m : arena.getEntitiesOfClass(Mob.class, ringBox(), Waves::isWaveMob)) m.discard();
+		// the mobs' arrows and fangs; never a player's trident or hammer
+		for (Entity e : arena.getEntitiesOfClass(Entity.class, ringBox(), e -> e instanceof net.minecraft.world.entity.projectile.Projectile p && p.getOwner() instanceof Mob m && isWaveMob(m)
+				|| e instanceof net.minecraft.world.entity.projectile.EvokerFangs f && !(f.getOwner() instanceof ServerPlayer))) e.discard();
+	}
+
 	/** Everything this run put in the arena goes; the boss bar too. */
 	static void cleanup(ServerLevel arena, Run run) {
-		if (run != null) {
-			for (Mob m : run.alive) m.discard();
-			for (Mob m : run.extras) m.discard();
-			if (run.boss != null) run.boss.discard();
-			if (run.bar != null) run.bar.removeAllPlayers();
-			run.alive.clear();
-			run.extras.clear();
-			run.queue.clear();
-			run.boss = null;
-			run.bar = null;
-		}
+		if (run != null) dropMobs(run);
+		if (run != null) WaveModules.each(m -> m.onEnd(arena == null ? null : arena.getServer(), arena, run));
 		if (active == run) active = null;
 		if (arena != null) {
 			ArenaBuilder.setGates(arena, true);
@@ -429,8 +500,9 @@ public final class Waves {
 		if (mod == Modifier.TOUGH) m.setHealth(m.getMaxHealth());
 	}
 
-	private static Mob spawn(ServerLevel arena, Run run, EntityType<? extends Mob> type, AuraType aura, Vec3 at) {
-		Mob m = type.create(arena);
+	/** A mob of the run at {@code at}: tagged, scaled, twisted. The caller adds it to run.alive or run.extras. */
+	static Mob spawn(ServerLevel arena, Run run, Kind kind, AuraType aura, Vec3 at) {
+		Mob m = kind.type.create(arena);
 		if (m == null) return null;
 		double ox = (arena.getRandom().nextDouble() - 0.5) * 3, oz = (arena.getRandom().nextDouble() - 0.5) * 3;
 		m.moveTo(at.x + ox, at.y, at.z + oz, arena.getRandom().nextFloat() * 360f, 0f);
@@ -462,6 +534,7 @@ public final class Waves {
 			spawning = false;
 		}
 		AuraFx.burst(arena, m.getX(), m.getY() + 1, m.getZ(), ParticleTypes.PORTAL, 20, 0.4, 0.3);
+		WaveModules.each(x -> x.onSpawn(arena, run, m, kind));
 		return m;
 	}
 
@@ -471,27 +544,35 @@ public final class Waves {
 		return hp * (1.0 + Math.max(0, players - 1) * Math.max(0.0, AuraConfig.WAVES_EXTRA_PLAYER_BONUS));
 	}
 
-	/** The champion: big, aura-touched, a set amount of health, a boss bar for the arena. */
+	/** The plain champion: a big vanilla mob, for a boss wave whose fight (WaveBosses) is switched off. */
 	private static void spawnBoss(ServerLevel arena, Run run, int players) {
 		AuraType[] auras = AuraType.values();
 		AuraType aura = auras[new Random(run.seed + run.wave * 7L).nextInt(auras.length)];
-		Mob boss = spawn(arena, run, bossType(run.wave), aura, gate(0));
+		EntityType<? extends Mob> type = bossType(run.wave);
+		Component name = Component.literal("★ " + aura.displayName + "-touched ").append(type.getDescription()).append(" Champion ★").withStyle(aura.color, ChatFormatting.BOLD);
+		Mob boss = champion(arena, run, type, aura, gate(0), bossHealth(run.wave, players), 1.4, name);
 		if (boss == null) return;
-		var hp = boss.getAttribute(Attributes.MAX_HEALTH);
-		if (hp != null) {
-			// whatever the mob, the touch and the wave scaling made it: brought to the target exactly
-			double target = bossHealth(run.wave, players), now = hp.getValue();
-			if (now > 0) hp.addPermanentModifier(new AttributeModifier(BOSS_ID, target / now - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-			boss.setHealth(boss.getMaxHealth());
-		}
-		var size = boss.getAttribute(Attributes.SCALE);
-		if (size != null) size.addPermanentModifier(new AttributeModifier(BOSS_SIZE_ID, 0.4, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-		Component name = Component.literal("★ " + aura.displayName + "-touched ").append(boss.getType().getDescription()).append(" Champion ★").withStyle(aura.color, ChatFormatting.BOLD);
-		boss.setCustomName(name);
 		run.boss = boss;
 		run.bar = new ServerBossEvent(name, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
 		for (ServerPlayer p : arena.players()) run.bar.addPlayer(p);
+	}
+
+	/** Big, aura-touched, exactly this much health, with a name and a bolt of lightning. */
+	static Mob champion(ServerLevel arena, Run run, EntityType<? extends Mob> type, AuraType aura, Vec3 at, double health, double scale, Component name) {
+		Mob boss = spawn(arena, run, new Kind(type, 0, 0), aura, at);
+		if (boss == null) return null;
+		var hp = boss.getAttribute(Attributes.MAX_HEALTH);
+		if (hp != null) {
+			// whatever the mob, the touch and the wave scaling made it: brought to the target exactly
+			double now = hp.getValue();
+			if (now > 0) hp.addPermanentModifier(new AttributeModifier(BOSS_ID, health / now - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			boss.setHealth(boss.getMaxHealth());
+		}
+		var size = boss.getAttribute(Attributes.SCALE);
+		if (size != null) size.addPermanentModifier(new AttributeModifier(BOSS_SIZE_ID, scale - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		boss.setCustomName(name);
 		ArenaFx.lightning(arena, boss.position());
+		return boss;
 	}
 
 	/** A dyed leather cap that never drops or breaks: undead don't burn under the arena's noon sun. */
@@ -532,28 +613,34 @@ public final class Waves {
 	}
 
 	/** Shorter cooldowns for players fighting the waves (WAVES_COOLDOWN_MULTIPLIER). */
-	public static int cooldown(ServerPlayer player, int ticks) {
+	public static int cooldown(ServerPlayer player, com.toast.aurapoints.ability.AuraAbilities.Ability ability, int ticks) {
+		ticks = cooldown(player, ticks);
+		return ticks <= 0 || !Match.inWaves(player) ? ticks : WaveModules.cooldown(player, ability, ticks);
+	}
+
+	/** The run's part only, without the modules (blessings). */
+	static int cooldown(ServerPlayer player, int ticks) {
 		if (ticks <= 0 || !Match.inWaves(player)) return ticks;
-		if (WaveTwists.noCooldowns(Match.waveRun())) return 0;
 		double mult = Math.max(0.0, AuraConfig.WAVES_COOLDOWN_MULTIPLIER);
 		if (Match.waveModifier() == Modifier.FLOW) mult *= Math.max(0.0, AuraConfig.WAVES_MOD_FLOW_COOLDOWN);
 		return mult == 1.0 ? ticks : (int) Math.round(ticks * mult);
 	}
 
-	/** Records the run's score for each player: best wave (and the party it was with). Returns true if any record broke. */
-	static boolean record(MinecraftServer server, int cleared, Map<UUID, String> players, Modifier mod) {
-		return record(server, cleared, players, mod, false);
-	}
-
-	/** twisted: a hard wave twist was voted in, so the run sets no record. */
-	static boolean record(MinecraftServer server, int cleared, Map<UUID, String> players, Modifier mod, boolean twisted) {
-		if (cleared <= 0 || mod != Modifier.NONE || twisted) return false;
+	/**
+	 * Records the run's score for each player who was in it from the first wave: best wave, and the party it was with.
+	 * Solo and party runs have their own boards ({@code run.joinedAt}: everyone who was ever in the run), the weekly
+	 * run its own pair. Returns true if any record broke. What sets no record: WaveRunRules.recordable.
+	 */
+	static boolean record(MinecraftServer server, int cleared, Map<UUID, String> players, Run run) {
+		if (cleared <= 0 || !WaveRunRules.recordable(run)) return false;
+		if (run.weekly && run.seed != WaveWeekly.seed()) return false; // begun last week: that board is gone
 		AuraState state = AuraState.get(server);
-		// solo and party runs have their own boards
-		Map<UUID, AuraState.ArenaRecord> board = players.size() > 1 ? state.partyWaveRecords : state.waveRecords;
-		String party = String.join(", ", players.values());
+		boolean together = run.joinedAt.size() > 1;
+		Map<UUID, AuraState.ArenaRecord> board = run.weekly ? WaveWeekly.board(state, together) : together ? state.partyWaveRecords : state.waveRecords;
+		String party = together ? String.join(", ", players.values()) : "";
 		boolean any = false;
 		for (var e : players.entrySet()) {
+			if (run.weekly && run.joinedAt.getOrDefault(e.getKey(), 1) > 1) continue; // the weekly board is for the whole run
 			AuraState.ArenaRecord r = board.computeIfAbsent(e.getKey(), id -> new AuraState.ArenaRecord(e.getValue()));
 			r.name = e.getValue();
 			r.wins++; // runs played
@@ -572,6 +659,7 @@ public final class Waves {
 		run.queue.clear();
 		run.queueAura.clear();
 		for (Mob m : new ArrayList<>(run.alive)) m.kill();
+		for (Mob m : new ArrayList<>(run.counted)) m.kill();
 		if (run.boss != null) run.boss.kill();
 	}
 
@@ -588,7 +676,7 @@ public final class Waves {
 				Arena.RING_R + 4, Arena.FLOOR + 30, Arena.RING_Z + Arena.RING_R + 4);
 		Map<String, Integer> out = new java.util.TreeMap<>();
 		for (Mob m : arena.getEntitiesOfClass(Mob.class, ring, Waves::isWaveMob)) {
-			if (run.alive.contains(m) || run.extras.contains(m) || m == run.boss) continue;
+			if (run.alive.contains(m) || run.extras.contains(m) || run.counted.contains(m) || m == run.boss) continue;
 			out.merge(EntityType.getKey(m.getType()).getPath() + (m.isAlive() ? "" : "(dead)") + (m.isRemoved() ? "(removed)" : ""), 1, Integer::sum);
 		}
 		return out.toString();
@@ -605,6 +693,7 @@ public final class Waves {
 	 */
 	static void freeze(ServerLevel arena, Run run, boolean on) {
 		if (arena == null) return;
+		WaveModules.each(x -> x.onPause(arena, run, on));
 		for (Mob m : runMobs(arena, run)) {
 			m.setNoAi(on);
 			m.setInvulnerable(on);
@@ -647,6 +736,7 @@ public final class Waves {
 		Set<Mob> all = new HashSet<>(arena.getEntitiesOfClass(Mob.class, ringBox(), Waves::isWaveMob));
 		all.addAll(run.alive);
 		all.addAll(run.extras);
+		all.addAll(run.counted);
 		if (run.boss != null) all.add(run.boss);
 		all.removeIf(Entity::isRemoved);
 		return all;
@@ -663,5 +753,6 @@ public final class Waves {
 	static void clearAll() {
 		active = null;
 		spawning = false;
+		WaveModules.each(WaveModule::clearAll);
 	}
 }

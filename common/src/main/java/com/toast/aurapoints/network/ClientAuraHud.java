@@ -503,6 +503,8 @@ public final class ClientAuraHud {
 		g.fill(x0 + 1, y0 + 1, x0 + SLOT - 1, y0 + SLOT - 1, 0xFF101016);
 		g.renderItem(com.toast.aurapoints.ability.Handhelds.auraOf(ability) != null ? mc.player.getMainHandItem() : icon(ability), x0 + 3, y0 + 3);
 		com.toast.aurapoints.client.ElementFx.decorate(g, ability, x0, y0, SLOT);
+		com.toast.aurapoints.client.WildMagicSpinner.slot(g, ability, x0, y0, SLOT);
+		com.toast.aurapoints.client.BlessingPicker.slot(g, ability, x0, y0, SLOT);
 		if (ability == Ability.ICE_SHELL) {
 			drawIceShell(g, font, x0, y0, rgb, now);
 			g.pose().popPose();

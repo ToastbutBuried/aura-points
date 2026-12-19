@@ -79,6 +79,8 @@ public final class IceSpike {
 		Vec3 pos;
 		double flown;
 		int ticks;
+		/** an Echo's spike hits for less */
+		final float echo = WaveEcho.share();
 		/** the frost shard model flying with it (null if none) */
 		Display.ItemDisplay shard;
 
@@ -220,6 +222,7 @@ public final class IceSpike {
 		NetworkHandler.sendGesture(player, BendingAnimPacket.GESTURE_ICE_SPIKE, 0);
 		AuraAbilities.markUsed(player, Ability.ICE_SPIKE, now);
 		AuraStats.add(player, AuraStats.ICE_SPIKE_THROWS, 1);
+		if (charge <= WaveEcho.TAP_CHARGE) WaveEcho.cast(player, Ability.ICE_SPIKE, () -> launch(player, charge));
 		int delay = Math.max(0, AuraConfig.ICE_SPIKE_THROW_DELAY_TICKS);
 		if (delay == 0) launch(player, charge);
 		else AuraFx.later(player.getServer(), delay, () -> {
@@ -242,7 +245,7 @@ public final class IceSpike {
 		Vec3 dir = player.getLookAngle().normalize();
 		Spike spike = new Spike(player, eye, dir, charge);
 		// the shard leaves the hand and flies with the spike, its tip just ahead of the face for the first tick
-		spike.shard = HELD.remove(player.getUUID());
+		spike.shard = WaveEcho.on() ? null : HELD.remove(player.getUUID());
 		if (spike.shard == null || spike.shard.isRemoved()) spike.shard = spawnShard(level, eye);
 		float length = shardLength(charge);
 		poseShard(spike.shard, eye.add(dir.scale(1.2 - length / 2)), dir, length);
@@ -402,8 +405,9 @@ public final class IceSpike {
 	private static void hit(Spike s, LivingEntity target) {
 		ServerPlayer owner = s.owner;
 		ServerLevel level = s.level;
-		float damage = (float) (AuraConfig.ICE_SPIKE_DAMAGE_MIN + (AuraConfig.ICE_SPIKE_DAMAGE_MAX - AuraConfig.ICE_SPIKE_DAMAGE_MIN) * s.charge);
+		float damage = s.echo * (float) (AuraConfig.ICE_SPIKE_DAMAGE_MIN + (AuraConfig.ICE_SPIKE_DAMAGE_MAX - AuraConfig.ICE_SPIKE_DAMAGE_MIN) * s.charge);
 		AuraStats.add(owner, AuraStats.ICE_SPIKE_HITS, 1);
+		HitOrigin.flying(target, s.dir);
 		target.hurt(level.damageSources().playerAttack(owner), AuraAbilities.vsMob(target, damage));
 		if (AuraConfig.ICE_SPIKE_KNOCKBACK > 0) target.knockback(AuraConfig.ICE_SPIKE_KNOCKBACK, -s.dir.x, -s.dir.z);
 		if (s.full) {

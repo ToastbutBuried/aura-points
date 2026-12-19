@@ -286,10 +286,12 @@ public final class Mjolnir {
 			});
 		}
 
+		HitOrigin.mark(target, p); // out of the sky: no front
 		Thunderbolt.zap(player, target, AuraConfig.MJOLNIR_STRIKE_DAMAGE);
 		hurl(target, p, 0.2);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(p, p).inflate(r), e -> VineHook.canHook(player, e))) {
 			if (e == target || e.distanceToSqr(p) > r * r) continue;
+			HitOrigin.mark(e, p);
 			Thunderbolt.zap(player, e, AuraConfig.MJOLNIR_SPLASH_DAMAGE);
 			Thunderbolt.bolt(level, c, AuraFx.chest(e), 0.6f, 1, 2);
 			hurl(e, p, AuraConfig.MJOLNIR_KNOCKBACK);
@@ -682,6 +684,7 @@ public final class Mjolnir {
 			LivingEntity e = firstAlong(level, owner, from, next, f);
 			if (e != null) {
 				f.hit.put(e, f.age);
+				HitOrigin.flying(e, f.dir);
 				Thunderbolt.zap(owner, e, AuraConfig.MJOLNIR_RETURN_DAMAGE);
 				e.setDeltaMovement(e.getDeltaMovement().add(f.dir.x * 0.6, 0.25, f.dir.z * 0.6));
 				e.hurtMarked = true;
@@ -806,6 +809,7 @@ public final class Mjolnir {
 			f.charged = false; // one thunder per charge, even when steered on into more
 			strike(owner, target); // the thunder (its damage, splash and paralysis)
 		} else {
+			HitOrigin.flying(target, f.dir);
 			Thunderbolt.zap(owner, target, damage);
 			Thunderbolt.impact(level, c, 0.8f);
 			target.setDeltaMovement(target.getDeltaMovement().add(f.dir.x * AuraConfig.MJOLNIR_KNOCKBACK, 0.3, f.dir.z * AuraConfig.MJOLNIR_KNOCKBACK));

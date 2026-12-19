@@ -244,8 +244,10 @@ public final class Combos {
 
 		/** Enemies whose middle is within {@code radius} of {@code at}. */
 		List<LivingEntity> enemies(Vec3 at, double radius) {
-			return level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
+			List<LivingEntity> found = level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
 					e -> enemy(e) && AuraFx.chest(e).distanceToSqr(at) <= radius * radius);
+			for (LivingEntity e : found) HitOrigin.mark(e, at);
+			return found;
 		}
 
 		/** The combo reaches {@code e}: the first enemy ever pays both players. */

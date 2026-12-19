@@ -176,7 +176,7 @@ public final class Elementalist {
 	static boolean roll(ServerPlayer p, long now) {
 		Tome t = tome(p);
 		if (now < t.readyAt) return false;
-		double cost = rollCost(p, now);
+		double cost = Mage.price(p, Ability.ELEMENT_BOLT, rollCost(p, now));
 		if (!canAfford(p, cost) || !Mage.spend(p, cost)) return false;
 		List<Ability> pool = pool();
 		Ability rolled = pick(pool, t.pity, t.roll);
@@ -258,7 +258,7 @@ public final class Elementalist {
 		}
 		if (now < t.readyAt) return false;
 		Ability a = t.roll;
-		double cost = AuraConfig.MAGE_ELEM_CONJURE_COST * (full ? Math.max(1.0, AuraConfig.MAGE_ELEM_FULL_FACTOR) : 1.0);
+		double cost = Mage.price(p, Ability.CONJURE, AuraConfig.MAGE_ELEM_CONJURE_COST * (full ? Math.max(1.0, AuraConfig.MAGE_ELEM_FULL_FACTOR) : 1.0));
 		if (!canAfford(p, cost)) return false;
 		CastMode mode = full && CastMode.has(a, CastMode.CHARGED) ? CastMode.CHARGED : CastMode.TAP;
 		boolean empower = full && mode == CastMode.TAP;
@@ -270,6 +270,7 @@ public final class Elementalist {
 			return false;
 		}
 		Mage.spend(p, cost);
+		if (!full) WaveEcho.pressed(p, a);
 		Mage.casted(p, now);
 		t.roll = null;
 		t.streak = 0;
@@ -303,7 +304,7 @@ public final class Elementalist {
 			say(p, "Every page is kept: cast or turn one first", ChatFormatting.GRAY);
 			return false;
 		}
-		if (!canAfford(p, AuraConfig.MAGE_ELEM_KEEP_COST) || !Mage.spend(p, AuraConfig.MAGE_ELEM_KEEP_COST)) return false;
+		if (!canAfford(p, Mage.price(p, Ability.KEEP, AuraConfig.MAGE_ELEM_KEEP_COST)) || !Mage.spend(p, Mage.price(p, Ability.KEEP, AuraConfig.MAGE_ELEM_KEEP_COST))) return false;
 		t.kept.add(t.roll);
 		say(p, "Kept: " + t.roll.displayName, ChatFormatting.GOLD);
 		t.roll = null;
@@ -323,7 +324,7 @@ public final class Elementalist {
 			return false;
 		}
 		if (now < t.readyAt) return false;
-		if (!canAfford(p, AuraConfig.MAGE_ELEM_PAGE_COST) || !Mage.spend(p, AuraConfig.MAGE_ELEM_PAGE_COST)) return false;
+		if (!canAfford(p, Mage.price(p, Ability.PAGE_TURN, AuraConfig.MAGE_ELEM_PAGE_COST)) || !Mage.spend(p, Mage.price(p, Ability.PAGE_TURN, AuraConfig.MAGE_ELEM_PAGE_COST))) return false;
 		Ability next = t.kept.remove(0);
 		if (t.roll != null) t.kept.add(t.roll);
 		t.roll = next;
@@ -343,7 +344,7 @@ public final class Elementalist {
 
 	static boolean wildRoll(ServerPlayer p, long now) {
 		if (!isElem(p) || Mage.busy(p) || WILD.containsKey(p.getUUID())) return false;
-		if (!canAfford(p, AuraConfig.MAGE_ELEM_WILD_COST) || !Mage.spend(p, AuraConfig.MAGE_ELEM_WILD_COST)) return false;
+		if (!canAfford(p, Mage.price(p, Ability.WILD_ROLL, AuraConfig.MAGE_ELEM_WILD_COST)) || !Mage.spend(p, Mage.price(p, Ability.WILD_ROLL, AuraConfig.MAGE_ELEM_WILD_COST))) return false;
 		Wild w = new Wild();
 		w.left = Math.max(1, AuraConfig.MAGE_ELEM_WILD_CASTS);
 		w.next = now + ROLL_ANIM_TICKS;

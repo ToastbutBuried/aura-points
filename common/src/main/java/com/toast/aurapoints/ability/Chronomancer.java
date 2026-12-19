@@ -112,7 +112,7 @@ public final class Chronomancer {
 
 	/** Dilation: a cast on a target that was already slowed gives REFUND of {@code cost} back. */
 	private static void dilation(ServerPlayer p, boolean wasSlowed, double cost) {
-		if (!wasSlowed || !AuraAbilities.hasAbility(Mage.data(p), Ability.DILATION)) return;
+		if (!wasSlowed || WaveEcho.on() || !AuraAbilities.hasAbility(Mage.data(p), Ability.DILATION)) return;
 		double back = cost * costFactor(p) * Mth.clamp(AuraConfig.MAGE_CHRONO_DILATION_REFUND, 0, 1);
 		if (back <= 0) return;
 		Mage.addMana(p, back);
@@ -231,7 +231,7 @@ public final class Chronomancer {
 		UUID id = p.getUUID();
 		if (SKIPS.containsKey(id) || !isChrono(p)) return false;
 		// no staff needed: a Time Skip is for your blade (weapon swings are free)
-		if (!Mage.castReady(p, now) || !Mage.spendFlat(p, AuraConfig.MAGE_CHRONO_SKIP_COST)) return false;
+		if (!Mage.castReady(p, now) || !Mage.spendFlat(p, Mage.price(p, Ability.TIME_SKIP, AuraConfig.MAGE_CHRONO_SKIP_COST))) return false;
 		Mage.casted(p, now);
 		Skip s = new Skip();
 		s.endAt = AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS));
@@ -278,7 +278,7 @@ public final class Chronomancer {
 		s.t++;
 		int max = AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_CHRONO_SKIP_MAX_TICKS));
 		if (s.t > Math.min(s.endAt, max)) return false;
-		if (!Mage.drainFlat(p, AuraConfig.MAGE_CHRONO_SKIP_DRAIN)) return false;
+		if (!Mage.drainFlat(p, Mage.price(p, Ability.TIME_SKIP, AuraConfig.MAGE_CHRONO_SKIP_DRAIN))) return false;
 		UUID id = p.getUUID();
 		// strain builds while it runs; from HURT_AT on it hurts at once and then every second, and that can kill (Toast 2026-12-08).
 		// Cooldowns off (/aura cooldowns off, or the arena's free cooldowns): no wear at all, no strain and no slow after (5.79.2)
@@ -500,7 +500,7 @@ public final class Chronomancer {
 	}
 
 	private static void fireDelay(ServerPlayer p, long now) {
-		if (!Mage.spend(p, AuraConfig.MAGE_CHRONO_DELAY_COST)) return;
+		if (!Mage.spend(p, Mage.price(p, Ability.DELAY, AuraConfig.MAGE_CHRONO_DELAY_COST))) return;
 		DELAYING.put(p.getUUID(), now + Math.max(1, AuraConfig.MAGE_CHRONO_DELAY_WINDOW_TICKS));
 		ServerLevel level = p.serverLevel();
 		Vec3 c = AuraFx.chest(p);
@@ -521,7 +521,7 @@ public final class Chronomancer {
 		k.t++;
 		if (!k.rewinding) {
 			if (k.t < Math.max(1, AuraConfig.MAGE_CHRONO_DELAY_HOLD_TICKS)) return true;
-			if (!Mage.spend(p, AuraConfig.MAGE_CHRONO_REWIND_COST)) return false;
+			if (!Mage.spend(p, Mage.price(p, Ability.DELAY, AuraConfig.MAGE_CHRONO_REWIND_COST))) return false;
 			k.rewinding = true;
 			p.stopRiding();
 			// your own client plays your path back smoothly (client/RewindFx); the server follows your movement
@@ -533,7 +533,7 @@ public final class Chronomancer {
 		}
 		ArrayDeque<Snap> path = HISTORY.get(p.getUUID());
 		int max = Math.max(1, AuraConfig.MAGE_CHRONO_REWIND_TICKS);
-		if (path == null || path.isEmpty() || k.stepped >= max || !Mage.drain(p, AuraConfig.MAGE_CHRONO_REWIND_DRAIN)) {
+		if (path == null || path.isEmpty() || k.stepped >= max || !Mage.drain(p, Mage.price(p, Ability.DELAY, AuraConfig.MAGE_CHRONO_REWIND_DRAIN))) {
 			endRewind(p, k);
 			return false;
 		}
@@ -736,7 +736,7 @@ public final class Chronomancer {
 	}
 
 	private static void bubble(ServerPlayer p, long now) {
-		if (!Mage.spend(p, AuraConfig.MAGE_CHRONO_BUBBLE_COST)) return;
+		if (!Mage.spend(p, Mage.price(p, Ability.TEMPO_FIELD, AuraConfig.MAGE_CHRONO_BUBBLE_COST))) return;
 		ServerLevel level = p.serverLevel();
 		Vec3 eye = p.getEyePosition();
 		double range = Math.max(2, AuraConfig.MAGE_CHRONO_BUBBLE_RANGE);
@@ -751,7 +751,7 @@ public final class Chronomancer {
 	}
 
 	private static void haste(ServerPlayer p, long now) {
-		if (!Mage.spend(p, AuraConfig.MAGE_CHRONO_HASTE_COST)) return;
+		if (!Mage.spend(p, Mage.price(p, Ability.TEMPO_FIELD, AuraConfig.MAGE_CHRONO_HASTE_COST))) return;
 		ServerLevel level = p.serverLevel();
 		Zone z = new Zone(p.getUUID(), level, p.position(), Math.max(1, AuraConfig.MAGE_CHRONO_HASTE_RADIUS), Math.max(20, AuraConfig.MAGE_CHRONO_HASTE_TICKS), true);
 		ZONES.add(z);
@@ -885,7 +885,7 @@ public final class Chronomancer {
 					.withStyle(ChatFormatting.GOLD), true);
 			return false;
 		}
-		if (Mage.busy(p) || !Mage.spend(p, AuraConfig.MAGE_CHRONO_CLOCK_COST)) return false;
+		if (Mage.busy(p) || !Mage.spend(p, Mage.price(p, Ability.STOPPED_CLOCK, AuraConfig.MAGE_CHRONO_CLOCK_COST))) return false;
 		ServerLevel level = p.serverLevel();
 		double r = Math.max(2, AuraConfig.MAGE_CHRONO_CLOCK_RADIUS);
 		int ticks = Math.max(20, AuraConfig.MAGE_CHRONO_CLOCK_TICKS);

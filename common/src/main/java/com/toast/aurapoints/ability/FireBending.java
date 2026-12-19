@@ -555,6 +555,7 @@ public final class FireBending {
 		AuraStats.add(owner, AuraStats.FIRE_BENDING_HITS, 1);
 		target.igniteForSeconds(AuraConfig.FIRE_BENDING_BURN_SECONDS);
 		HITTING = Hit.SHOT;
+		HitOrigin.flying(target, s.dir);
 		try {
 			target.hurt(damage(owner), AuraAbilities.vsMob(target, shotDamage(owner, distance, s.damageFactor)));
 		} finally {

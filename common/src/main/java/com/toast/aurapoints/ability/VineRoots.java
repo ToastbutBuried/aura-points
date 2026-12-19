@@ -67,6 +67,7 @@ public final class VineRoots {
 	}
 
 	private static final class Rig {
+		final float echo = WaveEcho.share();
 		final ServerPlayer owner;
 		final ServerLevel level;
 		final Vec3[] roots;
@@ -448,7 +449,7 @@ public final class VineRoots {
 				LivingEntity t = rig.target;
 				if (t != null && t.isAlive() && t.level() == rig.level && t.distanceTo(rig.owner) <= com.toast.aurapoints.config.AuraConfig.VINE_HOOK_RANGE + 4) {
 					catchTarget(rig);
-					VineHook.yank(rig.owner, t);
+					WaveEcho.as(rig.echo, () -> VineHook.yank(rig.owner, t));
 				} else {
 					rig.target = null;
 					VineHook.miss(rig.level, rig.tip);

@@ -128,6 +128,19 @@ public class AuraPoints {
 			ENTITY_TYPES.register("reaper", () -> net.minecraft.world.entity.EntityType.Builder
 					.<com.toast.aurapoints.geo.Reaper>of(com.toast.aurapoints.geo.Reaper::new, net.minecraft.world.entity.MobCategory.MISC)
 					.sized(1.0f, 2.6f).fireImmune().clientTrackingRange(10).updateInterval(1).build("reaper"));
+	/** Wave Survival's bosses (5.88.0, arena/WaveBosses): never saved; outside a run they only stand there. */
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.arena.RavagerBoss>> WAVE_RAVAGER =
+			ENTITY_TYPES.register("wave_ravager", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.arena.RavagerBoss>of(com.toast.aurapoints.arena.RavagerBoss::new, net.minecraft.world.entity.MobCategory.MONSTER)
+					.sized(1.95f, 2.2f).passengerAttachments(2.35f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1).build("wave_ravager"));
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.arena.EvokerBoss>> WAVE_EVOKER =
+			ENTITY_TYPES.register("wave_evoker", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.arena.EvokerBoss>of(com.toast.aurapoints.arena.EvokerBoss::new, net.minecraft.world.entity.MobCategory.MONSTER)
+					.sized(0.7f, 2.1f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1).build("wave_evoker"));
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.arena.ReaperBoss>> WAVE_REAPER =
+			ENTITY_TYPES.register("wave_reaper", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.arena.ReaperBoss>of(com.toast.aurapoints.arena.ReaperBoss::new, net.minecraft.world.entity.MobCategory.MONSTER)
+					.sized(1.0f, 2.6f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1).build("wave_reaper"));
 	/** Umbral Ambush's shadow clone, the Thorn Sentinel's tree and Maelstrom's tentacles, drawn by GeckoLib (geo/). */
 	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.geo.ShadowClone>> SHADOW_CLONE =
 			ENTITY_TYPES.register("shadow_clone", () -> net.minecraft.world.entity.EntityType.Builder
@@ -287,6 +300,9 @@ public class AuraPoints {
 			event.put(DRAGON_HEAD.get(), com.toast.aurapoints.geo.DragonHead.createAttributes().build());
 			event.put(PLATFORM.get(), com.toast.aurapoints.entity.CollisionPlatform.createAttributes().build());
 			event.put(REAPER.get(), com.toast.aurapoints.geo.Reaper.createAttributes().build());
+			event.put(WAVE_RAVAGER.get(), com.toast.aurapoints.arena.WaveBoss.createAttributes().build());
+			event.put(WAVE_EVOKER.get(), com.toast.aurapoints.arena.WaveBoss.createAttributes().build());
+			event.put(WAVE_REAPER.get(), com.toast.aurapoints.arena.WaveBoss.createAttributes().build());
 			event.put(FROST_BEAR.get(), com.toast.aurapoints.geo.FrostBear.createAttributes().build());
 			event.put(RELIC_WARDEN.get(), com.toast.aurapoints.rift.RelicWarden.createAttributes().build());
 			event.put(SUMMON_ZOMBIE.get(), com.toast.aurapoints.entity.SummonZombie.createAttributes().build());
@@ -1055,6 +1071,8 @@ public class AuraPoints {
 		public static void onDamagePre(LivingDamageEvent.Pre event) {
 			// Black Mage: a marked mob that hurts something gives its attack to the thief
 			com.toast.aurapoints.ability.BlackMage.mobActed(event.getSource().getEntity());
+			// Wave Survival: blessings, shields and the like change what a run's players deal and take
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.arena.WaveModules.damage(event.getEntity(), event.getSource(), event.getNewDamage()));
 			if (!(event.getEntity() instanceof ServerPlayer victim) || victim.getServer() == null || event.getNewDamage() <= 0) return;
 			AuraPlayerData data = AuraState.get(victim.getServer()).getOrCreate(victim.getUUID());
 			if (AuraAbilities.hasAbility(data, AuraAbilities.Ability.ICE_SHELL)) {
@@ -1281,6 +1299,7 @@ public class AuraPoints {
 			if (event.getSource().getEntity() instanceof ServerPlayer recapKiller && recapKiller != dead && dead instanceof net.minecraft.world.entity.LivingEntity) {
 				com.toast.aurapoints.cosmetic.WeeklyRecap.add(recapKiller, com.toast.aurapoints.cosmetic.WeeklyRecap.KILLS, 1);
 			}
+			com.toast.aurapoints.arena.WaveModules.death(dead, event.getSource());
 			// a mob killed near a Mage may leave mana wisps
 			if (dead instanceof net.minecraft.world.entity.LivingEntity wispDead) com.toast.aurapoints.ability.Mage.onDeath(wispDead);
 			// Summoner: a minion lost (mana), a minion's kill (Soul Harvest), the owner's death (the army crumbles)
@@ -1378,8 +1397,11 @@ public class AuraPoints {
 				LOGGER.info("Wiped Aura data for {} (wipe version {})", player.getGameProfile().getName(), AuraConfig.WIPE_VERSION);
 			}
 
+			// Wave Survival: the best wave and checkpoint, filled once from the old stat and boards (5.88.0)
+			com.toast.aurapoints.arena.WaveProgress.fill(player, data, state);
 			// a twist vote that was cut short (crash, restart): the real hotbar comes back
 			com.toast.aurapoints.arena.WaveTwists.restore(player);
+			com.toast.aurapoints.arena.WaveBlessings.restore(player);
 			// a Wave Survival run that ended while they were away (crash, restart): the borrowed aura goes
 			if (data.arenaRealAura != null) {
 				data.aura = data.arenaRealAura;

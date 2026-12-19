@@ -85,7 +85,7 @@ public final class Reactions {
 				case CHARGED -> false;
 			};
 			// a local storm marks everything inside it (5.39)
-			return world || com.toast.aurapoints.weather.Storms.gives(e, this);
+			return world || com.toast.aurapoints.weather.Storms.gives(e, this) || com.toast.aurapoints.arena.WaveModules.gives(e, this);
 		}
 	}
 

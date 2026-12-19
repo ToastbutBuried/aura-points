@@ -87,6 +87,19 @@ public final class AuraHalo {
 				out.send(AuraFx.dust(s.ringRgb2(), 0.45f), cx + Math.cos(b) * r * 0.7, y + 0.2, cz + Math.sin(b) * r * 0.7);
 			}
 		}
+		// Last Light (wave 30): four rays of pale gold stand up from the ring and a second, wider ring of light breathes round it
+		if (style == com.toast.aurapoints.cosmetic.Cosmetics.Cosmetic.HALO_LAST_LIGHT) {
+			double wide = r * (1.45 + 0.12 * Math.sin(now * 0.09));
+			for (int i = 0; i < 6; i++) {
+				double a = -spin * 0.8 + i * Math.PI / 3;
+				out.send(AuraFx.dust(0xFFF0C0, 0.4f), cx + Math.cos(a) * wide, y + 0.03, cz + Math.sin(a) * wide);
+			}
+			for (int i = 0; i < 4; i++) {
+				double a = spin + i * Math.PI / 2;
+				for (int k = 1; k <= 3; k++) out.send(AuraFx.dust(k == 3 ? 0xFFFFFF : 0xFFC83D, 0.5f - k * 0.08f), cx + Math.cos(a) * r, y + k * 0.1, cz + Math.sin(a) * r);
+			}
+			if (random.nextFloat() < 0.2f) out.send(ParticleTypes.END_ROD, cx, y + 0.3, cz);
+		}
 		if (style == com.toast.aurapoints.cosmetic.Cosmetics.Cosmetic.HALO_STARLIGHT && random.nextFloat() < 0.6f) {
 			double a = random.nextDouble() * Math.PI * 2;
 			out.send(random.nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.WAX_ON, cx + Math.cos(a) * r, y + 0.05, cz + Math.sin(a) * r);

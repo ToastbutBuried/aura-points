@@ -1,0 +1,53 @@
+{
+ "wave_evoker": {
+  "idle": {"ticks": 60, "strikes": [], "loop": true},
+  "walk": {"ticks": 24, "strikes": [], "loop": true},
+  "cast": {"ticks": 36, "strikes": [20], "loop": false},
+  "cast_fake": {"ticks": 36, "strikes": [20], "loop": false},
+  "summon": {"ticks": 40, "strikes": [24], "loop": false},
+  "split": {"ticks": 44, "strikes": [26], "loop": false},
+  "dissolve": {"ticks": 14, "strikes": [], "loop": false},
+  "entrance": {"ticks": 56, "strikes": [30], "loop": false},
+  "stunned": {"ticks": 34, "strikes": [], "loop": true},
+  "recover": {"ticks": 12, "strikes": [], "loop": false},
+  "mount": {"ticks": 20, "strikes": [10], "loop": false},
+  "ride": {"ticks": 24, "strikes": [], "loop": true},
+  "ride_cast": {"ticks": 34, "strikes": [18], "loop": false},
+  "thrown": {"ticks": 26, "strikes": [9], "loop": false},
+  "ward": {"ticks": 30, "strikes": [20], "loop": false},
+  "ward_hold": {"ticks": 40, "strikes": [], "loop": true},
+  "rage": {"ticks": 44, "strikes": [20], "loop": false},
+  "death": {"ticks": 46, "strikes": [31], "loop": false}
+ },
+ "wave_ravager": {
+  "idle": {"ticks": 60, "strikes": [], "loop": true},
+  "walk": {"ticks": 24, "strikes": [], "loop": true},
+  "charge": {"ticks": 10, "strikes": [], "loop": true},
+  "paw": {"ticks": 26, "strikes": [26], "loop": false},
+  "paw_quick": {"ticks": 16, "strikes": [16], "loop": false},
+  "brake": {"ticks": 16, "strikes": [], "loop": false},
+  "crash": {"ticks": 14, "strikes": [1], "loop": false},
+  "stunned": {"ticks": 34, "strikes": [], "loop": true},
+  "recover": {"ticks": 12, "strikes": [], "loop": false},
+  "gore": {"ticks": 28, "strikes": [12], "loop": false},
+  "stomp": {"ticks": 36, "strikes": [20], "loop": false},
+  "roar": {"ticks": 44, "strikes": [14], "loop": false},
+  "rage": {"ticks": 44, "strikes": [6, 12, 20], "loop": false},
+  "entrance": {"ticks": 58, "strikes": [8, 14, 20, 32], "loop": false},
+  "kneel": {"ticks": 24, "strikes": [15], "loop": false},
+  "death": {"ticks": 50, "strikes": [29], "loop": false}
+ },
+ "wave_reaper": {
+  "slash": {"ticks": 36, "strikes": [22], "loop": false},
+  "slam": {"ticks": 30, "strikes": [17], "loop": false},
+  "slam_emerge": {"ticks": 44, "strikes": [31], "loop": false},
+  "idle": {"ticks": 80, "strikes": [], "loop": true},
+  "vanish": {"ticks": 12, "strikes": [], "loop": false},
+  "entrance": {"ticks": 52, "strikes": [30], "loop": false},
+  "walk": {"ticks": 40, "strikes": [], "loop": true},
+  "mark": {"ticks": 34, "strikes": [16], "loop": false},
+  "hit": {"ticks": 9, "strikes": [], "loop": false},
+  "stagger": {"ticks": 48, "strikes": [8], "loop": false},
+  "death": {"ticks": 52, "strikes": [38], "loop": false}
+ }
+}

@@ -48,7 +48,7 @@ public final class AuraFx {
 
 	/** Runs {@code action} on the server thread {@code delayTicks} ticks from now. */
 	public static void later(MinecraftServer server, int delayTicks, Runnable action) {
-		QUEUE.add(new Scheduled(server.getTickCount() + delayTicks, action));
+		QUEUE.add(new Scheduled(server.getTickCount() + delayTicks, WaveEcho.carry(action)));
 	}
 
 	/** Leaves {@code count} particles behind the player every tick for {@code ticks} ticks. */

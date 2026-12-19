@@ -116,6 +116,7 @@ public final class MagmaPools {
 			if (!Handhelds.enemy(pool.owner, e)) continue;
 			e.igniteForSeconds(AuraConfig.FIRE_MAGMA_POOL_BURN_SECONDS);
 			if (AuraConfig.FIRE_MAGMA_POOL_DAMAGE > 0) {
+				HitOrigin.mark(e, pool.pos);
 				e.hurt(level.damageSources().playerAttack(pool.owner), AuraAbilities.vsMob(e, AuraConfig.FIRE_MAGMA_POOL_DAMAGE));
 			}
 		}

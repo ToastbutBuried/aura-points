@@ -201,6 +201,7 @@ public final class AuraReset {
 		data.loadouts.clear();
 		data.activeLoadout.clear();
 		data.riftAuras.clear();
+		com.toast.aurapoints.arena.WaveProgress.wipe(player, data);
 		data.mastery.clear();
 		data.branches.clear();
 		data.branchUsed.clear();

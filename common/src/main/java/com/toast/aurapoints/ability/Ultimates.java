@@ -814,6 +814,7 @@ public final class Ultimates {
 			Thunderbolt.impact(level, spot.add(0, 0.5, 0), 0.8f);
 			if (target != null) {
 				run.hit.add(target);
+				HitOrigin.mark(target, spot);
 				Handhelds.hurt(p, target, AuraConfig.ULT_JUDGEMENT_BOLT_DAMAGE);
 			}
 			for (LivingEntity e : Handhelds.enemies(p, level, spot.add(0, 1, 0), 1.6)) {
@@ -901,6 +902,7 @@ public final class Ultimates {
 				double along = rel.dot(run.dir), across = rel.dot(side);
 				if (along < d0 - 1 || along > d1 + 0.6 || Math.abs(across) > width || Math.abs(rel.y) > 3) continue;
 				run.hit.add(e);
+				HitOrigin.mark(e, run.point);
 				Handhelds.hurt(p, e, AuraConfig.EARTH_RIFT_DAMAGE);
 				Vec3 out = side.scale(Math.signum(across) * 0.3);
 				e.setDeltaMovement(e.getDeltaMovement().scale(0.3).add(out.x, AuraConfig.EARTH_RIFT_LAUNCH, out.z));

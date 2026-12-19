@@ -670,6 +670,7 @@ public final class Casts {
 				hit.add(cur);
 				Vec3 c = AuraFx.chest(cur);
 				bolt(level, at, c);
+				HitOrigin.mark(cur, at);
 				at = c;
 				cur.hurt(level.damageSources().playerAttack(player), AuraAbilities.vsMob(cur, AuraConfig.THUNDERBOLT_CHAIN_DAMAGE));
 				Reactions.applyMark(cur, Reactions.Mark.CHARGED);

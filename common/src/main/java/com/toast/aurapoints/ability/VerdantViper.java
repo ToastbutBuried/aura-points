@@ -375,6 +375,7 @@ public final class VerdantViper {
 		ServerPlayer caster = v.caster;
 		Vec3 c = AuraFx.chest(prey);
 		if (AuraConfig.VIPER_DAMAGE > 0) {
+			HitOrigin.mark(prey, v.pos);
 			prey.hurt(level.damageSources().playerAttack(caster), AuraAbilities.vsMob(prey, AuraAbilities.flowDamage(caster, AuraConfig.VIPER_DAMAGE)));
 		}
 		Entanglement.poison(prey, caster, Branch.is(caster, Branch.GROVE_WARDEN) ? AuraConfig.VERDANT_GROVE_VIPER_POISON_AMPLIFIER : AuraConfig.VIPER_POISON_AMPLIFIER, AuraConfig.VIPER_POISON_TICKS);

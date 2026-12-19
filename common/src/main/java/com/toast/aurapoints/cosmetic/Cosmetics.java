@@ -57,6 +57,7 @@ public final class Cosmetics {
 		HALO_TWIN(Kind.HALO, "Twin Rings", 400, null, null),
 		HALO_ORBIT(Kind.HALO, "Orbit", 500, null, null),
 		HALO_STARLIGHT(Kind.HALO, "Starlight", 0, "Finish 6 weekly challenges", p -> data(p).weeklyCompleted >= 6),
+		HALO_LAST_LIGHT(Kind.HALO, "Last Light", 0, "Clear wave 30 in Wave Survival", p -> data(p).waveBest >= 30),
 
 		TRAIL_HEARTS(Kind.TRAIL, "Hearts", 200, null, null),
 		TRAIL_NOTES(Kind.TRAIL, "Music Notes", 200, null, null),
@@ -64,6 +65,7 @@ public final class Cosmetics {
 		TRAIL_SOUL_FIRE(Kind.TRAIL, "Soul Fire", 350, null, null),
 		TRAIL_ENCHANT(Kind.TRAIL, "Runes", 300, null, null),
 		TRAIL_GOLDEN(Kind.TRAIL, "Golden Path", 0, "Finish 3 weekly challenges", p -> data(p).weeklyCompleted >= 3),
+		TRAIL_BATTLE_EMBERS(Kind.TRAIL, "Battle Embers", 0, "Clear wave 10 in Wave Survival", p -> data(p).waveBest >= 10),
 
 		KILL_FIREWORK(Kind.KILL, "Firework", 250, null, null),
 		KILL_SOUL(Kind.KILL, "Soul Release", 250, null, null),
@@ -76,7 +78,7 @@ public final class Cosmetics {
 		TITLE_MOB_HUNTER(Kind.TITLE, "Mob Hunter", 0, "Slay 10 aura-touched mobs", p -> stat(p, AuraStats.TOUCHED_KILLS) >= 10),
 		TITLE_ALCHEMIST(Kind.TITLE, "Alchemist", 0, "Set off 50 elemental reactions", p -> reactions(p) >= 50),
 		TITLE_CHAMPION(Kind.TITLE, "Weekly Champion", 0, "Finish all three weekly challenges in one week", p -> data(p).weeklyFullWeeks >= 1),
-		TITLE_WAVE_BREAKER(Kind.TITLE, "Wave Breaker", 0, "Clear wave 20 in Wave Survival", p -> bestWave(p) >= 20),
+		TITLE_WAVE_BREAKER(Kind.TITLE, "Wave Breaker", 0, "Clear wave 20 in Wave Survival", p -> data(p).waveBest >= 20),
 		TITLE_RIFTWALKER(Kind.TITLE, "Riftwalker", 0, "Clear an Aura Rift", p -> stat(p, com.toast.aurapoints.ability.AuraStats.RIFTS_CLEARED) >= 1),
 		TITLE_RIFT_BREAKER(Kind.TITLE, "Rift Breaker", 0, "Clear a rift of all ten auras", p -> data(p).riftAuras.size() >= 10),
 
@@ -120,14 +122,6 @@ public final class Cosmetics {
 
 	private static AuraPlayerData data(ServerPlayer p) {
 		return AuraState.get(p.getServer()).getOrCreate(p.getUUID());
-	}
-
-	private static int bestWave(ServerPlayer p) {
-		if (p.getServer() == null) return 0;
-		var state = AuraState.get(p.getServer());
-		var solo = state.waveRecords.get(p.getUUID());
-		var party = state.partyWaveRecords.get(p.getUUID());
-		return (int) Math.max(solo == null ? 0 : solo.best, party == null ? 0 : party.best);
 	}
 
 	private static int stat(ServerPlayer p, net.minecraft.resources.ResourceLocation id) {
@@ -273,12 +267,15 @@ public final class Cosmetics {
 			case TRAIL_SOUL_FIRE -> ParticleTypes.SOUL_FIRE_FLAME;
 			case TRAIL_ENCHANT -> ParticleTypes.ENCHANT;
 			case TRAIL_GOLDEN -> AuraFx.dust(0xFFD24A, 1.1f);
+			// glowing coals that cool behind you: orange, deep red, ash
+			case TRAIL_BATTLE_EMBERS -> AuraFx.dust(now % 6 == 0 ? 0x4A3B38 : now % 4 == 0 ? 0xC22A12 : 0xFF7A1F, now % 6 == 0 ? 1.3f : 1.0f);
 			default -> null;
 		};
 		if (particle == null) return;
 		// hearts and notes are big: fewer of them
 		if ((trail == Cosmetic.TRAIL_HEARTS || trail == Cosmetic.TRAIL_NOTES) && now % 6 != 0) return;
 		AuraFx.particles(level, particle, x, y, z, trail == Cosmetic.TRAIL_ENCHANT ? 4 : 1, 0.15, 0.05, 0.15, 0.0);
+		if (trail == Cosmetic.TRAIL_BATTLE_EMBERS && now % 6 == 0) AuraFx.particles(level, ParticleTypes.SMALL_FLAME, x, y + 0.1, z, 2, 0.2, 0.05, 0.2, 0.012);
 		if (trail == Cosmetic.TRAIL_GOLDEN && now % 4 == 0) AuraFx.particles(level, ParticleTypes.WAX_OFF, x, y + 0.2, z, 1, 0.2, 0.1, 0.2, 0.0);
 	}
 

@@ -1625,7 +1625,7 @@ public final class AuraConfig {
 	 * Wave twists (5.15.0): after every TWIST_EVERY-th cleared wave the party votes for one of three twists, which then
 	 * last the rest of the run. TWIST_VOTE_MODE "chat" = clickable buttons, "hotbar" = three items in slots 2, 4 and 6
 	 * (the real hotbar is kept safe and comes back). Repeatable twists stack (TWIST_MAX_STACKS, 0 = no limit), the one-offs
-	 * can be taken once per run. Hard twists (Stronger, Swarm, Swift, No cooldowns) stop a run from setting records.
+	 * can be taken once per run. Hard twists (Stronger, Swarm, Swift) stop a run from setting records.
 	 */
 	public static boolean WAVES_TWIST_ENABLED = true;
 	public static int WAVES_TWIST_EVERY = 4;
@@ -1642,8 +1642,254 @@ public final class AuraConfig {
 	public static int WAVES_TWIST_XP_BONUS = 1;
 	/** Extra Aura per cleared wave for each stack of a hard repeatable twist. */
 	public static int WAVES_TWIST_HARD_AURA = 1;
-	/** No cooldowns: the price, extra mob health. */
-	public static double WAVES_TWIST_NO_COOLDOWN_HEALTH = 0.3;
+	// ---- Wave Survival: run rules (arena/WaveRunRules) ----
+	/** After every cleared wave everyone's cooldowns are ready and mana is full, Ultimates only after a boss wave. Off = as before 5.88.0: every cooldown is ready (Ultimates too), mana stays as it is. */
+	public static boolean WAVES_REFILL_ENABLED = true;
+	/** Everyone down: the party may buy the wave again (arena/WaveRetry). Off = the run ends there. */
+	public static boolean WAVES_RETRY_ENABLED = true;
+	/** Aura price of a run's 1st, 2nd, 3rd ... retry, comma separated (whole numbers above 0); after the last one there are no more. The party shares each price. */
+	public static String WAVES_RETRY_PRICES = "300,500,800,1000";
+	/** How long the party may think about a retry before the run is over. */
+	public static int WAVES_RETRY_SECONDS = 30;
+	/** Checkpoints: clearing every CHECKPOINT_EVERY-th wave lets a player open runs that start at the wave after it. */
+	public static boolean WAVES_CHECKPOINT_ENABLED = true;
+	/** Waves from one checkpoint to the next. */
+	public static int WAVES_CHECKPOINT_EVERY = 10;
+	/** A checkpoint is only unlocked by someone who played at least this many of the waves leading to it in that run. */
+	public static int WAVES_CHECKPOINT_MIN_WAVES = 5;
+	/** Share of the normal Aura that the first waves of a checkpoint run pay (0.75 = 75%; fractions carry over to the next wave). */
+	public static double WAVES_CHECKPOINT_PAY = 0.75;
+	/** How many waves of a checkpoint run pay that smaller share. */
+	public static int WAVES_CHECKPOINT_PAY_WAVES = 5;
+	/** The weekly run: the same seed for everyone until Monday, with its own board. No modifiers, checkpoints or retries. */
+	public static boolean WAVES_WEEKLY_ENABLED = true;
+	// ---- end run rules ----
+
+	// ---- Wave Survival: blessings (arena/WaveBlessings) ----
+	/** Blessings (5.88.0): after every boss wave each player picks one of WAVES_BLESSING_CHOICES for the rest of the run. Off = no offers at all. */
+	public static boolean WAVES_BLESSINGS_ENABLED = true;
+	/** Blessings that are never offered, by id with commas: echo, chain_reaction, second_wind, glass_cannon, executioners_mark, vampire, momentum, last_stand, quick_hands, guardian, wild_magic. */
+	public static String WAVES_BLESSINGS_OFF = "";
+	public static int WAVES_BLESSING_CHOICES = 3;
+	/** Seconds to pick; then a random one of the offer is taken. */
+	public static int WAVES_BLESSING_PICK_SECONDS = 15;
+	/** The shortest break with a blessing pick in it, and with a twist vote after the pick. */
+	public static int WAVES_BLESSING_BREAK_SECONDS = 20;
+	public static int WAVES_BLESSING_VOTE_BREAK_SECONDS = 35;
+	/** The most all damage blessings together add to a hit (1.5 = +150%). */
+	public static double WAVES_BLESSING_DAMAGE_CAP = 1.5;
+	/** Echo: every EVERY-th tap cast goes off again, DELAY_TICKS later, for DAMAGE of the damage (more than 10 ticks, or the first hit's immunity eats it). */
+	public static int WAVES_BLESSING_ECHO_EVERY = 4;
+	public static double WAVES_BLESSING_ECHO_DAMAGE = 0.5;
+	public static int WAVES_BLESSING_ECHO_DELAY_TICKS = 12;
+	/** Chain Reaction: a mob killed by an ability explodes for this much (per stack) around it. */
+	public static double WAVES_BLESSING_CHAIN_DAMAGE = 4.0;
+	public static double WAVES_BLESSING_CHAIN_RADIUS = 3.0;
+	/** Second Wind: the health you get up with (0.3 = 30%) and how far mobs are pushed away. */
+	public static double WAVES_BLESSING_WIND_HEALTH = 0.3;
+	public static double WAVES_BLESSING_WIND_RADIUS = 6.0;
+	/** Glass Cannon: more damage, less max health (0.5 = half). */
+	public static double WAVES_BLESSING_GLASS_DAMAGE = 0.6;
+	public static double WAVES_BLESSING_GLASS_HEALTH = 0.5;
+	/** Executioner's Mark: more damage to mobs below BELOW of their health. */
+	public static double WAVES_BLESSING_MARK_DAMAGE = 0.4;
+	public static double WAVES_BLESSING_MARK_BELOW = 0.3;
+	/** Vampire: health per ability kill and per stack (2 = a heart), for at most MAX_PER_SECOND kills a second. */
+	public static double WAVES_BLESSING_VAMPIRE_HEAL = 2.0;
+	public static int WAVES_BLESSING_VAMPIRE_MAX_PER_SECOND = 3;
+	/** Momentum: speed and damage per kill, for TICKS, up to MAX times. */
+	public static double WAVES_BLESSING_MOMENTUM_STEP = 0.04;
+	public static int WAVES_BLESSING_MOMENTUM_TICKS = 100;
+	public static int WAVES_BLESSING_MOMENTUM_MAX = 5;
+	/** Last Stand: below BELOW of your health you take this much less damage. */
+	public static double WAVES_BLESSING_STAND_REDUCTION = 0.3;
+	public static double WAVES_BLESSING_STAND_BELOW = 0.3;
+	/** Quick Hands: shorter cooldowns (Mage: cheaper spells) per stack. */
+	public static double WAVES_BLESSING_QUICK_HANDS = 0.15;
+	/** Guardian: allies this close to you take this much less damage (several Guardians don't add up). */
+	public static double WAVES_BLESSING_GUARDIAN_RADIUS = 8.0;
+	public static double WAVES_BLESSING_GUARDIAN_REDUCTION = 0.15;
+	/**
+	 * Wild Magic: every ability's cooldown (Mage: mana price) becomes a random percent of normal between MIN and MAX, an
+	 * Ultimate's cooldown between ULT_MIN and ULT_MAX, for the rest of the run. Taking it gives FREE_REROLLS of the whole
+	 * set, then each costs REROLL_AURA (never rising; a weekly run has only the free ones). READY_SECONDS without an answer = ready.
+	 */
+	public static int WAVES_WILD_MIN = 20;
+	public static int WAVES_WILD_MAX = 150;
+	public static int WAVES_WILD_ULT_MIN = 50;
+	public static int WAVES_WILD_ULT_MAX = 150;
+	public static int WAVES_WILD_FREE_REROLLS = 2;
+	public static int WAVES_WILD_REROLL_AURA = 100;
+	public static int WAVES_WILD_READY_SECONDS = 30;
+	// ---- end blessings ----
+
+	// ---- Wave Survival: special waves and events (arena/WaveEvents) ----
+	/** Special waves: one normal wave between every two bosses has a rule of its own, announced in the break before it. */
+	public static boolean WAVES_SPECIAL_ENABLED = true;
+	/** The first wave that can be a special one. */
+	public static int WAVES_SPECIAL_FROM = 6;
+	/** Each special wave can be switched off by itself; the others take its place. */
+	public static boolean WAVES_THUNDERSTORM_ENABLED = true;
+	public static boolean WAVES_BOUNTY_ENABLED = true;
+	public static boolean WAVES_HOT_FLOOR_ENABLED = true;
+	public static boolean WAVES_BLACKOUT_ENABLED = true;
+	public static boolean WAVES_TIDE_ENABLED = true;
+	/** Thunderstorm: ticks between two rounds of lightning. */
+	public static int WAVES_STORM_EVERY_TICKS = 80;
+	/** Thunderstorm: how long a spot is marked before it is struck, in ticks. */
+	public static int WAVES_STORM_WARN_TICKS = 30;
+	/** Thunderstorm: spots per round (the first one is where a player stands). */
+	public static int WAVES_STORM_SPOTS = 3;
+	/** Thunderstorm: radius of a strike in blocks. */
+	public static double WAVES_STORM_RADIUS = 2.2;
+	/** Thunderstorm: damage of a strike to players. */
+	public static double WAVES_STORM_DAMAGE = 7.0;
+	/** Thunderstorm: damage of a strike to mobs. */
+	public static double WAVES_STORM_MOB_DAMAGE = 14.0;
+	/** Bounty: seconds to catch the golden runner. */
+	public static int WAVES_BOUNTY_SECONDS = 30;
+	/** Bounty: Aura for the party, split evenly. */
+	public static int WAVES_BOUNTY_AURA = 15;
+	/** Bounty: its health before the wave's scaling (half as much again for every further player). */
+	public static int WAVES_BOUNTY_HEALTH = 40;
+	/** Bounty: how much faster than a zombie it runs (0.5 = 50%). */
+	public static double WAVES_BOUNTY_SPEED = 0.5;
+	/** Hot Floor: ticks between two rounds of zones. */
+	public static int WAVES_FLOOR_EVERY_TICKS = 150;
+	/** Hot Floor: zones per round (the first one is where a player stands). They glow for 2 seconds before they burn. */
+	public static int WAVES_FLOOR_ZONES = 4;
+	/** Hot Floor: radius of a zone in blocks. */
+	public static double WAVES_FLOOR_RADIUS = 3.2;
+	/** Hot Floor: how long a zone burns, in ticks. */
+	public static int WAVES_FLOOR_BURN_TICKS = 100;
+	/** Hot Floor: damage to players every half second. */
+	public static double WAVES_FLOOR_DAMAGE = 2.0;
+	/** Hot Floor: damage to mobs every half second. */
+	public static double WAVES_FLOOR_MOB_DAMAGE = 3.0;
+	/** Blackout: how many fewer mobs come (0.25 = a quarter). */
+	public static double WAVES_BLACKOUT_FEWER = 0.25;
+	/** Elemental Tide: the share of plain mobs that become touched as well. */
+	public static double WAVES_TIDE_SHARE = 0.5;
+	/** Small events: sometimes something turns up in the ring on a normal wave without a rule of its own. */
+	public static boolean WAVES_EVENTS_ENABLED = true;
+	/** The first wave that can have a small event. */
+	public static int WAVES_EVENTS_FROM = 4;
+	/** Chance of a small event per wave (0.2 = 20%). */
+	public static double WAVES_EVENTS_CHANCE = 0.2;
+	/** Each small event can be switched off by itself. */
+	public static boolean WAVES_SUPPLY_ENABLED = true;
+	public static boolean WAVES_CHEST_ENABLED = true;
+	public static boolean WAVES_WELL_ENABLED = true;
+	/** Supply Drop: seconds until the crate is gone. */
+	public static int WAVES_SUPPLY_SECONDS = 25;
+	/** Supply Drop: ticks someone has to stand next to it. */
+	public static int WAVES_SUPPLY_HOLD_TICKS = 60;
+	/** Cursed Chest: seconds until it is gone. */
+	public static int WAVES_CHEST_SECONDS = 25;
+	/** Cursed Chest: extra health of its three elites (0.5 = 50%). */
+	public static double WAVES_CHEST_ELITE_HEALTH = 0.5;
+	/** Aura Well: how many seconds it stays. */
+	public static int WAVES_WELL_SECONDS = 15;
+	/** Aura Well: its radius in blocks. */
+	public static double WAVES_WELL_RADIUS = 3.5;
+	/** Aura Well: extra damage for players fighting from inside it (0.3 = 30%). */
+	public static double WAVES_WELL_DAMAGE = 0.3;
+	// ---- end special waves and events ----
+
+	// ---- Wave Survival: mobs (arena/WaveMobs) ----
+	/** The wave mobs with their own behaviour; each one can be switched off by itself. They cost wave budget like the others. */
+	public static boolean WAVES_SHIELDBEARER_ENABLED = true;
+	public static boolean WAVES_BOMBER_ENABLED = true;
+	public static boolean WAVES_MENDER_ENABLED = true;
+	public static boolean WAVES_HUNTER_ENABLED = true;
+	public static boolean WAVES_SPLITTER_ENABLED = true;
+	/** Shieldbearer: how much of a hit from the front its shields take (0.8 = 80%). */
+	public static double WAVES_SHIELD_REDUCTION = 0.8;
+	/** Shieldbearer: how fast it turns, in degrees per second (slower = easier to get behind). */
+	public static int WAVES_SHIELD_TURN = 55;
+	/** Shieldbearer: how long its shields stay down after it was launched or stunned, in ticks. */
+	public static int WAVES_SHIELD_DOWN_TICKS = 30;
+	/** Shieldbearer health before the wave's scaling. */
+	public static int WAVES_SHIELD_HEALTH = 24;
+	/** Bomber: ticks from its death to the bang. */
+	public static int WAVES_BOMBER_FUSE_TICKS = 20;
+	/** Bomber: blast radius in blocks. */
+	public static double WAVES_BOMBER_RADIUS = 3.5;
+	/** Bomber: damage to players in the middle of the blast (half of it at the edge), before the wave's scaling. */
+	public static double WAVES_BOMBER_DAMAGE = 9.0;
+	/** Bomber: damage to other mobs in the middle of the blast. */
+	public static double WAVES_BOMBER_MOB_DAMAGE = 20.0;
+	/** Mender: health it gives back per second to the mob it heals, before the wave's scaling. */
+	public static double WAVES_MENDER_HEAL = 3.0;
+	/** Mender: how close a player may come before it backs off, in blocks. */
+	public static double WAVES_MENDER_DISTANCE = 7.0;
+	/** Mender: how many may be alive at once (the others wait at the gate). */
+	public static int WAVES_MENDER_MAX = 2;
+	/** Hunter: damage of a leap that lands on you, before the wave's scaling. */
+	public static double WAVES_HUNTER_DAMAGE = 9.0;
+	/** Hunter: seconds between two leaps. */
+	public static double WAVES_HUNTER_COOLDOWN = 5.0;
+	/** Hunter: ticks from the mark to the leap (the spot stops following you for the last third). */
+	public static int WAVES_HUNTER_MARK_TICKS = 26;
+	/** Hunter: how long it is stunned after a miss, in ticks. */
+	public static int WAVES_HUNTER_STUN_TICKS = 50;
+	/** Splitter health before the wave's scaling; its small ones have a quarter of it. */
+	public static int WAVES_SPLITTER_HEALTH = 40;
+	/** Splitter: how many small ones it breaks into. */
+	public static int WAVES_SPLITTER_CHILDREN = 3;
+	// ---- end mobs ----
+
+	// ---- Wave Survival: boss fights (arena/WaveBosses) ----
+	/** The boss fights with moves of their own (5.88.0). Off = the plain big champions of before. */
+	public static boolean WAVES_BOSS_FIGHTS_ENABLED = true;
+	/** Each fight can be switched off by itself; its wave then brings a plain champion. In this order: waves 5, 10, 15, 20, then round again. */
+	public static boolean WAVES_BOSS_RAVAGER_ENABLED = true;
+	public static boolean WAVES_BOSS_EVOKER_ENABLED = true;
+	public static boolean WAVES_BOSS_DUO_ENABLED = true;
+	public static boolean WAVES_BOSS_REAPER_ENABLED = true;
+	/** Extra damage a boss takes while it is stunned or staggering (0.5 = 50%). */
+	public static double WAVES_BOSS_OPEN_BONUS = 0.5;
+	/** Ravager: how long the wall stuns it, in ticks. */
+	public static int WAVES_RAVAGER_STUN_TICKS = 60;
+	/** Ravager: blocks per tick of its charge. */
+	public static double WAVES_RAVAGER_CHARGE_SPEED = 0.85;
+	/** Ravager: damage of each attack before the wave's scaling. */
+	public static double WAVES_RAVAGER_CHARGE_DAMAGE = 10.0;
+	public static double WAVES_RAVAGER_GORE_DAMAGE = 7.0;
+	public static double WAVES_RAVAGER_STOMP_DAMAGE = 7.0;
+	/** Ravager: radius of its stomp in blocks. */
+	public static double WAVES_RAVAGER_STOMP_RADIUS = 5.0;
+	/** Ravager: rocks that come down when it crashes, from the second round of bosses on. */
+	public static double WAVES_RAVAGER_ROCK_DAMAGE = 6.0;
+	/** Evoker: damage of one fang before the wave's scaling. */
+	public static double WAVES_EVOKER_FANG_DAMAGE = 5.0;
+	/** Evoker: vexes per call (one more for every two players after the first). */
+	public static int WAVES_EVOKER_VEXES = 2;
+	/** Evoker: copies it splits into. */
+	public static int WAVES_EVOKER_COPIES = 3;
+	/** Evoker: the copies go after this many seconds, or when the real one has lost this much of its health (0.08 = 8%). */
+	public static int WAVES_EVOKER_COPY_SECONDS = 15;
+	public static double WAVES_EVOKER_MERGE_DAMAGE = 0.08;
+	/** Ravager and Evoker together: each one's share of a boss's health. */
+	public static double WAVES_DUO_HEALTH = 0.6;
+	/** Together: seconds between two attacks they do as a pair. */
+	public static int WAVES_DUO_COMBO_SECONDS = 8;
+	/** Ward: how much damage the Evoker's shield takes off the Ravager (0.85 = 85%), and for how many seconds at most. */
+	public static double WAVES_WARD_REDUCTION = 0.85;
+	public static int WAVES_WARD_SECONDS = 14;
+	/** Reaper: damage of each attack before the wave's scaling. */
+	public static double WAVES_REAPER_SLAM_DAMAGE = 7.0;
+	public static double WAVES_REAPER_SLASH_DAMAGE = 7.0;
+	/** Reaper: damage of the slash the mark announces. */
+	public static double WAVES_REAPER_MARK_DAMAGE = 13.0;
+	public static double WAVES_REAPER_SLAM_RADIUS = 2.4;
+	public static double WAVES_REAPER_SLASH_RADIUS = 3.2;
+	/** Reaper: seconds from the mark to its slash. */
+	public static double WAVES_REAPER_MARK_SECONDS = 5.0;
+	/** Reaper: the share of its health the others have to take off to break the mark (0.05 = 5%). */
+	public static double WAVES_REAPER_BREAK = 0.05;
+	// ---- end boss fights ----
+
 	/** The 3-2-1 countdown on the pads before each round. */
 	public static int DUEL_COUNTDOWN_SECONDS = 3;
 	/** A challenge nobody answers runs out after this long. */

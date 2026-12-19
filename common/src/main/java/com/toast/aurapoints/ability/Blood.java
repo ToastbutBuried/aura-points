@@ -268,6 +268,7 @@ public final class Blood {
 		}
 		if (hit == null) return true;
 		float damage = AuraConfig.BLOOD_HEMO_DAMAGE * l.damageFactor;
+		HitOrigin.mark(hit, c);
 		Handhelds.hurt(p, hit, damage);
 		if (Branch.is(p, Branch.SANGUINE)) p.heal(damage * (float) AuraConfig.BLOOD_SANGUINE_HEMO_LIFESTEAL);
 		bleed(p, hit, (int) Math.round(AuraConfig.BLOOD_BLEED_TICKS * l.bleedFactor));

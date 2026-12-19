@@ -138,8 +138,10 @@ public final class Handhelds {
 
 	/** Enemies whose middle is within {@code r} of {@code c}. */
 	static List<LivingEntity> enemies(ServerPlayer owner, ServerLevel level, Vec3 c, double r) {
-		return level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r),
+		List<LivingEntity> found = level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r),
 				e -> enemy(owner, e) && AuraFx.chest(e).distanceToSqr(c) <= r * r);
+		for (LivingEntity e : found) HitOrigin.mark(e, c);
+		return found;
 	}
 
 	/** Ability damage (through vsMob, so it counts as an ability hit). */

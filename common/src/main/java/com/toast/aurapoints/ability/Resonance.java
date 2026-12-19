@@ -352,6 +352,7 @@ public final class Resonance {
 		AuraFx.particles(level, AuraFx.dust(VIOLET, 0.9f), end.x, end.y, end.z, 1, 0, 0, 0, 0);
 		if (hit != null && hit.getEntity() instanceof LivingEntity victim) {
 			victim.invulnerableTime = 0;
+			HitOrigin.mark(victim, d.pos);
 			Handhelds.hurt(owner, victim, dartDamage(owner));
 			if (Branch.is(owner, Branch.DIRGE)) Noise.deafen(victim, AuraConfig.RESONANCE_DIRGE_DEAF_TICKS);
 			mark(owner.getUUID(), victim, now);
@@ -734,6 +735,7 @@ public final class Resonance {
 					ServerPlayer owner = Handhelds.player(server, entry.getValue().owner());
 					if (owner == null) continue;
 					e.invulnerableTime = 0;
+					HitOrigin.mark(e, e.position());
 					Handhelds.hurt(owner, e, AuraConfig.GRASP_WALL_DAMAGE);
 					Vec3 c = AuraFx.chest(e);
 					var level = (ServerLevel) e.level();

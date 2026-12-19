@@ -212,7 +212,10 @@ public final class Thunderbolt {
 			c.thrown++;
 			c.lastThrow = now;
 			c.nextAllowed = now + Math.max(0, AuraConfig.THUNDERBOLT_THROW_GAP_TICKS);
-			if (stage < 2) throwBolt(player, stage);
+			if (stage < 2) {
+				throwBolt(player, stage);
+				WaveEcho.cast(player, Ability.THUNDERBOLT, () -> throwBolt(player, stage));
+			}
 			else wrath(player, c);
 			charges(player, c);
 		}
@@ -331,6 +334,7 @@ public final class Thunderbolt {
 			if (next == null) return;
 			bolt(level, AuraFx.chest(at), AuraFx.chest(next), 0.55f, 1, 2);
 			level.playSound(null, next.getX(), next.getY(), next.getZ(), AuraSounds.LIGHTNING_BOLT_IMPACT.value(), SoundSource.PLAYERS, 0.6f, 1.8f);
+			HitOrigin.mark(next, AuraFx.chest(at));
 			zap(owner, next, damage);
 			charge(next, 1);
 			hit.add(next);
@@ -449,6 +453,7 @@ public final class Thunderbolt {
 			float damage = (float) (AuraConfig.THUNDERBOLT_WRATH_DAMAGE * (Branch.is(player, Branch.SURGE) ? AuraConfig.THUNDER_SURGE_WRATH_FACTOR : 1.0) * (1.0 - t * (1.0 - AuraConfig.THUNDERBOLT_WRATH_EDGE_FRACTION)));
 			int charges = takeCharges(e);
 			damage += charges * AuraConfig.THUNDERBOLT_OVERLOAD_DAMAGE;
+			HitOrigin.mark(e, p);
 			zap(player, e, damage);
 			hits++;
 			// thrown out and up
@@ -487,6 +492,7 @@ public final class Thunderbolt {
 				impact(level, g.add(0, 0.4, 0), 0.9f);
 				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(g, g).inflate(AuraConfig.THUNDERBOLT_WRATH_EXTRA_RADIUS),
 						e -> VineHook.canHook(player, e))) {
+					HitOrigin.mark(e, g);
 					zap(player, e, AuraConfig.THUNDERBOLT_WRATH_EXTRA_DAMAGE);
 				}
 			});

@@ -71,8 +71,8 @@ public final class Match {
 		}
 	}
 
-	/** BREAK: Wave Survival between two waves. */
-	private enum Phase { LOBBY, COUNTDOWN, FIGHT, KNOCKOUT, BREAK }
+	/** BREAK: Wave Survival between two waves. RETRY: everyone is down and the party is asked (WaveRetry), or has paid and rises. */
+	private enum Phase { LOBBY, COUNTDOWN, FIGHT, KNOCKOUT, BREAK, RETRY }
 
 	private static final class Game {
 		final Mode mode;
@@ -99,6 +99,13 @@ public final class Match {
 		Waves.Modifier mod = Waves.Modifier.NONE;
 		/** WAVES: the break after a boss wave, when players may switch aura (WaveAuras). */
 		boolean auraSwitch;
+		/** WAVES: this break's twist vote is still to open (a module may hold it back: blessings come first). */
+		boolean twistPending;
+		/** WAVES: the wave the run starts at (a checkpoint), and whether it is the weekly run. Picked in the lobby. */
+		int startWave = 1;
+		boolean weekly;
+		/** WAVES, checkpoint start: twist votes to catch up on, and ticks until the next one opens. */
+		int votesOwed, voteGap;
 		/** WAVES: paused (5.42.1) - who did it, since when, and where each standing player is held (pos, then yaw/pitch). */
 		boolean paused;
 		String pausedBy = "";
@@ -145,21 +152,94 @@ public final class Match {
 	}
 
 	public static int create(ServerPlayer host, Mode mode, Waves.Modifier mod) {
+		return create(host, mode, mod, 1, false);
+	}
+
+	/** {@code start} = the wave to begin at (Wave Survival checkpoints), {@code weekly} = this week's run. */
+	public static int create(ServerPlayer host, Mode mode, Waves.Modifier mod, int start, boolean weekly) {
 		if (!AuraConfig.ARENA_ENABLED || !AuraConfig.MATCH_ENABLED) return fail(host, "Arena matches are switched off right now.");
 		if (mode == Mode.WAVES && !AuraConfig.WAVES_ENABLED) return fail(host, "Wave Survival is switched off right now.");
 		if (current != null) return fail(host, "A " + current.mode.displayName + " is already " + (current.phase == Phase.LOBBY ? "open - " : "on - ") + "one at a time.");
 		if (Duel.running()) return fail(host, "The ring is busy with a duel. Try again after.");
 		if (Duel.isIn(host)) return fail(host, "You're in a duel.");
+		if (weekly && !AuraConfig.WAVES_WEEKLY_ENABLED) return fail(host, "The weekly run is switched off right now.");
+		if (start != 1 && !WaveProgress.isStart(start)) return fail(host, "A run can't start at wave " + start + ".");
+		if (start != 1 && !WaveProgress.starts(AuraState.get(host.getServer()).getOrCreate(host.getUUID())).contains(start)) {
+			return fail(host, "You haven't unlocked the start at wave " + start + ". If a friend has, open a normal run and pick the start once they have joined.");
+		}
 		current = new Game(mode, host, host.getServer().getTickCount());
 		if (mode == Mode.WAVES && mod != null) current.mod = mod;
+		if (mode == Mode.WAVES) {
+			current.startWave = start;
+			current.weekly = weekly;
+		}
 		host.getServer().getPlayerList().broadcastSystemMessage(Component.literal("⚔ " + host.getGameProfile().getName() + " opened a "
-				+ (current.mod == Waves.Modifier.NONE ? "" : current.mod.displayName + " ") + mode.displayName + " in the Aura Arena (" + mode.minPlayers + "-" + maxPlayers() + " players)! ").withStyle(ChatFormatting.GOLD)
+				+ (weekly ? "weekly " : "") + (current.mod == Waves.Modifier.NONE ? "" : current.mod.displayName + " ") + mode.displayName + (start > 1 ? " from wave " + start : "")
+				+ " in the Aura Arena (" + mode.minPlayers + "-" + maxPlayers() + " players)! ").withStyle(ChatFormatting.GOLD)
 				.append(button("[Join]", ChatFormatting.GREEN, "/aura arena match join", "Join the " + mode.displayName)), false);
 		host.sendSystemMessage(Component.literal("Start it once enough have joined: ").withStyle(ChatFormatting.GRAY)
 				.append(button("[Start]", ChatFormatting.GREEN, "/aura arena match start", "Start the match"))
 				.append(Component.literal(" "))
 				.append(button("[Cancel]", ChatFormatting.RED, "/aura arena match leave", "Close the match")));
+		offerStarts(host.getServer(), current);
 		return 1;
+	}
+
+	// ---- checkpoint starts (5.88.0): the party may begin at any checkpoint one of them has
+
+	/** The starts this party has, besides wave 1. */
+	private static List<Integer> partyStarts(MinecraftServer server, Game g) {
+		List<Integer> best = List.of();
+		for (ServerPlayer p : online(server, g, false)) {
+			List<Integer> s = WaveProgress.starts(AuraState.get(server).getOrCreate(p.getUUID()));
+			if (s.size() > best.size()) best = s;
+		}
+		return best;
+	}
+
+	/** The host's buttons for where the run begins (nothing if nobody has a checkpoint). */
+	private static void offerStarts(MinecraftServer server, Game g) {
+		ServerPlayer host = player(server, g.host);
+		if (host == null || g.mode != Mode.WAVES || g.weekly) return;
+		List<Integer> starts = partyStarts(server, g);
+		if (starts.isEmpty()) return;
+		MutableComponent line = Component.literal("Start at: ").withStyle(ChatFormatting.GRAY);
+		line.append(button("[Wave 1]", g.startWave == 1 ? ChatFormatting.GREEN : ChatFormatting.YELLOW, "/aura arena match from 1", "The whole run. Only these set records."));
+		for (int s : starts) {
+			line.append(Component.literal(" ")).append(button("[Wave " + s + "]", g.startWave == s ? ChatFormatting.GREEN : ChatFormatting.YELLOW, "/aura arena match from " + s, startHover(s)));
+		}
+		host.sendSystemMessage(line);
+	}
+
+	static String startHover(int start) {
+		return "You begin with " + WaveProgress.blessingPicks(start) + " blessing picks and " + WaveProgress.twistVotes(start) + " twist votes. The first "
+				+ Math.max(0, AuraConfig.WAVES_CHECKPOINT_PAY_WAVES) + " waves pay " + Math.round(AuraConfig.WAVES_CHECKPOINT_PAY * 100) + "% Aura, skipped waves pay nothing. No records.";
+	}
+
+	/** /aura arena match from N: the host picks where the open run begins. */
+	public static int startFrom(ServerPlayer player, int wave) {
+		Game g = current;
+		if (g == null || g.mode != Mode.WAVES || g.phase != Phase.LOBBY) return fail(player, "There's no open Wave Survival.");
+		if (!g.host.equals(player.getUUID())) return fail(player, "Only " + g.players.get(g.host) + " (the host) can pick the start.");
+		if (g.weekly && wave != 1) return fail(player, "The weekly run always starts at wave 1.");
+		if (wave != 1 && !partyStarts(player.getServer(), g).contains(wave)) return fail(player, "Nobody in the party has the start at wave " + wave + ".");
+		g.startWave = wave;
+		toPlayers(player.getServer(), g, Component.literal("⚑ The run starts at wave " + wave + (wave > 1 ? " (no records, less Aura at first)." : ".")).withStyle(ChatFormatting.GOLD));
+		offerStarts(player.getServer(), g);
+		return 1;
+	}
+
+	// ---- buying a lost wave again (5.88.0, WaveRetry)
+
+	/** /aura arena match retry in | no | confirm N. {@code confirm} = the share on the button, -1 for the other two. */
+	public static int retry(ServerPlayer player, boolean in, int confirm) {
+		Game g = current;
+		if (g == null || g.mode != Mode.WAVES || g.phase != Phase.RETRY || !g.players.containsKey(player.getUUID()) || !WaveRetry.state(g.run).asking) {
+			return fail(player, "There's no retry to pay for right now.");
+		}
+		if (g.paused) return fail(player, "The run is paused.");
+		List<ServerPlayer> here = online(player.getServer(), g, false);
+		return confirm >= 0 ? WaveRetry.confirm(player, g.run, here, confirm) : in ? WaveRetry.chipIn(player, g.run, here) : WaveRetry.decline(player, g.run, here);
 	}
 
 	private static int maxPlayers() {
@@ -176,6 +256,7 @@ public final class Match {
 		g.players.put(player.getUUID(), player.getGameProfile().getName());
 		toPlayers(player.getServer(), g, Component.literal("+ " + player.getGameProfile().getName() + " joined the " + g.mode.displayName
 				+ " (" + g.players.size() + "/" + maxPlayers() + ")").withStyle(ChatFormatting.GREEN));
+		if (g.mode == Mode.WAVES && !WaveProgress.starts(AuraState.get(player.getServer()).getOrCreate(player.getUUID())).isEmpty()) offerStarts(player.getServer(), g);
 		return 1;
 	}
 
@@ -204,6 +285,7 @@ public final class Match {
 		if (g.players.containsKey(player.getUUID())) return fail(player, "You're already in it.");
 		if (Duel.isIn(player)) return fail(player, "You're in a duel.");
 		if (g.players.size() >= maxPlayers()) return fail(player, "It's full (" + maxPlayers() + ").");
+		if (g.phase == Phase.RETRY) return fail(player, "The party is down on wave " + g.run.wave + " - join in the break after it, if they buy a retry.");
 		if (g.phase != Phase.BREAK) {
 			return fail(player, "Wave " + g.run.wave + " is being fought - join in the next break (when the ring is clear).");
 		}
@@ -212,12 +294,15 @@ public final class Match {
 		if (arena == null) return 0;
 		g.players.put(player.getUUID(), player.getGameProfile().getName());
 		g.side.put(player.getUUID(), 0);
-		g.run.joinedAt.put(player.getUUID(), g.run.wave + 1);
+		// back after leaving: an Ultimate they used stays on cooldown, like everyone's
+		boolean again = g.run.joinedAt.put(player.getUUID(), g.run.wave + 1) != null && AuraConfig.WAVES_REFILL_ENABLED;
 		placeSpawns(g);
-		ready(player, arena, g.spawn.get(player.getUUID()));
+		ready(player, arena, g.spawn.get(player.getUUID()), !again);
+		if (again) WaveRunRules.refill(player, g.run.bossWave());
 		ArenaFx.title(player, Component.literal("Wave Survival").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
 				Component.literal("You're in from wave " + (g.run.wave + 1)).withStyle(ChatFormatting.YELLOW));
 		if (g.auraSwitch) offerAuras(player, Math.max(1, g.ticks / 20));
+		WaveModules.each(x -> x.onJoin(player, g.run));
 		toPlayers(server, g, Component.literal("+ " + player.getGameProfile().getName() + " joined the Wave Survival (" + g.players.size() + "/" + maxPlayers() + ")").withStyle(ChatFormatting.GREEN));
 		return 1;
 	}
@@ -230,6 +315,13 @@ public final class Match {
 		g.players.keySet().removeIf(id -> player(server, id) == null);
 		if (g.players.size() < g.mode.minPlayers) return fail(player, "A " + g.mode.displayName + " needs at least " + g.mode.minPlayers + " players (" + g.players.size() + " now).");
 		if (Duel.running()) return fail(player, "The ring is busy with a duel.");
+		if (g.startWave > 1 && !partyStarts(server, g).contains(g.startWave)) {
+			int wanted = g.startWave;
+			g.startWave = 1;
+			offerStarts(server, g);
+			return fail(player, "Nobody here has the start at wave " + wanted + " any more. Set back to wave 1 - start again if that's fine.");
+		}
+		if (g.weekly && !AuraConfig.WAVES_WEEKLY_ENABLED) return fail(player, "The weekly run is switched off right now.");
 		for (UUID id : g.players.keySet()) {
 			ServerPlayer p = player(server, id);
 			if (!Arena.in(p) && !Arena.enter(p)) return fail(player, g.players.get(id) + " can't come to the arena right now.");
@@ -243,13 +335,16 @@ public final class Match {
 		int i = 0;
 		for (UUID id : g.players.keySet()) g.side.put(id, g.mode == Mode.TEAMS ? i++ % 2 : g.mode == Mode.WAVES ? 0 : i++);
 		if (g.mode == Mode.WAVES) {
-			g.run = Waves.newRun(server, g.mod);
-			for (UUID id : g.players.keySet()) g.run.joinedAt.put(id, 1);
+			g.run = g.weekly ? Waves.newRun(WaveWeekly.seed(), Waves.Modifier.NONE) : Waves.newRun(server, g.mod);
+			g.run.weekly = g.weekly;
+			g.run.firstWave = Math.max(1, g.startWave);
+			g.run.wave = g.run.firstWave - 1;
+			for (UUID id : g.players.keySet()) g.run.joinedAt.put(id, g.run.firstWave);
 		}
 		g.wins = new int[g.sides()];
 		g.score = new int[g.sides()];
 		g.rounds = g.mode == Mode.KOTH || g.mode == Mode.WAVES ? 1 : Math.max(1, AuraConfig.MATCH_ROUNDS);
-		RingLayout layout = RingLayout.roll(server.overworld().getRandom(), g.mode == Mode.WAVES);
+		RingLayout layout = RingLayout.roll(g.weekly ? net.minecraft.util.RandomSource.create(g.run.seed) : server.overworld().getRandom(), g.mode == Mode.WAVES);
 		placeSpawns(g);
 		Component title = Component.literal(g.mode.displayName).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 		MutableComponent lineup = Component.empty();
@@ -340,6 +435,11 @@ public final class Match {
 
 	/** Fresh on the spot, facing the middle: full health and food, no effects or fire, every cooldown ready. */
 	private static void ready(ServerPlayer p, ServerLevel arena, Vec3 at) {
+		ready(p, arena, at, true);
+	}
+
+	/** {@code cooldowns} false = leave them to the caller (Wave Survival's refill keeps a cooling Ultimate). */
+	private static void ready(ServerPlayer p, ServerLevel arena, Vec3 at, boolean cooldowns) {
 		p.setGameMode(GameType.ADVENTURE);
 		p.teleportTo(arena, at.x, at.y, at.z, faceMiddle(at), 0f);
 		p.setDeltaMovement(Vec3.ZERO);
@@ -351,7 +451,7 @@ public final class Match {
 		p.getFoodData().setSaturation(5f);
 		com.toast.aurapoints.ability.Stun.onLogout(p);
 		com.toast.aurapoints.ability.Rooted.unlock(p);
-		Arena.resetCooldowns(p);
+		if (cooldowns) Arena.resetCooldowns(p);
 	}
 
 	private static int target() {
@@ -401,7 +501,11 @@ public final class Match {
 					}
 					ArenaFx.shockwave(arena, 0xFFFFFF);
 					ArenaFx.flashRing(net.minecraft.world.level.block.Blocks.WHITE_STAINED_GLASS, 12, arena.getGameTime());
-					if (g.mode == Mode.WAVES) Waves.startWave(server, arena, g.run, online(server, g, false));
+					if (g.mode == Mode.WAVES) {
+						for (ServerPlayer p : online(server, g, false)) com.toast.aurapoints.ability.Mage.fillMana(p);
+						if (g.run.firstWave > 1) prepare(server, arena, g);
+						else Waves.startWave(server, arena, g.run, online(server, g, false));
+					}
 				}
 			}
 			case FIGHT -> {
@@ -417,6 +521,19 @@ public final class Match {
 			}
 			case BREAK -> {
 				var tw = g.run.twists;
+				if (g.twistPending && !tw.open && g.voteGap-- <= 0 && !WaveModules.any(x -> x.holdsTwistVote(g.run))) {
+					g.twistPending = false;
+					int secs = Math.max(1, AuraConfig.WAVES_TWIST_VOTE_SECONDS) + 3;
+					g.ticks = Math.max(g.ticks, secs * 20);
+					if (g.votesOwed > 0) {
+						// a checkpoint start: the votes of the skipped waves, one after another
+						int nth = WaveProgress.twistVotes(g.run.firstWave) - g.votesOwed-- + 1;
+						WaveTwists.openFor(server, g.run, online(server, g, false), nth * AuraConfig.WAVES_TWIST_EVERY);
+						g.twistPending = g.votesOwed > 0;
+						g.voteGap = 50; // time to see the card before the next vote
+					} else WaveTwists.open(server, g.run, online(server, g, false), secs);
+				}
+				WaveModules.each(x -> x.onBreakTick(arena, g.run, online(server, g, false), g.ticks));
 				if (tw.open) {
 					List<ServerPlayer> here = online(server, g, false);
 					// the vote ends 3s before the break does, or as soon as everyone has voted
@@ -429,11 +546,16 @@ public final class Match {
 					for (ServerPlayer p : online(server, g, false)) p.displayClientMessage(bar, true);
 				}
 				if (g.ticks > 0) return;
+				if (g.twistPending || tw.open || WaveModules.any(x -> x.holdsBreak(g.run, online(server, g, false)))) {
+					g.ticks = 1; // ask again next tick
+					return;
+				}
 				g.phase = Phase.FIGHT;
 				g.auraSwitch = false;
 				g.ticks = Integer.MAX_VALUE;
 				Waves.startWave(server, arena, g.run, online(server, g, false));
 			}
+			case RETRY -> tickRetry(server, arena, g);
 			case KNOCKOUT -> {
 				if (g.ticks > 0) return;
 				int best = -1, top = -1;
@@ -465,6 +587,7 @@ public final class Match {
 	private static String standing(Game g) {
 		int alive = 0;
 		for (UUID id : g.players.keySet()) if (g.alive(id)) alive++;
+		if (g.mode == Mode.WAVES && g.phase == Phase.RETRY) return (g.paused ? "paused · " : "") + "wave " + g.run.wave + " · " + (WaveRetry.state(g.run).asking ? "everyone is down, retry?" : "starting over");
 		if (g.mode == Mode.WAVES) return g.run == null ? alive + " in" : (g.paused ? "paused · " : "") + "wave " + g.run.wave + " · " + g.run.left() + " left · " + alive + " standing";
 		if (g.mode == Mode.TEAMS) return "Red " + g.wins[0] + " – " + g.wins[1] + " Blue · " + alive + " standing";
 		return "Round " + Math.min(g.round, g.rounds) + "/" + g.rounds + " · " + alive + " standing";
@@ -484,32 +607,109 @@ public final class Match {
 		return out;
 	}
 
+	/** A checkpoint start: before the first wave everyone picks the blessings and votes on the twists of the skipped ones. */
+	private static void prepare(MinecraftServer server, ServerLevel arena, Game g) {
+		int picks = WaveProgress.blessingPicks(g.run.firstWave);
+		g.phase = Phase.BREAK;
+		g.auraSwitch = false;
+		g.votesOwed = WaveProgress.twistVotes(g.run.firstWave);
+		g.twistPending = g.votesOwed > 0;
+		g.voteGap = 0;
+		int secs = Waves.breakSeconds(g.run);
+		for (WaveModule x : WaveModules.ALL) secs = x.breakSeconds(g.run, secs);
+		g.ticks = secs * 20;
+		int breakSecs = secs;
+		List<ServerPlayer> here = online(server, g, false);
+		for (ServerPlayer p : here) {
+			ArenaFx.title(p, Component.literal("Start at wave " + g.run.firstWave).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+					Component.literal(picks + " blessing picks, " + g.votesOwed + " twist votes").withStyle(ChatFormatting.GRAY));
+			AuraFx.sound(arena, p, AuraSounds.WAVE_CHECKPOINT.value(), 0.8f, 1f);
+			if (picks > 0) WaveBlessings.owePicks(g.run, p, picks);
+		}
+		WaveModules.each(x -> x.onBreakStart(arena, g.run, here, breakSecs));
+	}
+
+	/** Everyone is down: the party may buy the wave again, else the run is over. */
+	private static void overrun(MinecraftServer server, Game g) {
+		ServerLevel arena = Arena.level(server);
+		if (!WaveRetry.open(server, arena, g.run, g.players, online(server, g, false))) {
+			finishWaves(server, g, false);
+			return;
+		}
+		g.phase = Phase.RETRY;
+		g.ticks = WaveRetry.seconds() * 20;
+		RingPillars.stop();
+		Waves.resetWave(arena, g.run);
+	}
+
+	private static void tickRetry(MinecraftServer server, ServerLevel arena, Game g) {
+		List<ServerPlayer> here = online(server, g, false);
+		WaveRetry.State s = WaveRetry.state(g.run);
+		if (s.asking) {
+			switch (WaveRetry.tick(server, arena, g.run, here, g.ticks)) {
+				case WAIT -> {
+				}
+				case OVER -> finishWaves(server, g, false);
+				case PAID -> {
+					// up again, payers or not: fresh, every cooldown ready (the Ultimate too), mana full
+					g.ticks = WaveRetry.RISE_TICKS;
+					g.out.clear();
+					toPlayers(server, g, Component.literal("⛁ " + s.price + " Aura paid: wave " + g.run.wave + " starts over!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+					placeSpawns(g);
+					for (ServerPlayer p : here) {
+						ready(p, arena, g.spawn.get(p.getUUID()));
+						com.toast.aurapoints.ability.Mage.fillMana(p);
+					}
+					WaveRetry.coins(arena, g.run, here);
+				}
+			}
+			return;
+		}
+		WaveRetry.riseTick(arena, here, WaveRetry.RISE_TICKS - g.ticks);
+		for (ServerPlayer p : here) {
+			Vec3 at = g.spawn.get(p.getUUID());
+			if (at != null && p.position().distanceToSqr(at) > 0.25) p.teleportTo(arena, at.x, at.y, at.z, p.getYRot(), p.getXRot());
+		}
+		if (g.ticks > 0) return;
+		s.rising = false;
+		g.phase = Phase.FIGHT;
+		g.ticks = Integer.MAX_VALUE;
+		RingPillars.reset(arena.getGameTime());
+		ArenaFx.shockwave(arena, 0xFFE08A);
+		Waves.beginWave(server, arena, g.run, here);
+	}
+
 	private static void tickWaves(MinecraftServer server, ServerLevel arena, Game g) {
 		if (!Waves.tickWave(server, arena, g.run, online(server, g, true), online(server, g, false))) return;
 		// cleared: pay, then a break - the knocked out come back, everyone fresh, late joiners welcome
+		WaveRetry.settled(g.run);
+		WaveModules.each(x -> x.onWaveCleared(arena, g.run, online(server, g, false)));
 		Waves.payWave(g.run, online(server, g, false));
 		ArenaBuilder.setGates(arena, true);
 		g.phase = Phase.BREAK;
 		boolean twistVote = WaveTwists.due(g.run);
 		int breakSecs = Waves.breakSeconds(g.run);
 		if (twistVote) breakSecs = Math.max(breakSecs, Math.max(1, AuraConfig.WAVES_TWIST_VOTE_SECONDS) + 3);
+		for (WaveModule x : WaveModules.ALL) breakSecs = x.breakSeconds(g.run, breakSecs);
 		g.ticks = breakSecs * 20;
 		g.auraSwitch = AuraConfig.WAVES_AURA_SWITCH && g.run.bossWave();
 		for (UUID id : g.players.keySet()) {
 			ServerPlayer p = player(server, id);
 			if (p == null) continue;
 			if (g.out.contains(id)) {
-				ready(p, arena, g.spawn.get(id));
+				ready(p, arena, g.spawn.get(id), false);
 				ArenaFx.title(p, Component.literal("Back in!").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD), Component.literal("Wave " + g.run.wave + " cleared").withStyle(ChatFormatting.GRAY));
 			} else {
 				p.setHealth(p.getMaxHealth());
 				p.getFoodData().setFoodLevel(20);
 				p.clearFire();
-				Arena.resetCooldowns(p);
 			}
+			WaveRunRules.refill(p, g.run.bossWave());
 		}
 		g.out.clear();
-		if (twistVote) WaveTwists.open(server, g.run, online(server, g, false), breakSecs);
+		g.twistPending = twistVote;
+		int secs = breakSecs;
+		WaveModules.each(x -> x.onBreakStart(arena, g.run, online(server, g, false), secs));
 		if (g.auraSwitch) for (ServerPlayer p : online(server, g, false)) offerAuras(p, breakSecs);
 		ArenaFx.flashRing(net.minecraft.world.level.block.Blocks.LIME_STAINED_GLASS, 30, arena.getGameTime());
 		if (g.players.size() < maxPlayers()) {
@@ -564,6 +764,7 @@ public final class Match {
 		}
 		Waves.holdFrozen(arena, g.run);
 		if (server.getTickCount() % 20 == 0) {
+			if (g.phase == Phase.RETRY) WaveRetry.panel(g.run, online(server, g, false), g.ticks, true);
 			Component bar = Component.literal("⏸ Paused by " + g.pausedBy + " · /aura match pause to go on").withStyle(ChatFormatting.YELLOW);
 			for (ServerPlayer p : online(server, g, false)) p.displayClientMessage(bar, true);
 		}
@@ -586,8 +787,13 @@ public final class Match {
 		Spectate.duelOver(server);
 		ServerLevel arena = Arena.level(server);
 		int cleared = g.run == null ? 0 : g.phase == Phase.BREAK ? g.run.wave : g.run.wave - 1;
+		// a checkpoint run that cleared nothing: the waves before its start don't count
+		if (g.run != null && cleared < g.run.firstWave) cleared = 0;
+		// it ended at the retry question: the score belongs to everyone who was in it then, also those who left meanwhile
+		Map<UUID, String> party = g.run != null && WaveRetry.state(g.run).asking ? new LinkedHashMap<>(WaveRetry.state(g.run).roster) : g.players;
+		if (g.run != null) WaveRetry.hidePanel(online(server, g, false));
 		Waves.cleanup(arena, g.run);
-		boolean record = !abandoned && Waves.record(server, cleared, g.players, g.mod, WaveTwists.hardTaken(g.run));
+		boolean record = !abandoned && Waves.record(server, cleared, party, g.run);
 		for (UUID id : g.players.keySet()) {
 			ServerPlayer p = player(server, id);
 			if (p == null) continue;
@@ -608,8 +814,9 @@ public final class Match {
 		}
 		if (arena != null && cleared > 0) ArenaFx.victory(arena, 0xFFC83D);
 		if (arena != null) Holograms.updateBoards(arena);
-		server.getPlayerList().broadcastSystemMessage(Component.literal("⚔ " + String.join(", ", g.players.values()) + (g.players.size() == 1 ? " was" : " were")
-				+ " overrun in Wave Survival after " + cleared + (cleared == 1 ? " wave" : " waves") + (record ? " - a new record!" : ".")).withStyle(ChatFormatting.GOLD), false);
+		server.getPlayerList().broadcastSystemMessage(Component.literal("⚔ " + String.join(", ", party.values()) + (party.size() == 1 ? " was" : " were")
+				+ (g.run.firstWave > 1 ? " overrun in Wave Survival on wave " + g.run.wave + " (started at " + g.run.firstWave + ")"
+				: " overrun in " + (g.run.weekly ? "the weekly wave run" : "Wave Survival") + " after " + cleared + (cleared == 1 ? " wave" : " waves")) + (record ? " - a new record!" : ".")).withStyle(ChatFormatting.GOLD), false);
 	}
 
 	/** The aura menu in chat, if this player has more than one aura to pick from; plus the branch menu (ticket #28). */
@@ -755,6 +962,7 @@ public final class Match {
 		Game g = current;
 		MinecraftServer server = loser.getServer();
 		if (g == null || server == null || g.phase != Phase.FIGHT || !g.alive(loser.getUUID())) return false;
+		if (g.mode == Mode.WAVES && WaveModules.any(x -> x.saves(loser, g.run, source))) return true;
 		Entity by = source.getEntity();
 		ServerPlayer killer = by instanceof ServerPlayer k && k != loser && g.players.containsKey(k.getUUID()) ? k : null;
 		ServerLevel arena = loser.serverLevel();
@@ -776,7 +984,7 @@ public final class Match {
 			boolean anyone = false;
 			for (UUID id : g.players.keySet()) if (g.alive(id) && player(server, id) != null) anyone = true;
 			if (!anyone) {
-				finishWaves(server, g, false);
+				overrun(server, g);
 				return true;
 			}
 			ArenaFx.title(loser, Component.literal("Knocked out").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), Component.literal("Back in when this wave is cleared").withStyle(ChatFormatting.GRAY));
@@ -886,7 +1094,15 @@ public final class Match {
 		if (g.mode == Mode.WAVES) {
 			WaveAuras.restore(quitter);
 			WaveTwists.dropped(g.run, quitter);
+			if (g.run != null) WaveModules.each(x -> x.onLeave(quitter, g.run));
 			if (g.run != null && g.run.bar != null) g.run.bar.removePlayer(quitter);
+			if (g.run != null && g.phase == Phase.RETRY && WaveRetry.state(g.run).asking) {
+				WaveRetry.hidePanel(List.of(quitter));
+				WaveRetry.left(g.run, quitter.getUUID(), quitter.getGameProfile().getName(), online(server, g, false));
+				// they were overrun, not abandoned: the last one leaving ends the question, and the score stands
+				if (g.players.isEmpty()) finishWaves(server, g, false);
+				return;
+			}
 			boolean anyone = false;
 			for (UUID id : g.players.keySet()) if (g.alive(id) && player(server, id) != null) anyone = true;
 			if (!anyone && (g.phase == Phase.FIGHT || g.players.isEmpty())) {
@@ -913,7 +1129,11 @@ public final class Match {
 		if (g.paused) setPaused(server, g, false, null);
 		current = null;
 		RingPillars.stop();
-		if (g.run != null) Waves.cleanup(Arena.level(server), g.run);
+		if (g.run != null) {
+			WaveRetry.refund(server, g.run, id -> player(server, id));
+			WaveRetry.hidePanel(online(server, g, false));
+			Waves.cleanup(Arena.level(server), g.run);
+		}
 		Spectate.duelOver(server);
 		for (UUID id : g.players.keySet()) {
 			ServerPlayer p = player(server, id);
@@ -944,7 +1164,7 @@ public final class Match {
 	public static String describe() {
 		Game g = current;
 		if (g == null) return "";
-		String twist = g.mod == Waves.Modifier.NONE ? "" : g.mod.displayName + " ";
+		String twist = g.weekly ? "Weekly " : g.mod == Waves.Modifier.NONE ? "" : g.mod.displayName + " ";
 		if (g.phase == Phase.LOBBY) return twist + g.mode.displayName + " (open, " + g.players.size() + " joined)";
 		return twist + g.mode.displayName + " · " + (g.mode == Mode.KOTH ? hillScores(g) : standing(g));
 	}
@@ -1007,6 +1227,16 @@ public final class Match {
 	}
 
 	/** Dev tests: the running Wave Survival's mob side (or null). */
+	/** Everyone in the running match who is online. */
+	static List<ServerPlayer> everyone(MinecraftServer server) {
+		return current == null ? new ArrayList<>() : online(server, current, false);
+	}
+
+	/** An online player (or a dev test's stand-in). */
+	static ServerPlayer find(MinecraftServer server, UUID id) {
+		return player(server, id);
+	}
+
 	static Waves.Run devRun() {
 		return current == null ? null : current.run;
 	}
@@ -1038,7 +1268,15 @@ public final class Match {
 				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(hover))));
 	}
 
+	/** Server stop (the players are still here): a retry paid for a wave that isn't decided goes back to them. */
 	static void clearAll() {
+		Game g = current;
+		if (g != null && g.run != null) {
+			MinecraftServer server = com.toast.aurapoints.shim.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+			if (server == null) for (ServerPlayer p : Duel.TEST_PLAYERS.values()) server = p.getServer();
+			MinecraftServer at = server;
+			if (at != null) WaveRetry.refund(at, g.run, id -> player(at, id));
+		}
 		current = null;
 		Waves.clearAll();
 	}

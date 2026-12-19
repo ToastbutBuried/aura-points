@@ -55,6 +55,9 @@ public final class AuraBalance {
 	private static final Map<String, Map.Entry<String, Object>> ONCE = Map.of(
 			"MAGE_ROLLABLE@5.80.0", Map.entry("MAGE_ROLLABLE", true));
 
+	/** Values that no longer exist: dropped from a file without a warning the next time it loads. */
+	private static final java.util.Set<String> RETIRED = java.util.Set.of("WAVES_TWIST_NO_COOLDOWN_HEALTH"); // 5.88.0
+
 	/** The five files, in order: general first, then one per aura. */
 	private static final List<String> SECTIONS = List.of("general", "shadow", "water", "fire", "wind", "frost", "verdant", "thunder", "resonance", "earth", "light", "blood", "mage", "void", "handhelds", "arena", "ultimates", "reactions", "combos", "touched", "weekly", "weather");
 
@@ -545,6 +548,8 @@ public final class AuraBalance {
 				report.add(ENABLED_KEY + "." + ability.name() + ": " + was + " -> " + on);
 			}
 		}
+
+		for (String section : SECTIONS) if (files.get(section).keySet().removeIf(RETIRED::contains)) rewrite.put(section, true);
 
 		// keys that don't belong where they are
 		for (String section : SECTIONS) {

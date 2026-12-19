@@ -100,9 +100,24 @@ public final class ArenaCommand {
 								.then(Commands.argument("modifier", com.mojang.brigadier.arguments.StringArgumentType.word())
 										.suggests((c, b) -> {
 											for (Waves.Modifier m : Waves.Modifier.values()) b.suggest(m.id);
+											b.suggest("weekly");
 											return b.buildFuture();
 										})
+										.then(Commands.argument("start", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1)).executes(ctx -> {
+											Match.Mode mode = Match.Mode.byId(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "mode"));
+											Waves.Modifier mod = Waves.Modifier.byId(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "modifier"));
+											if (mode != Match.Mode.WAVES || mod == null) {
+												ctx.getSource().sendFailure(Component.literal("Only Wave Survival has a start wave: /aura arena match create waves standard 11"));
+												return 0;
+											}
+											return Match.create(ctx.getSource().getPlayerOrException(), mode, mod, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "start"), false);
+										}))
 										.executes(ctx -> {
+											String word = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "modifier");
+											if ("waves".equalsIgnoreCase(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "mode"))) {
+												if (word.equalsIgnoreCase("weekly")) return Match.create(ctx.getSource().getPlayerOrException(), Match.Mode.WAVES, Waves.Modifier.NONE, 1, true);
+												if (word.matches("[0-9]{1,6}")) return Match.create(ctx.getSource().getPlayerOrException(), Match.Mode.WAVES, Waves.Modifier.NONE, Integer.parseInt(word), false);
+											}
 											Match.Mode mode = Match.Mode.byId(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "mode"));
 											Waves.Modifier mod = Waves.Modifier.byId(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "modifier"));
 											if (mode == null) {
@@ -128,10 +143,29 @@ public final class ArenaCommand {
 								})
 								.executes(ctx -> Match.switchAura(ctx.getSource().getPlayerOrException(),
 										com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "aura")))))
+						.then(Commands.literal("from").then(Commands.argument("wave", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+								.executes(ctx -> Match.startFrom(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "wave")))))
+						.then(Commands.literal("weekly").executes(ctx -> WaveWeekly.show(ctx.getSource().getPlayerOrException())))
+						.then(Commands.literal("retry")
+								.then(Commands.literal("in").executes(ctx -> Match.retry(ctx.getSource().getPlayerOrException(), true, -1)))
+								.then(Commands.literal("no").executes(ctx -> Match.retry(ctx.getSource().getPlayerOrException(), false, -1)))
+								.then(Commands.literal("confirm").then(Commands.argument("share", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+										.executes(ctx -> Match.retry(ctx.getSource().getPlayerOrException(), false, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "share"))))))
 						.then(Commands.literal("pause").executes(ctx -> Match.pause(ctx.getSource().getPlayerOrException(), owner(ctx.getSource()))))
 						.then(Commands.literal("twist").then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
 								.executes(ctx -> Match.voteTwist(ctx.getSource().getPlayerOrException(),
 										com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n")))))
+						.then(Commands.literal("blessing")
+								.then(Commands.literal("ready").executes(ctx -> WaveWildMagic.answerReady(ctx.getSource().getPlayerOrException())))
+								.then(Commands.literal("seen").then(Commands.argument("set", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+										.executes(ctx -> WaveWildMagic.answerSeen(ctx.getSource().getPlayerOrException(),
+												com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "set")))))
+								.then(Commands.literal("reroll").then(Commands.argument("set", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+										.executes(ctx -> WaveWildMagic.answerReroll(ctx.getSource().getPlayerOrException(),
+												com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "set")))))
+								.then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 5))
+										.executes(ctx -> WaveBlessings.choose(ctx.getSource().getPlayerOrException(),
+												com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n")))))
 						.then(Commands.literal("stop").requires(ArenaCommand::owner).executes(ctx -> {
 							int stopped = Match.stop(ctx.getSource().getServer());
 							ctx.getSource().sendSuccess(() -> Component.literal(stopped > 0 ? "Match stopped." : "No match running."), false);

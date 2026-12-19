@@ -114,7 +114,7 @@ public final class TimeScale {
 	private static boolean releasing;
 
 	public static boolean isBoss(Entity e) {
-		return e.getType().is(com.toast.aurapoints.AuraTags.BOSS) || e.getType().is(com.toast.aurapoints.AuraTags.BOSSES);
+		return e instanceof com.toast.aurapoints.arena.WaveBoss || e.getType().is(com.toast.aurapoints.AuraTags.BOSS) || e.getType().is(com.toast.aurapoints.AuraTags.BOSSES);
 	}
 
 	/**

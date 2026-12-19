@@ -160,6 +160,7 @@ public final class DashDive {
 				new net.minecraft.world.phys.AABB(c, c).inflate(r, 2.0, r),
 				e -> Handhelds.enemy(player, e) && e.position().distanceToSqr(c) <= r * r);
 		for (LivingEntity target : targets) {
+			HitOrigin.mark(target, c);
 			target.hurt(level.damageSources().playerAttack(player), AuraAbilities.vsMob(target, damage));
 			target.knockback(AuraConfig.DASH_DIVE_SHOCKWAVE_KNOCKBACK, c.x - target.getX(), c.z - target.getZ());
 			Vec3 tc = AuraFx.chest(target);

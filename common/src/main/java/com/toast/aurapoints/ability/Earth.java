@@ -151,6 +151,7 @@ public final class Earth {
 		if (target != null && !riders.contains(target)) riders.add(target);
 		for (LivingEntity e : riders) {
 			if (e == p) continue;
+			HitOrigin.mark(e, e.position()); // from right below: no front
 			Handhelds.hurt(p, e, pillarDamage(p) * damageFactor);
 			Vec3 dm = e.getDeltaMovement();
 			e.setDeltaMovement(dm.x * 0.3, pillarLaunch(p) * launchFactor, dm.z * 0.3);
@@ -446,6 +447,7 @@ public final class Earth {
 		float damageFactor = b.rubble ? AuraConfig.EARTH_RUBBLE_DAMAGE_FACTOR : great ? AuraConfig.EARTH_BOULDER_CHARGED_DAMAGE_FACTOR : 1f;
 		if (p != null) {
 			if (hit != null) {
+				HitOrigin.flying(hit, b.vel);
 				Handhelds.hurt(p, hit, boulderDamage(p) * damageFactor);
 				double k = AuraConfig.EARTH_BOULDER_KNOCKBACK * (b.rubble ? 0.35 : 1.0);
 				hit.setDeltaMovement(hit.getDeltaMovement().scale(0.2).add(push.x * k, 0.45, push.z * k));
@@ -521,7 +523,7 @@ public final class Earth {
 		Vec3 c = new Vec3(p.getX(), g.getY() + 1, p.getZ());
 		Ripple ripple = new Ripple(p.getUUID(), level, c);
 		ripple.radiusFactor = radiusFactor;
-		ripple.damageFactor = damageFactor;
+		ripple.damageFactor = damageFactor * WaveEcho.share();
 		RIPPLES.add(ripple);
 		BlockState block = rock(level.getBlockState(g));
 		dust(level, c, block, (int) (40 * radiusFactor), 0.8);

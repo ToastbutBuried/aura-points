@@ -73,6 +73,16 @@ public class AuraState extends SavedData {
 	public final Map<UUID, ArenaRecord> waveRecords = new HashMap<>();
 	/** Wave Survival with two or more players: its own board, so solo and party records stay apart (waveRecords = solo). */
 	public final Map<UUID, ArenaRecord> partyWaveRecords = new HashMap<>();
+	/** Wave Survival's weekly run (5.88.0, arena/WaveWeekly): this week's solo and party board, and the week and seed they belong to. */
+	public final Map<UUID, ArenaRecord> weeklyWaveRecords = new HashMap<>();
+	public final Map<UUID, ArenaRecord> weeklyPartyWaveRecords = new HashMap<>();
+	public long weeklyWaveWeek = Long.MIN_VALUE;
+	public int weeklyWaveSeed = 0;
+	/** Which record boards are in use: 0 = the ones from before the blessings (5.88.0), deleted on the first load after a backup. */
+	public int waveBoards = WAVE_BOARDS;
+	private static final int WAVE_BOARDS = 1;
+	/** The best wave each player had on the deleted boards, kept until they log in (arena/WaveProgress fills their data from it). */
+	public final Map<UUID, Integer> oldWaveBest = new HashMap<>();
 
 	public static AuraState create() {
 		AuraState state = new AuraState();
@@ -102,6 +112,14 @@ public class AuraState extends SavedData {
 				it.remove();
 			}
 		}
+		readRecords(tag.getList("weeklyWaveRecords", CompoundTag.TAG_COMPOUND), state.weeklyWaveRecords);
+		readRecords(tag.getList("weeklyPartyWaveRecords", CompoundTag.TAG_COMPOUND), state.weeklyPartyWaveRecords);
+		if (tag.contains("weeklyWaveWeek")) state.weeklyWaveWeek = tag.getLong("weeklyWaveWeek");
+		state.weeklyWaveSeed = tag.getInt("weeklyWaveSeed");
+		CompoundTag old = tag.getCompound("oldWaveBest");
+		for (String key : old.getAllKeys()) guard("old wave best " + key, () -> state.oldWaveBest.put(UUID.fromString(key), old.getInt(key)));
+		state.waveBoards = tag.getInt("waveBoards");
+		guard("the old wave boards", () -> com.toast.aurapoints.arena.WaveProgress.retireOldBoards(state, WAVE_BOARDS));
 		ListTag list = tag.getList("players", CompoundTag.TAG_COMPOUND);
 		for (int i = 0; i < list.size(); i++) state.readPlayer(list.getCompound(i), false);
 		ListTag kept = tag.getList("playersUnreadable", CompoundTag.TAG_COMPOUND);
@@ -245,6 +263,14 @@ public class AuraState extends SavedData {
 		tag.put("duelRecords", writeRecords(duelRecords));
 		tag.put("waveRecords", writeRecords(waveRecords));
 		tag.put("partyWaveRecords", writeRecords(partyWaveRecords));
+		tag.put("weeklyWaveRecords", writeRecords(weeklyWaveRecords));
+		tag.put("weeklyPartyWaveRecords", writeRecords(weeklyPartyWaveRecords));
+		tag.putLong("weeklyWaveWeek", weeklyWaveWeek);
+		tag.putInt("weeklyWaveSeed", weeklyWaveSeed);
+		tag.putInt("waveBoards", waveBoards);
+		CompoundTag old = new CompoundTag();
+		oldWaveBest.forEach((id, best) -> old.putInt(id.toString(), best));
+		tag.put("oldWaveBest", old);
 		return tag;
 	}
 

@@ -94,6 +94,13 @@ public class AuraPlayerData {
 	public AuraType arenaRealAura = null;
 	/** Wave twist vote in hotbar mode: the real hotbar, kept here (saved) until the vote ends (arena/WaveTwists). */
 	public CompoundTag twistHotbar = null;
+	/**
+	 * Wave Survival (5.88.0, arena/WaveProgress): the highest wave cleared in any run (cosmetics), the highest checkpoint
+	 * owned (the wave cleared for it: 10, 20 ...; 0 = none), and whether both were filled from the old stat and boards.
+	 */
+	public int waveBest = 0;
+	public int waveCheckpoint = 0;
+	public boolean waveFilled = false;
 
 	/** Aura Mastery level per aura (ability/Mastery), kept when rerolling. Saved by aura name. */
 	public final java.util.Map<AuraType, Integer> mastery = new java.util.EnumMap<>(AuraType.class);
@@ -229,6 +236,9 @@ public class AuraPlayerData {
 		}
 		if (arenaRealAura != null) nbt.putString("arenaRealAura", arenaRealAura.name());
 		if (twistHotbar != null) nbt.put("twistHotbar", twistHotbar);
+		if (waveBest > 0) nbt.putInt("waveBest", waveBest);
+		if (waveCheckpoint > 0) nbt.putInt("waveCheckpoint", waveCheckpoint);
+		if (waveFilled) nbt.putBoolean("waveFilled", true);
 		net.minecraft.nbt.ListTag cosmeticList = new net.minecraft.nbt.ListTag();
 		for (String c : cosmetics) cosmeticList.add(net.minecraft.nbt.StringTag.valueOf(c));
 		nbt.put("cosmetics", cosmeticList);
@@ -411,6 +421,9 @@ public class AuraPlayerData {
 		}
 		data.branchUsed.addAll(data.branches.keySet()); // saves from before 5.72.4: a held branch means the free pick is gone
 		if (nbt.contains("twistHotbar")) data.twistHotbar = nbt.getCompound("twistHotbar");
+		data.waveBest = Math.max(0, nbt.getInt("waveBest"));
+		data.waveCheckpoint = Math.max(0, nbt.getInt("waveCheckpoint"));
+		data.waveFilled = nbt.getBoolean("waveFilled");
 		if (nbt.contains("arenaRealAura")) data.arenaRealAura = parseAura(nbt.getString("arenaRealAura"), voidAny);
 		if (nbt.contains("aura")) {
 			data.aura = parseAura(nbt.getString("aura"), voidAura); // null: the aura no longer exists, the player rolls again

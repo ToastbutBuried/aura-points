@@ -273,6 +273,7 @@ public final class VoidAura {
 	// ---------------------------------------------------------------
 
 	private static final class Orb {
+		final float echo = WaveEcho.share();
 		final UUID owner;
 		final ServerLevel level;
 		final Display.BlockDisplay core, shell;
@@ -341,7 +342,9 @@ public final class VoidAura {
 			if (entityHit != null && entityHit.getEntity() instanceof LivingEntity l) hit = l;
 		}
 		if (p == null || hit != null || wall.getType() != HitResult.Type.MISS || (o.flown += o.vel.length()) > Math.max(4, AuraConfig.VOID_ORB_RANGE)) {
-			burstOrb(p, o, hit != null ? AuraFx.chest(hit) : end, hit);
+			Vec3 at = hit != null ? AuraFx.chest(hit) : end;
+			LivingEntity struck = hit;
+			WaveEcho.as(o.echo, () -> burstOrb(p, o, at, struck));
 			return false;
 		}
 		o.pos = next;

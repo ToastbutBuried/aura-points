@@ -161,6 +161,11 @@ public final class ScreenFx {
 			case FxPacket.RIFT_SKY -> RiftSky.set(p.text());
 			case FxPacket.RIFT_MUSIC -> AuraMusic.onPacket(p.value(), p.text());
 			case FxPacket.AIM -> AimAssist.onPacket(p.text());
+			case FxPacket.BLESSING -> BlessingPicker.onPacket(p.text());
+			case FxPacket.WILD_MAGIC -> WildMagicSpinner.onPacket(p.text());
+			case FxPacket.WAVE_RUN -> com.toast.aurapoints.network.WaveRunHud.onPacket(p.value(), p.text());
+			case FxPacket.WAVE_BOSS -> CameraFx.add(0, p.value() * 0.009f, 0f); // calm players and "no shake" are CameraFx's business
+			case FxPacket.WAVE_EVENT -> WaveEyes.onPacket(p.text());
 			case FxPacket.WATCH -> com.toast.aurapoints.network.WatchFrames.onPacket(p.text());
 			default -> {
 			}

@@ -163,6 +163,23 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 */
 	public static final byte WATCH = 32;
 
+	/** Wave Survival blessings (5.88.0, arena/WaveBlessings): the picker and the blessings at work. */
+	public static final byte BLESSING = 33;
+	/** Wild Magic's spinner (5.88.0, arena/WaveBlessings -> client/WildMagicSpinner). */
+	public static final byte WILD_MAGIC = 34;
+	/**
+	 * Wave Survival run moments (5.88.0, arena/WaveRunRules, WaveRetry, WaveTwists -> network/WaveRunHud): value 1 = the
+	 * refill after a wave, text "1" = the Ultimate too; 2 = a twist was chosen, text = "rgb hex US item id US name US
+	 * blurb"; 3 = the retry panel, text = "price US wave US ticks left US ticks in all US paused 0|1 US retries left"
+	 * then per player RS + "name US rgb hex US share (-1 = none) US state (0 undecided, 1 in, 2 confirmed, 3 no) US
+	 * you 0|1", empty = hide; 4 = the retry was paid, text = "price" then per payer RS + "name US rgb hex US amount".
+	 */
+	public static final byte WAVE_RUN = 35;
+	/** Special waves and small events (5.88.0, arena/WaveEvents). */
+	public static final byte WAVE_EVENT = 36;
+	/** Boss fights (5.88.0, arena/WaveBosses). */
+	public static final byte WAVE_BOSS = 37;
+
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
 
