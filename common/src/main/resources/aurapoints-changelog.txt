@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.91.1
+- The aura cards only show auras you have had. If you have none yet, /aura switch, /aura roll and the Aura Book open the deck right away.
+
 == 5.91.0
 - Rolling an aura is now a card trick. The deck is shuffled face down, you scroll through it and hold the button to pull a card out. It cracks, flips into bright light and shows your new aura. Then the other cards turn over too. Looking at the deck is free, you only pay when you pull a card.
 - The aura and branch cards take up much less of the screen: one card in front, scroll to turn to the next. Every card has its own moving picture: flames, waves, lightning, a beating heart.

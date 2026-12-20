@@ -37,16 +37,19 @@ public final class AuraCards {
 		return AuraState.get(p.getServer()).getOrCreate(p.getUUID());
 	}
 
-	/** Every rollable aura: yours, the ones to switch back to, the ones a roll can still give; plus the roll button. */
+	/** Yours and the auras to switch back to, plus the roll button. Without any there is nothing to choose: straight to the deck. */
 	public static void auras(ServerPlayer p) {
 		AuraPlayerData data = data(p);
 		String hint = data.arenaRealAura != null || Duel.isIn(p) || Match.isIn(p) ? "Not during a duel, match or Wave Survival run." : "";
 		List<String> cards = new ArrayList<>();
 		for (AuraType t : AuraType.values()) {
 			boolean yours = t == data.aura;
-			if (!yours && !t.rollable()) continue;
-			boolean had = data.rolled.contains(t);
-			cards.add(aura(data, t, yours ? YOURS : had && hint.isEmpty() ? PICK : LOCKED, yours || had));
+			if (!yours && !(t.rollable() && data.rolled.contains(t))) continue;
+			cards.add(aura(data, t, yours ? YOURS : hint.isEmpty() ? PICK : LOCKED));
+		}
+		if (cards.isEmpty()) {
+			AuraRoll.deck(p.createCommandSourceStack(), false);
+			return;
 		}
 		// "price,auras left"; none left = the button is there but off, empty = no button
 		String roll = hint.isEmpty() ? AuraRoll.price(data) + "," + AuraRoll.unrolled(data).size() : "";
@@ -57,19 +60,19 @@ public final class AuraCards {
 	public static void waveAuras(ServerPlayer p, List<AuraType> unlocked, int ticks, boolean force) {
 		AuraPlayerData data = data(p);
 		List<String> cards = new ArrayList<>();
-		for (AuraType t : unlocked) cards.add(aura(data, t, t == data.aura ? YOURS : PICK, true));
+		for (AuraType t : unlocked) cards.add(aura(data, t, t == data.aura ? YOURS : PICK));
 		send(p, "aura", force ? "wave!" : "wave", ticks, 0, "", "", data.aura, cards);
 	}
 
 	/** The card of a freshly rolled aura, for the end of the roll. */
 	static String rolled(AuraPlayerData data, AuraType t) {
-		return aura(data, t, YOURS, true);
+		return aura(data, t, YOURS);
 	}
 
-	private static String aura(AuraPlayerData data, AuraType t, int state, boolean had) {
+	private static String aura(AuraPlayerData data, AuraType t, int state) {
 		int level = data.mastery.getOrDefault(t, 0);
 		Branch branch = AuraConfig.BRANCHES_ENABLED && level >= AuraConfig.BRANCH_MASTERY_REQUIRED ? data.branches.get(t) : null;
-		String sub = !had ? "Not had yet" : (level > 0 ? "Mastery " + Mastery.roman(level) : "No Mastery yet") + (branch == null ? "" : " · " + branch.displayName);
+		String sub = (level > 0 ? "Mastery " + Mastery.roman(level) : "No Mastery yet") + (branch == null ? "" : " · " + branch.displayName);
 		List<String> keys = new ArrayList<>();
 		for (AuraAbilities.Ability a : t.keySlots(branch)) keys.add(a.displayName);
 		return card(t.id(), state, sub, AuraCommand.role(t) + "\n" + String.join(", ", keys));

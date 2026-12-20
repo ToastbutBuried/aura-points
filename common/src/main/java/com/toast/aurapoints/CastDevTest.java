@@ -135,6 +135,20 @@ public final class CastDevTest {
 			AuraType[] rolledTo = new AuraType[1];
 			java.util.List<Runnable> steps = java.util.List.of(
 					() -> {
+						run(server, fake, "aura switch");
+						log("cards with two auras had: deck " + AuraRoll.dealt(fake).size() + " (must be 0: the cards open, not the deck)");
+						data.aura = null;
+						data.rolled.clear();
+						data.freeRollUsed = false;
+						run(server, fake, "aura switch");
+						log("no aura at all: deck " + AuraRoll.dealt(fake).size() + " (must be at least 7: straight to the deck)");
+						AuraRoll.onLogout(fake);
+						data.aura = AuraType.SHADOW;
+						data.rolled.add(AuraType.SHADOW);
+						data.rolled.add(AuraType.FIRE);
+						data.freeRollUsed = true;
+					},
+					() -> {
 						run(server, fake, "aura switch fire");
 						log("switch to Fire (had it): aura " + data.aura + " balance " + AuraCurrency.get(fake) + " Fire mastery " + data.mastery.get(AuraType.FIRE) + " (must be FIRE 850 3)");
 					},

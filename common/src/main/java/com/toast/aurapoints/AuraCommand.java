@@ -595,7 +595,7 @@ public final class AuraCommand {
 						Component.literal(data.aura == null ? "Roll your aura" : "Roll a new aura (never one you had)"))));
 	}
 
-	/** /aura roll and /aura switch: every aura as a card, and the roll button. In a Wave Survival boss break: that break's cards. */
+	/** /aura roll and /aura switch: the auras you had as cards, and the roll button. In a Wave Survival boss break: that break's cards. */
 	private static int showAuraCards(CommandContext<CommandSourceStack> ctx) {
 		ServerPlayer player = ctx.getSource().getPlayer();
 		if (player == null) {

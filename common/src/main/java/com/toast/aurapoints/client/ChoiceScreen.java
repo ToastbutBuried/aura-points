@@ -187,7 +187,7 @@ public final class ChoiceScreen extends Screen {
 			return;
 		}
 		if (c.state() == AuraCard.LOCKED) {
-			refuse(i, !o.hint.isEmpty() ? o.hint : "You never had " + c.name() + ": only a roll can give it.");
+			refuse(i, o.hint);
 			return;
 		}
 		if (o.price > 0) {
@@ -309,7 +309,7 @@ public final class ChoiceScreen extends Screen {
 		boolean armed = i == o.armed, button = c.state() == AuraCard.PICK;
 		String tag = switch (c.state()) {
 			case AuraCard.YOURS -> o.wave ? "Keep this one" : o.branch ? "Your branch" : "Your aura";
-			case AuraCard.LOCKED -> o.hint.isEmpty() ? "Only a roll can give it" : "";
+			case AuraCard.LOCKED -> "";
 			default -> armed ? "Click again: " + o.price + " Aura" : o.price > 0 ? "Switch: " + o.price + " Aura" : "Choose";
 		};
 		c.draw(g, pen, font, bright, tag, armed ? 0xFFC93A : c.state() == AuraCard.YOURS ? 0x6BE08A : c.state() == AuraCard.LOCKED ? 0xA9A3BF : c.rgb(), button, lookX, lookY);
