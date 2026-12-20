@@ -51,6 +51,7 @@ final class DevTest {
 		DeathRecapDevTest.register(dispatcher);
 		CommandRulesDevTest.register(dispatcher);
 		LoadoutDevTest.register(dispatcher);
+		IdleDevTest.register(dispatcher);
 		StormDevTest.register(dispatcher);
 		RelicDevTest.register(dispatcher);
 		RiftDevTest.register(dispatcher);

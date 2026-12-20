@@ -170,9 +170,24 @@ public record BendingAnimPacket(int entityId, byte state, int windup, int hold) 
 	/** Mage: 0 Arcane Bolt (a wand flick at the aim), 1 charged bolt (a harder thrust), 2 Arcane Barrier (the wand raised, swept round and down), 6 Rune Whip crack, 7 Drag (crack, then yanked back) */
 	public static final int GESTURE_MAGE = 30;
 
+	/** What an idle needs of the hands. */
+	public enum Hold {
+		/** Empty hands: whatever is held is put away meanwhile. */
+		HANDS,
+		/** Anything may stay in the hands. */
+		FREE,
+		/** Plays with the sword or tool in the main hand. */
+		WEAPON,
+		/** Plays with the Mage's staff. */
+		STAFF,
+		/** For two players facing each other, started on both at once (empty hands). */
+		PAIR
+	}
+
 	/**
-	 * The idle animations: whose they are (null = anyone's) and how many ticks they last (client/IdleGestures
-	 * keys them to end exactly there). The variant sent is the ordinal - only ever add at the end.
+	 * The idle animations: whose they are (null = anyone's, or one Mage branch's), how many ticks they last
+	 * (client/IdleGestures and client/IdleMoves key them to end exactly there) and what they do with the hands. The variant
+	 * sent is the ordinal, for a pair with more in the bits above ({@link #with}) - only ever add at the end.
 	 */
 	public enum Idle {
 		FIRE_DOODLE(com.toast.aurapoints.ability.AuraType.FIRE, 90),
@@ -180,7 +195,7 @@ public record BendingAnimPacket(int entityId, byte state, int windup, int hold) 
 		FIRE_JUGGLE(com.toast.aurapoints.ability.AuraType.FIRE, 100),
 		WATER_BUBBLES(com.toast.aurapoints.ability.AuraType.WATER, 100),
 		WATER_FLOW(com.toast.aurapoints.ability.AuraType.WATER, 100),
-		WATER_WET_DOG(com.toast.aurapoints.ability.AuraType.WATER, 70),
+		WATER_WET_DOG(com.toast.aurapoints.ability.AuraType.WATER, 70, Hold.FREE),
 		WIND_WHIRL(com.toast.aurapoints.ability.AuraType.WIND, 90),
 		WIND_LEAN(com.toast.aurapoints.ability.AuraType.WIND, 110),
 		WIND_HAT(com.toast.aurapoints.ability.AuraType.WIND, 80),
@@ -196,33 +211,76 @@ public record BendingAnimPacket(int entityId, byte state, int windup, int hold) 
 		THUNDER_ZAP(com.toast.aurapoints.ability.AuraType.THUNDER, 80),
 		THUNDER_KNUCKLES(com.toast.aurapoints.ability.AuraType.THUNDER, 80),
 		THUNDER_OVERCHARGE(com.toast.aurapoints.ability.AuraType.THUNDER, 90),
-		STRETCH(null, 80),
-		LOOK_AROUND(null, 90),
-		WAITING(null, 100);
+		STRETCH(null, 80, Hold.HANDS),
+		LOOK_AROUND(null, 90, Hold.FREE),
+		WAITING(null, 100, Hold.HANDS),
+		EARTH_PEBBLES(com.toast.aurapoints.ability.AuraType.EARTH, 130),
+		EARTH_STOMP(com.toast.aurapoints.ability.AuraType.EARTH, 130),
+		EARTH_DUST(com.toast.aurapoints.ability.AuraType.EARTH, 100),
+		LIGHT_SUN(com.toast.aurapoints.ability.AuraType.LIGHT, 130),
+		LIGHT_HALO(com.toast.aurapoints.ability.AuraType.LIGHT, 120),
+		LIGHT_DAZZLE(com.toast.aurapoints.ability.AuraType.LIGHT, 110),
+		BLOOD_CRYSTAL(com.toast.aurapoints.ability.AuraType.BLOOD, 125),
+		BLOOD_PULSE(com.toast.aurapoints.ability.AuraType.BLOOD, 130),
+		BLOOD_FLICK(com.toast.aurapoints.ability.AuraType.BLOOD, 90),
+		MAGE_TWIRL(com.toast.aurapoints.ability.AuraType.MAGE, 110, Hold.STAFF),
+		MAGE_DOZE(com.toast.aurapoints.ability.AuraType.MAGE, 170, Hold.STAFF),
+		MAGE_RUNE(com.toast.aurapoints.ability.AuraType.MAGE, 120),
+		HEALER_FLOWER(com.toast.aurapoints.ability.Branch.HEALER, 130),
+		CHRONO_COIN(com.toast.aurapoints.ability.Branch.CHRONOMANCER, 130),
+		WARDEN_KNOCK(com.toast.aurapoints.ability.Branch.WARDEN, 110),
+		BLACK_WHISPER(com.toast.aurapoints.ability.Branch.BLACK_MAGE, 130),
+		ELEMENT_JUGGLE(com.toast.aurapoints.ability.Branch.ELEMENTALIST, 130),
+		SUMMONER_SKULL(com.toast.aurapoints.ability.Branch.SUMMONER, 130),
+		BLOODMAGE_THREAD(com.toast.aurapoints.ability.Branch.BLOOD_MAGE, 120),
+		WEAPON_SHOULDER(null, 140, Hold.WEAPON),
+		WEAPON_INSPECT(null, 120, Hold.WEAPON),
+		PAIR_RPS(null, 130, Hold.PAIR),
+		PAIR_BUMP(null, 70, Hold.PAIR);
 
 		public final com.toast.aurapoints.ability.AuraType aura;
+		/** Only for this Mage branch (null = no branch needed). */
+		public final com.toast.aurapoints.ability.Branch branch;
 		public final int length;
+		public final Hold hold;
 
 		Idle(com.toast.aurapoints.ability.AuraType aura, int length) {
-			this.aura = aura;
-			this.length = length;
+			this(aura, length, Hold.HANDS);
 		}
 
+		Idle(com.toast.aurapoints.ability.AuraType aura, int length, Hold hold) {
+			this.aura = aura;
+			this.branch = null;
+			this.length = length;
+			this.hold = hold;
+		}
+
+		Idle(com.toast.aurapoints.ability.Branch branch, int length) {
+			this.aura = com.toast.aurapoints.ability.AuraType.MAGE;
+			this.branch = branch;
+			this.length = length;
+			this.hold = Hold.HANDS;
+		}
+
+		/** The variant to send: this idle plus {@code extra} (what a pair idle needs to know: who wins, how far apart). */
+		public int with(int extra) {
+			return ordinal() | extra << 8;
+		}
+
+		/** The idle of a variant, whatever extra it carries. */
 		public static Idle byId(int id) {
 			Idle[] all = values();
-			return id >= 0 && id < all.length ? all[id] : null;
+			return id >= 0 && (id & 0xFF) < all.length ? all[id & 0xFF] : null;
 		}
 
-		/** An aura's own idles (none for no aura, or an aura without its own yet: those only get the shared ones). */
+		/** An aura's own idles (none for no aura, or an aura without its own: those only get the shared ones); no branch ones. */
 		public static java.util.List<Idle> of(com.toast.aurapoints.ability.AuraType aura) {
-			java.util.List<Idle> out = new java.util.ArrayList<>();
-			if (aura == null) return out;
-			for (Idle idle : values()) if (idle.aura == aura) out.add(idle);
-			return out;
+			return aura == null ? java.util.List.of() : java.util.Arrays.stream(values()).filter(i -> i.aura == aura && i.branch == null).toList();
 		}
 
+		/** The ones for anyone with any hands. */
 		public static java.util.List<Idle> shared() {
-			return java.util.Arrays.stream(values()).filter(i -> i.aura == null).toList();
+			return java.util.Arrays.stream(values()).filter(i -> i.aura == null && (i.hold == Hold.HANDS || i.hold == Hold.FREE)).toList();
 		}
 	}
 

@@ -1,10 +1,17 @@
-# Aura Points – Changelog (4.10 → 5.89.1)
+# Aura Points – Changelog (4.10 → 5.90.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.90.0
+- Idle animations reworked: all of them move more naturally, hips first, then arms, head last. Water Flow, Fire Juggle, Wind Lean, Shadow Puppet, Thunder Overcharge and Waiting were redone from scratch.
+- New idles for Earth, Light, Blood and Mage, three each: stack pebbles, polish your halo, crush a blood crystal, nod off on your staff. Every Mage branch has one of its own too.
+- Holding a sword or tool? You may rest it on your shoulder or check the blade.
+- Stand still face to face with a friend and you may play rock, paper, scissors or bump fists.
+- Fireball, Quake and Chidori have smoother cast animations. Their timing has not changed.
 
 ## 5.89.1
 - Blood Boil (Blood Mage) now punishes moving: if the target moves more than 4 blocks, falling included, it bursts at once for full damage. If they hold still, there is no burst and they only take half.

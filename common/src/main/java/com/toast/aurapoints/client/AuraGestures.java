@@ -30,7 +30,9 @@ final class AuraGestures {
 				// Boulder Toss: from both arms overhead, cocked back an inch, then heaved forward at the aim
 				case 1 -> both(k(0, -2.95f, 0, 0.32f), k(2, -3.15f, 0, 0.3f), aim(5, 0.15f, 0, 0.15f), aim(8, 0.3f, 0, 0.15f), rest(14));
 				// Quake: both fists swung up high, then hammered down into the ground in front
-				case 2 -> both(rest(0), k(4, -3.0f, -0.2f, 0.2f), k(7, -0.55f, -0.2f, 0.12f), k(13, -0.5f, -0.2f, 0.12f), rest(20));
+				// (the ground stops them dead at 7; the shock runs back up the arms, then he pushes himself up off them)
+				case 2 -> both(rest(0), k(1.5f, -0.7f, -0.2f, 0.15f), k(4.5f, -3.1f, 0, 0.1f), k(7, -0.5f, -0.2f, 0.1f).asHit(), k(8.5f, -0.78f, -0.14f, 0.18f), k(10.5f, -0.56f, -0.2f, 0.12f),
+						k(14, -0.6f, -0.18f, 0.14f), k(18, -0.25f, 0.05f, 0.28f), rest(25));
 				default -> null;
 			};
 		}
@@ -147,7 +149,8 @@ final class AuraGestures {
 				case 0 -> new B[]{brest(0), b(3, 0.3f, -0.2f, 0.1f, 0.3f, 0.15f), b(6, -0.15f, 0.15f, 0, 0.2f, 0.15f), b(12, -0.1f, 0.1f, 0, 0.2f, 0.15f), brest(18)};
 				case 1 -> new B[]{b(0, -0.08f, 0, 0.05f, 0, 0.32f), b(2, -0.2f, 0, 0.03f, 0, 0.3f), b(5, 0.35f, 0, 0.06f, 0.35f, 0.2f),
 						b(8, 0.3f, 0, 0.05f, 0.35f, 0.2f), brest(14)};
-				case 2 -> new B[]{brest(0), b(4, -0.15f, 0, 0, 0, 0.3f), b(7, 0.55f, 0, 0.25f, 0, 0.42f), b(13, 0.5f, 0, 0.22f, 0, 0.42f), brest(20)};
+				case 2 -> new B[]{brest(0), b(1.2f, 0.12f, 0, 0.1f, 0, 0.2f), b(4.2f, -0.3f, 0, 0, 0, 0.26f), b(7, 0.64f, 0, 0.28f, 0, 0.44f).asHit(), b(8.8f, 0.5f, 0, 0.2f, 0, 0.44f),
+						b(11, 0.58f, 0, 0.26f, 0, 0.44f), b(14, 0.54f, 0, 0.24f, 0, 0.42f), b(19, 0.12f, 0, 0.08f, 0, 0.25f), brest(25)};
 				default -> null;
 			};
 		}

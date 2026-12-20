@@ -37,7 +37,7 @@ public final class IdleFx {
 	}
 
 	/** Per idling player: which idle, the last tick done, and what an idle keeps (a doodle's points, a whirl's start). */
-	private static final class State {
+	static final class State {
 		int idle = -1, lastT = -1;
 		final List<Vec3> points = new ArrayList<>();
 		Vec3 anchor;
@@ -45,7 +45,7 @@ public final class IdleFx {
 
 	private static final Map<Integer, State> STATES = new HashMap<>();
 
-	private static DustParticleOptions dust(int rgb, float size) {
+	static DustParticleOptions dust(int rgb, float size) {
 		return new DustParticleOptions(new Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f), size);
 	}
 
@@ -441,8 +441,7 @@ public final class IdleFx {
 					sound(mc, p, below.getSoundType().getStepSound(), 0.15f, 1.1f);
 				}
 			}
-			default -> {
-			}
+			default -> IdleProps.effects(mc, p, st, idle, t);
 		}
 	}
 
@@ -468,12 +467,12 @@ public final class IdleFx {
 		return null;
 	}
 
-	private static Vec3 palm(AbstractClientPlayer p, boolean right, float partial) {
+	static Vec3 palm(AbstractClientPlayer p, boolean right, float partial) {
 		return ArmPose.fingertip(p, right, partial).add(0, 0.1, 0);
 	}
 
 	/** A wisp of breath from {@code from}, drifting along {@code dir}. */
-	private static void breath(Minecraft mc, Vec3 from, Vec3 dir, int count, RandomSource r) {
+	static void breath(Minecraft mc, Vec3 from, Vec3 dir, int count, RandomSource r) {
 		for (int i = 0; i < count; i++) add(mc, BREATH, jitter(from, r, 0.04), dir.x * 0.5 + r.nextGaussian() * 0.05, dir.y * 0.5 + 0.05, dir.z * 0.5 + r.nextGaussian() * 0.05);
 	}
 
@@ -520,6 +519,10 @@ public final class IdleFx {
 					drew = true;
 				}
 			}
+			if (anim != null && anim.idleVariant() >= 0 && !p.isInvisible() && p.distanceToSqr(cam) < 48 * 48
+					&& !(p == mc.player && mc.options.getCameraType().isFirstPerson() && !AuraClientConfig.IDLE_FIRST_PERSON.get())) {
+				drew |= IdleProps.draw(p, Idle.byId(anim.idleVariant()), anim.idleExtra(), anim.idleTick() + partial, partial, cam, pose, buffers);
+			}
 			if (anim == null || anim.idleVariant() != Idle.SHADOW_PUPPET.ordinal() || p.isInvisible()) continue;
 			float t = anim.idleTick() + partial;
 			if (t < 16 || t > 66 || p.distanceToSqr(cam) > 48 * 48) continue;
@@ -547,7 +550,7 @@ public final class IdleFx {
 	}
 
 	/** A bubble's skin: a ring of light dots round {@code c}, turning. */
-	private static void sphere(Minecraft mc, Vec3 c, double radius, RandomSource r) {
+	static void sphere(Minecraft mc, Vec3 c, double radius, RandomSource r) {
 		for (int k = 0; k < 10; k++) {
 			Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize().scale(radius);
 			add(mc, BUBBLE_SKIN, c.add(d), 0, 0, 0);
@@ -564,15 +567,15 @@ public final class IdleFx {
 		if (t % 4 == 0) add(mc, ParticleTypes.CLOUD, c, 0, 0.01, 0);
 	}
 
-	private static Vec3 jitter(Vec3 v, RandomSource r, double by) {
+	static Vec3 jitter(Vec3 v, RandomSource r, double by) {
 		return v.add((r.nextDouble() - 0.5) * 2 * by, (r.nextDouble() - 0.5) * 2 * by, (r.nextDouble() - 0.5) * 2 * by);
 	}
 
-	private static void add(Minecraft mc, ParticleOptions particle, Vec3 at, double vx, double vy, double vz) {
+	static void add(Minecraft mc, ParticleOptions particle, Vec3 at, double vx, double vy, double vz) {
 		mc.level.addParticle(particle, at.x, at.y, at.z, vx, vy, vz);
 	}
 
-	private static void sound(Minecraft mc, AbstractClientPlayer p, SoundEvent sound, float volume, float pitch) {
+	static void sound(Minecraft mc, AbstractClientPlayer p, SoundEvent sound, float volume, float pitch) {
 		float scale = AuraClientConfig.ABILITY_VOLUME.get().floatValue();
 		if (scale <= 0) return;
 		mc.level.playLocalSound(p.getX(), p.getY(), p.getZ(), sound, SoundSource.PLAYERS, volume * scale, pitch, false);

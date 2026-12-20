@@ -42,6 +42,19 @@ public final class ArmPose {
 		return m.rotate(new Quaternionf().rotationZYX(r.getZ(), r.getY(), r.getX()));
 	}
 
+	/**
+	 * The held item's frame in the world, as ItemInHandLayer and Player Animator set it up (before the model's own display
+	 * angles): points in pixels, the grip at 0; with the arm out in front, y is up and z runs back along the arm.
+	 */
+	public static Matrix4f held(AbstractClientPlayer p, boolean right, float partial) {
+		Matrix4f m = arm(p, right, partial).rotateX((float) -Math.PI / 2).rotateY((float) Math.PI).translate((right ? 1f : -1f) / 16f, 0.125f, -0.625f);
+		BendingAnimation anim = BendingAnimation.of(p);
+		if (anim == null || !anim.isActive()) return m;
+		String part = right ? "rightItem" : "leftItem";
+		Vec3f pos = anim.get3DTransform(part, TransformType.POSITION, partial, Vec3f.ZERO), rot = anim.get3DTransform(part, TransformType.ROTATION, partial, Vec3f.ZERO);
+		return m.translate(pos.getX() / 16f, pos.getY() / 16f, pos.getZ() / 16f).rotateZ(rot.getZ()).rotateY(rot.getY()).rotateX(rot.getX());
+	}
+
 	/** A point of the arm, in arm pixels (x across, y down the arm, z front to back), in the world. */
 	public static Vec3 point(AbstractClientPlayer p, boolean right, float partial, float x, float y, float z) {
 		Vector3f v = arm(p, right, partial).transformPosition(new Vector3f(x / 16f, y / 16f, z / 16f));

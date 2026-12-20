@@ -17,20 +17,51 @@ public final class Gestures {
 	private Gestures() {
 	}
 
-	/** A keyframe: {@code rest} = the vanilla pose; {@code aim} = x/y are offsets from the aim direction. */
-	record Key(float t, float x, float y, float z, boolean aim, boolean rest) {
+	/**
+	 * A keyframe: {@code rest} = the vanilla pose; {@code aim} = x/y are offsets from the aim direction; {@code hit} =
+	 * reached at full speed and stopped dead there (only where the playback flows, see {@link #flows}).
+	 */
+	record Key(float t, float x, float y, float z, boolean aim, boolean rest, boolean hit) {
+		Key asHit() {
+			return new Key(t, x, y, z, aim, rest, true);
+		}
+	}
+
+	/**
+	 * The moves played back with Flow (5.90.0): every idle, and the Fireball, Quake and Chidori. The others still ease
+	 * from key to key.
+	 */
+	private static boolean flows(int kind, int variant) {
+		return kind == BendingAnimPacket.GESTURE_IDLE || kind == BendingAnimPacket.GESTURE_FIREBALL || kind == BendingAnimPacket.GESTURE_CHIDORI
+				|| kind == BendingAnimPacket.GESTURE_EARTH && variant == 2;
+	}
+
+	/** The three channels of a track at {@code t}, flowing; {@code lagY}/{@code lagZ} let two of them trail a little. */
+	private static Vec3f flow(Key[] keys, Vec3f[] p, float t, float lagY, float lagZ) {
+		int n = keys.length;
+		float end = keys[n - 1].t();
+		float[] ts = new float[n], x = new float[n], y = new float[n], z = new float[n];
+		boolean[] hit = new boolean[n];
+		for (int i = 0; i < n; i++) {
+			ts[i] = keys[i].t();
+			hit[i] = keys[i].hit();
+			x[i] = p[i].getX();
+			y[i] = p[i].getY();
+			z[i] = p[i].getZ();
+		}
+		return new Vec3f(Flow.at(t, ts, x, hit), Flow.at(Flow.shifted(t, -lagY, end), ts, y, hit), Flow.at(Flow.shifted(t, -lagZ, end), ts, z, hit));
 	}
 
 	static Key k(float t, float x, float y, float z) {
-		return new Key(t, x, y, z, false, false);
+		return new Key(t, x, y, z, false, false, false);
 	}
 
 	static Key aim(float t, float dx, float dy, float z) {
-		return new Key(t, dx, dy, z, true, false);
+		return new Key(t, dx, dy, z, true, false, false);
 	}
 
 	static Key rest(float t) {
-		return new Key(t, 0, 0, 0, false, true);
+		return new Key(t, 0, 0, 0, false, true, false);
 	}
 
 	/** The same keys for both arms (mirrored). */
@@ -45,22 +76,22 @@ public final class Gestures {
 				return switch (variant) {
 					// cock the arm up behind the head, whip it over toward the aim, follow through across the body
 					case BendingAnimPacket.FIREBALL_OVERHAND -> new Key[][]{
-							{rest(0), k(2, -2.8f, 0.3f, 0.35f), aim(3.5f, -0.25f, 0, 0.05f), k(6, -0.7f, -0.4f, 0.05f), rest(10)},
-							{rest(0), aim(2, 0.2f, -0.2f, -0.1f), k(4, -0.2f, 0, -0.3f), rest(10)}};
+							{rest(0), k(1.8f, -2.95f, 0.38f, 0.42f), aim(3.5f, -0.25f, 0, 0.05f), k(5.5f, -0.5f, -0.55f, 0.1f), k(8, -0.32f, -0.35f, 0.12f), rest(15)},
+							{rest(0), aim(1.8f, 0.15f, -0.25f, -0.1f), k(4.5f, 0.45f, 0, 0.3f), k(8, 0.2f, 0, 0.25f), rest(14)}};
 					// swing the arm out wide to the side, then sweep it across in a flat hook
 					case BendingAnimPacket.FIREBALL_SIDEARM -> new Key[][]{
-							{rest(0), k(2, -1.3f, 1.2f, 0.35f), aim(3.5f, 0, 0, 0), k(6, -1.2f, -0.8f, 0), rest(10)},
-							{rest(0), k(2, -0.2f, 0, -0.45f), k(5, -0.6f, 0.3f, -0.1f), rest(10)}};
+							{rest(0), k(1.8f, -1.25f, 1.35f, 0.45f), aim(3.5f, 0, 0, 0), k(5.5f, -1.2f, -0.95f, 0), k(8, -0.75f, -0.7f, 0.05f), rest(15)},
+							{rest(0), k(1.8f, -0.9f, -0.3f, 0), k(5, 0.35f, 0.2f, 0.5f), k(8, 0.15f, 0.1f, 0.3f), rest(14)}};
 					// both hands pulled in to the chest, then thrust out together
 					case BendingAnimPacket.FIREBALL_PUSH -> both(
-							rest(0), k(2.5f, -1.0f, -0.6f, 0), aim(4, 0, -0.1f, 0), aim(7, 0.1f, -0.1f, 0), rest(11));
+							rest(0), k(2.2f, -0.85f, -0.6f, 0.05f), aim(4, 0, -0.1f, 0).asHit(), aim(5.5f, 0.12f, -0.02f, 0.05f), aim(8, 0.2f, 0.05f, 0.1f), rest(15));
 					// in the air: both arms flung up wide, then a downward hurl while the other arm swings back
 					case BendingAnimPacket.FIREBALL_AIR -> new Key[][]{
-							{rest(0), k(2, -2.7f, 0, 0.7f), aim(4, 0.2f, 0, 0.05f), k(7, -0.8f, -0.2f, 0.1f), rest(11)},
-							{rest(0), k(2, -2.7f, 0, 0.7f), k(4, 0.5f, 0, 0.4f), k(7, 0.2f, 0, 0.2f), rest(11)}};
+							{rest(0), k(1.8f, -2.75f, 0.25f, 0.2f), aim(4, 0.2f, 0, 0.05f), k(6, -0.45f, -0.4f, 0.1f), k(9, -0.4f, -0.2f, 0.2f), rest(15)},
+							{rest(0), k(1.8f, -2.5f, 0, 0.8f), k(4.5f, 0.65f, 0, 0.5f), k(9, 0.25f, 0, 0.4f), rest(15)}};
 					// in water: a wide breaststroke sweep, then both hands push the fireball forward
 					case BendingAnimPacket.FIREBALL_WATER -> both(
-							rest(0), k(2, -1.4f, 1.0f, 0.2f), aim(4, 0, -0.15f, 0), aim(8, 0, -0.15f, 0), rest(12));
+							rest(0), k(2, -1.3f, 1.1f, 0.3f), aim(4, 0, -0.15f, 0).asHit(), aim(7, 0.1f, 0, 0.05f), k(11, -0.8f, 0.6f, 0.35f), rest(16));
 					default -> null;
 				};
 			case BendingAnimPacket.GESTURE_SHOCKWAVE:
@@ -162,8 +193,9 @@ public final class Gestures {
 			// Chidori: from the low hold, the right hand driven straight out at the aim and held there through the lunge
 			case BendingAnimPacket.GESTURE_CHIDORI:
 				return new Key[][]{
-						{k(0, -0.45f, 0.1f, 0.35f), aim(2, -0.05f, 0, 0.05f), aim(9, 0, 0, 0.05f), rest(14)},
-						{k(0, -0.95f, 0.7f, 0.05f), k(2, 0.4f, 0, -0.2f), k(9, 0.35f, 0, -0.2f), rest(14)}};
+						{k(0, -0.45f, 0.1f, 0.35f), k(0.7f, -0.3f, 0.2f, 0.45f), aim(2, -0.05f, 0, 0.05f).asHit(), aim(5, 0.03f, 0, 0.05f), aim(9, -0.02f, 0, 0.05f),
+								k(13, -0.85f, -0.25f, 0.12f), k(16, -0.35f, -0.1f, 0.15f), rest(21)},
+						{k(0, -0.95f, 0.7f, 0.05f), k(2, 0.55f, 0, 0.25f), k(6, 0.42f, 0, 0.35f), k(9, 0.5f, 0, 0.3f), k(14, -0.25f, 0, 0.4f), rest(21)}};
 			// Thunderbolt of Zeus, one per throw (released at tick 6, 2 and the end of the 12-tick Wrath windup)
 			case BendingAnimPacket.GESTURE_THUNDERBOLT:
 				return switch (variant) {
@@ -220,7 +252,7 @@ public final class Gestures {
 						{rest(0), k(2, -1.2f, -0.3f, 0.6f), aim(4, -0.05f, 0, -0.1f), aim(8, 0, 0, -0.1f), rest(12)},
 						{rest(0), k(3, 0.45f, 0, 0.3f), rest(12)}};
 			case BendingAnimPacket.GESTURE_IDLE:
-				return IdleGestures.arms(variant);
+				return IdleGestures.clip(variant) == null ? null : IdleGestures.clip(variant).arms();
 			case BendingAnimPacket.GESTURE_ULTIMATE:
 				return UltimateGestures.arms(variant);
 			case BendingAnimPacket.GESTURE_EARTH, BendingAnimPacket.GESTURE_LIGHT, BendingAnimPacket.GESTURE_BLOOD, BendingAnimPacket.GESTURE_VOID, BendingAnimPacket.GESTURE_MAGE:
@@ -246,6 +278,16 @@ public final class Gestures {
 		Key[] keys = all[right ? 0 : 1];
 		if (t >= keys[keys.length - 1].t()) return resolve(keys[keys.length - 1], right, aimX, headYaw, rest);
 		if (t <= keys[0].t()) return resolve(keys[0], right, aimX, headYaw, rest);
+		if (flows(kind, variant)) {
+			IdleGestures.Style style = kind == BendingAnimPacket.GESTURE_IDLE ? IdleGestures.clip(variant).style() : IdleGestures.Style.EXACT;
+			Vec3f[] p = new Vec3f[keys.length];
+			for (int i = 0; i < p.length; i++) p[i] = resolve(keys[i], right, aimX, headYaw, rest);
+			Vec3f v = flow(keys, p, t, style.drag(), style.drag() * 1.5f);
+			if (style.drift() == 0) return v;
+			float end = keys[keys.length - 1].t(), seed = right ? 0.4f : 2.9f, a = 0.022f * style.drift();
+			return new Vec3f(v.getX() + a * Flow.drift(t, seed, end), v.getY() + 0.6f * a * Flow.drift(t, seed + 1.7f, end),
+					v.getZ() + 0.7f * a * Flow.drift(t, seed + 3.1f, end));
+		}
 		for (int i = 0; i < keys.length - 1; i++) {
 			Key a = keys[i], b = keys[i + 1];
 			if (t < b.t()) {
@@ -256,6 +298,13 @@ public final class Gestures {
 			}
 		}
 		return rest;
+	}
+
+	/** A plain track (an idle's held item or legs) at {@code t}, flowing. */
+	static Vec3f track(Key[] keys, float t) {
+		Vec3f[] p = new Vec3f[keys.length];
+		for (int i = 0; i < p.length; i++) p[i] = new Vec3f(keys[i].x(), keys[i].y(), keys[i].z());
+		return flow(keys, p, t, 0, 0);
 	}
 
 	private static Vec3f resolve(Key k, boolean right, float aimX, float headYaw, Vec3f rest) {
@@ -271,7 +320,7 @@ public final class Gestures {
 	// ---------------------------------------------------------------
 
 	private static Key[] headKeys(int kind, int variant) {
-		if (kind == BendingAnimPacket.GESTURE_IDLE) return IdleGestures.head(variant);
+		if (kind == BendingAnimPacket.GESTURE_IDLE) return IdleGestures.clip(variant) == null ? null : IdleGestures.clip(variant).head();
 		if (kind == BendingAnimPacket.GESTURE_ULTIMATE) return UltimateGestures.head(variant);
 		return null;
 	}
@@ -282,6 +331,14 @@ public final class Gestures {
 		if (keys == null) return null;
 		if (t >= keys[keys.length - 1].t()) return headAt(keys[keys.length - 1], rest);
 		if (t <= keys[0].t()) return headAt(keys[0], rest);
+		if (flows(kind, variant)) {
+			IdleGestures.Style style = IdleGestures.clip(variant).style();
+			float end = keys[keys.length - 1].t(), a = 0.022f * style.drift();
+			Vec3f[] p = new Vec3f[keys.length];
+			for (int i = 0; i < p.length; i++) p[i] = headAt(keys[i], rest);
+			Vec3f v = flow(keys, p, Flow.shifted(t, -style.headLate(), end), 0, 0.8f);
+			return new Vec3f(v.getX() + a * Flow.drift(t, 5.2f, end), v.getY() + 1.4f * a * Flow.drift(t, 0.9f, end), v.getZ() + 0.6f * a * Flow.drift(t, 3.7f, end));
+		}
 		for (int i = 0; i < keys.length - 1; i++) {
 			Key a = keys[i], b = keys[i + 1];
 			if (t < b.t()) {
@@ -308,18 +365,22 @@ public final class Gestures {
 	 * {@code stride} (positive = right leg forward, left back) and {@code spread} (legs apart). A key with
 	 * a stride or spread plants the feet in that stance; others leave the legs to walk normally.
 	 */
-	record B(float t, float lean, float twist, float tilt, float drop, float stride, float spread) {
+	record B(float t, float lean, float twist, float tilt, float drop, float stride, float spread, boolean hit) {
+		B asHit() {
+			return new B(t, lean, twist, tilt, drop, stride, spread, true);
+		}
+
 		boolean planted() {
 			return stride != 0 || spread != 0;
 		}
 	}
 
 	static B b(float t, float lean, float twist, float drop, float stride, float spread) {
-		return new B(t, lean, twist, 0, drop, stride, spread);
+		return new B(t, lean, twist, 0, drop, stride, spread, false);
 	}
 
 	static B brest(float t) {
-		return new B(t, 0, 0, 0, 0, 0, 0);
+		return new B(t, 0, 0, 0, 0, 0, 0, false);
 	}
 
 	/** The body keys for a gesture, or null if it moves only the arms. */
@@ -328,11 +389,14 @@ public final class Gestures {
 			case BendingAnimPacket.GESTURE_FIREBALL:
 				return switch (variant) {
 					// the throw comes from the hips: wound back, then turned through into the follow-through
-					case BendingAnimPacket.FIREBALL_OVERHAND -> new B[]{brest(0), b(2, -0.05f, -0.35f, 0, -0.25f, 0), b(3.5f, 0.12f, 0.35f, 0.02f, 0.3f, 0),
-							b(6, 0.08f, 0.2f, 0.02f, 0.3f, 0), brest(10)};
-					case BendingAnimPacket.FIREBALL_SIDEARM -> new B[]{brest(0), b(2, 0, -0.4f, 0, -0.2f, 0), b(3.5f, 0.1f, 0.4f, 0.02f, 0.25f, 0), brest(10)};
-					case BendingAnimPacket.FIREBALL_PUSH -> new B[]{brest(0), b(2.5f, -0.08f, 0, 0, 0, 0), b(4, 0.15f, 0, 0.03f, 0.3f, 0), b(7, 0.15f, 0, 0.03f, 0.3f, 0), brest(11)};
-					case BendingAnimPacket.FIREBALL_AIR -> new B[]{brest(0), b(2, -0.2f, 0, 0, 0, 0), b(4, 0.25f, 0, 0, 0, 0), brest(11)};
+					// (the hips turn half a tick before the arm comes over, and the weight rolls on past the throw)
+					case BendingAnimPacket.FIREBALL_OVERHAND -> new B[]{brest(0), b(1.5f, -0.12f, -0.42f, 0, -0.25f, 0.04f), b(3, 0.1f, 0.25f, 0.02f, 0.25f, 0.04f),
+							b(5, 0.26f, 0.45f, 0.06f, 0.38f, 0.04f), b(8, 0.14f, 0.2f, 0.03f, 0.3f, 0.04f), brest(15)};
+					case BendingAnimPacket.FIREBALL_SIDEARM -> new B[]{brest(0), b(1.5f, 0.02f, -0.5f, 0.03f, -0.2f, 0.05f), b(3, 0.08f, 0.3f, 0.03f, 0.2f, 0.05f), b(5, 0.14f, 0.55f, 0.05f, 0.3f, 0.05f),
+							b(8, 0.08f, 0.3f, 0.02f, 0.22f, 0.05f), brest(15)};
+					case BendingAnimPacket.FIREBALL_PUSH -> new B[]{brest(0), b(2, -0.14f, 0, 0.04f, -0.1f, 0.04f), b(3.8f, 0.26f, 0, 0.06f, 0.38f, 0.04f), b(5.5f, 0.16f, 0, 0.04f, 0.36f, 0.04f),
+							b(8, 0.12f, 0, 0.03f, 0.3f, 0.04f), brest(15)};
+					case BendingAnimPacket.FIREBALL_AIR -> new B[]{brest(0), b(1.7f, -0.28f, -0.2f, 0, 0, 0), b(4, 0.28f, 0.2f, 0, 0, 0), b(6, 0.36f, 0.25f, 0, 0, 0), b(9, 0.15f, 0.1f, 0, 0, 0), brest(15)};
 					default -> null;
 				};
 			case BendingAnimPacket.GESTURE_SHOCKWAVE:
@@ -397,7 +461,9 @@ public final class Gestures {
 				return new B[]{brest(0), b(3, 0.12f, 0, 0, 0.3f, 0), b(6.5f, 0.12f, 0, 0, 0.3f, 0), b(8.5f, -0.2f, 0, 0, -0.1f, 0.1f),
 						b(11, -0.2f, 0, 0, -0.1f, 0.1f), brest(16)};
 			case BendingAnimPacket.GESTURE_CHIDORI:
-				return new B[]{b(0, 0.25f, 0, 0.08f, 0.35f, 0), b(2, 0.4f, 0.2f, 0.06f, 0.5f, 0), b(9, 0.4f, 0.2f, 0.06f, 0.5f, 0), brest(14)};
+				// he stays low behind the hand through the lunge, then comes up out of it over the front foot
+				return new B[]{b(0, 0.25f, 0, 0.08f, 0.35f, 0), b(0.7f, 0.2f, -0.12f, 0.12f, 0.3f, 0), b(2, 0.48f, 0.28f, 0.06f, 0.58f, 0).asHit(), b(5, 0.42f, 0.22f, 0.06f, 0.52f, 0), b(9, 0.46f, 0.26f, 0.06f, 0.56f, 0),
+						b(13, 0.18f, 0.05f, 0.14f, 0.45f, 0.06f), b(16, -0.04f, 0, 0.03f, 0.2f, 0.05f), brest(21)};
 			case BendingAnimPacket.GESTURE_THUNDERBOLT:
 				return switch (variant) {
 					case 0 -> new B[]{brest(0), b(3.5f, -0.1f, -0.35f, 0, -0.3f, 0), b(6.5f, 0.15f, 0.35f, 0.02f, 0.35f, 0), b(9.5f, 0.1f, 0.2f, 0.02f, 0.35f, 0), brest(14)};
@@ -428,7 +494,7 @@ public final class Gestures {
 			case BendingAnimPacket.GESTURE_GRASP:
 				return new B[]{brest(0), b(2, 0, -0.2f, 0, 0, 0), b(4, 0.15f, 0.25f, 0.02f, 0.3f, 0), b(8, 0.15f, 0.25f, 0.02f, 0.3f, 0), brest(12)};
 			case BendingAnimPacket.GESTURE_IDLE:
-				return IdleGestures.body(variant);
+				return IdleGestures.clip(variant) == null ? null : IdleGestures.clip(variant).body();
 			case BendingAnimPacket.GESTURE_ULTIMATE:
 				return UltimateGestures.body(variant);
 			case BendingAnimPacket.GESTURE_EARTH, BendingAnimPacket.GESTURE_LIGHT, BendingAnimPacket.GESTURE_BLOOD, BendingAnimPacket.GESTURE_VOID, BendingAnimPacket.GESTURE_MAGE:
@@ -457,10 +523,34 @@ public final class Gestures {
 				for (int j = 0; j < 7; j++) out[j] = Mth.lerp(e, va[j], vb[j]);
 				// the legs keep the stance of whichever end is planted, so they don't half-walk in between
 				if (a.planted() && b.planted()) out[6] = 1;
+				if (flows(kind, variant)) flowBody(keys, kind, variant, t, out);
 				return out;
 			}
 		}
 		return values(keys[keys.length - 1]);
+	}
+
+	/** The six keyed body channels, flowing; an idle's body leads its arms a little and never holds quite still. */
+	private static void flowBody(B[] keys, int kind, int variant, float t, float[] out) {
+		int n = keys.length;
+		float end = keys[n - 1].t();
+		IdleGestures.Style style = kind == BendingAnimPacket.GESTURE_IDLE ? IdleGestures.clip(variant).style() : IdleGestures.Style.EXACT;
+		float at = Flow.shifted(t, style.lead(), end);
+		float[] ts = new float[n], v = new float[n];
+		boolean[] hit = new boolean[n];
+		for (int j = 0; j < 6; j++) {
+			for (int i = 0; i < n; i++) {
+				ts[i] = keys[i].t();
+				hit[i] = keys[i].hit();
+				v[i] = values(keys[i])[j];
+			}
+			out[j] = Flow.at(at, ts, v, hit);
+		}
+		if (style.drift() == 0) return;
+		float a = 0.014f * style.drift();
+		out[0] += a * Flow.drift(t, 1.3f, end);
+		out[1] += 1.2f * a * Flow.drift(t, 4.1f, end);
+		out[2] += a * Flow.drift(t, 2.2f, end);
 	}
 
 	private static float[] values(B k) {

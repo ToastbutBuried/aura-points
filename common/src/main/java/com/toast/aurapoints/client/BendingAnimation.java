@@ -144,6 +144,11 @@ public class BendingAnimation implements IAnimation {
 			} else {
 				gestureTick++;
 			}
+			BendingAnimPacket.Idle now = gestureKind == BendingAnimPacket.GESTURE_IDLE ? BendingAnimPacket.Idle.byId(gestureVariant) : null;
+			// a pair faces each other with the whole body, not only the head
+			if (now != null && now.hold == BendingAnimPacket.Hold.PAIR && gestureTick < now.length) {
+				player.yBodyRot += Mth.wrapDegrees(player.yHeadRot - player.yBodyRot) * 0.35f;
+			}
 			// an idle stops the moment its player does anything, fading out from wherever it was
 			if (gestureKind == BendingAnimPacket.GESTURE_IDLE && gestureTick > 0 && gestureTick < Integer.MAX_VALUE / 2 && idleInterrupted()) {
 				gestureFadeT = gestureTick;
@@ -267,7 +272,7 @@ public class BendingAnimation implements IAnimation {
 				if (type == TransformType.ROTATION) return new Vec3f(value0.getX() - body[0], value0.getY() + body[1], value0.getZ() + body[2]);
 				// legs swung out of plumb reach less far down: sink by exactly that, so the feet stay on the ground
 				// (a quarter of the authored crouch on top - stiff block legs can't bend at the knee)
-				if (type == TransformType.POSITION) return new Vec3f(value0.getX(), value0.getY() - (player.onGround() && heldShown() != BendingAnimPacket.MJOLNIR_FLY ? feetDrop(body) + 0.25f * body[3] : 0f), value0.getZ());
+				if (type == TransformType.POSITION) return new Vec3f(value0.getX(), value0.getY() - (player.onGround() && heldShown() != BendingAnimPacket.MJOLNIR_FLY ? feetDrop(body, gestureLegs(tickDelta)) + 0.25f * body[3] : 0f), value0.getZ());
 				return value0;
 			}
 			// the head turns back against it, so it keeps looking where the player looks (or where an idle has it look)
@@ -286,7 +291,21 @@ public class BendingAnimation implements IAnimation {
 				// in the air (gliding, diving, flying with Mjölnir) the legs stay in line with the body
 				// (Mjölnir flight too, touching the ground or not: the legs must not snap at take-off and landing)
 			float hip = player.onGround() && heldShown() != BendingAnimPacket.MJOLNIR_FLY ? body[0] : 0f;
-				return new Vec3f(Mth.lerp(body[6], value0.getX(), tx) - hip, Mth.lerp(body[6], value0.getY(), 0f), Mth.lerp(body[6], value0.getZ(), tz));
+				float ly = Mth.lerp(body[6], value0.getY(), 0f), lz = Mth.lerp(body[6], value0.getZ(), tz);
+				if (idling()) {
+					// an idle turns and tips the hips over feet that stay put, and may lift a knee or cross the right leg
+					ly += body[1];
+					lz -= body[2];
+					Vec3f lift = gestureLegs(tickDelta);
+					if (lift != null) {
+						tx -= rightLeg ? lift.getX() : lift.getY();
+						if (rightLeg) lz -= lift.getZ();
+					}
+				}
+				return new Vec3f(Mth.lerp(body[6], value0.getX(), tx) - hip, ly, lz);
+			}
+			case "rightItem", "leftItem" -> {
+				return gestureItem(part.equals("rightItem"), type, tickDelta, value0);
 			}
 			default -> {
 			}
@@ -566,9 +585,71 @@ public class BendingAnimation implements IAnimation {
 		if (w <= 0) return look;
 		w = w * w * (3 - 2 * w);
 		float t = fading == BendingAnimPacket.GESTURE ? gestureFadeT : gestureTick + tickDelta;
-		Vec3f h = Gestures.head(gestureKind, gestureVariant, t, look);
+		boolean mirror = gestureKind == BendingAnimPacket.GESTURE_IDLE && mageMirrored();
+		Vec3f h = Gestures.head(gestureKind, gestureVariant, t, mirror ? new Vec3f(look.getX(), -look.getY(), -look.getZ()) : look);
 		if (h == null) return look;
+		if (mirror) h = new Vec3f(h.getX(), -h.getY(), -h.getZ());
 		return new Vec3f(Mth.lerp(w, look.getX(), Mth.clamp(h.getX(), -1.4f, 1.4f)), Mth.lerp(w, look.getY(), h.getY()), Mth.lerp(w, look.getZ(), h.getZ()));
+	}
+
+	/** An idle is playing or fading out. */
+	private boolean idling() {
+		return gestureKind == BendingAnimPacket.GESTURE_IDLE && (gestureTick >= 0 || fading == BendingAnimPacket.GESTURE);
+	}
+
+	private float gestureTime(float tickDelta) {
+		return fading == BendingAnimPacket.GESTURE ? gestureFadeT : gestureTick + tickDelta;
+	}
+
+	private float blend(float tickDelta) {
+		float w = Mth.lerp(tickDelta, weightO, weight);
+		return w * w * (3 - 2 * w);
+	}
+
+	/** The legs of an idle that lifts them: {right knee up, left knee up, right leg inward}, or null. */
+	private Vec3f gestureLegs(float tickDelta) {
+		if (!idling()) return null;
+		IdleGestures.Clip clip = IdleGestures.clip(gestureVariant);
+		if (clip == null || clip.legs() == null) return null;
+		Vec3f v = Gestures.track(clip.legs(), gestureTime(tickDelta));
+		float w = blend(tickDelta);
+		return new Vec3f(v.getX() * w, v.getY() * w, v.getZ() * w);
+	}
+
+	/**
+	 * The held items during an idle: one that needs empty hands puts them away (they shrink into the hand and come back at
+	 * its end), one that plays with the staff or the weapon turns and throws the one in the main hand.
+	 */
+	private Vec3f gestureItem(boolean rightItem, TransformType type, float tickDelta, Vec3f value0) {
+		if (!idling()) return value0;
+		BendingAnimPacket.Idle idle = BendingAnimPacket.Idle.byId(gestureVariant);
+		IdleGestures.Clip clip = IdleGestures.clip(gestureVariant);
+		if (clip == null) return value0;
+		float t = gestureTime(tickDelta), w = blend(tickDelta);
+		if (idle.hold == BendingAnimPacket.Hold.HANDS || idle.hold == BendingAnimPacket.Hold.PAIR) {
+			if (type != TransformType.SCALE) return value0;
+			float out = Mth.clamp(Math.min(t / 5f, (idle.length - t) / 5f), 0f, 1f) * w;
+			float k = Math.max(0.001f, 1f - out * out * (3 - 2 * out));
+			return new Vec3f(value0.getX() * k, value0.getY() * k, value0.getZ() * k);
+		}
+		boolean mainRight = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+		if (rightItem != mainRight) return value0;
+		Gestures.Key[] keys = type == TransformType.POSITION ? clip.itemPos() : type == TransformType.ROTATION ? clip.itemRot() : null;
+		if (keys == null) return value0;
+		Vec3f v = Gestures.track(keys, t);
+		// whole turns don't count while fading out of it, so a cut-short twirl doesn't spin back
+		float x = v.getX(), y = v.getY(), z = v.getZ(), side = rightItem ? 1f : -1f;
+		if (type == TransformType.ROTATION && w < 1) {
+			x = wrap(x);
+			y = wrap(y);
+			z = wrap(z);
+		}
+		return type == TransformType.POSITION ? new Vec3f(value0.getX() + side * x * w, value0.getY() + y * w, value0.getZ() + z * w)
+				: new Vec3f(value0.getX() + x * w, value0.getY() + side * y * w, value0.getZ() + side * z * w);
+	}
+
+	private static float wrap(float a) {
+		return Mth.wrapDegrees(a * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
 	}
 
 	/** This player's animation layer (null before Player Animator has made it). */
@@ -584,7 +665,12 @@ public class BendingAnimation implements IAnimation {
 
 	/** The idle playing now (an Idle ordinal), or -1. */
 	public int idleVariant() {
-		return gestureKind == BendingAnimPacket.GESTURE_IDLE && gestureTick >= 0 && gestureTick < Integer.MAX_VALUE / 2 ? gestureVariant : -1;
+		return gestureKind == BendingAnimPacket.GESTURE_IDLE && gestureTick >= 0 && gestureTick < Integer.MAX_VALUE / 2 ? gestureVariant & 0xFF : -1;
+	}
+
+	/** What the idle playing now was sent with (Idle.with): the signs of a rock-paper-scissors, the distance of a fist bump. */
+	public int idleExtra() {
+		return gestureVariant >> 8;
 	}
 
 	/** Ticks into the idle playing now, or -1. */
@@ -592,9 +678,14 @@ public class BendingAnimation implements IAnimation {
 		return idleVariant() < 0 ? -1 : gestureTick;
 	}
 
-	/** How much higher the feet sit with the legs in this stance (blocks; a leg is 0.75 long), the further leg counting. */
-	private static float feetDrop(float[] body) {
+	/** How much higher the feet sit with the legs in this stance (blocks; a leg is 0.75 long), the further leg counting; {@code lift} = gestureLegs. */
+	private static float feetDrop(float[] body, Vec3f lift) {
 		float right = (float) Math.hypot(body[4] * 0.8f, body[5]), left = (float) Math.hypot(body[4] * 0.6f, body[5]);
+		if (lift != null) {
+			// a lifted leg stands on nothing: only the other one counts
+			right *= 1 - Math.min(1f, Math.abs(lift.getX()) / 0.3f);
+			left *= 1 - Math.min(1f, Math.abs(lift.getY()) / 0.3f);
+		}
 		return 0.75f * (1f - Mth.cos(Math.max(right, left))) * body[6];
 	}
 
@@ -658,6 +749,11 @@ public class BendingAnimation implements IAnimation {
 	 * player, or the main hand of a left-handed one. Those moves are keyed for the right arm, so they get mirrored.
 	 */
 	private boolean mageMirrored() {
+		if (idling()) {
+			BendingAnimPacket.Idle idle = BendingAnimPacket.Idle.byId(gestureVariant);
+			return idle != null && (idle.hold == BendingAnimPacket.Hold.WEAPON || idle.hold == BendingAnimPacket.Hold.STAFF)
+					&& player.getMainArm() != net.minecraft.world.entity.HumanoidArm.RIGHT;
+		}
 		boolean mageMove = (gestureTick >= 0 || fading == BendingAnimPacket.GESTURE) ? gestureKind == BendingAnimPacket.GESTURE_MAGE
 				: heldShown() == BendingAnimPacket.WAND_POINT || heldShown() == BendingAnimPacket.WAND_RAISE;
 		if (!mageMove) return false;
