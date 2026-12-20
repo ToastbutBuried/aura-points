@@ -36,7 +36,6 @@ import java.util.Locale;
  * CLIENT ONLY. The moments the server points out (FxPacket), drawn on this player's screen:
  *  - hit confirm: little ticks on the crosshair when one of your abilities lands, a bigger cross on a kill;
  *  - stunt popups: the stunt's name punched in above the crosshair;
- *  - the /aura roll reel: aura names spinning, slowing and landing on yours as the reveal comes;
  *  - the points toast: "+20 Aura" sliding in at the corner (gains in a row add up);
  *  - stuns and Lifesteal go to StatusOverlays.
  * Also the keybind hint when an ability key of your aura is unbound or shares its key.
@@ -65,7 +64,6 @@ public final class ScreenFx {
 			while (ClientAuraState.pollFx() != null) ;
 			stunts.clear();
 			streak = 0;
-			reel = null;
 			warnedFor = null;
 			itemKeysChecked = false;
 			return;
@@ -120,20 +118,7 @@ public final class ScreenFx {
 				else toasts.addToast(new PointsToast(p.value(), p.text()));
 				ClientSounds.ui(AuraSounds.UI_POINTS.value(), 1.0f, 1.0f);
 			}
-			case FxPacket.ROLL -> {
-				if (!AuraClientConfig.ROLL_REEL.get()) return;
-				String[] ids = p.text().split(",");
-				if (ids.length < 2) return;
-				AuraType rolled = AuraType.byId(ids[0]);
-				List<AuraType> all = new ArrayList<>();
-				for (int i = 1; i < ids.length; i++) {
-					AuraType t = AuraType.byId(ids[i]);
-					if (t != null) all.add(t);
-				}
-				if (rolled == null || all.isEmpty()) return;
-				if (!all.contains(rolled)) all.add(rolled);
-				reel = new Reel(rolled, all, now, Math.max(400, p.value() * 50L));
-			}
+			case FxPacket.ROLL -> RollDeck.onPacket(p.value(), p.text());
 			case FxPacket.STUNNED -> {
 				StatusOverlays.stunned(p.value());
 				com.toast.aurapoints.network.CleanExtras.onStunned(p.value());
@@ -349,7 +334,7 @@ public final class ScreenFx {
 	}
 
 	// ---------------------------------------------------------------
-	// Stunt popups and the roll reel
+	// Stunt popups
 	// ---------------------------------------------------------------
 
 	private record Stunt(String name, boolean boss, long at) {
@@ -401,97 +386,6 @@ public final class ScreenFx {
 			g.drawString(font, sub, -font.width(sub) / 2, 0, HudColors.argb(fade * 0.85f, 0xFFF2C8), true);
 			g.pose().popPose();
 			row++;
-		}
-
-		if (reel != null && !reel.draw(g, font, cx, cy + 46, now)) reel = null;
-	}
-
-	private static Reel reel = null;
-
-	/** The roll reel: a window of aura names spinning down, slowing, and landing on the rolled one. */
-	private static final class Reel {
-		private static final long HOLD = 1500, FADE = 400;
-		private final AuraType rolled;
-		private final List<AuraType> all;
-		private final long start, spin;
-		private final int last;
-		private int lastShown = -1;
-		private boolean landed;
-		private final HudParticles fx = new HudParticles();
-
-		Reel(AuraType rolled, List<AuraType> all, long start, long spin) {
-			this.rolled = rolled;
-			this.all = all;
-			this.start = start;
-			this.spin = spin;
-			// spin through the list a few times and stop exactly on the rolled aura
-			this.last = 3 * all.size() + all.indexOf(rolled);
-		}
-
-		/** False once it's over. */
-		boolean draw(GuiGraphics g, Font font, int cx, int cy, long now) {
-			long age = now - start;
-			if (age > spin + HOLD + FADE) return false;
-			float t = Mth.clamp(age / (float) spin, 0f, 1f);
-			// fast at first, easing into the stop (quartic out)
-			float pos = last * (1 - (1 - t) * (1 - t) * (1 - t) * (1 - t));
-			int shown = (int) Math.floor(pos + 0.5f);
-			if (shown != lastShown && t < 1f) {
-				lastShown = shown;
-				ClientSounds.ui(AuraSounds.UI_ROLL_TICK.value(), 1.0f, 1.0f + 0.4f * t);
-			}
-			if (t >= 1f && !landed) {
-				landed = true;
-				ClientSounds.ui(AuraSounds.UI_ROLL_LAND.value(), 1.0f, 1.0f);
-				if (!AuraClientConfig.calm()) {
-					fx.ring(cx, cy, 34, HudColors.palette(rolled));
-					fx.ring(cx, cy, 22, 0xFFFFFF);
-					fx.sparks(cx, cy, 14, HudColors.palette(rolled));
-				}
-			}
-			float alpha = age > spin + HOLD ? 1f - (age - spin - HOLD) / (float) FADE : Math.min(1f, age / 150f);
-			int w = 132, h = 40;
-			int current = HudColors.palette(all.get(Math.floorMod(shown, all.size())));
-			int frame = landed ? HudColors.palette(rolled) : current;
-			float pop = landed && !AuraClientConfig.calm() ? Math.max(0f, 1f - (age - spin) / 300f) : 0f;
-
-			g.pose().pushPose();
-			g.pose().translate(cx, cy, 0);
-			g.pose().scale(1 + 0.12f * pop, 1 + 0.12f * pop, 1);
-			g.fillGradient(-w / 2, -h / 2, w / 2, h / 2, HudColors.argb(0.82f * alpha, 0x141420), HudColors.argb(0.82f * alpha, 0x050508));
-			g.renderOutline(-w / 2, -h / 2, w, h, HudColors.argb(alpha, frame));
-			g.fill(-w / 2 + 2, -h / 2 + 1, w / 2 - 2, -h / 2 + 2, HudColors.argb(alpha, frame));
-			// the names: the one in the middle big and bright, its neighbours small and dim above and below
-			float frac = pos - (float) Math.floor(pos);
-			int base = (int) Math.floor(pos);
-			g.enableScissor(cx - w / 2 + 1, cy - h / 2 + 1, cx + w / 2 - 1, cy + h / 2 - 1);
-			for (int k = -2; k <= 2; k++) {
-				int idx = base + k;
-				AuraType type = all.get(Math.floorMod(idx, all.size()));
-				float off = (k - frac) * 14f;
-				float near = 1f - Math.min(1f, Math.abs(off) / 22f);
-				float sc = 0.7f + 0.5f * near;
-				String name = type.displayName.toUpperCase(Locale.ROOT);
-				g.pose().pushPose();
-				g.pose().translate(0, off, 0);
-				g.pose().scale(sc, sc, 1);
-				g.drawString(font, name, -font.width(name) / 2, -4, HudColors.argb(alpha * (0.35f + 0.65f * near), HudColors.palette(type)), true);
-				g.pose().popPose();
-			}
-			g.disableScissor();
-			// the pointer marks on both sides
-			g.fill(-w / 2 + 3, -1, -w / 2 + 8, 1, HudColors.argb(alpha, 0xFFFFFF));
-			g.fill(w / 2 - 8, -1, w / 2 - 3, 1, HudColors.argb(alpha, 0xFFFFFF));
-			if (pop > 0) g.fill(-w / 2 + 1, -h / 2 + 1, w / 2 - 1, h / 2 - 1, HudColors.argb(0.5f * pop, 0xFFFFFF));
-			g.pose().popPose();
-			fx.draw(g, now, alpha);
-			String caption = landed ? "Your new aura" : "Rolling...";
-			g.pose().pushPose();
-			g.pose().translate(cx, cy + h / 2f + 4, 0);
-			g.pose().scale(0.6f, 0.6f, 1);
-			g.drawString(font, caption, -font.width(caption) / 2, 0, HudColors.argb(alpha * 0.9f, 0xDDDDDD), true);
-			g.pose().popPose();
-			return true;
 		}
 	}
 

@@ -42,16 +42,14 @@ public final class AuraCards {
 		AuraPlayerData data = data(p);
 		String hint = data.arenaRealAura != null || Duel.isIn(p) || Match.isIn(p) ? "Not during a duel, match or Wave Survival run." : "";
 		List<String> cards = new ArrayList<>();
-		int left = 0;
 		for (AuraType t : AuraType.values()) {
 			boolean yours = t == data.aura;
 			if (!yours && !t.rollable()) continue;
 			boolean had = data.rolled.contains(t);
-			if (!yours && !had) left++;
 			cards.add(aura(data, t, yours ? YOURS : had && hint.isEmpty() ? PICK : LOCKED, yours || had));
 		}
-		// "price,auras left", empty = nothing to roll
-		String roll = left == 0 || !hint.isEmpty() ? "" : (data.freeRollUsed ? AuraConfig.REROLL_COST : 0) + "," + left;
+		// "price,auras left"; none left = the button is there but off, empty = no button
+		String roll = hint.isEmpty() ? AuraRoll.price(data) + "," + AuraRoll.unrolled(data).size() : "";
 		send(p, "aura", "menu", 0, AuraConfig.SWITCH_COST, roll, hint, data.aura, cards);
 	}
 
@@ -61,6 +59,11 @@ public final class AuraCards {
 		List<String> cards = new ArrayList<>();
 		for (AuraType t : unlocked) cards.add(aura(data, t, t == data.aura ? YOURS : PICK, true));
 		send(p, "aura", force ? "wave!" : "wave", ticks, 0, "", "", data.aura, cards);
+	}
+
+	/** The card of a freshly rolled aura, for the end of the roll. */
+	static String rolled(AuraPlayerData data, AuraType t) {
+		return aura(data, t, YOURS, true);
 	}
 
 	private static String aura(AuraPlayerData data, AuraType t, int state, boolean had) {

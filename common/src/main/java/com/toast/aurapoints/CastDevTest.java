@@ -11,6 +11,7 @@ import com.toast.aurapoints.ability.FireBending;
 import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.data.AuraPlayerData;
 import com.toast.aurapoints.data.AuraState;
+import com.toast.aurapoints.menu.AuraRoll;
 import com.toast.aurapoints.shim.neoforge.common.util.FakePlayerFactory;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -157,10 +158,42 @@ public final class CastDevTest {
 						log("roll with every aura had: aura " + data.aura + " balance " + AuraCurrency.get(fake) + " (must be FIRE 850)");
 					},
 					() -> {
+						run(server, fake, "aura roll deck");
+						log("a deck with every aura had: " + AuraRoll.dealt(fake).size() + " cards (must be refused, 0)");
+						data.rolled.clear();
+						data.rolled.add(AuraType.FIRE);
+						data.rolled.add(AuraType.WATER);
+						run(server, fake, "aura roll deck");
+						var deck = AuraRoll.dealt(fake);
+						log("deck: " + deck.size() + " cards, " + new java.util.HashSet<>(deck).size() + " different (every aura equally often, at least 7 cards), holds Fire or Water "
+								+ (deck.contains(AuraType.FIRE) || deck.contains(AuraType.WATER)) + " (must be false), aura still " + data.aura + " balance " + AuraCurrency.get(fake) + " (must be FIRE 850)");
+						AuraType third = deck.get(3);
+						run(server, fake, "aura roll draw 3");
+						log("pulled card 3: aura " + data.aura + " (must be " + third + ") balance " + AuraCurrency.get(fake) + " (must be 350)");
+						AuraCurrency.set(fake, 1000);
+						run(server, fake, "aura roll draw 2");
+						log("a second pull while it turns: aura " + data.aura + " balance " + AuraCurrency.get(fake) + " (must be " + third + " 1000)");
+						AuraRoll.settle(fake);
+						for (AuraType t : AuraType.values()) if (t.rollable() && t != AuraType.LIGHT && t != AuraType.BLOOD) data.rolled.add(t);
+						data.rolled.remove(AuraType.LIGHT);
+						data.rolled.remove(AuraType.BLOOD);
+						if (data.aura == AuraType.LIGHT || data.aura == AuraType.BLOOD) data.aura = AuraType.FIRE;
+						run(server, fake, "aura roll deck");
+						deck = AuraRoll.dealt(fake);
+						log("two auras left: " + deck.size() + " cards, " + java.util.Collections.frequency(deck, AuraType.LIGHT) + " Light, "
+								+ java.util.Collections.frequency(deck, AuraType.BLOOD) + " Blood (must be 8, 4, 4)");
+						AuraCurrency.set(fake, 100);
+						run(server, fake, "aura roll draw 0");
+						log("too little Aura: balance " + AuraCurrency.get(fake) + " had Light/Blood " + (data.rolled.contains(AuraType.LIGHT) || data.rolled.contains(AuraType.BLOOD)) + " (must be 100 false)");
+						data.aura = AuraType.FIRE;
+						AuraCurrency.set(fake, 850);
+					},
+					() -> {
 						data.rolled.clear();
 						data.rolled.add(AuraType.FIRE);
 						run(server, fake, "aura roll confirm");
 						rolledTo[0] = data.aura;
+						AuraRoll.settle(fake);
 						log("roll: aura " + rolledTo[0] + " (must not be FIRE) balance " + AuraCurrency.get(fake) + " (must be 350) rolled " + data.rolled + " (must hold both)");
 					},
 					() -> {
@@ -172,6 +205,7 @@ public final class CastDevTest {
 						log("second roll: aura " + data.aura + " (must be neither FIRE nor " + rolledTo[0] + ") balance " + AuraCurrency.get(fake) + " (must be 500)");
 					},
 					() -> {
+						AuraRoll.settle(fake);
 						run(server, fake, "aura switch fire");
 						log("back to Fire after rolls: aura " + data.aura + " balance " + AuraCurrency.get(fake) + " (must be FIRE 350)");
 						log("switchtest done");

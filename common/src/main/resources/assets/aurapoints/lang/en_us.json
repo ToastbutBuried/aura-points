@@ -336,7 +336,7 @@
   "aurapoints.configuration.pointsToast": "Points toast",
   "aurapoints.configuration.pointsToast.tooltip": "A toast in the corner when you earn Aura points.",
   "aurapoints.configuration.rollReel": "Roll reel",
-  "aurapoints.configuration.rollReel.tooltip": "The spinning reel on screen while /aura roll picks your aura, and while an Elementalist tome rolls a spell.",
+  "aurapoints.configuration.rollReel.tooltip": "The spinning reel on screen while an Elementalist tome rolls a spell.",
   "aurapoints.configuration.spellMarks": "Spells on you",
   "aurapoints.configuration.spellMarks.tooltip": "When a Mage's spell hits you, the screen edges flash in its colour, and its name shows under the crosshair while it lasts.",
   "aurapoints.configuration.statusOverlays": "Status screen edges",

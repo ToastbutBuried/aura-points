@@ -55,8 +55,6 @@ final class DevShowcase {
 		// real abilities, to see their (batched) particles arrive
 		AuraFx.later(server, 30, () -> AuraAbilities.tryShockwave(player, server.getTickCount()));
 		AuraFx.later(server, 48, () -> AuraAbilities.tryHeatWave(player, server.getTickCount()));
-		// the reel
-		AuraFx.later(server, 40, () -> NetworkHandler.sendFx(player, FxPacket.ROLL, 32, "fire,shadow,water,fire,wind,frost,verdant,thunder"));
 		// cooldowns: sweeping, about to end, the not-ready shake can't be faked server-side
 		AuraFx.later(server, 60, () -> {
 			NetworkHandler.sendCooldown(player, AuraAbilities.Ability.FIREBALL, 80);

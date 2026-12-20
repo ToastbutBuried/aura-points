@@ -37,7 +37,9 @@ import java.util.Random;
  * /aura info [aura]              - everything about your aura (or any aura): what each ability does
  * /aura roll                     - the roll menu (first roll free, then REROLL_COST; never an aura you had)
  * /aura switch [aura]            - back to an aura you had, for SWITCH_COST
- * /aura roll confirm             - roll (the menu's button runs this)
+ * /aura roll deck                - the face-down deck (the cards' roll button runs this); draw N pulls a card (menu/AuraRoll)
+ * /aura roll confirm             - roll without picking a card
+ * /aura roll preview             - owners: the whole card trick, nothing changes
  * /aura shop (or /shop)          - buy the active abilities of your aura (passives are free)
  * /aura shop buy <ability>       - buy one (the shop's buttons run this)
  * /aura redeem [n]               - buy n skill points for the Aura tree
@@ -82,13 +84,6 @@ public final class AuraCommand {
 		}
 		return builder.buildFuture();
 	};
-
-	/** The rollable auras this player never had: what a roll can give. */
-	private static List<AuraType> unrolled(AuraPlayerData data) {
-		List<AuraType> out = new ArrayList<>();
-		for (AuraType type : AuraType.values()) if (type != data.aura && type.rollable() && !data.rolled.contains(type)) out.add(type);
-		return out;
-	}
 
 	/** The rollable auras this player had before, other than the current one: what a switch can give. */
 	private static List<AuraType> had(AuraPlayerData data) {
@@ -143,7 +138,12 @@ public final class AuraCommand {
 								.executes(ctx -> showInfo(ctx, StringArgumentType.getString(ctx, "aura")))))
 				.then(Commands.literal("roll")
 						.executes(AuraCommand::showAuraCards)
-						.then(Commands.literal("confirm").executes(AuraCommand::roll)))
+						.then(Commands.literal("confirm").executes(ctx -> com.toast.aurapoints.menu.AuraRoll.draw(ctx.getSource(), -1)))
+						.then(Commands.literal("deck").executes(ctx -> com.toast.aurapoints.menu.AuraRoll.deck(ctx.getSource(), false)))
+						.then(Commands.literal("draw").then(Commands.argument("card", IntegerArgumentType.integer(0, 63))
+								.executes(ctx -> com.toast.aurapoints.menu.AuraRoll.draw(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "card")))))
+						.then(Commands.literal("preview").requires(AuraCommand::isOwner)
+								.executes(ctx -> com.toast.aurapoints.menu.AuraRoll.deck(ctx.getSource(), true))))
 				.then(Commands.literal("switch")
 						.executes(AuraCommand::showAuraCards)
 						.then(Commands.argument("aura", StringArgumentType.word())
@@ -584,13 +584,13 @@ public final class AuraCommand {
 	}
 
 	private static MutableComponent rollButton(AuraPlayerData data) {
-		if (data.freeRollUsed && unrolled(data).isEmpty()) {
+		if (data.freeRollUsed && com.toast.aurapoints.menu.AuraRoll.unrolled(data).isEmpty()) {
 			return Component.literal("[You've had every aura - switch instead]").withStyle(ChatFormatting.DARK_GRAY);
 		}
 		String label = data.freeRollUsed ? "[Reroll - " + AuraConfig.REROLL_COST + " Aura]" : "[Roll - free]";
 		return Component.literal(label).withStyle(style -> style
 				.withColor(ChatFormatting.GREEN)
-				.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/aura roll confirm"))
+				.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/aura roll deck"))
 				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
 						Component.literal(data.aura == null ? "Roll your aura" : "Roll a new aura (never one you had)"))));
 	}
@@ -655,131 +655,6 @@ public final class AuraCommand {
 						.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/aura info " + target.id())))));
 		if (!data.trialDone.contains(target)) com.toast.aurapoints.arena.AuraTrial.offer(player, target);
 		return 1;
-	}
-
-	private static int roll(CommandContext<CommandSourceStack> ctx) {
-		CommandSourceStack source = ctx.getSource();
-		ServerPlayer player = source.getPlayer();
-		if (player == null) {
-			source.sendFailure(Component.literal("Only players can roll an aura."));
-			return 0;
-		}
-
-		AuraState state = AuraState.get(source.getServer());
-		AuraPlayerData data = state.getOrCreate(player.getUUID());
-		// same rule as /aura switch: a Wave Survival run holds the real aura in arenaRealAura and puts it back afterwards
-		if (data.arenaRealAura != null || com.toast.aurapoints.arena.Duel.isIn(player) || com.toast.aurapoints.arena.Match.isIn(player)) {
-			source.sendFailure(Component.literal("Not during a duel, match or Wave Survival run."));
-			return 0;
-		}
-
-		// a roll only ever gives an aura the player never had; the ones they had are a switch away
-		List<AuraType> candidates = unrolled(data);
-
-		if (candidates.isEmpty()) {
-			source.sendFailure(Component.literal(data.freeRollUsed
-					? "You've had every aura. Switch back to one with /aura switch (" + AuraConfig.SWITCH_COST + " Aura)."
-					: "There is no other aura to roll right now."));
-			return 0;
-		}
-
-		boolean free = !data.freeRollUsed;
-		if (!free && !AuraCurrency.take(player, AuraConfig.REROLL_COST)) {
-			source.sendFailure(Component.literal(String.format("A reroll costs %d Aura - you have %d.",
-					AuraConfig.REROLL_COST, AuraCurrency.get(player))));
-			return 0;
-		}
-
-		AuraType rolled = candidates.get(RANDOM.nextInt(candidates.size()));
-		data.aura = rolled;
-		data.rolled.add(rolled);
-		data.freeRollUsed = true;
-		state.markDirty();
-		AuraAbilities.refreshBerserkerModifier(player, AuraAbilities.hasAbility(data, AuraAbilities.Ability.BERSERKER));
-
-		// The roll plays out: every aura's color spins around the player, then the result is revealed.
-		// The aura is already saved above, so a disconnect mid-animation loses nothing.
-		ServerLevel level = player.serverLevel();
-		AuraFx.sound(level, player, AuraSounds.BEACON_ACTIVATE.value(), 0.8f, 1.6f);
-		AuraFx.sound(level, player, AuraSounds.AMETHYST_BLOCK_CHIME.value(), 1.0f, 0.8f);
-		AuraType[] all = AuraType.values();
-		// the reel on the player's screen (client/RollReel), landing on the result when the reveal below comes
-		StringBuilder reel = new StringBuilder(rolled.id());
-		for (AuraType t : all) reel.append(',').append(t.id());
-		com.toast.aurapoints.network.NetworkHandler.sendFx(player, com.toast.aurapoints.network.FxPacket.ROLL, ROLL_SPIN_FRAMES * 2, reel.toString());
-		for (int i = 0; i < ROLL_SPIN_FRAMES; i++) {
-			final AuraType shown = all[i % all.length];
-			final int frame = i;
-			AuraFx.later(source.getServer(), i * 2, () -> {
-				if (!AuraFx.alive(player)) return;
-				double a = frame * 0.9;
-				double y = player.getY() + 0.3 + frame * 0.1;
-				for (int k = 0; k < 3; k++) {
-					double ka = a + k * Math.PI * 2 / 3;
-					com.toast.aurapoints.ability.AuraFx.particles(player.serverLevel(), AuraFx.dust(shown.rgb, 1.5f),
-							player.getX() + Math.cos(ka) * 1.0, y, player.getZ() + Math.sin(ka) * 1.0, 2, 0.03, 0.03, 0.03, 0.0);
-				}
-				if (frame % 3 == 0) {
-					AuraFx.sound(player.serverLevel(), player, AuraSounds.AMETHYST_BLOCK_CHIME.value(), 0.6f, 0.8f + frame * 0.06f);
-				}
-			});
-		}
-		AuraFx.later(source.getServer(), ROLL_SPIN_FRAMES * 2, () -> {
-			if (AuraFx.alive(player)) {
-				revealRoll(player, rolled);
-				return;
-			}
-			// died during the spin: no show, but the HUD, aura_type score, hook and advancement still catch up
-			ServerPlayer respawned = source.getServer().getPlayerList().getPlayer(player.getUUID());
-			if (respawned == null) return; // logged out: the login does it
-			AuraPlayerData now = state.getOrCreate(respawned.getUUID());
-			AuraStats.grantAuraAdvancement(respawned, now);
-			com.toast.aurapoints.network.NetworkHandler.syncAura(respawned, now);
-		});
-		return 1;
-	}
-
-	private static final int ROLL_SPIN_FRAMES = 16;
-
-	/** The new aura's show, title and chat summary. */
-	private static void revealRoll(ServerPlayer player, AuraType rolled) {
-		ServerLevel level = player.serverLevel();
-		AuraPlayerData data = AuraState.get(player.getServer()).getOrCreate(player.getUUID());
-		AuraStats.grantAuraAdvancement(player, data);
-		com.toast.aurapoints.network.NetworkHandler.syncAura(player, data);
-		AuraFx.burst(level, player.getX(), player.getY() + 1.0, player.getZ(), AuraFx.dust(rolled.rgb, 2.0f), 60, 0.8, 0.0);
-		AuraFx.burst(level, player.getX(), player.getY() + 1.0, player.getZ(), ParticleTypes.END_ROD, 25, 0.3, 0.15);
-		AuraFx.burst(level, player.getX(), player.getY() + 1.0, player.getZ(), ParticleTypes.TOTEM_OF_UNDYING, 30, 0.4, 0.4);
-		AuraFx.ring(level, player.getX(), player.getY() + 0.1, player.getZ(), 1.6, AuraFx.dust(rolled.rgb, 1.6f), 32);
-		AuraFx.helix(player, AuraFx.dust(rolled.rgb, 1.3f), 24, 0.7, 2.4);
-		AuraFx.sound(level, player, AuraSounds.UI_TOAST_CHALLENGE_COMPLETE.value(), 0.8f, 1.0f);
-		AuraFx.sound(level, player, AuraSounds.PLAYER_LEVELUP.value(), 0.8f, 1.2f);
-
-		StringBuilder names = new StringBuilder();
-		for (AuraAbilities.Ability ability : rolled.abilities) {
-			if (!names.isEmpty()) names.append("  ·  ");
-			names.append(ability.displayName);
-		}
-		AuraFx.title(player,
-				Component.literal(rolled.displayName + " Aura").withStyle(rolled.color, ChatFormatting.BOLD),
-				Component.literal(names.toString()).withStyle(ChatFormatting.GRAY));
-
-		player.sendSystemMessage(Component.literal("You rolled the ").withStyle(ChatFormatting.GOLD)
-				.append(Component.literal(rolled.displayName).withStyle(rolled.color, ChatFormatting.BOLD))
-				.append(Component.literal(" aura!").withStyle(ChatFormatting.GOLD)));
-		List<AuraAbilities.Ability> all = new ArrayList<>(rolled.abilities);
-		all.addAll(AuraType.GLOBAL);
-		for (AuraAbilities.Ability ability : all) {
-			player.sendSystemMessage(Component.literal("- " + ability.displayName + ": ").withStyle(ChatFormatting.AQUA)
-					.append(Component.literal(ability.description()).withStyle(ChatFormatting.GRAY)));
-		}
-		player.sendSystemMessage(Component.literal("Its passives work right away. Buy its active abilities in ").withStyle(ChatFormatting.GRAY)
-				.append(Component.literal("[/aura shop]").withStyle(style -> style.withColor(ChatFormatting.GREEN)
-					.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/aura shop")))));
-		if (rolled.abilities.stream().anyMatch(AuraAbilities.Ability::hasKey)) {
-			player.sendSystemMessage(Component.literal("Bind its keys in Options > Controls > Aura Points.")
-					.withStyle(ChatFormatting.GRAY));
-		}		com.toast.aurapoints.arena.AuraTrial.offer(player, rolled);
 	}
 
 	private static int redeem(CommandContext<CommandSourceStack> ctx, String category, int amount) {

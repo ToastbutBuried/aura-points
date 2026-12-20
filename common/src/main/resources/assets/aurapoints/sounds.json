@@ -2270,6 +2270,54 @@
    }
   ]
  },
+ "ui.card.slide": {
+  "sounds": [
+   {
+    "name": "aurapoints:card/slide1"
+   },
+   {
+    "name": "aurapoints:card/slide2"
+   },
+   {
+    "name": "aurapoints:card/slide3"
+   }
+  ]
+ },
+ "ui.card.riffle": {
+  "sounds": [
+   {
+    "name": "aurapoints:card/riffle"
+   }
+  ]
+ },
+ "ui.card.fan": {
+  "sounds": [
+   {
+    "name": "aurapoints:card/fan"
+   }
+  ]
+ },
+ "ui.card.draw": {
+  "sounds": [
+   {
+    "name": "aurapoints:card/draw"
+   }
+  ]
+ },
+ "ui.card.flip": {
+  "sounds": [
+   {
+    "name": "aurapoints:card/flip"
+   }
+  ]
+ },
+ "ui.card.reveal": {
+  "sounds": [
+   {
+    "name": "aurapoints:card/reveal"
+   }
+  ]
+ },
  "ui.roll_tick": {
   "sounds": [
    {

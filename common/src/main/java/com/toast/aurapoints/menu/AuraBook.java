@@ -376,7 +376,8 @@ public final class AuraBook {
 			}
 			List<Component> rollLore = new ArrayList<>();
 			if (data.freeRollUsed) {
-				rollLore.addAll(wrap("Reroll: " + AuraConfig.REROLL_COST + " Aura, always an aura you never had.", 36, ChatFormatting.GRAY));
+				rollLore.addAll(wrap(AuraRoll.unrolled(data).isEmpty() ? "You've had every aura: nothing left to roll."
+						: "Reroll: " + AuraConfig.REROLL_COST + " Aura, always an aura you never had.", 36, ChatFormatting.GRAY));
 				rollLore.addAll(wrap("Switch back to one you had: " + AuraConfig.SWITCH_COST + " Aura.", 36, ChatFormatting.GRAY));
 			} else {
 				rollLore.add(text("Your first roll is free.", ChatFormatting.GRAY));

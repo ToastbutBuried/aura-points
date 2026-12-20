@@ -262,6 +262,13 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_KILL_BIG = register("ui.kill_big");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_ROLL_TICK = register("ui.roll_tick");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_ROLL_LAND = register("ui.roll_land");
+	/** The card trick (client/RollDeck) and the aura cards. */
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_CARD_SLIDE = register("ui.card.slide");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_CARD_RIFFLE = register("ui.card.riffle");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_CARD_FAN = register("ui.card.fan");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_CARD_DRAW = register("ui.card.draw");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_CARD_FLIP = register("ui.card.flip");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_CARD_REVEAL = register("ui.card.reveal");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_STUNT = register("ui.stunt");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_POINTS = register("ui.points");
 	public static final DeferredHolder<SoundEvent, SoundEvent> CHARGE_FIRE = register("charge.fire");

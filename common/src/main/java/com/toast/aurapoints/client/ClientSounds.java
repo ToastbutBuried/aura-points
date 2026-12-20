@@ -50,6 +50,11 @@ public final class ClientSounds {
 	public static void readyChime(AuraType aura, float pitch) {
 		if (!AuraClientConfig.READY_CHIME.get()) return;
 		ui(AuraSounds.UI_READY.value(), 0.7f, pitch);
+		voice(aura);
+	}
+
+	/** The aura's own voice: a short sound only it has. */
+	static void voice(AuraType aura) {
 		SoundEvent voice = aura == null ? null : switch (aura) {
 			case SHADOW -> AuraSounds.UI_READY_SHADOW.value();
 			case WATER -> AuraSounds.UI_READY_WATER.value();

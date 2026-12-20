@@ -1019,6 +1019,7 @@ public class AuraPoints {
 				com.toast.aurapoints.weather.Storms.forget(player.getUUID());
 				com.toast.aurapoints.ability.Relics.forget(player.getUUID());
 				com.toast.aurapoints.rift.Rifts.onLogout(player);
+				com.toast.aurapoints.menu.AuraRoll.onLogout(player);
 				com.toast.aurapoints.shrine.Shrines.forget(player.getUUID());
 				com.toast.aurapoints.ability.Ultimates.onLogout(player);
 				com.toast.aurapoints.ability.Earth.onLogout(player);

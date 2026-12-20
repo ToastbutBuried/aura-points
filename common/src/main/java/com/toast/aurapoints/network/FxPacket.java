@@ -12,7 +12,10 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record FxPacket(byte kind, int value, String text) implements CustomPacketPayload {
 
-	/** /aura roll started: value = ticks until the reveal, text = "rolled,candidate,candidate,..." (aura ids). */
+	/**
+	 * The roll's card trick (menu/AuraRoll -> client/RollDeck), fields split by U+001F: "deck", cards, price, your Aura, preview 0/1;
+	 * or "drawn", the card's number, every card's aura (comma list), the aura's card; value = ticks until it shows its face.
+	 */
 	public static final byte ROLL = 1;
 	/** A stunt kill: text = the stunt's id (e.g. "flame_lance"), value 1 = on a boss. */
 	public static final byte STUNT = 2;

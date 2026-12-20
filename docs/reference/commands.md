@@ -6,7 +6,7 @@ All under `/aura` unless noted. Tab completion shows everything your permission 
 | Command | What it does |
 |---|---|
 | `/aura book`, `/aura menu` | get or open the Aura Book |
-| `/aura roll` | your auras as cards, with the button to roll one you never had |
+| `/aura roll` | your auras as cards, with the button to roll one you never had (`/aura roll confirm` = roll without picking a card) |
 | `/aura switch [aura]` | the same cards; with a name: straight back to an aura you had |
 | `/shop` | buy abilities |
 | `/aura redeem` | buy skill points |

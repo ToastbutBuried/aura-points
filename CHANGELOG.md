@@ -1,10 +1,16 @@
-# Aura Points – Changelog (4.10 → 5.90.0)
+# Aura Points – Changelog (4.10 → 5.91.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.91.0
+- Rolling an aura is now a card trick. The deck is shuffled face down, you scroll through it and hold the button to pull a card out. It cracks, flips into bright light and shows your new aura. Then the other cards turn over too. Looking at the deck is free, you only pay when you pull a card.
+- The aura and branch cards take up much less of the screen: one card in front, scroll to turn to the next. Every card has its own moving picture: flames, waves, lightning, a beating heart.
+- Rolling a new aura is now its own button below the cards. It is greyed out once you have had every aura; before, it just disappeared.
+- New sounds for the cards. Everyone needs to update for this version.
 
 ## 5.90.0
 - Idle animations reworked: all of them move more naturally, hips first, then arms, head last. Water Flow, Fire Juggle, Wind Lean, Shadow Puppet, Thunder Overcharge and Waiting were redone from scratch.
