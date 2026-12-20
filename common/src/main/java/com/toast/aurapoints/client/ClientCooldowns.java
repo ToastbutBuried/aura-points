@@ -71,6 +71,8 @@ public final class ClientCooldowns {
 
 	@SubscribeEvent
 	public static void onClientTick(ClientTickEvent.Post event) {
+		var me = Minecraft.getInstance().player;
+		ClientAuraState.health = me == null ? 0 : me.getHealth();
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		long now = System.currentTimeMillis();

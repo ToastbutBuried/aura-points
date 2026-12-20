@@ -1,10 +1,17 @@
-# Aura Points – Changelog (4.10 → 5.88.1)
+# Aura Points – Changelog (4.10 → 5.89.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.89.0
+- New Mage branch: the Blood Mage. Your bolt costs health instead of mana, and when your mana runs out the other spells take the rest from your health. The less health you have, the harder you hit.
+- Blood Ward: red crystals circle the Mage. Whoever hits them meanwhile does no damage and heals them, so watch out for the crystals.
+- New arena mode for 1-8 players: Hold the Crystal. Mobs come through all four gates to break the crystal, stronger every wave, without end. Every 5 waves you hold are worth 20 Aura, paid when you lose or leave.
+- When a Mage's spell sticks to you, its name and the time left show under your crosshair. Turn it off with "Spells on you" in the settings.
+- Auras and branches are now picked from cards. After a Wave Survival boss they come first, before blessings and votes. Switching has a small, clean effect in your aura's colours. Everyone needs to update for this version.
 
 ## 5.88.1
 - Fixed: the twist card in Wave Survival was empty when many mods are installed. The same fix covers the mod's other HUD panels.

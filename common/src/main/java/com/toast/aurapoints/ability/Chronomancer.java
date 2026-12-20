@@ -186,7 +186,10 @@ public final class Chronomancer {
 					if (target.isAlive()) TimeScale.slow(target, "stasis", soft ? AuraConfig.MAGE_CHRONO_STASIS_PLAYER_SCALE : 0, AuraConfig.MAGE_CHRONO_STASIS_TICKS, p, false);
 					AuraFx.particles(level, ParticleTypes.FLASH, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 				}
-				if (target.isAlive()) markTarget(level, target, charged);
+				if (target.isAlive()) {
+					markTarget(level, target, charged);
+					SpellMark.put(target, charged ? SpellMark.Kind.STASIS : SpellMark.Kind.SLOW, charged ? AuraConfig.MAGE_CHRONO_STASIS_TICKS : AuraConfig.MAGE_CHRONO_BOLT_SLOW_TICKS);
+				}
 				dilation(p, wasSlowed, AuraConfig.MAGE_CHRONO_BOLT_COST);
 			}
 		} finally {
@@ -780,7 +783,9 @@ public final class Chronomancer {
 			if (z.t % 5 == 1) {
 				String key = "bubble";
 				for (LivingEntity e : Handhelds.enemies(owner, level, z.c, z.r)) {
-					if (z.inside(AuraFx.chest(e))) TimeScale.slow(e, key, AuraConfig.MAGE_CHRONO_BUBBLE_SCALE, 8, owner, false);
+					if (!z.inside(AuraFx.chest(e))) continue;
+					TimeScale.slow(e, key, AuraConfig.MAGE_CHRONO_BUBBLE_SCALE, 8, owner, false);
+					SpellMark.put(e, SpellMark.Kind.SLOW, 12);
 				}
 				slowShots(owner, level, z.c, z.r, key, AuraConfig.MAGE_CHRONO_BUBBLE_SCALE, 8);
 			}

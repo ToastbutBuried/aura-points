@@ -15,7 +15,7 @@
 | Keys | Ability 1: **Arcane Ray**, 2: **Arcane Barrier**, 3: **Arcane Orb** (right-click with the staff: **Arcane Bolt**) |
 | Passives | Focus |
 | Ultimate | **Last Prism** |
-| Branches (Mastery V) | [**Healer**](#healer-branch), [**Chronomancer**](#chronomancer-branch); more coming one per update (protection, summoning and more) |
+| Branches (Mastery V) | [**Healer**](#healer-branch), [**Chronomancer**](#chronomancer-branch), **Warden**, **Black Mage**, **Elementalist**, **Summoner**, [**Blood Mage**](#blood-mage-branch) |
 | Handheld | the **Apprentice Staff** (right-click = Arcane Bolt; needed for the keys) |
 | Strong against | nobody |
 | Weak against | nobody |
@@ -99,6 +99,33 @@ The numbers below are the defaults (`MAGE_CHRONO_*` in the config).
 Options (Aura Points client settings): **Time Skip screen** (the tint and the strain glitch; reduced motion keeps a still red rim), **Time Skip afterimages** (the coloured copies trailing anyone in a Time Skip), **Own afterimages in first person** (off by default; images close to your camera or in the middle of your view are left out) and **Time Skip muffle** (the world sounds slow and muffled while you skip).
 
 The Apprentice chains (Overload, Retort) use spells the Chronomancer doesn't have.
+
+## Blood Mage branch
+Health is the currency: your bolt costs health instead of mana, and when the mana runs out your other spells take the rest from your health. Picked and switched like the Healer.
+
+| | |
+|---|---|
+| Keys | Ability 1: **Blood Boil**, 2: **Blood Ward**, 3: **Blood Pact** (right-click with the staff: **Blood Lance**) |
+| Passives | Focus, Last Drop |
+| Ultimate | **Borrowed Time** |
+| Handheld | the Blood Staff (your staff changes by itself) |
+
+**Paying with health:** every missing 5 mana costs 1 health (half a heart). A spell never takes you below 1 heart; if it would, it doesn't fire.
+
+The numbers below are the defaults (`MAGE_BLOOD_*` in the config). Damage is before Last Drop; mobs take more, as from every ability.
+
+| Spell | What it does | Cost |
+|---|---|---|
+| **Blood Lance** (right-click) | A lance of blood at what you look at: 2 hearts. Hold to pour in more health, up to 5.5 hearts. | half a heart, more while you hold |
+| **Blood Boil** (key 1) | Marks an enemy. After 2.5 s their blood bursts: 3 hearts to them and 2 to enemies within 3 blocks. Purify stops it. | 14 mana |
+| **Blood Ward** (key 2) | Red crystals circle you for 3 s. An enemy's hit does no damage meanwhile and heals you for half of it instead (3 hearts a hit, 5 in all at most, then the ward breaks), with a bit of saturation. If nobody hits you, you get nothing. Again after 15 s. | 20 mana |
+| **Blood Pact** (key 3) | Ties you to a friend or an enemy for 5 s: health flows from whoever has the bigger share left to the other. Press again to cut it. | 18 mana |
+| **Borrowed Time** (Ultimate) | For 5 s nothing hurts you, but every hit is written down. Damage you deal pays off half of its amount. What is left is taken at the end, and it can kill you. | 40 mana |
+
+- **Last Drop** *(passive)*: the less health you have, the harder your spells hit, up to 40% more.
+
+## Knowing what hit you
+When a Mage's spell sticks to you (a hex, a slow, a shackle, boiling blood and so on), its name shows under your crosshair with a bar for the time left, and the edge of your screen takes its colour. Turn it off with **Spells on you** in the client settings.
 
 ---
 

@@ -1583,6 +1583,33 @@ public final class AuraConfig {
 	public static double MATCH_KOTH_RADIUS = 4.0;
 	public static int MATCH_KOTH_RESPAWN_SECONDS = 4;
 	/**
+	 * Hold the Crystal (/aura arena match create crystal): 1-8 players keep the crystal in the middle standing, as long as they can
+	 * (Toast, 2026-12-20: endless). It has HEALTH (+ HEALTH_PER_PLAYER for each past the first). A wave is WAVE_SECONDS; every wave the
+	 * mobs are as strong as STRENGTH_PER_WAVE waves further in Wave Survival, MOBS_PER_WAVE more of them at once (MOBS_BASE +
+	 * MOBS_PER_PLAYER a player, WAVES_MAX_ALIVE at most) and one comes SPAWN_TICKS_PER_WAVE sooner (from SPAWN_TICKS down to
+	 * SPAWN_TICKS_MIN). HUNTER_SHARE of them go for players; the rest for the crystal, but turn on whoever hit them for ANGER_TICKS.
+	 * Knocked out = back after RESPAWN_SECONDS. Every STAGE_WAVES waves held bank STAGE_AURA and STAGE_MASTERY_XP for everyone and give
+	 * the crystal STAGE_HEAL of its health back. What is banked is paid when the game is lost, or to whoever leaves.
+	 */
+	public static boolean CRYSTAL_ENABLED = true;
+	public static int CRYSTAL_WAVE_SECONDS = 30;
+	public static int CRYSTAL_STAGE_WAVES = 5;
+	public static int CRYSTAL_STAGE_AURA = 20;
+	public static int CRYSTAL_STAGE_MASTERY_XP = 50;
+	public static double CRYSTAL_STAGE_HEAL = 0.25;
+	public static double CRYSTAL_HEALTH = 200.0;
+	public static double CRYSTAL_HEALTH_PER_PLAYER = 75.0;
+	public static int CRYSTAL_STRENGTH_PER_WAVE = 2;
+	public static int CRYSTAL_MOBS_BASE = 5;
+	public static int CRYSTAL_MOBS_PER_PLAYER = 2;
+	public static int CRYSTAL_MOBS_PER_WAVE = 1;
+	public static int CRYSTAL_SPAWN_TICKS = 60;
+	public static int CRYSTAL_SPAWN_TICKS_PER_WAVE = 5;
+	public static int CRYSTAL_SPAWN_TICKS_MIN = 20;
+	public static double CRYSTAL_HUNTER_SHARE = 0.25;
+	public static int CRYSTAL_ANGER_TICKS = 100;
+	public static int CRYSTAL_RESPAWN_SECONDS = 8;
+	/**
 	 * Wave Survival (/aura arena match create waves): endless waves in the ring for 1-8 players. A wave's mob budget is
 	 * BUDGET_BASE + BUDGET_PER_WAVE x wave, times (1 + EXTRA_PLAYER_BONUS) for each player past the first (halved on a boss
 	 * wave). At most MAX_ALIVE at once, the rest come in as others die. Every BOSS_EVERY-th wave a champion with
@@ -1596,6 +1623,8 @@ public final class AuraConfig {
 	/** The break after a boss wave: longer, since that's when players may switch aura (WAVES_AURA_SWITCH, arena/WaveAuras). */
 	public static int WAVES_BOSS_BREAK_SECONDS = 20;
 	public static boolean WAVES_AURA_SWITCH = true;
+	/** Seconds for the aura cards, and again for the branch cards, before anything else in that break. 0 = no cards, chat buttons only. */
+	public static int WAVES_AURA_PICK_SECONDS = 15;
 	public static int WAVES_BUDGET_BASE = 6;
 	public static int WAVES_BUDGET_PER_WAVE = 3;
 	public static double WAVES_EXTRA_PLAYER_BONUS = 0.5;
@@ -2722,6 +2751,50 @@ public final class AuraConfig {
 	public static int MAGE_SUMMON_GIANT_TICKS = 400;
 	public static int MAGE_SUMMON_GIANT_SOUL_TICKS = 60;
 	public static double MAGE_SUMMON_GIANT_SOUL_FACTOR = 0.1;
+
+	// ---- Mage · Blood Mage branch (5.89.0, ability/BloodMage): health is the currency. Drafts (2026-12-20). ----
+	/** Paying with health (Blood Lance, missing mana) never leaves you below MIN_HEALTH. A spell you lack the mana for takes HEALTH_PER_MANA for each one missing (0 = off). */
+	public static double MAGE_BLOOD_MIN_HEALTH = 2.0;
+	public static double MAGE_BLOOD_HEALTH_PER_MANA = 0.2;
+	/** Last Drop (passive): spells hit up to BONUS harder the lower your health is (0.4 = +40% at the very end). */
+	public static double MAGE_BLOOD_LAST_DROP_BONUS = 0.4;
+	/** Blood Lance (staff right-click): LANCE_HEALTH health for DAMAGE; held past MAGE_BOLT_HOLD_TICKS another DRAIN_HEALTH a tick, up to CHARGED_DAMAGE at MAGE_BOLT_MAX_HOLD_TICKS. No mana. */
+	public static double MAGE_BLOOD_LANCE_HEALTH = 1.0;
+	public static double MAGE_BLOOD_LANCE_DRAIN_HEALTH = 0.1;
+	public static double MAGE_BLOOD_LANCE_RANGE = 24.0;
+	public static float MAGE_BLOOD_LANCE_DAMAGE = 4.0f;
+	public static float MAGE_BLOOD_LANCE_CHARGED_DAMAGE = 11.0f;
+	/** Blood Boil (key 1): COST, a target within RANGE; after TICKS its blood bursts: DAMAGE to it, SPLASH to enemies within RADIUS. */
+	public static double MAGE_BLOOD_BOIL_COST = 14.0;
+	public static double MAGE_BLOOD_BOIL_RANGE = 20.0;
+	public static int MAGE_BLOOD_BOIL_TICKS = 50;
+	public static float MAGE_BLOOD_BOIL_DAMAGE = 6.0f;
+	public static float MAGE_BLOOD_BOIL_SPLASH = 4.0f;
+	public static double MAGE_BLOOD_BOIL_RADIUS = 3.0;
+	/** Blood Ward (key 2): COST, for TICKS an enemy's hit does nothing and heals you HEAL_SHARE of it (HIT_CAP health a hit, one heal every HEAL_GAP_TICKS); after MAX_HEAL in all it breaks. Again LOCKOUT_TICKS after its time is over. */
+	public static double MAGE_BLOOD_WARD_COST = 20.0;
+	public static int MAGE_BLOOD_WARD_TICKS = 60;
+	public static double MAGE_BLOOD_WARD_HEAL_SHARE = 0.5;
+	public static double MAGE_BLOOD_WARD_HIT_CAP = 6.0;
+	public static double MAGE_BLOOD_WARD_MAX_HEAL = 10.0;
+	/** Saturation points with every heal of the ward (never past your hunger bar, as in vanilla). */
+	public static double MAGE_BLOOD_WARD_SATURATION = 2.0;
+	public static int MAGE_BLOOD_WARD_HEAL_GAP_TICKS = 10;
+	public static int MAGE_BLOOD_WARD_LOCKOUT_TICKS = 300;
+	/** Blood Pact (key 3): COST, a friend or enemy within RANGE (breaks at 1.25 x RANGE), for TICKS. Twice a second up to FLOW health moves from whoever has the bigger share of their health to the other, until the CAP for that kind of target has moved. */
+	public static double MAGE_BLOOD_PACT_COST = 18.0;
+	public static double MAGE_BLOOD_PACT_RANGE = 12.0;
+	public static int MAGE_BLOOD_PACT_TICKS = 100;
+	public static double MAGE_BLOOD_PACT_FLOW = 2.0;
+	public static double MAGE_BLOOD_PACT_PLAYER_CAP = 8.0;
+	public static double MAGE_BLOOD_PACT_MOB_CAP = 10.0;
+	public static double MAGE_BLOOD_PACT_BOSS_CAP = 6.0;
+	public static double MAGE_BLOOD_PACT_ALLY_CAP = 12.0;
+	/** Borrowed Time (Ultimate): COST mana; for TICKS damage is owed instead of taken, spell damage you deal pays off PAYBACK of itself, the rest is taken at the end (LETHAL: it can kill). Then ULTIMATE_COOLDOWN_SECONDS. */
+	public static double MAGE_BLOOD_TIME_COST = 40.0;
+	public static int MAGE_BLOOD_TIME_TICKS = 100;
+	public static double MAGE_BLOOD_TIME_PAYBACK = 0.5;
+	public static boolean MAGE_BLOOD_TIME_LETHAL = true;
 
 	// ---- Mage · Black Mage branch (5.81.0, ability/BlackMage): forbidden magic, every spell breaks a rule and feeds Corruption. Drafts (Toast 2026-12-09). ----
 	/** Hex Bolt (staff right-click, tap): COST, a dark bolt up to RANGE, DAMAGE; the target can't heal for HEX_PLAYER_TICKS (players) or HEX_MOB_TICKS (mobs). */

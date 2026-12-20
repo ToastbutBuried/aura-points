@@ -400,9 +400,15 @@ public final class WaveBlessings implements WaveModule {
 					h.asleep = true;
 					take(run, p, h.offer.get(p.getRandom().nextInt(h.offer.size())), true, players);
 				} else if (h.offerTicks % 20 == 0) fx(p, "time" + FIELD + h.offerTicks);
-			} else if (h.owed > 0 && --h.gap <= 0) open(run, p, h, players);
+			} else if (h.owed > 0 && !WaveAuraPick.choosing(run, p.getUUID()) && --h.gap <= 0) open(run, p, h, players); // aura and branch first
 		}
 		WaveWildMagic.tickBreak(run, s, players, anyPicking(s, players));
+	}
+
+	/** This player has blessing cards or Wild Magic values open. */
+	static boolean busy(Waves.Run run, ServerPlayer p) {
+		Held h = state(run).players.get(p.getUUID());
+		return h != null && (h.picking() || WaveWildMagic.busy(p, h));
 	}
 
 	private static boolean anyPicking(State s, List<ServerPlayer> players) {

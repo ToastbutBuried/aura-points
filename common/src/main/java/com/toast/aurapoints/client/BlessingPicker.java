@@ -110,7 +110,7 @@ public final class BlessingPicker {
 				popped = -1;
 				folded = false;
 				Minecraft mc = Minecraft.getInstance();
-				if (mc.screen == null) mc.setScreen(new Window());
+				if (mc.screen == null || mc.screen instanceof ChoiceScreen) mc.setScreen(new Window());
 			}
 			case "time" -> until = now + number(f[1]) * 50L;
 			case "took" -> {
@@ -166,9 +166,9 @@ public final class BlessingPicker {
 		manaFlick = 0;
 	}
 
-	/** Cards or the Wild Magic spinner are up: other popups wait. */
+	/** Cards (blessings, or a boss break's auras and branches) or the Wild Magic spinner are up: other popups wait. */
 	public static boolean busy() {
-		return !CARDS.isEmpty() || WildMagicSpinner.busy();
+		return !CARDS.isEmpty() || WildMagicSpinner.busy() || ChoiceScreen.busy();
 	}
 
 	private static boolean choosing() {
@@ -205,21 +205,26 @@ public final class BlessingPicker {
 	}
 
 	private static void pop(int i, Blessing b) {
-		if (AuraClientConfig.calm()) return;
 		Minecraft mc = Minecraft.getInstance();
-		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight(), cw = cardWidth(w);
-		float cx = cardX(w, i) + cw / 2f, cy = cardY(h) + CH / 2f;
+		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+		burst(cardX(w, i), cardY(h), cardWidth(w), CH, b.rgb);
+	}
+
+	/** A card at x, y bursts into sparks that fly into you. */
+	static void burst(int x, int y, int cw, int ch, int rgb) {
+		if (AuraClientConfig.calm()) return;
+		float cx = x + cw / 2f, cy = y + ch / 2f;
 		int n = Math.round(90 * AuraClientConfig.effectKeep());
 		for (int k = 0; k < n; k++) {
 			Spark s = new Spark();
 			s.x = cx + (RANDOM.nextFloat() - 0.5f) * cw;
-			s.y = cy + (RANDOM.nextFloat() - 0.5f) * CH;
+			s.y = cy + (RANDOM.nextFloat() - 0.5f) * ch;
 			double a = Math.atan2(s.y - cy, s.x - cx);
 			float v = 60 + RANDOM.nextFloat() * 130;
 			s.vx = (float) Math.cos(a) * v;
 			s.vy = (float) Math.sin(a) * v;
 			s.wait = 0.16f + RANDOM.nextFloat() * 0.2f;
-			s.rgb = k % 4 == 0 ? 0xFFFFFF : k % 4 == 1 ? HudColors.mix(b.rgb, 0xFFFFFF, 0.4f) : b.rgb;
+			s.rgb = k % 4 == 0 ? 0xFFFFFF : k % 4 == 1 ? HudColors.mix(rgb, 0xFFFFFF, 0.4f) : rgb;
 			SPARKS.add(s);
 		}
 		CameraFx.punch(0.35f, 0.012f);

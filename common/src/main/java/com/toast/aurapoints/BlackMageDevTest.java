@@ -232,6 +232,7 @@ final class BlackMageDevTest {
 			z.teleportTo(sx + 4, sy, sz);
 			Mage.devSetMana(c, 100);
 			Mage.devReady(c);
+			double beforeCheat = Mage.mana(c); // now, not from the start: the mage may have levelled up
 			boolean armed = BlackMage.devArm(c, now);
 			float small = BlackMage.cheatDeath(c, 2, level.damageSources().mobAttack(z));
 			Vec3 before = c.position();
@@ -240,7 +241,7 @@ final class BlackMageDevTest {
 			Vec3 zFacing = Vec3.directionFromRotation(0, z.getYRot());
 			log("cheat death: armed " + armed + ", mana " + fmt(Mage.mana(c)) + ", small hit " + fmt(small) + ", killing blow " + fmt(left) + ", health " + fmt(c.getHealth())
 					+ ", moved " + (c.position().distanceTo(before) > 1) + ", behind the zombie " + (zToMe.dot(zFacing) < 0)
-					+ " (must be true, " + fmt(full - AuraConfig.MAGE_BLACK_CHEAT_COST) + ", 2.00, 0.00, " + fmt(AuraConfig.MAGE_BLACK_CHEAT_HEALTH) + ", true, true)");
+					+ " (must be true, " + fmt(beforeCheat - AuraConfig.MAGE_BLACK_CHEAT_COST) + ", 2.00, 0.00, " + fmt(AuraConfig.MAGE_BLACK_CHEAT_HEALTH) + ", true, true)");
 			log("again at once: armed " + BlackMage.devArm(c, now + 1) + ", blow " + fmt(BlackMage.cheatDeath(c, 100, level.damageSources().mobAttack(z))) + " (must be false, 100.00)");
 			BlackMage.devRespawn(c);
 			c.setHealth(c.getMaxHealth());
@@ -266,9 +267,10 @@ final class BlackMageDevTest {
 			wall(level, sx + 2, sy, sz, 2, Blocks.STONE.defaultBlockState(), placed);
 			Mage.devSetMana(c, 100);
 			Mage.devReady(c);
+			double beforePhase = Mage.mana(c);
 			boolean phased = BlackMage.devPhase(c, now);
 			log("phase " + phased + ": mage at x+" + fmt(c.getX() - sx) + ", free " + level.noCollision(c, c.getBoundingBox()) + ", mana " + fmt(Mage.mana(c))
-					+ " (must be true, past 4.00, true, " + fmt(full - AuraConfig.MAGE_BLACK_PHASE_COST) + ")");
+					+ " (must be true, past 4.00, true, " + fmt(beforePhase - AuraConfig.MAGE_BLACK_PHASE_COST) + ")");
 			c.moveTo(sx, sy, sz, -90, 0);
 			wall(level, sx + 2, sy, sz, 2, Blocks.BEDROCK.defaultBlockState(), placed);
 			log("bedrock: spot " + BlackMage.devPhaseSpot(c, c.position(), new Vec3(1, 0, 0)) + " (must be null)");

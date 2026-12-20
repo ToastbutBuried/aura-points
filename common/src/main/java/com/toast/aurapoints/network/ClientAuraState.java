@@ -87,8 +87,21 @@ public final class ClientAuraState {
 		manaCosts = c;
 	}
 
+	/** This player's health, set every client tick (ClientCooldowns): this class is loaded on servers too, so it can't ask the client. */
+	public static float health;
+
 	/** The mana a Mage spell costs to start (0 for anything else). */
 	public static int manaCost(com.toast.aurapoints.ability.AuraAbilities.Ability a) {
+		int cost = listedCost(a);
+		// a Blood Mage short of mana pays the rest with health: while there is enough of it, the spell is ready
+		if (cost > 0 && mana >= 0 && mana < cost && branch == com.toast.aurapoints.ability.Branch.BLOOD_MAGE) {
+			double price = (cost - mana) * com.toast.aurapoints.config.AuraConfig.MAGE_BLOOD_HEALTH_PER_MANA;
+			if (price > 0 && health - price >= com.toast.aurapoints.config.AuraConfig.MAGE_BLOOD_MIN_HEALTH) return (int) mana;
+		}
+		return cost;
+	}
+
+	private static int listedCost(com.toast.aurapoints.ability.AuraAbilities.Ability a) {
 		int[] c = manaCosts;
 		return switch (a) {
 			case ARCANE_BOLT -> c[0];
@@ -132,6 +145,11 @@ public final class ClientAuraState {
 			case RAISE -> c[2];
 			case SOUL_RITUAL -> c[3];
 			case POUNCE -> c[4];
+			// and a Blood Mage's
+			case BLOOD_WARD -> c[1];
+			case BLOOD_PACT -> c[2];
+			case BORROWED_TIME -> c[3];
+			case BLOOD_BOIL -> c[4];
 			default -> 0;
 		};
 	}

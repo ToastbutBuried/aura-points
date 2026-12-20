@@ -10,7 +10,7 @@ Using an aura earns **Mastery XP** for that aura. The default thresholds are 100
 | V | a **branch**, and with 800 Aura the **Ultimate** ([awakening](awakening-altar.md)) |
 
 ## Branches
-At Mastery V you pick one of two branches of the aura you hold (`/aura branch`, or the Aura Book). A branch bends the kit: cooldowns, a passive, how an actives behaves. Every branch has a strength and a **price**. The first pick is free, switching costs Aura (`BRANCH_SWITCH_COST`). The pick is kept per aura.
+At Mastery V you pick one of two branches of the aura you hold (`/aura branch`, or the Aura Book: the branches are shown as cards). A branch bends the kit: cooldowns, a passive, how an actives behaves. Every branch has a strength and a **price**. The first pick is free, switching costs Aura (`BRANCH_SWITCH_COST`). The pick is kept per aura.
 
 | Aura | Branch A | Branch B |
 |---|---|---|

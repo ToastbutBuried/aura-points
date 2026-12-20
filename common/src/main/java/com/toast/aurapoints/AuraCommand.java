@@ -142,10 +142,10 @@ public final class AuraCommand {
 								.suggests(AURA_SUGGESTIONS)
 								.executes(ctx -> showInfo(ctx, StringArgumentType.getString(ctx, "aura")))))
 				.then(Commands.literal("roll")
-						.executes(AuraCommand::showRollMenu)
+						.executes(AuraCommand::showAuraCards)
 						.then(Commands.literal("confirm").executes(AuraCommand::roll)))
 				.then(Commands.literal("switch")
-						.executes(AuraCommand::showSwitchMenu)
+						.executes(AuraCommand::showAuraCards)
 						.then(Commands.argument("aura", StringArgumentType.word())
 								.suggests(HAD_SUGGESTIONS)
 								.executes(ctx -> switchAura(ctx, StringArgumentType.getString(ctx, "aura")))))
@@ -425,24 +425,11 @@ public final class AuraCommand {
 		ServerPlayer player = ctx.getSource().getPlayer();
 		if (player == null) return 0;
 		AuraPlayerData data = AuraState.get(ctx.getSource().getServer()).getOrCreate(player.getUUID());
-		String blocker = com.toast.aurapoints.ability.Branch.blocker(data);
-		if (blocker != null) {
-			player.sendSystemMessage(Component.literal(blocker).withStyle(ChatFormatting.GRAY));
+		if (!com.toast.aurapoints.menu.AuraCards.hasBranches(data)) {
+			player.sendSystemMessage(Component.literal(com.toast.aurapoints.ability.Branch.blocker(data)).withStyle(ChatFormatting.GRAY));
 			return 0;
 		}
-		var current = data.branches.get(data.aura);
-		for (var b : com.toast.aurapoints.ability.Branch.of(data.aura)) {
-			player.sendSystemMessage(Component.literal(b.label()).withStyle(b.color, ChatFormatting.BOLD)
-					.append(Component.literal(" - " + b.role + (b == current ? "  (yours)" : "")).withStyle(ChatFormatting.GRAY)));
-			for (String line : b.description()) player.sendSystemMessage(Component.literal("  " + line).withStyle(ChatFormatting.DARK_GRAY));
-		}
-		if (com.toast.aurapoints.ability.Branch.hasDefault(data.aura)) {
-			player.sendSystemMessage(Component.literal(data.aura.displayName + " · Default").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
-					.append(Component.literal(" - your own spells" + (current == null ? "  (yours)" : "  (/aura branch default)")).withStyle(ChatFormatting.GRAY)));
-			player.sendSystemMessage(Component.literal("  " + com.toast.aurapoints.ability.Branch.defaultKit(data.aura)).withStyle(ChatFormatting.DARK_GRAY));
-		}
-		player.sendSystemMessage(Component.literal(com.toast.aurapoints.ability.Branch.firstPickFree(data) ? "Pick one with /aura branch <name> (free the first time)."
-				: "Switching costs " + com.toast.aurapoints.config.AuraConfig.BRANCH_SWITCH_COST + " Aura.").withStyle(ChatFormatting.YELLOW));
+		com.toast.aurapoints.menu.AuraCards.branches(player, false, 0);
 		return 1;
 	}
 
@@ -608,64 +595,15 @@ public final class AuraCommand {
 						Component.literal(data.aura == null ? "Roll your aura" : "Roll a new aura (never one you had)"))));
 	}
 
-	private static MutableComponent switchButton(AuraType type) {
-		return Component.literal("[Switch - " + AuraConfig.SWITCH_COST + " Aura]").withStyle(style -> style
-				.withColor(ChatFormatting.AQUA)
-				.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/aura switch " + type.id()))
-				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-						Component.literal("Back to " + type.displayName + " for " + AuraConfig.SWITCH_COST + " Aura"))));
-	}
-
-	private static int showRollMenu(CommandContext<CommandSourceStack> ctx) {
-		CommandSourceStack source = ctx.getSource();
-		ServerPlayer player = source.getPlayer();
+	/** /aura roll and /aura switch: every aura as a card, and the roll button. In a Wave Survival boss break: that break's cards. */
+	private static int showAuraCards(CommandContext<CommandSourceStack> ctx) {
+		ServerPlayer player = ctx.getSource().getPlayer();
 		if (player == null) {
-			source.sendFailure(Component.literal("Only players can roll an aura."));
+			ctx.getSource().sendFailure(Component.literal("Only players can choose an aura."));
 			return 0;
 		}
-		AuraPlayerData data = AuraState.get(source.getServer()).getOrCreate(player.getUUID());
-
-		player.sendSystemMessage(Component.literal("=== Aura Roll ===").withStyle(ChatFormatting.GOLD));
-		for (AuraType type : AuraType.values()) {
-			if (!type.rollable() && type != data.aura) continue;
-			boolean had = type != data.aura && data.rolled.contains(type);
-			MutableComponent line = Component.literal("- " + type.displayName).withStyle(type.color, ChatFormatting.BOLD);
-			if (type == data.aura) line.append(Component.literal(" (yours)").withStyle(ChatFormatting.DARK_GRAY));
-			else if (had) line.append(Component.literal(" (had)").withStyle(ChatFormatting.DARK_GRAY));
-			line.append(Component.literal(": " + names(type, true) + " | " + names(type, false))
-					.withStyle(ChatFormatting.GRAY));
-			if (had) line.append(Component.literal("  ")).append(switchButton(type));
-			player.sendSystemMessage(line);
-		}
-		player.sendSystemMessage(Component.literal("Every aura also has Vein of Aura (lifesteal against mobs).").withStyle(ChatFormatting.DARK_GRAY));
-		player.sendSystemMessage(Component.literal("A roll always gives an aura you never had; switching back to one you had costs "
-				+ AuraConfig.SWITCH_COST + " Aura.").withStyle(ChatFormatting.DARK_GRAY));
-		player.sendSystemMessage(Component.literal("You have " + AuraCurrency.get(player) + " Aura. ").withStyle(ChatFormatting.GRAY)
-				.append(rollButton(data)));
-		return 1;
-	}
-
-	/** /aura switch: the auras you had, each with a switch button. */
-	private static int showSwitchMenu(CommandContext<CommandSourceStack> ctx) {
-		CommandSourceStack source = ctx.getSource();
-		ServerPlayer player = source.getPlayer();
-		if (player == null) {
-			source.sendFailure(Component.literal("Only players can switch their aura."));
-			return 0;
-		}
-		AuraPlayerData data = AuraState.get(source.getServer()).getOrCreate(player.getUUID());
-		List<AuraType> had = had(data);
-		if (had.isEmpty()) {
-			player.sendSystemMessage(Component.literal("You haven't had another aura yet. Roll one: ").withStyle(ChatFormatting.GRAY).append(rollButton(data)));
-			return 1;
-		}
-		player.sendSystemMessage(Component.literal("=== Switch aura (" + AuraConfig.SWITCH_COST + " Aura each) ===").withStyle(ChatFormatting.GOLD));
-		for (AuraType type : had) {
-			player.sendSystemMessage(Component.literal("- " + type.displayName).withStyle(type.color, ChatFormatting.BOLD)
-					.append(Component.literal("  Mastery " + com.toast.aurapoints.ability.Mastery.roman(data.mastery.getOrDefault(type, 0)) + "  ").withStyle(ChatFormatting.GRAY))
-					.append(switchButton(type)));
-		}
-		player.sendSystemMessage(Component.literal("Mastery, branch and awakening stay with each aura. You have " + AuraCurrency.get(player) + " Aura.").withStyle(ChatFormatting.GRAY));
+		if (com.toast.aurapoints.arena.Match.branchSwitchOpen(player)) return com.toast.aurapoints.arena.Match.switchAura(player, "cards");
+		com.toast.aurapoints.menu.AuraCards.auras(player);
 		return 1;
 	}
 
@@ -700,14 +638,22 @@ public final class AuraCommand {
 			source.sendFailure(Component.literal(String.format("Switching costs %d Aura - you have %d.", AuraConfig.SWITCH_COST, AuraCurrency.get(player))));
 			return 0;
 		}
+		AuraType before = data.aura;
 		data.aura = target;
 		data.freeRollUsed = true;
 		state.markDirty();
 		AuraAbilities.refreshBerserkerModifier(player, AuraAbilities.hasAbility(data, AuraAbilities.Ability.BERSERKER));
-		ServerLevel level = player.serverLevel();
-		AuraFx.sound(level, player, AuraSounds.BEACON_ACTIVATE.value(), 0.8f, 1.6f);
-		AuraFx.burst(level, player.getX(), player.getY() + 1.0, player.getZ(), ParticleTypes.POOF, 20, 0.4, 0.03);
-		revealRoll(player, target, true);
+		AuraStats.grantAuraAdvancement(player, data);
+		com.toast.aurapoints.network.NetworkHandler.syncAura(player, data);
+		// you know this aura: no fanfare and no list of everything it does, that belongs to a roll
+		com.toast.aurapoints.ability.SwitchFx.play(player, before == null ? 0xFFFFFF : before.rgb, target.rgb);
+		AuraFx.title(player, Component.empty(), Component.literal(target.displayName + " Aura").withStyle(target.color, ChatFormatting.BOLD));
+		player.sendSystemMessage(Component.literal("You switched to the ").withStyle(ChatFormatting.GOLD)
+				.append(Component.literal(target.displayName).withStyle(target.color, ChatFormatting.BOLD))
+				.append(Component.literal(" aura. ").withStyle(ChatFormatting.GOLD))
+				.append(Component.literal("[What it can do]").withStyle(style -> style.withColor(ChatFormatting.GRAY)
+						.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/aura info " + target.id())))));
+		if (!data.trialDone.contains(target)) com.toast.aurapoints.arena.AuraTrial.offer(player, target);
 		return 1;
 	}
 
@@ -780,7 +726,7 @@ public final class AuraCommand {
 		}
 		AuraFx.later(source.getServer(), ROLL_SPIN_FRAMES * 2, () -> {
 			if (AuraFx.alive(player)) {
-				revealRoll(player, rolled, false);
+				revealRoll(player, rolled);
 				return;
 			}
 			// died during the spin: no show, but the HUD, aura_type score, hook and advancement still catch up
@@ -795,8 +741,8 @@ public final class AuraCommand {
 
 	private static final int ROLL_SPIN_FRAMES = 16;
 
-	/** The new aura's show, title and chat summary; {@code switched} = a switch back to an aura they had, not a roll. */
-	private static void revealRoll(ServerPlayer player, AuraType rolled, boolean switched) {
+	/** The new aura's show, title and chat summary. */
+	private static void revealRoll(ServerPlayer player, AuraType rolled) {
 		ServerLevel level = player.serverLevel();
 		AuraPlayerData data = AuraState.get(player.getServer()).getOrCreate(player.getUUID());
 		AuraStats.grantAuraAdvancement(player, data);
@@ -818,7 +764,7 @@ public final class AuraCommand {
 				Component.literal(rolled.displayName + " Aura").withStyle(rolled.color, ChatFormatting.BOLD),
 				Component.literal(names.toString()).withStyle(ChatFormatting.GRAY));
 
-		player.sendSystemMessage(Component.literal(switched ? "You switched to the " : "You rolled the ").withStyle(ChatFormatting.GOLD)
+		player.sendSystemMessage(Component.literal("You rolled the ").withStyle(ChatFormatting.GOLD)
 				.append(Component.literal(rolled.displayName).withStyle(rolled.color, ChatFormatting.BOLD))
 				.append(Component.literal(" aura!").withStyle(ChatFormatting.GOLD)));
 		List<AuraAbilities.Ability> all = new ArrayList<>(rolled.abilities);

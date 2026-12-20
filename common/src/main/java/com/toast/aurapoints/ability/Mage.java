@@ -98,6 +98,7 @@ public final class Mage {
 			case BLACK_MAGE -> 5;
 			case ELEMENTALIST -> 6;
 			case SUMMONER -> 7;
+			case BLOOD_MAGE -> 8;
 			default -> 0;
 		};
 	}
@@ -197,6 +198,13 @@ public final class Mage {
 		if (cost <= 0 || free(p)) return true;
 		AuraPlayerData data = data(p);
 		double have = mana(p);
+		if (have + 1.0e-6 < cost && BloodMage.pays(p, cost - have)) {
+			// a Blood Mage: the mana there is, the rest in health
+			setMana(p, data, 0);
+			LAST_SPEND.put(p.getUUID(), now(p));
+			addXp(p, data, have * AuraConfig.MAGE_XP_PER_MANA);
+			return true;
+		}
 		if (have + 1.0e-6 < cost) {
 			p.displayClientMessage(Component.literal(String.format("Not enough mana: %d / %d", (int) Math.floor(have), (int) Math.ceil(cost)))
 					.withStyle(ChatFormatting.BLUE), true);
@@ -221,7 +229,7 @@ public final class Mage {
 		LAST_SPEND.put(p.getUUID(), now(p));
 		if (have < amount) {
 			setMana(p, data, 0);
-			return false;
+			return BloodMage.pays(p, amount - have);
 		}
 		data.mageMana = have - amount;
 		addXp(p, data, amount * AuraConfig.MAGE_XP_PER_MANA);
@@ -374,6 +382,10 @@ public final class Mage {
 			case BONE_WARD -> AuraConfig.MAGE_SUMMON_WARD_COST;
 			case RAISE -> AuraConfig.MAGE_SUMMON_SMALL_COST;
 			case SOUL_RITUAL -> AuraConfig.MAGE_SUMMON_RITUAL_COST;
+			case BLOOD_BOIL -> AuraConfig.MAGE_BLOOD_BOIL_COST;
+			case BLOOD_WARD -> AuraConfig.MAGE_BLOOD_WARD_COST;
+			case BLOOD_PACT -> AuraConfig.MAGE_BLOOD_PACT_COST;
+			case BORROWED_TIME -> AuraConfig.MAGE_BLOOD_TIME_COST;
 			default -> 0;
 		};
 	}
@@ -385,6 +397,11 @@ public final class Mage {
 	 * health), No-clip's Phase). Positional: the client maps them in ClientAuraState.manaCost.
 	 */
 	private static String costs(ServerPlayer p) {
+		// a Blood Mage's lance costs health, so 0 mana
+		if (Branch.is(p, Branch.BLOOD_MAGE)) {
+			return "0," + Math.round(price(p, Ability.BLOOD_WARD, AuraConfig.MAGE_BLOOD_WARD_COST)) + "," + Math.round(price(p, Ability.BLOOD_PACT, AuraConfig.MAGE_BLOOD_PACT_COST))
+					+ "," + Math.round(price(p, Ability.BORROWED_TIME, AuraConfig.MAGE_BLOOD_TIME_COST)) + "," + Math.round(price(p, Ability.BLOOD_BOIL, AuraConfig.MAGE_BLOOD_BOIL_COST));
+		}
 		if (Branch.is(p, Branch.SUMMONER)) {
 			return Math.round(price(p, Ability.SOUL_BOLT, AuraConfig.MAGE_SUMMON_BOLT_COST)) + "," + Math.round(price(p, Ability.BONE_WARD, AuraConfig.MAGE_SUMMON_WARD_COST)) + "," + Math.round(price(p, Ability.RAISE, AuraConfig.MAGE_SUMMON_SMALL_COST))
 					+ "," + Math.round(price(p, Ability.SOUL_RITUAL, AuraConfig.MAGE_SUMMON_RITUAL_COST)) + "," + Math.round(price(p, Ability.POUNCE, AuraConfig.MAGE_SUMMON_POUNCE_COST));
@@ -623,7 +640,12 @@ public final class Mage {
 	/** Spell damage with mana XP for the hit (and the kill). True if the hit landed (see Handhelds.hurt). */
 	static boolean hit(ServerPlayer p, LivingEntity target, float damage) {
 		if (!target.isAlive() || damage <= 0) return false;
+		damage *= BloodMage.power(p);
 		boolean landed = Handhelds.hurt(p, target, damage);
+		if (landed) {
+			SpellMark.struck(p, target);
+			BloodMage.dealt(p, damage);
+		}
 		AuraPlayerData data = data(p);
 		if (target instanceof ArmorStand) return landed;
 		addXp(p, data, AuraConfig.MAGE_XP_PER_HIT);
@@ -667,6 +689,8 @@ public final class Mage {
 		final boolean elem;
 		/** A Summoner's Soul Bolt (its kills rise as minions; Summoner.fireBolt). */
 		boolean summon;
+		/** A Blood Mage's Blood Lance (paid with health, also while held; BloodMage.fireLance). */
+		boolean blood;
 		int t;
 		boolean charged;
 
@@ -681,7 +705,7 @@ public final class Mage {
 
 		Ability ability() {
 			return healer ? Ability.MENDING_BOLT : chrono ? Ability.CHRONO_BOLT : warden ? Ability.RUNE_WHIP : black ? Ability.HEX_BOLT : elem ? Ability.ELEMENT_BOLT
-					: summon ? Ability.SOUL_BOLT : Ability.ARCANE_BOLT;
+					: summon ? Ability.SOUL_BOLT : blood ? Ability.BLOOD_LANCE : Ability.ARCANE_BOLT;
 		}
 	}
 
@@ -696,7 +720,8 @@ public final class Mage {
 		boolean black = !healer && !chrono && !warden && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.HEX_BOLT);
 		boolean elem = !healer && !chrono && !warden && !black && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.ELEMENT_BOLT);
 		boolean summon = !healer && !chrono && !warden && !black && !elem && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.SOUL_BOLT);
-		if (p.getServer() == null || !healer && !chrono && !warden && !black && !elem && !summon && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
+		boolean blood = !healer && !chrono && !warden && !black && !elem && !summon && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.BLOOD_LANCE);
+		if (p.getServer() == null || !healer && !chrono && !warden && !black && !elem && !summon && !blood && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
 			p.displayClientMessage(Component.literal("Only a Mage can cast with the Apprentice Staff.").withStyle(ChatFormatting.BLUE), true);
 			return false;
 		}
@@ -710,10 +735,11 @@ public final class Mage {
 			casted(p, now);
 			return true;
 		}
-		if (!spend(p, cost)) return false;
+		if (blood ? !BloodMage.lancePress(p) : !spend(p, cost)) return false;
 		casted(p, now);
 		Bolt bolt = new Bolt(now, healer, chrono, warden, black, elem);
 		bolt.summon = summon;
+		bolt.blood = blood;
 		BOLTS.put(p.getUUID(), bolt);
 		NetworkHandler.sendBendAnim(p, BendingAnimPacket.WAND_POINT);
 		return true;
@@ -753,6 +779,19 @@ public final class Mage {
 			}
 			return true;
 		}
+		// a Blood Mage's held lance drains health, not mana; what it took is its charge
+		if (b.blood) {
+			int hold = Math.max(1, AuraConfig.MAGE_BOLT_HOLD_TICKS);
+			if (b.t >= hold) {
+				b.charged = true;
+				SpellMark.aimedAt(p, Math.max(4, AuraConfig.MAGE_BLOOD_LANCE_RANGE), b.t);
+				if (!BloodMage.lanceCharge(p, tip, b.t) || b.t >= AuraAbilities.holdLimit(p, Math.max(hold + 1, AuraConfig.MAGE_BOLT_MAX_HOLD_TICKS))) {
+					fireBolt(p, b, now);
+					return false;
+				}
+			} else if (b.t % 3 == 0) AuraFx.particles(level, AuraFx.dust(BloodMage.BLOOD, 0.6f), tip.x, tip.y, tip.z, 1, 0.03, 0.03, 0.03, 0);
+			return true;
+		}
 		// held: mana drains from the first tick (a quick tap costs a little more than its price, a charge a lot more)
 		if (!drain(p, price(p, b.ability(), AuraConfig.MAGE_BOLT_DRAIN)) || b.t >= AuraAbilities.holdLimit(p, Math.max(AuraConfig.MAGE_BOLT_HOLD_TICKS + 1, AuraConfig.MAGE_BOLT_MAX_HOLD_TICKS))) {
 			fireBolt(p, b, now);
@@ -763,6 +802,7 @@ public final class Mage {
 				b.charged = true;
 				sound(level, tip, AuraSounds.CHARGE_THUNDER.value(), 0.6f, 1.6f);
 			}
+			SpellMark.aimedAt(p, Math.max(4, AuraConfig.MAGE_BOLT_RANGE), b.t);
 			// charging: sparks gather on the crystal (a Healer's: leaves of light and a slow green-gold swirl)
 			if (b.healer) {
 				Healer.chargeFx(level, tip, b.t);
@@ -803,6 +843,12 @@ public final class Mage {
 		}
 		if (b.elem) {
 			Elementalist.fireBolt(p, b.charged, now);
+			return;
+		}
+		if (b.blood) {
+			int hold = Math.max(1, AuraConfig.MAGE_BOLT_HOLD_TICKS);
+			double charge = !b.charged ? 0 : Mth.clamp((b.t - hold + 1) / (double) Math.max(1, AuraConfig.MAGE_BOLT_MAX_HOLD_TICKS - hold + 1), 0, 1);
+			BloodMage.fireLance(p, charge, tipPointed(p), now);
 			return;
 		}
 		if (b.summon) {
@@ -1996,6 +2042,7 @@ public final class Mage {
 		else if (old == Branch.BLACK_MAGE) BlackMage.endBranch(p);
 		else if (old == Branch.ELEMENTALIST) Elementalist.endBranch(p);
 		else if (old == Branch.SUMMONER) Summoner.endBranch(p);
+		else if (old == Branch.BLOOD_MAGE) BloodMage.endBranch(p);
 	}
 
 	/** Frozen, stunned, dead or logged out: whatever the Mage held falls apart (the bolt fizzles, the orb pops, the Prism ends). */
@@ -2208,6 +2255,8 @@ public final class Mage {
 		BlackMage.tickAll(server);
 		Elementalist.tickAll(server);
 		Summoner.tickAll(server);
+		BloodMage.tickAll(server);
+		SpellMark.tickAll(server);
 	}
 
 	public static void onLogout(ServerPlayer p) {
@@ -2227,6 +2276,8 @@ public final class Mage {
 		BlackMage.onLogout(p);
 		Elementalist.onLogout(p);
 		Summoner.onLogout(p);
+		BloodMage.onLogout(p);
+		SpellMark.onLogout(p);
 	}
 
 	/** Respawned: the held spells are gone (the pool keeps what it had). */
@@ -2237,6 +2288,7 @@ public final class Mage {
 		Chronomancer.onRespawn(p);
 		Warden.onRespawn(p);
 		BlackMage.onRespawn(p);
+		BloodMage.onRespawn(p);
 		Elementalist.onLogout(p);
 		if (p.getServer() != null) sync(p, data(p), true);
 	}
@@ -2273,6 +2325,8 @@ public final class Mage {
 		BlackMage.clearAll();
 		Elementalist.clearAll();
 		Summoner.clearAll();
+		BloodMage.clearAll();
+		SpellMark.clearAll();
 		LAST_SPEND.clear();
 		LAST_CAST.clear();
 		SENT.clear();

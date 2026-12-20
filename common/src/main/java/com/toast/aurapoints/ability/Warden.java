@@ -149,6 +149,11 @@ public final class Warden {
 		return n;
 	}
 
+	/** Taunted by anyone. */
+	public static boolean taunted(Mob m) {
+		return TAUNTS.containsKey(m);
+	}
+
 	public static boolean taunted(Mob m, ServerPlayer by) {
 		Taunt t = TAUNTS.get(m);
 		return t != null && t.owner().equals(by.getUUID());
@@ -367,7 +372,11 @@ public final class Warden {
 
 	/** A Warden holds one entity at a time: every other hooked lash of {@code p} lets go. */
 	private static void releaseOthers(ServerPlayer p, Lash keep) {
-		for (Lash o : LASHES) if (o != keep && o.phase == 1 && o.owner.equals(p.getUUID())) o.phase = 2;
+		for (Lash o : LASHES) {
+			if (o == keep || o.phase != 1 || !o.owner.equals(p.getUUID())) continue;
+			o.phase = 2;
+			if (o.target != null && o.target != keep.target) SpellMark.clear(o.target, SpellMark.Kind.SHACKLE);
+		}
 	}
 
 	/** The entity {@code p} has hooked right now (a shackle or a Drag chain), or null. */
@@ -418,7 +427,9 @@ public final class Warden {
 			double leash = Math.max(2, AuraConfig.MAGE_WARDEN_SHACKLE_LEASH);
 			if (t == null || !t.isAlive() || t.isRemoved() || t.level() != l.level || now >= l.until || t.distanceToSqr(p) > leash * leash * 9) {
 				l.phase = 2;
+				if (t != null) SpellMark.clear(t, SpellMark.Kind.SHACKLE);
 			} else {
+				SpellMark.put(t, SpellMark.Kind.SHACKLE, (int) (l.until - now));
 				l.end = AuraFx.chest(t);
 				double d = Math.sqrt(t.distanceToSqr(p));
 				Long held = REELING.get(l.owner);
@@ -427,6 +438,7 @@ public final class Warden {
 					if (reel(p, t) && l.reel) {
 						// it is at your feet: a Drag chain lets go there
 						l.phase = 2;
+						SpellMark.clear(t, SpellMark.Kind.SHACKLE);
 						return true;
 					}
 					if (l.t % 5 == 0) sound(l.level, l.end, AuraSounds.CHAIN_HIT, 0.5f, 0.7f);
@@ -459,6 +471,7 @@ public final class Warden {
 		for (Lash l : LASHES) {
 			if (l.target == e && l.phase == 1) {
 				l.phase = 2;
+				SpellMark.clear(e, SpellMark.Kind.SHACKLE);
 				any = true;
 			}
 		}
@@ -1083,6 +1096,7 @@ public final class Warden {
 			TimeScale.slow(t, "stagger", 0, st, by, false);
 		}
 		if (slow > 0) TimeScale.slow(t, "stagger_slow", AuraConfig.MAGE_WARDEN_STAGGER_SLOW_SCALE, st + slow, by, false);
+		SpellMark.put(t, SpellMark.Kind.STAGGER, st + slow);
 		Vec3 c = AuraFx.chest(t);
 		AuraFx.particles((ServerLevel) t.level(), ParticleTypes.CRIT, c.x, c.y + t.getBbHeight() * 0.4, c.z, 8, 0.2, 0.1, 0.2, 0.1);
 	}
@@ -1095,7 +1109,10 @@ public final class Warden {
 			Mage.hit(p, e, AuraConfig.MAGE_WARDEN_SLAM_DAMAGE);
 			if (!e.isAlive()) continue;
 			push(p.position(), e, AuraConfig.MAGE_WARDEN_SLAM_KNOCKBACK, 0.35);
-			if (AuraConfig.MAGE_WARDEN_SLAM_SLOW_TICKS > 0) TimeScale.slow(e, "slam", AuraConfig.MAGE_WARDEN_SLAM_SCALE, AuraConfig.MAGE_WARDEN_SLAM_SLOW_TICKS, p, false);
+			if (AuraConfig.MAGE_WARDEN_SLAM_SLOW_TICKS > 0) {
+				TimeScale.slow(e, "slam", AuraConfig.MAGE_WARDEN_SLAM_SCALE, AuraConfig.MAGE_WARDEN_SLAM_SLOW_TICKS, p, false);
+				SpellMark.put(e, SpellMark.Kind.SLOW, AuraConfig.MAGE_WARDEN_SLAM_SLOW_TICKS);
+			}
 		}
 		var dust = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE_TILES.defaultBlockState());
 		for (int i = 0; i < 3; i++) {

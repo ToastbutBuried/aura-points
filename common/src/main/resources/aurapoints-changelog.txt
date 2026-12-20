@@ -1,6 +1,13 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.89.0
+- New Mage branch: the Blood Mage. Your bolt costs health instead of mana, and when your mana runs out the other spells take the rest from your health. The less health you have, the harder you hit.
+- Blood Ward: red crystals circle the Mage. Whoever hits them meanwhile does no damage and heals them, so watch out for the crystals.
+- New arena mode for 1-8 players: Hold the Crystal. Mobs come through all four gates to break the crystal, stronger every wave, without end. Every 5 waves you hold are worth 20 Aura, paid when you lose or leave.
+- When a Mage's spell sticks to you, its name and the time left show under your crosshair. Turn it off with "Spells on you" in the settings.
+- Auras and branches are now picked from cards. After a Wave Survival boss they come first, before blessings and votes. Switching has a small, clean effect in your aura's colours. Everyone needs to update for this version.
+
 == 5.88.1
 - Fixed: the twist card in Wave Survival was empty when many mods are installed. The same fix covers the mod's other HUD panels.
 - The blessing cards and the Wild Magic spinner now sit in front of the chat, and the weekly recap waits until you have picked.

@@ -4,6 +4,8 @@
     "aurapoints:time_strain",
     "aurapoints:delayed",
     "aurapoints:forbidden_rite",
-    "aurapoints:corruption"
+    "aurapoints:corruption",
+    "aurapoints:blood_debt",
+    "aurapoints:blood_pact"
   ]
 }

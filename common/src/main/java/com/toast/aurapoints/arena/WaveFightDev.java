@@ -95,6 +95,7 @@ public final class WaveFightDev {
 	}
 
 	private static void quick() {
+		com.toast.aurapoints.config.AuraConfig.WAVES_AURA_PICK_SECONDS = 0; // straight to the fight
 		com.toast.aurapoints.config.AuraConfig.WAVES_BREAK_SECONDS = com.toast.aurapoints.config.AuraConfig.WAVES_BOSS_BREAK_SECONDS = com.toast.aurapoints.config.AuraConfig.DUEL_COUNTDOWN_SECONDS = 1;
 		com.toast.aurapoints.config.AuraConfig.WAVES_TWIST_ENABLED = com.toast.aurapoints.config.AuraConfig.WAVES_BLESSINGS_ENABLED = false;
 	}

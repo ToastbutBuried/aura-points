@@ -151,7 +151,9 @@ public enum NpcKind {
 				.append(Component.literal(" "))
 				.append(button("[King of the Hill]", ChatFormatting.AQUA, "/aura arena match create koth", "Hold the hill in the middle (2-8)"))
 				.append(Component.literal(" "))
-				.append(button("[Wave Survival]", ChatFormatting.DARK_RED, "/aura arena match create waves", "Together against endless waves of mobs (1-8, solo works)")));
+				.append(button("[Wave Survival]", ChatFormatting.DARK_RED, "/aura arena match create waves", "Together against endless waves of mobs (1-8, solo works)"))
+				.append(Component.literal(" "))
+				.append(button("[Hold the Crystal]", ChatFormatting.BLUE, "/aura arena match create crystal", "Together: keep the crystal standing as long as you can (1-8, solo works)")));
 		player.sendSystemMessage(Component.literal("  Wave Survival with a twist: ").withStyle(ChatFormatting.YELLOW)
 				.append(button("[Swift]", ChatFormatting.AQUA, "/aura arena match create waves swift", hoverFor(com.toast.aurapoints.arena.Waves.Modifier.SWIFT)))
 				.append(Component.literal(" "))

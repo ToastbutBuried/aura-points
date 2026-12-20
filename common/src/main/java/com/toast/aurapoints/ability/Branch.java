@@ -252,6 +252,14 @@ public enum Branch {
 					"Soul Bolt raises the mobs it kills for a while and heals your own minions. Pounce, Bone Ward and the Summon key (Defend, Follow) lead them.",
 					"Soul Ritual replaces the Last Prism as your Ultimate: your minions give their souls for a Giant. Soul Harvest: their kills give mana. Focus stays.",
 					"The new spells are yours free when you pick it.")) {
+	},
+	// 5.89.0: the Mage's seventh branch (ability/BloodMage): health is the currency
+	BLOOD_MAGE(AuraType.MAGE, "Blood Mage", ChatFormatting.RED, "Risk", Items.REDSTONE,
+			() -> List.of(
+					"Blood Lance costs health, not mana, and when your mana runs out your spells take health too. They never take your last heart.",
+					"Blood Boil bursts over your target and its friends. Blood Ward: an enemy who hits you heals you. Blood Pact evens out your health with theirs.",
+					"Borrowed Time replaces the Last Prism as your Ultimate: nothing hurts you for a moment, then you pay it all back. Last Drop: the lower your health, the harder you hit. Focus stays.",
+					"The new spells are yours free when you pick it.")) {
 	};
 
 	public final AuraType aura;
@@ -297,6 +305,7 @@ public enum Branch {
 			case BLACK_MAGE -> List.of("MAGE_BLACK_");
 			case ELEMENTALIST -> List.of("MAGE_ELEM_");
 			case SUMMONER -> List.of("MAGE_SUMMON_");
+			case BLOOD_MAGE -> List.of("MAGE_BLOOD_");
 			case GLACIAL -> List.of("FROST_GLACIAL_");
 			case FROSTBITE -> List.of("FROST_BITE_", "BRITTLE_");
 			case VENOMWEAVER -> List.of("VERDANT_VENOM_");
@@ -368,6 +377,12 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.POUNCE, AuraAbilities.Ability.BONE_WARD, AuraAbilities.Ability.RAISE),
 			AuraAbilities.Ability.SOUL_RITUAL, null);
 
+	private static final Kit BLOOD_MAGE_KIT = new Kit(
+			List.of(AuraAbilities.Ability.BLOOD_BOIL, AuraAbilities.Ability.BLOOD_WARD, AuraAbilities.Ability.BLOOD_PACT,
+					AuraAbilities.Ability.FOCUS, AuraAbilities.Ability.BLOOD_LANCE, AuraAbilities.Ability.LAST_DROP),
+			List.of(AuraAbilities.Ability.BLOOD_BOIL, AuraAbilities.Ability.BLOOD_WARD, AuraAbilities.Ability.BLOOD_PACT),
+			AuraAbilities.Ability.BORROWED_TIME, null);
+
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
 		return switch (this) {
@@ -378,6 +393,7 @@ public enum Branch {
 			case BLACK_MAGE -> BLACK_KIT;
 			case ELEMENTALIST -> ELEMENT_KIT;
 			case SUMMONER -> SUMMON_KIT;
+			case BLOOD_MAGE -> BLOOD_MAGE_KIT;
 			default -> null;
 		};
 	}
@@ -486,7 +502,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
+			case DARK, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
 		};
 	}
 
@@ -520,9 +536,8 @@ public enum Branch {
 		com.toast.aurapoints.network.NetworkHandler.syncOwned(player, data);
 		// a Mage's HUD shows the branch's spell prices
 		if (data.aura == AuraType.MAGE) Mage.sync(player, data, true);
-		var level = player.serverLevel();
-		AuraFx.ring(level, player.getX(), player.getY() + 0.1, player.getZ(), 1.0, AuraFx.dust(branch.color.getColor() == null ? 0xFFFFFF : branch.color.getColor(), 1.4f), 24);
-		AuraFx.particles(level, net.minecraft.core.particles.ParticleTypes.FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
+		SwitchFx.play(player, SwitchFx.rgb(data.aura, old), SwitchFx.rgb(data.aura, branch));
+		com.toast.aurapoints.arena.Match.branchPicked(player);
 		return net.minecraft.network.chat.Component.literal(free ? "Branch chosen: " : "Branch switched: ").withStyle(ChatFormatting.GRAY)
 				.append(net.minecraft.network.chat.Component.literal(branch.label()).withStyle(branch.color, ChatFormatting.BOLD));
 	}
@@ -564,9 +579,8 @@ public enum Branch {
 		com.toast.aurapoints.network.NetworkHandler.syncAura(player, data);
 		com.toast.aurapoints.network.NetworkHandler.syncOwned(player, data);
 		Mage.sync(player, data, true);
-		var level = player.serverLevel();
-		AuraFx.ring(level, player.getX(), player.getY() + 0.1, player.getZ(), 1.0, AuraFx.dust(Mage.CYAN, 1.4f), 24);
-		AuraFx.particles(level, net.minecraft.core.particles.ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.6, 0.4, 0.5);
+		SwitchFx.play(player, SwitchFx.rgb(data.aura, old), Mage.CYAN);
+		com.toast.aurapoints.arena.Match.branchPicked(player);
 		return net.minecraft.network.chat.Component.literal("Branch switched: ").withStyle(ChatFormatting.GRAY)
 				.append(net.minecraft.network.chat.Component.literal(data.aura.displayName + " · Default").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
 	}

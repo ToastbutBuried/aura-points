@@ -617,6 +617,31 @@ public final class AuraAbilities {
 		SOUL_RITUAL("Soul Ritual", true, () ->
 				"Press your Ultimate key with at least " + AuraConfig.MAGE_SUMMON_RITUAL_MIN_MINIONS + " minions: they all give up their souls and a Giant climbs out of a ritual circle ("
 						+ fmt((float) AuraConfig.MAGE_SUMMON_RITUAL_COST) + " mana). More souls make it stronger and stay longer; raised minions count half. Then the Ultimate cooldown ("
+						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
+		// ---- Mage · Blood Mage branch (5.89.0, ability/BloodMage): health is the currency ----
+		BLOOD_LANCE("Blood Lance", false, () ->
+				"Right-click with your staff: a lance of your own blood (" + fmt(AuraConfig.MAGE_BLOOD_LANCE_DAMAGE) + " damage) for " + fmt((float) AuraConfig.MAGE_BLOOD_LANCE_HEALTH / 2)
+						+ " hearts, no mana. Hold to put more blood in: up to " + fmt(AuraConfig.MAGE_BLOOD_LANCE_CHARGED_DAMAGE) + " damage. It never takes your last "
+						+ fmt((float) AuraConfig.MAGE_BLOOD_MIN_HEALTH / 2) + " hearts."),
+		BLOOD_BOIL("Blood Boil", true, () ->
+				"Tap your Blood Boil key at a target within " + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_RANGE) + " blocks (" + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_COST) + " mana): after "
+						+ fmt(AuraConfig.MAGE_BLOOD_BOIL_TICKS / 20f) + "s their blood bursts for " + fmt(AuraConfig.MAGE_BLOOD_BOIL_DAMAGE) + " damage, and " + fmt(AuraConfig.MAGE_BLOOD_BOIL_SPLASH)
+						+ " to enemies within " + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_RADIUS) + " blocks of them."),
+		BLOOD_WARD("Blood Ward", true, () ->
+				"Tap your Blood Ward key (" + fmt((float) AuraConfig.MAGE_BLOOD_WARD_COST) + " mana): for " + fmt(AuraConfig.MAGE_BLOOD_WARD_TICKS / 20f)
+						+ "s enemy hits do no damage and heal you for " + Math.round(AuraConfig.MAGE_BLOOD_WARD_HEAL_SHARE * 100) + "% of the hit (" + fmt((float) AuraConfig.MAGE_BLOOD_WARD_HIT_CAP / 2)
+						+ " hearts a hit, " + fmt((float) AuraConfig.MAGE_BLOOD_WARD_MAX_HEAL / 2) + " in all, then it breaks) and a bit of saturation. Nobody hits you, nobody heals you. Again "
+						+ fmt(AuraConfig.MAGE_BLOOD_WARD_LOCKOUT_TICKS / 20f) + "s after it ends."),
+		BLOOD_PACT("Blood Pact", true, () ->
+				"Press your Blood Pact key at a friend or an enemy within " + fmt((float) AuraConfig.MAGE_BLOOD_PACT_RANGE) + " blocks (" + fmt((float) AuraConfig.MAGE_BLOOD_PACT_COST) + " mana): for up to "
+						+ fmt(AuraConfig.MAGE_BLOOD_PACT_TICKS / 20f) + "s health flows from whoever has the bigger share of theirs to the other, both ways. Walk away or press again to cut it."),
+		LAST_DROP("Last Drop", false, () ->
+				"The lower your health, the harder your spells hit: up to +" + Math.round(AuraConfig.MAGE_BLOOD_LAST_DROP_BONUS * 100) + "%. Out of mana, your spells take "
+						+ fmt((float) AuraConfig.MAGE_BLOOD_HEALTH_PER_MANA / 2) + " hearts for each mana you lack."),
+		BORROWED_TIME("Borrowed Time", true, () ->
+				"Press your Ultimate key (" + fmt((float) AuraConfig.MAGE_BLOOD_TIME_COST) + " mana): for " + fmt(AuraConfig.MAGE_BLOOD_TIME_TICKS / 20f)
+						+ "s no damage lands, you owe it instead. Spell damage you deal pays back " + Math.round(AuraConfig.MAGE_BLOOD_TIME_PAYBACK * 100)
+						+ "% of itself. What is left hits you at the end" + (AuraConfig.MAGE_BLOOD_TIME_LETHAL ? ", and it can kill you" : "") + ". Then the Ultimate cooldown ("
 						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s).");
 
 		public final String displayName;
@@ -678,8 +703,9 @@ public final class AuraAbilities {
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
-						SOUL_BOLT, POUNCE, BONE_WARD, RAISE -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL ->
+						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
+						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -713,7 +739,7 @@ public final class AuraAbilities {
 					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.PURIFY, Ability.SPIRIT_TETHER, Ability.BLOOM_ORB,
 					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER,
 					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
-					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE);
+					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1093,6 +1119,9 @@ public final class AuraAbilities {
 			case POUNCE -> Summoner.pouncePress(player, now);
 			case BONE_WARD -> Summoner.wardPress(player, now);
 			case RAISE -> Summoner.raisePress(player, now);
+			case BLOOD_BOIL -> BloodMage.boilPress(player, now);
+			case BLOOD_WARD -> BloodMage.wardPress(player, now);
+			case BLOOD_PACT -> BloodMage.pactPress(player, now);
 			case VOID_PULL -> VoidAura.pull(player, now);
 			case RIFT_STEP -> VoidAura.riftStep(player, now);
 			case NULL_ORB -> VoidAura.nullOrb(player, now);

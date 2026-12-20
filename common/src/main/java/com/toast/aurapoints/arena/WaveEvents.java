@@ -245,8 +245,8 @@ final class WaveEvents implements WaveModule {
 	public void onBreakTick(ServerLevel arena, Waves.Run run, List<ServerPlayer> players, int ticksLeft) {
 		State s = state(run);
 		int next = run.wave + 1;
-		// late in the break: "Wave cleared" and the cards come first
-		if (s.announced == next || ticksLeft > 90) return;
+		// late in the break: "Wave cleared" and the cards come first, also when the picks take longer than the break
+		if (s.announced == next || ticksLeft > 90 || WaveModules.any(x -> x.holdsTwistVote(run))) return;
 		s.announced = next;
 		Special sp = specialOf(run, next);
 		if (sp == null) return;

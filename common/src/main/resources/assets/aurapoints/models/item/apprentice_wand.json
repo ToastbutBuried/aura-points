@@ -2066,6 +2066,12 @@
   },
   {
    "predicate": {
+    "custom_model_data": 8
+   },
+   "model": "aurapoints:item/staff_blood"
+  },
+  {
+   "predicate": {
     "custom_model_data": 104
    },
    "model": "aurapoints:item/staff_warden_out"

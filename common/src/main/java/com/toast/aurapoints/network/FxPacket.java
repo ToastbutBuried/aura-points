@@ -179,6 +179,17 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	public static final byte WAVE_EVENT = 36;
 	/** Boss fights (5.88.0, arena/WaveBosses). */
 	public static final byte WAVE_BOSS = 37;
+	/**
+	 * The aura and branch cards (5.89.0, menu/AuraCards -> client/ChoiceScreen): "open US aura|branch US menu|wave|wave! US
+	 * ticks (0 = no limit) US your Aura US price US roll ('price,left') US hint (why nothing can be picked) US aura id US
+	 * cards", cards split by RS, "id GS state (0 pick, 1 yours, 2 locked) GS line GS text"; "time US ticks"; "close".
+	 */
+	public static final byte CHOICE = 38;
+	/**
+	 * A Mage's spell is on you (5.89.0, ability/SpellMark -> client/SpellMarks): value = ticks it lasts (0 = over), text =
+	 * "rgb hex,ID,label"; ID "HIT" = a spell just hit you (only the flash).
+	 */
+	public static final byte SPELLED = 39;
 
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));

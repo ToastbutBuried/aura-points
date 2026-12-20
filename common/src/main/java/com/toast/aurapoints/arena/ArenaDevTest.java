@@ -154,13 +154,19 @@ public final class ArenaDevTest {
 				Duel.TEST_PLAYERS.clear();
 			});
 			return 1;
-		}))).then(Commands.literal("waves").executes(ctx -> {
+		}))).then(Commands.literal("crystal").executes(ctx -> {
+			crystal(ctx.getSource().getServer());
+			return 1;
+		})).then(Commands.literal("waves").executes(ctx -> {
 			// /auradev waves: the wave plan, then a scripted run - wave 1 cleared and paid, a late join in the break (and
 			// one refused mid-wave), the wave-5 boss, a knockout back in the break, everyone down = the end, nothing left over
 			MinecraftServer server = ctx.getSource().getServer();
 			ServerLevel arena = Arena.level(server);
 			if (arena == null) return 0;
-			com.toast.aurapoints.config.AuraConfig.WAVES_RETRY_ENABLED = false; // everyone down is the end here; buying the wave back: /auradev waverules
+			com.toast.aurapoints.config.AuraConfig.WAVES_RETRY_ENABLED = false;
+			// a Second Wind handed out in the break would keep one of them up at the end
+			boolean blessings = com.toast.aurapoints.config.AuraConfig.WAVES_BLESSINGS_ENABLED;
+			com.toast.aurapoints.config.AuraConfig.WAVES_BLESSINGS_ENABLED = false; // everyone down is the end here; buying the wave back: /auradev waverules
 			for (String line : Waves.describePlan(1, 30)) log("solo " + line);
 			for (String line : Waves.describePlan(4, 10)) log("4p " + line);
 			AuraState state = AuraState.get(server);
@@ -260,6 +266,7 @@ public final class ArenaDevTest {
 				var d1 = state.getOrCreate(ps[0].getUUID());
 				log("W1 after the run: aura " + d1.aura + " real " + d1.arenaRealAura + " (must be FIRE / null)");
 				com.toast.aurapoints.config.AuraConfig.WAVES_RETRY_ENABLED = true;
+				com.toast.aurapoints.config.AuraConfig.WAVES_BLESSINGS_ENABLED = blessings;
 				Duel.TEST_PLAYERS.clear();
 			});
 			return 1;
@@ -616,6 +623,107 @@ public final class ArenaDevTest {
 			}
 			return 1;
 		})));
+	}
+
+	/**
+	 * /auradev crystal: two fake players hold the crystal. Who may hurt it, what the mobs go for, a knockout and the way
+	 * back, a stage and its pay (leaving, broken crystal); then one broken at once, one where everyone is down and one called off.
+	 */
+	private static void crystal(MinecraftServer server) {
+		ServerLevel arena = Arena.level(server);
+		if (arena == null) return;
+		// fake players keep no chunks loaded
+		for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, true);
+		AuraState state = AuraState.get(server);
+		net.minecraft.server.level.ServerPlayer[] ps = new net.minecraft.server.level.ServerPlayer[2];
+		for (int i = 0; i < 2; i++) {
+			ps[i] = FakePlayerFactory.get(arena, new GameProfile(UUID.fromString("5d1e3c1a-0000-4000-8000-00000000f2" + (10 + i)), "C" + (i + 1)));
+			state.getOrCreate(ps[i].getUUID()).aura = i == 0 ? AuraType.FIRE : AuraType.FROST;
+			Duel.TEST_PLAYERS.put(ps[i].getUUID(), ps[i]);
+			ps[i].moveTo(Arena.LOBBY.x + i, Arena.LOBBY.y, Arena.LOBBY.z);
+		}
+		int countdown = Math.max(1, com.toast.aurapoints.config.AuraConfig.DUEL_COUNTDOWN_SECONDS) * 20;
+		int respawn = com.toast.aurapoints.config.AuraConfig.CRYSTAL_RESPAWN_SECONDS * 20;
+		int aura0 = com.toast.aurapoints.AuraCurrency.get(ps[0]);
+		log("crystal create " + Match.create(ps[0], Match.Mode.CRYSTAL) + ", join " + Match.join(ps[1]) + ", start " + Match.start(ps[0]) + " -> " + Match.debugState() + " (must be 1, 1, 1)");
+		log("crystal " + Crystal.dev() + " (must be health " + (com.toast.aurapoints.config.AuraConfig.CRYSTAL_HEALTH + com.toast.aurapoints.config.AuraConfig.CRYSTAL_HEALTH_PER_PLAYER) + ", mobs 0)");
+		log("teammates " + Match.teammates(ps[0], ps[1]) + ", pvp fight " + com.toast.aurapoints.ability.Allies.pvpFight(ps[0]) + " (must be true, false)");
+		int t = countdown + 5;
+		AuraFx.later(server, t + 200, () -> {
+			var body = Crystal.devBody();
+			log("10 s in: " + Crystal.dev() + " (must have mobs above 0, all of them onCrystal or onPlayers)");
+			log("a player hits it: blocked " + Arena.blocksDamage(body, arena.damageSources().playerAttack(ps[0])) + ", fire: " + Arena.blocksDamage(body, arena.damageSources().inFire()) + " (must be true, true)");
+			var mob = Crystal.devMobs().get(0);
+			float before = body.getHealth();
+			body.invulnerableTime = 0;
+			body.hurt(arena.damageSources().mobAttack(mob), 10);
+			log("a mob hits it: lost " + (before - body.getHealth()) + " (must be 10.0 or a bit less)");
+			mob.setLastHurtByMob(ps[0]);
+		});
+		AuraFx.later(server, t + 215, () -> log("the mob P1 hit goes for " + (Crystal.devMobs().isEmpty() || Crystal.devMobs().get(0).getTarget() == null ? "none" : Crystal.devMobs().get(0).getTarget().getName().getString()) + " (must be C1)"));
+		AuraFx.later(server, t + 220, () -> log("P2 down: " + Arena.catchLethal(ps[1], arena.damageSources().mobAttack(Crystal.devMobs().get(0)), 500f) + " -> " + Match.debugState() + " (must be true, respawning=1)"));
+		int back = t + 220 + respawn + 10;
+		AuraFx.later(server, back, () -> {
+			log("P2 back: " + Match.debugState() + ", " + ps[1].gameMode.getGameModeForPlayer() + " (must be respawning=0, ADVENTURE)");
+			log("describe: " + Match.describe());
+			Crystal.devBody().setHealth(50);
+			Crystal.devWave(com.toast.aurapoints.config.AuraConfig.CRYSTAL_STAGE_WAVES - 1);
+		});
+		int stageWaves = com.toast.aurapoints.config.AuraConfig.CRYSTAL_STAGE_WAVES, pay = com.toast.aurapoints.config.AuraConfig.CRYSTAL_STAGE_AURA;
+		java.util.function.IntSupplier got0 = () -> com.toast.aurapoints.AuraCurrency.get(ps[0]), got1 = () -> com.toast.aurapoints.AuraCurrency.get(ps[1]);
+		int aura1 = got1.getAsInt();
+		AuraFx.later(server, back + 25, () -> {
+			log("a wave before the stage: " + Crystal.dev() + " (must be wave=" + stageWaves + ", aura=0)");
+			Crystal.devBody().setHealth(50);
+			Crystal.devWave(stageWaves);
+		});
+		AuraFx.later(server, back + 50, () -> {
+			log("a stage banked: " + Crystal.dev() + " (must be wave=" + (stageWaves + 1) + ", aura=" + pay + ")");
+			log("crystal healed: " + (Crystal.devBody().getHealth() > 60) + ", nobody paid yet: " + (got0.getAsInt() - aura0) + " (must be true, 0)");
+			log("P2 leaves: " + Match.leave(ps[1]) + ", aura +" + (got1.getAsInt() - aura1) + " -> " + Match.debugState() + " (must be 1, " + pay + ", CRYSTAL FIGHT)");
+			Crystal.devWave(stageWaves * 4);
+		});
+		AuraFx.later(server, back + 75, () -> {
+			log("wave " + (stageWaves * 4 + 1) + ": " + Crystal.dev() + ", cap " + Crystal.cap(stageWaves * 4 + 1, 1) + ", gap " + Crystal.gap(stageWaves * 4 + 1, 1) + " (must be wave=" + (stageWaves * 4 + 1) + ", aura=" + pay * 4 + ", "
+					+ com.toast.aurapoints.config.AuraConfig.WAVES_MAX_ALIVE + ", " + com.toast.aurapoints.config.AuraConfig.CRYSTAL_SPAWN_TICKS_MIN + ")");
+			Crystal.devBody().invulnerableTime = 0;
+			Crystal.devBody().hurt(arena.damageSources().mobAttack(Crystal.devMobs().get(0)), 9999);
+		});
+		AuraFx.later(server, back + 80, () -> {
+			log("broken after four stages: " + Match.debugState() + ", P1 aura +" + (got0.getAsInt() - aura0) + ", P2 aura +" + (got1.getAsInt() - aura1) + ", mobs left " + Waves.devCountInRing(arena) + ", crystal " + Crystal.dev()
+					+ " (must be none, " + pay * 4 + ", " + pay + ", 0, {})");
+			log("second: " + Match.create(ps[0], Match.Mode.CRYSTAL) + ", " + Match.start(ps[0]) + " (must be 1, 1)");
+		});
+		int second = back + 80 + countdown + 5;
+		AuraFx.later(server, second + 80, () -> {
+			var body = Crystal.devBody();
+			body.invulnerableTime = 0;
+			int had = com.toast.aurapoints.AuraCurrency.get(ps[0]);
+			body.hurt(arena.damageSources().mobAttack(Crystal.devMobs().get(0)), 9999);
+			AuraFx.later(server, 3, () -> {
+				log("broken: " + Match.debugState() + ", aura +" + (com.toast.aurapoints.AuraCurrency.get(ps[0]) - had) + ", mobs left " + Waves.devCountInRing(arena) + ", body gone " + body.isRemoved() + " (must be none, 0, 0, true)");
+				log("third: " + Match.create(ps[0], Match.Mode.CRYSTAL) + ", " + Match.start(ps[0]) + " (must be 1, 1)");
+			});
+		});
+		AuraFx.later(server, second + 83 + countdown + 10, () -> {
+			int had = got0.getAsInt();
+			Crystal.devWave(stageWaves);
+			AuraFx.later(server, 25, () -> {
+				Arena.catchLethal(ps[0], arena.damageSources().generic(), 500f);
+				log("everyone down: " + Match.debugState() + ", aura +" + (got0.getAsInt() - had) + ", crystal " + Crystal.dev() + " (must be none, " + pay + ", {})");
+				log("fourth: " + Match.create(ps[0], Match.Mode.CRYSTAL) + ", " + Match.start(ps[0]) + " (must be 1, 1)");
+			});
+		});
+		AuraFx.later(server, second + 83 + countdown + 10 + 25 + countdown + 10, () -> {
+			int had = got0.getAsInt();
+			Crystal.devWave(stageWaves);
+			AuraFx.later(server, 25, () -> {
+				log("called off: " + Match.stop(server) + ", aura +" + (got0.getAsInt() - had) + ", crystal " + Crystal.dev() + " (must be 1, " + pay + ", {})");
+			Duel.TEST_PLAYERS.clear();
+			for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, false);
+			log("crystaltest done");
+			});
+		});
 	}
 
 	private static void log(String what) {

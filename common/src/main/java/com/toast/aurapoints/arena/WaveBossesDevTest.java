@@ -205,6 +205,8 @@ public final class WaveBossesDevTest {
 		a = target(1);
 		b = target(2);
 		int countdown = AuraConfig.DUEL_COUNTDOWN_SECONDS, brk = AuraConfig.WAVES_BREAK_SECONDS, bossBrk = AuraConfig.WAVES_BOSS_BREAK_SECONDS;
+		int auraPick = AuraConfig.WAVES_AURA_PICK_SECONDS;
+		AuraConfig.WAVES_AURA_PICK_SECONDS = 0;
 		boolean blessings = AuraConfig.WAVES_BLESSINGS_ENABLED, specials = AuraConfig.WAVES_SPECIAL_ENABLED, events = AuraConfig.WAVES_EVENTS_ENABLED;
 		AuraConfig.DUEL_COUNTDOWN_SECONDS = AuraConfig.WAVES_BREAK_SECONDS = AuraConfig.WAVES_BOSS_BREAK_SECONDS = 1;
 		AuraConfig.WAVES_BLESSINGS_ENABLED = AuraConfig.WAVES_SPECIAL_ENABLED = AuraConfig.WAVES_EVENTS_ENABLED = false;
@@ -232,6 +234,7 @@ public final class WaveBossesDevTest {
 			AuraConfig.WAVES_BREAK_SECONDS = brk;
 			AuraConfig.WAVES_BOSS_BREAK_SECONDS = bossBrk;
 			AuraConfig.WAVES_BLESSINGS_ENABLED = blessings;
+			AuraConfig.WAVES_AURA_PICK_SECONDS = auraPick;
 			AuraConfig.WAVES_SPECIAL_ENABLED = specials;
 			AuraConfig.WAVES_EVENTS_ENABLED = events;
 			each = () -> {

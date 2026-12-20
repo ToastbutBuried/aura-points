@@ -43,7 +43,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.BooleanValue MASTERY_LINE, TRIAL_HUD;
 
 	// feedback
-	public static final ModConfigSpec.BooleanValue HIT_CONFIRM, DAMAGE_NUMBERS, STUNT_POPUPS, POINTS_TOAST, ROLL_REEL, STATUS_OVERLAYS, KEYBIND_WARNING;
+	public static final ModConfigSpec.BooleanValue HIT_CONFIRM, DAMAGE_NUMBERS, STUNT_POPUPS, POINTS_TOAST, ROLL_REEL, STATUS_OVERLAYS, SPELL_MARKS, KEYBIND_WARNING;
 	public static final ModConfigSpec.DoubleValue OVERLAY_STRENGTH, CAMERA_SHAKE, DRAGON_TRANSPARENCY;
 	public static final ModConfigSpec.BooleanValue DRAGON_SHADER_SUPPORT, DRAGON_HIDE_FIRST_PERSON;
 	public static final ModConfigSpec.BooleanValue FOV_KICK, REDUCED_MOTION;
@@ -642,6 +642,9 @@ public final class AuraClientConfig {
 		STATUS_OVERLAYS = b.comment("Screen edges show it when you're frozen, entangled, stunned, in a bubble or healed by Lifesteal.")
 				.translation("aurapoints.configuration.statusOverlays")
 				.define("statusOverlays", true);
+		SPELL_MARKS = b.comment("When a Mage's spell hits you: the screen edges flash in its colour, and its name shows under the crosshair while it lasts (Hexed, Slowed, Shackled, ...).")
+				.translation("aurapoints.configuration.spellMarks")
+				.define("spellMarks", true);
 		OVERLAY_STRENGTH = b.comment("How strong those screen edges are.")
 				.translation("aurapoints.configuration.overlayStrength")
 				.defineInRange("overlayStrength", 1.0, 0.1, 1.0);

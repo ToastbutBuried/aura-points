@@ -1079,6 +1079,8 @@ public class AuraPoints {
 				event.setNewDamage(com.toast.aurapoints.ability.IceShell.absorb(victim, event.getSource(), event.getNewDamage(),
 						victim.getServer().getTickCount()));
 			}
+			// Blood Mage: an enemy's hit on a Blood Ward heals instead
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.BloodMage.onWard(victim, event.getNewDamage(), event.getSource()));
 			// Warden: a friendly Aegis near the victim takes the hit
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Warden.onDamage(victim, event.getNewDamage(), event.getSource()));
 			// Chronomancer: inside a Delay window the hit is held back and lands later
@@ -1089,6 +1091,8 @@ public class AuraPoints {
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Summoner.onOwnerDamage(victim, event.getNewDamage(), event.getSource()));
 			// Black Mage: an armed Cheat Death turns a killing blow into a corpse and a step behind the killer
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.BlackMage.cheatDeath(victim, event.getNewDamage(), event.getSource()));
+			// Blood Mage: during Borrowed Time the hit is owed, not taken
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.BloodMage.onDebt(victim, event.getNewDamage(), event.getSource()));
 		}
 
 		/** The Aura Arena: a hit that would kill a dueller is a knockout instead (last, after every other change to the damage). */
@@ -1110,7 +1114,7 @@ public class AuraPoints {
 		@SubscribeEvent
 		public static void onArenaEntityLoads(com.toast.aurapoints.shim.neoforge.event.entity.EntityJoinLevelEvent event) {
 			if (event.getLevel().isClientSide()) return;
-			if (event.loadedFromDisk() && com.toast.aurapoints.arena.ArenaBuilder.isStale(event.getEntity())) event.setCanceled(true);
+			if (event.loadedFromDisk() && (com.toast.aurapoints.arena.ArenaBuilder.isStale(event.getEntity()) || com.toast.aurapoints.arena.Crystal.isLeftover(event.getEntity()))) event.setCanceled(true);
 			else if (com.toast.aurapoints.arena.Arena.in(event.getEntity()) && com.toast.aurapoints.arena.Waves.onJoin(event.getEntity(), event.loadedFromDisk())) event.setCanceled(true);
 			else {
 				com.toast.aurapoints.arena.ArenaFx.track(event.getEntity());

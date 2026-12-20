@@ -122,6 +122,9 @@ public class ApprenticeStaffItem extends Item implements software.bernie.geckoli
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.SUMMONER)) {
 			return Component.translatable("item.aurapoints.apprentice_wand.summoner");
 		}
+		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.BLOOD_MAGE)) {
+			return Component.translatable("item.aurapoints.apprentice_wand.blood_mage");
+		}
 		return super.getName(stack);
 	}
 
@@ -150,6 +153,12 @@ public class ApprenticeStaffItem extends Item implements software.bernie.geckoli
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.SUMMONER)) {
 			tooltip.add(Component.literal("Right-click: Soul Bolt; what it kills rises for you. Hold to charge it.").withStyle(ChatFormatting.BLUE));
 			tooltip.add(Component.literal("On your own minion: heal it.").withStyle(ChatFormatting.BLUE));
+			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
+			super.appendHoverText(stack, context, tooltip, type);
+			return;
+		}
+		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.BLOOD_MAGE)) {
+			tooltip.add(Component.literal("Right-click: Blood Lance, paid with health. Hold to put more in.").withStyle(ChatFormatting.BLUE));
 			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
 			super.appendHoverText(stack, context, tooltip, type);
 			return;

@@ -1078,6 +1078,7 @@ public final class Summoner {
 			}
 			boolean retarget = now % 5 == 0;
 			if (retarget) {
+				if (a.focus != null && now < a.focusUntil && valid(p, a.focus, 0)) SpellMark.put(a.focus, SpellMark.Kind.HUNTED, 12);
 				a.threat = threat(p);
 				a.near = mode(p) == Mode.FOLLOW ? near(p) : null;
 			}

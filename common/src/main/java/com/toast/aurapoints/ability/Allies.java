@@ -34,7 +34,7 @@ public final class Allies {
 
 	/** In an arena fight between players (a duel or a non-Wave match, waiting or fighting) or in the Spar Pit. */
 	public static boolean pvpFight(ServerPlayer p) {
-		return com.toast.aurapoints.arena.Duel.isIn(p) && !Match.isWaves(p) || com.toast.aurapoints.arena.Arena.inSparPit(p);
+		return com.toast.aurapoints.arena.Duel.isIn(p) && !Match.isTogether(p) || com.toast.aurapoints.arena.Arena.inSparPit(p);
 	}
 
 	/** May an ally-only effect (a heal, a tether) treat this entity as a friend of {@code p}? p itself, arena teammates,

@@ -92,7 +92,7 @@ public final class ArenaCommand {
 									String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "mode");
 									Match.Mode mode = Match.Mode.byId(id);
 									if (mode == null) {
-										ctx.getSource().sendFailure(Component.literal("Modes: teams, ffa, koth."));
+										ctx.getSource().sendFailure(Component.literal("Modes: teams, ffa, koth, waves, crystal."));
 										return 0;
 									}
 									return Match.create(ctx.getSource().getPlayerOrException(), mode);
@@ -121,7 +121,7 @@ public final class ArenaCommand {
 											Match.Mode mode = Match.Mode.byId(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "mode"));
 											Waves.Modifier mod = Waves.Modifier.byId(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "modifier"));
 											if (mode == null) {
-												ctx.getSource().sendFailure(Component.literal("Modes: teams, ffa, koth, waves."));
+												ctx.getSource().sendFailure(Component.literal("Modes: teams, ffa, koth, waves, crystal."));
 												return 0;
 											}
 											if (mod == null || (mode != Match.Mode.WAVES && mod != Waves.Modifier.NONE)) {
@@ -138,6 +138,7 @@ public final class ArenaCommand {
 									if (c.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
 										var data = com.toast.aurapoints.data.AuraState.get(p.getServer()).getOrCreate(p.getUUID());
 										for (var t : WaveAuras.unlocked(p, data)) b.suggest(t.id());
+										b.suggest("keep").suggest("cards");
 									}
 									return b.buildFuture();
 								})

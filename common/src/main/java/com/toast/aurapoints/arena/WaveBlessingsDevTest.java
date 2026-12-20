@@ -92,8 +92,15 @@ public final class WaveBlessingsDevTest {
 	private static ServerPlayer fake(ServerLevel arena, int i, String name, AuraType aura) {
 		ServerPlayer p = FakePlayerFactory.get(arena, new GameProfile(UUID.fromString("5d1e3c1a-0000-4000-8000-00000000f0" + (10 + i)), name));
 		var data = AuraState.get(arena.getServer()).getOrCreate(p.getUUID());
-		data.aura = aura;
 		data.arenaRealAura = null;
+		data.aura = aura;
+		// what another test left on these two would open aura cards first (WaveAuraPick)
+		AuraPoints.LOGGER.info("[arenatest] {} left over: auras {}, branch pick {}", name, WaveAuras.unlocked(p, data), com.toast.aurapoints.ability.Branch.blocker(data) == null);
+		data.rolled.clear();
+		data.awakened.clear();
+		data.owned.clear();
+		data.mastery.clear();
+		data.branches.clear();
 		data.trialKit = true;
 		data.awakened.add(aura);
 		Duel.TEST_PLAYERS.put(p.getUUID(), p);

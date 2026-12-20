@@ -105,7 +105,13 @@ public final class Icons {
 			Ability.BONE_WARD,
 			Ability.RAISE,
 			Ability.SOUL_RITUAL,
-			Ability.SOUL_BOLT);
+			Ability.SOUL_BOLT,
+			// 5.89.0 Blood Mage (Mage branch): custom_model_data 80-84
+			Ability.BLOOD_BOIL,
+			Ability.BLOOD_WARD,
+			Ability.BLOOD_PACT,
+			Ability.BORROWED_TIME,
+			Ability.BLOOD_LANCE);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

@@ -48,7 +48,7 @@ At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branc
 | **[Mastery and branches](docs/features/mastery-and-branches.md)** | five levels per aura, two branches each, every branch with a strength and a price |
 | **[Awakening Altar](docs/features/awakening-altar.md)** | an island with one pillar per aura, a Keeper who tells their stories, and the Ultimate rituals |
 | **[Aura Trial](docs/features/aura-trial.md)** | a checklist of everything your aura can do, with the whole kit lent to you |
-| **[Aura Arena](docs/features/arena.md)** | duels, team matches, free-for-all, King of the Hill and Wave Survival with twist votes |
+| **[Aura Arena](docs/features/arena.md)** | duels, team matches, free-for-all, King of the Hill, Wave Survival with twist votes and Hold the Crystal |
 | **[Training Hall](docs/features/training-hall.md)** | dummies, a DPS challenge, a spar pit, a shooting range and a live combo trainer |
 | **[Aura Rifts](docs/features/rift-trials.md)** | a ruined cathedral realm with six trials and the Relic Warden at the end |
 | **[Territory shrines](docs/features/shrines.md)** and **[local storms](docs/features/storms.md)** | things to fight over and fight in out in the overworld |

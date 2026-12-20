@@ -268,6 +268,7 @@ public final class BlackMage {
 		int t = e instanceof Player ? AuraConfig.MAGE_BLACK_HEX_PLAYER_TICKS : AuraConfig.MAGE_BLACK_HEX_MOB_TICKS;
 		if (t <= 0 || !e.isAlive()) return;
 		HEXED.merge(e.getUUID(), now + t, Math::max);
+		SpellMark.put(e, SpellMark.Kind.HEX, t);
 	}
 
 	static void fireBolt(ServerPlayer p, boolean charged, Vec3 tip, long now) {
@@ -360,13 +361,14 @@ public final class BlackMage {
 			return false;
 		}
 		if (t > AuraAbilities.holdLimit(p, Math.max(1, AuraConfig.MAGE_BLACK_DRAIN_MAX_TICKS)) || !Mage.drain(p, Mage.price(p, Ability.HEX_BOLT, AuraConfig.MAGE_BLACK_DRAIN_MANA))) return false;
+		SpellMark.put(e, SpellMark.Kind.DRAIN, 12);
 		// the beam: motes flow from the victim to your crystal
 		Vec3 from = AuraFx.chest(e);
 		Vec3 span = tip.subtract(from);
-		for (int i = 0; i < 3; i++) {
-			double f = ((t * 0.12 + i / 3.0) % 1.0);
+		for (int i = 0; i < 6; i++) {
+			double f = ((t * 0.12 + i / 6.0) % 1.0);
 			Vec3 at = from.add(span.scale(f));
-			AuraFx.particles(level, AuraFx.dust(i == 0 ? BLOOD : HEX, 0.8f), at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0);
+			AuraFx.particles(level, AuraFx.dust(i % 2 == 0 ? BLOOD : HEX, 0.9f), at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0);
 		}
 		int pulse = Math.max(1, AuraConfig.MAGE_BLACK_DRAIN_PULSE_TICKS);
 		if (t > 0 && t % pulse == 0) {
@@ -384,6 +386,7 @@ public final class BlackMage {
 
 	static void drainEnd(ServerPlayer p) {
 		Drain d = DRAINS.remove(p.getUUID());
+		if (d != null) SpellMark.clear(d.target, SpellMark.Kind.DRAIN);
 		if (d != null && d.pulses > 0 && p.getServer() != null) AuraAbilities.markUsed(p, Ability.HEX_BOLT, now(p.getServer()));
 	}
 
@@ -912,14 +915,14 @@ public final class BlackMage {
 	/**
 	 * Can {@code thief} take this? Keyed actives only, never an Ultimate. The spells of the Mage's branches (Healer,
 	 * Chronomancer, Warden) only at MAGE_BLACK_STEAL_MAGE_MASTERY (Mastery V by default, Toast 2026-12-09); the Black
-	 * Mage's own never (you have them), nor the Summoner's (5.84.0: they command an army the thief doesn't have).
+	 * Mage's own never (you have them), nor the Summoner's (5.84.0: they command an army the thief doesn't have) or the Blood Mage's (5.89.0: paid with health).
 	 * {@code thief} null = no Mastery (a mob's aura).
 	 */
 	static boolean stealable(Ability a, ServerPlayer thief) {
 		if (a == null || !a.active || !AuraAbilities.KEY_ORDER.contains(a) || Ultimates.auraOf(a) != null) return false;
 		Branch b = branchOf(a);
 		if (b == null) return true;
-		return b != Branch.BLACK_MAGE && b != Branch.SUMMONER && thief != null && Mastery.level(thief) >= AuraConfig.MAGE_BLACK_STEAL_MAGE_MASTERY;
+		return b != Branch.BLACK_MAGE && b != Branch.SUMMONER && b != Branch.BLOOD_MAGE && thief != null && Mastery.level(thief) >= AuraConfig.MAGE_BLACK_STEAL_MAGE_MASTERY;
 	}
 
 	/** The Mage branch whose own kit has {@code a} (null: any other ability, the Apprentice's spells included). */
@@ -1360,6 +1363,7 @@ public final class BlackMage {
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, Ultimates.variant(Ability.FORBIDDEN_RITE));
 		NetworkHandler.sendTitle(p, Component.empty(), Component.literal("✦ Forbidden Rite ✦").withStyle(s -> s.withColor(HEX).withBold(true)), 3, 26, 8);
 		Vec3 c = p.position();
+		AuraFx.telegraph(p, HEX, 2.5);
 		AuraFx.ring(level, c.x, c.y + 0.1, c.z, 2.5, AuraFx.dust(BLOOD, 1.4f), 40);
 		AuraFx.ring(level, c.x, c.y + 0.1, c.z, 1.6, AuraFx.dust(HEX, 1.2f), 28);
 		AuraFx.particles(level, ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y + 1, c.z, 24, 0.5, 0.8, 0.5, 0.03);
@@ -1442,6 +1446,7 @@ public final class BlackMage {
 					if (p != null && (now - e.getValue()) % 10 == 0) {
 						Vec3 c = AuraFx.chest(p);
 						AuraFx.particles(p.serverLevel(), AuraFx.dust(BLOOD, 0.9f), c.x, c.y - 0.6, c.z, 3, 0.3, 0.1, 0.3, 0);
+						if (!p.isInvisible()) AuraFx.ring(p.serverLevel(), p.getX(), p.getY() + 0.1, p.getZ(), 0.9, AuraFx.dust(HEX, 1.1f), 12);
 					}
 					continue;
 				}

@@ -290,6 +290,8 @@ public final class Arena {
 	public static void resetCooldowns(ServerPlayer player) {
 		if (player.getServer() == null) return;
 		AuraAbilities.clearCooldowns(player);
+		// a fresh round: no Blood Ward, Pact or Borrowed Time debt from the last one
+		com.toast.aurapoints.ability.BloodMage.forget(player);
 		NetworkHandler.syncAura(player, AuraState.get(player.getServer()).getOrCreate(player.getUUID()));
 	}
 
@@ -349,6 +351,7 @@ public final class Arena {
 	 * sparring in the Training Hall's Spar Pit - never in the lobby, on the ring's rim or while watching.
 	 */
 	public static boolean blocksDamage(LivingEntity victim, DamageSource source) {
+		if (Crystal.blocksDamage(victim, source)) return true;
 		if (!(victim instanceof ServerPlayer player) || !in(player)) return false;
 		if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
 		if (sparring(player, source.getEntity())) return false;
@@ -357,6 +360,7 @@ public final class Arena {
 
 	/** A hit that would kill a dueller (a knockout) or a sparring player (back to the hall's door). True = handled (set the damage to 0). */
 	public static boolean catchLethal(LivingEntity victim, DamageSource source, float damage) {
+		if (Crystal.onHit(victim, damage)) return true;
 		if (!(victim instanceof ServerPlayer player) || !in(player)) return false;
 		if (damage < player.getHealth() + player.getAbsorptionAmount()) return false;
 		if (Duel.knockout(player, source, wasAbilityHit(player))) return true;

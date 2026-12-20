@@ -30,7 +30,7 @@ public final class WaveEcho {
 			Ability.SUPER_WIND_CHARGE, Ability.VINE_HOOK, Ability.QUAKE, Ability.RADIANT_PULSE, Ability.SOLAR_FLASH, Ability.VOID_PULL, Ability.NULL_ORB));
 	/** Echoed from their own class (a tap is only known on release, or it is the staff's bolt). */
 	private static final Set<Ability> OWN = Collections.unmodifiableSet(EnumSet.of(Ability.THUNDERBOLT, Ability.ICE_SPIKE, Ability.ARCANE_BOLT, Ability.ARCANE_RAY,
-			Ability.MENDING_BOLT, Ability.CHRONO_BOLT, Ability.RUNE_WHIP, Ability.HEX_BOLT, Ability.SOUL_BOLT, Ability.CONJURE));
+			Ability.MENDING_BOLT, Ability.CHRONO_BOLT, Ability.RUNE_WHIP, Ability.HEX_BOLT, Ability.SOUL_BOLT, Ability.BLOOD_LANCE, Ability.CONJURE));
 	/** A spike let go before this much of its charge is a tap. */
 	static final double TAP_CHARGE = 0.3;
 

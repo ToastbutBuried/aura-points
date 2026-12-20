@@ -40,6 +40,8 @@ import java.util.UUID;
  * MATCH_KOTH_RESPAWN_SECONDS.</li>
  * <li>WAVES - Wave Survival (1-8, together): endless waves of mobs, see Waves. Knocked out = back in the next break;
  * late joiners step in during a break; over when everyone is down at once.</li>
+ * <li>CRYSTAL - Hold the Crystal (1-8, together): keep the crystal in the middle standing, endless, see Crystal.
+ * Knocked out = back in CRYSTAL_RESPAWN_SECONDS; lost when it breaks or everyone is down at once.</li>
  * </ul>
  * A host opens one (/aura arena match create &lt;mode&gt;), others join from the broadcast, the host starts it. Shares the
  * ring with Duel: only one of them at a time. Duel's own checks (isIn, canBeHurt, knockout ...) ask this class too,
@@ -51,7 +53,7 @@ public final class Match {
 	}
 
 	public enum Mode {
-		TEAMS("Team Battle", 4), FFA("Free-for-All", 3), KOTH("King of the Hill", 2), WAVES("Wave Survival", 1);
+		TEAMS("Team Battle", 4), FFA("Free-for-All", 3), KOTH("King of the Hill", 2), WAVES("Wave Survival", 1), CRYSTAL("Hold the Crystal", 1);
 
 		final String displayName;
 		final int minPlayers;
@@ -63,6 +65,16 @@ public final class Match {
 
 		public String id() {
 			return name().toLowerCase(Locale.ROOT);
+		}
+
+		/** In a sentence: "the Team Battle", but "Hold the Crystal" without one more "the". */
+		String named(boolean start) {
+			return this == CRYSTAL ? displayName : (start ? "The " : "the ") + displayName;
+		}
+
+		/** Everyone on one side, against mobs. */
+		boolean together() {
+			return this == WAVES || this == CRYSTAL;
 		}
 
 		public static Mode byId(String id) {
@@ -83,7 +95,7 @@ public final class Match {
 		final Map<UUID, Integer> side = new HashMap<>();
 		final Map<UUID, Vec3> spawn = new HashMap<>();
 		final Set<UUID> out = new HashSet<>();
-		/** KOTH: knocked-out player -> tick they come back. */
+		/** KOTH, CRYSTAL: knocked-out player -> tick they come back. */
 		final Map<UUID, Long> respawnAt = new HashMap<>();
 		int[] wins = new int[0];
 		/** KOTH: hill points per side, and ticks held toward the next point. */
@@ -95,10 +107,14 @@ public final class Match {
 		long lobbyEnds;
 		/** WAVES: the mob side of the run. */
 		Waves.Run run;
+		/** CRYSTAL: the crystal and its mobs. */
+		Crystal.State crystal;
 		/** WAVES: the twist picked when the run was opened. */
 		Waves.Modifier mod = Waves.Modifier.NONE;
 		/** WAVES: the break after a boss wave, when players may switch aura (WaveAuras). */
 		boolean auraSwitch;
+		/** The break ran out while someone was still choosing: a short countdown follows once they are done. */
+		boolean breakHeld;
 		/** WAVES: this break's twist vote is still to open (a module may hold it back: blessings come first). */
 		boolean twistPending;
 		/** WAVES: the wave the run starts at (a checkpoint), and whether it is the weekly run. Picked in the lobby. */
@@ -120,7 +136,7 @@ public final class Match {
 		}
 
 		int sides() {
-			return mode == Mode.TEAMS ? 2 : mode == Mode.WAVES ? 1 : players.size();
+			return mode == Mode.TEAMS ? 2 : mode.together() ? 1 : players.size();
 		}
 
 		boolean alive(UUID id) {
@@ -128,7 +144,7 @@ public final class Match {
 		}
 
 		String sideName(int s) {
-			if (mode == Mode.WAVES) return "The party";
+			if (mode.together()) return "The party";
 			if (mode == Mode.TEAMS) return s == 0 ? "Red Team" : "Blue Team";
 			for (var e : side.entrySet()) if (e.getValue() == s) return players.get(e.getKey());
 			return "?";
@@ -159,7 +175,8 @@ public final class Match {
 	public static int create(ServerPlayer host, Mode mode, Waves.Modifier mod, int start, boolean weekly) {
 		if (!AuraConfig.ARENA_ENABLED || !AuraConfig.MATCH_ENABLED) return fail(host, "Arena matches are switched off right now.");
 		if (mode == Mode.WAVES && !AuraConfig.WAVES_ENABLED) return fail(host, "Wave Survival is switched off right now.");
-		if (current != null) return fail(host, "A " + current.mode.displayName + " is already " + (current.phase == Phase.LOBBY ? "open - " : "on - ") + "one at a time.");
+		if (mode == Mode.CRYSTAL && !AuraConfig.CRYSTAL_ENABLED) return fail(host, "Hold the Crystal is switched off right now.");
+		if (current != null) return fail(host, (current.mode == Mode.CRYSTAL ? "" : "A ") + current.mode.displayName + " is already " + (current.phase == Phase.LOBBY ? "open - " : "on - ") + "one at a time.");
 		if (Duel.running()) return fail(host, "The ring is busy with a duel. Try again after.");
 		if (Duel.isIn(host)) return fail(host, "You're in a duel.");
 		if (weekly && !AuraConfig.WAVES_WEEKLY_ENABLED) return fail(host, "The weekly run is switched off right now.");
@@ -176,7 +193,7 @@ public final class Match {
 		host.getServer().getPlayerList().broadcastSystemMessage(Component.literal("⚔ " + host.getGameProfile().getName() + " opened a "
 				+ (weekly ? "weekly " : "") + (current.mod == Waves.Modifier.NONE ? "" : current.mod.displayName + " ") + mode.displayName + (start > 1 ? " from wave " + start : "")
 				+ " in the Aura Arena (" + mode.minPlayers + "-" + maxPlayers() + " players)! ").withStyle(ChatFormatting.GOLD)
-				.append(button("[Join]", ChatFormatting.GREEN, "/aura arena match join", "Join the " + mode.displayName)), false);
+				.append(button("[Join]", ChatFormatting.GREEN, "/aura arena match join", "Join " + mode.named(false))), false);
 		host.sendSystemMessage(Component.literal("Start it once enough have joined: ").withStyle(ChatFormatting.GRAY)
 				.append(button("[Start]", ChatFormatting.GREEN, "/aura arena match start", "Start the match"))
 				.append(Component.literal(" "))
@@ -254,7 +271,7 @@ public final class Match {
 		if (Duel.isIn(player)) return fail(player, "You're in a duel.");
 		if (g.players.size() >= maxPlayers()) return fail(player, "It's full (" + maxPlayers() + ").");
 		g.players.put(player.getUUID(), player.getGameProfile().getName());
-		toPlayers(player.getServer(), g, Component.literal("+ " + player.getGameProfile().getName() + " joined the " + g.mode.displayName
+		toPlayers(player.getServer(), g, Component.literal("+ " + player.getGameProfile().getName() + " joined " + g.mode.named(false)
 				+ " (" + g.players.size() + "/" + maxPlayers() + ")").withStyle(ChatFormatting.GREEN));
 		if (g.mode == Mode.WAVES && !WaveProgress.starts(AuraState.get(player.getServer()).getOrCreate(player.getUUID())).isEmpty()) offerStarts(player.getServer(), g);
 		return 1;
@@ -266,12 +283,12 @@ public final class Match {
 		if (g == null || !g.players.containsKey(player.getUUID())) return fail(player, "You're not in a match.");
 		if (g.phase == Phase.LOBBY) {
 			if (g.host.equals(player.getUUID())) {
-				toPlayers(player.getServer(), g, Component.literal("The " + g.mode.displayName + " was closed.").withStyle(ChatFormatting.GRAY));
+				toPlayers(player.getServer(), g, Component.literal(g.mode.named(true) + " was closed.").withStyle(ChatFormatting.GRAY));
 				current = null;
 			} else {
 				g.players.remove(player.getUUID());
-				toPlayers(player.getServer(), g, Component.literal("- " + player.getGameProfile().getName() + " left the " + g.mode.displayName).withStyle(ChatFormatting.GRAY));
-				player.sendSystemMessage(Component.literal("You left the " + g.mode.displayName + ".").withStyle(ChatFormatting.GRAY));
+				toPlayers(player.getServer(), g, Component.literal("- " + player.getGameProfile().getName() + " left " + g.mode.named(false)).withStyle(ChatFormatting.GRAY));
+				player.sendSystemMessage(Component.literal("You left " + g.mode.named(false) + ".").withStyle(ChatFormatting.GRAY));
 			}
 			return 1;
 		}
@@ -301,7 +318,7 @@ public final class Match {
 		if (again) WaveRunRules.refill(player, g.run.bossWave());
 		ArenaFx.title(player, Component.literal("Wave Survival").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
 				Component.literal("You're in from wave " + (g.run.wave + 1)).withStyle(ChatFormatting.YELLOW));
-		if (g.auraSwitch) offerAuras(player, Math.max(1, g.ticks / 20));
+		if (g.auraSwitch) offerAuras(g, player, Math.max(1, g.ticks / 20));
 		WaveModules.each(x -> x.onJoin(player, g.run));
 		toPlayers(server, g, Component.literal("+ " + player.getGameProfile().getName() + " joined the Wave Survival (" + g.players.size() + "/" + maxPlayers() + ")").withStyle(ChatFormatting.GREEN));
 		return 1;
@@ -313,7 +330,7 @@ public final class Match {
 		if (g == null || g.phase != Phase.LOBBY) return fail(player, "There's no open match.");
 		if (!g.host.equals(player.getUUID())) return fail(player, "Only " + g.players.get(g.host) + " (the host) can start it.");
 		g.players.keySet().removeIf(id -> player(server, id) == null);
-		if (g.players.size() < g.mode.minPlayers) return fail(player, "A " + g.mode.displayName + " needs at least " + g.mode.minPlayers + " players (" + g.players.size() + " now).");
+		if (g.players.size() < g.mode.minPlayers) return fail(player, (g.mode == Mode.CRYSTAL ? "" : "A ") + g.mode.displayName + " needs at least " + g.mode.minPlayers + " players (" + g.players.size() + " now).");
 		if (Duel.running()) return fail(player, "The ring is busy with a duel.");
 		if (g.startWave > 1 && !partyStarts(server, g).contains(g.startWave)) {
 			int wanted = g.startWave;
@@ -333,7 +350,7 @@ public final class Match {
 	/** Sides, spawn points, and the first round. */
 	private static void begin(MinecraftServer server, Game g) {
 		int i = 0;
-		for (UUID id : g.players.keySet()) g.side.put(id, g.mode == Mode.TEAMS ? i++ % 2 : g.mode == Mode.WAVES ? 0 : i++);
+		for (UUID id : g.players.keySet()) g.side.put(id, g.mode == Mode.TEAMS ? i++ % 2 : g.mode.together() ? 0 : i++);
 		if (g.mode == Mode.WAVES) {
 			g.run = g.weekly ? Waves.newRun(WaveWeekly.seed(), Waves.Modifier.NONE) : Waves.newRun(server, g.mod);
 			g.run.weekly = g.weekly;
@@ -343,8 +360,8 @@ public final class Match {
 		}
 		g.wins = new int[g.sides()];
 		g.score = new int[g.sides()];
-		g.rounds = g.mode == Mode.KOTH || g.mode == Mode.WAVES ? 1 : Math.max(1, AuraConfig.MATCH_ROUNDS);
-		RingLayout layout = RingLayout.roll(g.weekly ? net.minecraft.util.RandomSource.create(g.run.seed) : server.overworld().getRandom(), g.mode == Mode.WAVES);
+		g.rounds = g.mode == Mode.KOTH || g.mode.together() ? 1 : Math.max(1, AuraConfig.MATCH_ROUNDS);
+		RingLayout layout = RingLayout.roll(g.weekly ? net.minecraft.util.RandomSource.create(g.run.seed) : server.overworld().getRandom(), g.mode.together());
 		placeSpawns(g);
 		Component title = Component.literal(g.mode.displayName).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 		MutableComponent lineup = Component.empty();
@@ -372,7 +389,7 @@ public final class Match {
 
 	/** On a circle round the ring's middle: teams on opposite sides, everyone else spread evenly, facing the middle. */
 	private static void placeSpawns(Game g) {
-		double r = g.mode == Mode.WAVES ? 4 : Math.max(4, Math.min(Arena.RING_R - 3, AuraConfig.MATCH_SPAWN_RADIUS));
+		double r = g.mode.together() ? 4 : Math.max(4, Math.min(Arena.RING_R - 3, AuraConfig.MATCH_SPAWN_RADIUS));
 		int n = g.players.size(), k = 0;
 		Map<Integer, Integer> perSide = new HashMap<>();
 		for (UUID id : g.players.keySet()) {
@@ -383,7 +400,7 @@ public final class Match {
 				a = (s == 0 ? -Math.PI / 2 : Math.PI / 2) + (idx - (size - 1) / 2.0) * 0.35;
 			} else {
 				// Wave Survival: back to back in the middle, between the gates
-				a = (g.mode == Mode.WAVES ? -Math.PI / 4 : -Math.PI / 2) + Math.PI * 2 * k / n;
+				a = (g.mode.together() ? -Math.PI / 4 : -Math.PI / 2) + Math.PI * 2 * k / n;
 			}
 			k++;
 			double x = Math.cos(a) * r, dz = Math.sin(a) * r;
@@ -410,7 +427,8 @@ public final class Match {
 		ArenaBuilder.resetRing(arena);
 		RingPillars.reset(arena.getGameTime());
 		RingPillars.stop();
-		String which = g.mode == Mode.WAVES ? "Wave Survival" : g.mode == Mode.KOTH ? "First to " + target() + " on the hill"
+		if (g.mode == Mode.CRYSTAL) g.crystal = Crystal.begin(arena, g.players.size());
+		String which = g.mode == Mode.WAVES ? "Wave Survival" : g.mode == Mode.CRYSTAL ? "Hold the Crystal" : g.mode == Mode.KOTH ? "First to " + target() + " on the hill"
 				: g.round > g.rounds ? "Sudden death!" : "Round " + g.round + " of " + g.rounds;
 		for (UUID id : g.players.keySet()) {
 			ServerPlayer p = player(server, id);
@@ -422,6 +440,7 @@ public final class Match {
 
 	private static String sideLine(Game g, UUID id) {
 		if (g.mode == Mode.WAVES) return "Hold the ring as long as you can";
+		if (g.mode == Mode.CRYSTAL) return AuraConfig.CRYSTAL_STAGE_AURA + " Aura for every " + waves(Math.max(1, AuraConfig.CRYSTAL_STAGE_WAVES)) + " you hold it";
 		if (g.mode != Mode.TEAMS) return "Everyone for themselves";
 		List<String> mates = names(g, g.side.get(id));
 		mates.remove(g.players.get(id));
@@ -463,7 +482,7 @@ public final class Match {
 		if (g == null) return;
 		if (g.phase == Phase.LOBBY) {
 			if (server.getTickCount() > g.lobbyEnds) {
-				toPlayers(server, g, Component.literal("The " + g.mode.displayName + " didn't start in time and was closed.").withStyle(ChatFormatting.GRAY));
+				toPlayers(server, g, Component.literal(g.mode.named(true) + " didn't start in time and was closed.").withStyle(ChatFormatting.GRAY));
 				current = null;
 			}
 			return;
@@ -477,6 +496,7 @@ public final class Match {
 		g.ticks--;
 		switch (g.phase) {
 			case COUNTDOWN -> {
+				if (g.crystal != null) Crystal.idle(arena, g.crystal);
 				for (UUID id : g.players.keySet()) {
 					ServerPlayer p = player(server, id);
 					if (p == null) continue;
@@ -501,6 +521,7 @@ public final class Match {
 					}
 					ArenaFx.shockwave(arena, 0xFFFFFF);
 					ArenaFx.flashRing(net.minecraft.world.level.block.Blocks.WHITE_STAINED_GLASS, 12, arena.getGameTime());
+					if (g.mode == Mode.CRYSTAL) for (ServerPlayer p : online(server, g, false)) com.toast.aurapoints.ability.Mage.fillMana(p);
 					if (g.mode == Mode.WAVES) {
 						for (ServerPlayer p : online(server, g, false)) com.toast.aurapoints.ability.Mage.fillMana(p);
 						if (g.run.firstWave > 1) prepare(server, arena, g);
@@ -511,6 +532,7 @@ public final class Match {
 			case FIGHT -> {
 				RingPillars.tick(arena, arena.getGameTime());
 				if (g.mode == Mode.WAVES) tickWaves(server, arena, g);
+				else if (g.mode == Mode.CRYSTAL) tickCrystal(server, arena, g);
 				else if (g.mode == Mode.KOTH) tickHill(server, arena, g);
 				else if (server.getTickCount() % 10 == 0) {
 					for (UUID id : g.players.keySet()) {
@@ -523,6 +545,7 @@ public final class Match {
 				var tw = g.run.twists;
 				if (g.twistPending && !tw.open && g.voteGap-- <= 0 && !WaveModules.any(x -> x.holdsTwistVote(g.run))) {
 					g.twistPending = false;
+					g.breakHeld = false;
 					int secs = Math.max(1, AuraConfig.WAVES_TWIST_VOTE_SECONDS) + 3;
 					g.ticks = Math.max(g.ticks, secs * 20);
 					if (g.votesOwed > 0) {
@@ -548,6 +571,13 @@ public final class Match {
 				if (g.ticks > 0) return;
 				if (g.twistPending || tw.open || WaveModules.any(x -> x.holdsBreak(g.run, online(server, g, false)))) {
 					g.ticks = 1; // ask again next tick
+					g.breakHeld = true;
+					return;
+				}
+				if (g.breakHeld) {
+					// the wave never starts on top of the last click
+					g.breakHeld = false;
+					g.ticks = 60;
 					return;
 				}
 				g.phase = Phase.FIGHT;
@@ -589,6 +619,7 @@ public final class Match {
 		for (UUID id : g.players.keySet()) if (g.alive(id)) alive++;
 		if (g.mode == Mode.WAVES && g.phase == Phase.RETRY) return (g.paused ? "paused · " : "") + "wave " + g.run.wave + " · " + (WaveRetry.state(g.run).asking ? "everyone is down, retry?" : "starting over");
 		if (g.mode == Mode.WAVES) return g.run == null ? alive + " in" : (g.paused ? "paused · " : "") + "wave " + g.run.wave + " · " + g.run.left() + " left · " + alive + " standing";
+		if (g.mode == Mode.CRYSTAL) return g.crystal == null ? alive + " in" : "crystal " + Math.round(g.crystal.share() * 100) + "% · wave " + (g.crystal.held() + 1) + " · " + alive + " standing";
 		if (g.mode == Mode.TEAMS) return "Red " + g.wins[0] + " – " + g.wins[1] + " Blue · " + alive + " standing";
 		return "Round " + Math.min(g.round, g.rounds) + "/" + g.rounds + " · " + alive + " standing";
 	}
@@ -611,7 +642,9 @@ public final class Match {
 	private static void prepare(MinecraftServer server, ServerLevel arena, Game g) {
 		int picks = WaveProgress.blessingPicks(g.run.firstWave);
 		g.phase = Phase.BREAK;
-		g.auraSwitch = false;
+		g.breakHeld = false;
+		// the skipped boss waves would each have offered it
+		g.auraSwitch = AuraConfig.WAVES_AURA_SWITCH;
 		g.votesOwed = WaveProgress.twistVotes(g.run.firstWave);
 		g.twistPending = g.votesOwed > 0;
 		g.voteGap = 0;
@@ -626,6 +659,7 @@ public final class Match {
 			AuraFx.sound(arena, p, AuraSounds.WAVE_CHECKPOINT.value(), 0.8f, 1f);
 			if (picks > 0) WaveBlessings.owePicks(g.run, p, picks);
 		}
+		if (g.auraSwitch) for (ServerPlayer p : here) offerAuras(g, p, breakSecs);
 		WaveModules.each(x -> x.onBreakStart(arena, g.run, here, breakSecs));
 	}
 
@@ -687,6 +721,7 @@ public final class Match {
 		Waves.payWave(g.run, online(server, g, false));
 		ArenaBuilder.setGates(arena, true);
 		g.phase = Phase.BREAK;
+		g.breakHeld = false;
 		boolean twistVote = WaveTwists.due(g.run);
 		int breakSecs = Waves.breakSeconds(g.run);
 		if (twistVote) breakSecs = Math.max(breakSecs, Math.max(1, AuraConfig.WAVES_TWIST_VOTE_SECONDS) + 3);
@@ -710,7 +745,7 @@ public final class Match {
 		g.twistPending = twistVote;
 		int secs = breakSecs;
 		WaveModules.each(x -> x.onBreakStart(arena, g.run, online(server, g, false), secs));
-		if (g.auraSwitch) for (ServerPlayer p : online(server, g, false)) offerAuras(p, breakSecs);
+		if (g.auraSwitch) for (ServerPlayer p : online(server, g, false)) offerAuras(g, p, breakSecs);
 		ArenaFx.flashRing(net.minecraft.world.level.block.Blocks.LIME_STAINED_GLASS, 30, arena.getGameTime());
 		if (g.players.size() < maxPlayers()) {
 			Component line = Component.literal("⚔ Wave Survival: wave " + g.run.wave + " cleared - join in the next " + breakSecs + "s! ")
@@ -819,8 +854,16 @@ public final class Match {
 				: " overrun in " + (g.run.weekly ? "the weekly wave run" : "Wave Survival") + " after " + cleared + (cleared == 1 ? " wave" : " waves")) + (record ? " - a new record!" : ".")).withStyle(ChatFormatting.GOLD), false);
 	}
 
-	/** The aura menu in chat, if this player has more than one aura to pick from; plus the branch menu (ticket #28). */
-	private static void offerAuras(ServerPlayer p, int seconds) {
+	/**
+	 * The aura and branch cards (WaveAuraPick) and one chat button to open them again. With the cards switched off: the two
+	 * menus in chat, if this player has more than one aura to pick from, and the branches (ticket #28).
+	 */
+	private static void offerAuras(Game g, ServerPlayer p, int seconds) {
+		if (WaveAuraPick.enabled()) {
+			if (WaveAuraPick.begin(g.run, p, false)) p.sendSystemMessage(Component.literal("✦ Choose your aura and branch for the run. ").withStyle(ChatFormatting.GOLD)
+					.append(button("[Open the cards]", ChatFormatting.YELLOW, "/aura arena match aura cards", "Until the next wave starts")));
+			return;
+		}
 		var data = AuraState.get(p.getServer()).getOrCreate(p.getUUID());
 		if (data.aura != null && WaveAuras.unlocked(p, data).size() > 1) p.sendSystemMessage(WaveAuras.menu(p, seconds));
 		Component branches = WaveAuras.branchMenu(p, data);
@@ -838,14 +881,38 @@ public final class Match {
 		Game g = current;
 		if (g == null || g.mode != Mode.WAVES || !g.players.containsKey(player.getUUID())) return fail(player, "You're not in a Wave Survival run.");
 		if (g.phase != Phase.BREAK || !g.auraSwitch) return fail(player, "You can switch aura in the break after a boss wave (every " + Math.max(1, AuraConfig.WAVES_BOSS_EVERY) + " waves).");
+		if (id.equalsIgnoreCase("keep")) {
+			WaveAuraPick.done(g.run, player);
+			return 1;
+		}
+		if (id.equalsIgnoreCase("cards")) {
+			if (WaveAuraPick.choosing(g.run, player.getUUID())) {
+				WaveAuraPick.show(g.run, player); // never a fresh timer: the others wait for it
+				return 1;
+			}
+			if (WaveBlessings.busy(g.run, player)) return fail(player, "Finish your blessing first.");
+			return WaveAuraPick.begin(g.run, player, true) ? 1 : fail(player, "You have no other aura or branch to choose from.");
+		}
 		var aura = com.toast.aurapoints.ability.AuraType.byId(id);
 		var data = AuraState.get(player.getServer()).getOrCreate(player.getUUID());
-		if (aura != null && aura == data.aura) return fail(player, "That's your aura already.");
+		if (aura != null && aura == data.aura) {
+			if (!WaveAuraPick.pickingAura(g.run, player)) return fail(player, "That's your aura already.");
+			WaveAuraPick.auraPicked(g.run, player);
+			return 1;
+		}
+		var before = data.aura;
 		if (!WaveAuras.switchTo(player, aura)) return fail(player, "You haven't had that aura yet.");
-		ArenaFx.title(player, Component.literal(aura.displayName).withStyle(aura.color, ChatFormatting.BOLD), Component.literal("Your aura for this run").withStyle(ChatFormatting.GRAY));
-		AuraFx.burst(player.serverLevel(), player.getX(), player.getY() + 1.0, player.getZ(), AuraFx.dust(aura.rgb, 1.6f), 30, 0.6, 0.0);
+		com.toast.aurapoints.ability.SwitchFx.play(player, before.rgb, aura.rgb);
+		// with the cards up the next ones follow at once: a title would only lie behind them
+		if (!WaveAuraPick.pickingAura(g.run, player)) ArenaFx.title(player, Component.literal(aura.displayName).withStyle(aura.color, ChatFormatting.BOLD), Component.literal("Your aura for this run").withStyle(ChatFormatting.GRAY));
 		toPlayers(player.getServer(), g, Component.literal("✦ " + player.getGameProfile().getName() + " switched to " + aura.displayName).withStyle(aura.color));
+		WaveAuraPick.auraPicked(g.run, player);
 		return 1;
+	}
+
+	/** Branch: a branch was picked. In the boss break that answers the branch cards. */
+	public static void branchPicked(ServerPlayer player) {
+		if (branchSwitchOpen(player)) WaveAuraPick.done(current.run, player);
 	}
 
 	/** Fighting the waves right now (a running Wave Survival, standing or not). */
@@ -885,16 +952,21 @@ public final class Match {
 	// King of the Hill
 	// ---------------------------------------------------------------
 
-	private static void tickHill(MinecraftServer server, ServerLevel arena, Game g) {
+	/** The knocked out whose time is up come back. */
+	private static void bringBack(MinecraftServer server, ServerLevel arena, Game g) {
 		long now = server.getTickCount();
-		// the knocked out come back
 		for (var it = g.respawnAt.entrySet().iterator(); it.hasNext(); ) {
 			var e = it.next();
 			if (e.getValue() > now) continue;
 			it.remove();
 			ServerPlayer p = player(server, e.getKey());
-			if (p != null) ready(p, arena, g.spawn.get(e.getKey()));
+			if (p != null) ready(p, arena, g.spawn.get(e.getKey()), g.mode == Mode.KOTH);
 		}
+	}
+
+	private static void tickHill(MinecraftServer server, ServerLevel arena, Game g) {
+		long now = server.getTickCount();
+		bringBack(server, arena, g);
 		double r = Math.max(1, AuraConfig.MATCH_KOTH_RADIUS);
 		Vec3 hill = new Vec3(0.5, RingLayout.current.standY(0, 0), Arena.RING_Z + 0.5);
 		Set<Integer> on = new HashSet<>();
@@ -954,6 +1026,57 @@ public final class Match {
 	}
 
 	// ---------------------------------------------------------------
+	// Hold the Crystal (the crystal and the mobs are Crystal's)
+	// ---------------------------------------------------------------
+
+	private static void tickCrystal(MinecraftServer server, ServerLevel arena, Game g) {
+		bringBack(server, arena, g);
+		if (!Crystal.tick(arena, g.crystal, online(server, g, true), online(server, g, false))) finishCrystal(server, g, false);
+	}
+
+	/** Pays what the crystal game has banked so far: once per player, when it is over for them. */
+	private static int payCrystal(ServerPlayer p, Crystal.State c) {
+		int stages = c.stages(), aura = c.aura();
+		if (aura > 0) AuraCurrency.add(p, aura);
+		if (stages > 0 && AuraConfig.CRYSTAL_STAGE_MASTERY_XP > 0) com.toast.aurapoints.ability.Mastery.addXp(p, stages * AuraConfig.CRYSTAL_STAGE_MASTERY_XP);
+		return aura;
+	}
+
+	private static String waves(int n) {
+		return n + (n == 1 ? " wave" : " waves");
+	}
+
+	/** Broken, or nobody left to hold it ({@code abandoned}: the last one walked out with their pay, nothing is broadcast). */
+	private static void finishCrystal(MinecraftServer server, Game g, boolean abandoned) {
+		current = null;
+		RingPillars.stop();
+		Spectate.duelOver(server);
+		Crystal.State c = g.crystal;
+		int held = c.held();
+		Crystal.end(Arena.level(server), c);
+		for (ServerPlayer p : online(server, g, false)) {
+			if (p.isSpectator() && Arena.in(p)) p.setGameMode(GameType.ADVENTURE);
+			p.setHealth(p.getMaxHealth());
+			int aura = payCrystal(p, c);
+			ArenaFx.title(p, Component.literal(c.broken ? "THE CRYSTAL BROKE" : "OVERRUN").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
+					Component.literal(waves(held) + " held" + (aura > 0 ? "  ·  +" + aura + " Aura" : "")).withStyle(ChatFormatting.YELLOW));
+			if (aura > 0) AuraFx.sound(p.serverLevel(), p, AuraSounds.UI_TOAST_CHALLENGE_COMPLETE.value(), 0.8f, 1f);
+			AuraFx.later(server, 100, () -> {
+				if (AuraFx.alive(p) && Arena.in(p) && !isIn(p) && !Duel.isIn(p)) Arena.toLobby(p);
+			});
+		}
+		com.toast.aurapoints.AuraPoints.LOGGER.info("[arena] CRYSTAL over: {} waves held, broken={} abandoned={} pay={}", held, c.broken, abandoned, c.aura());
+		if (abandoned) return;
+		server.getPlayerList().broadcastSystemMessage(Component.literal("❖ " + String.join(", ", g.players.values()) + " held the Crystal for " + waves(held) + ".").withStyle(ChatFormatting.AQUA), false);
+	}
+
+	/** Nobody in it is on their feet right now. */
+	private static boolean allDown(MinecraftServer server, Game g) {
+		for (UUID id : g.players.keySet()) if (g.alive(id) && player(server, id) != null) return false;
+		return true;
+	}
+
+	// ---------------------------------------------------------------
 	// Knockouts
 	// ---------------------------------------------------------------
 
@@ -976,7 +1099,7 @@ public final class Match {
 		AuraFx.sound(arena, loser, AuraSounds.PLAYER_DEATH.value(), 1f, 1f);
 		if (killer != null) com.toast.aurapoints.ability.Mastery.addXp(killer, AuraConfig.MASTERY_DUEL_ROUND_XP);
 		String line = killer != null ? killer.getGameProfile().getName() + " knocked out " + loser.getGameProfile().getName()
-				: by != null && g.mode == Mode.WAVES ? loser.getGameProfile().getName() + " fell to " + by.getDisplayName().getString()
+				: by != null && g.mode.together() ? loser.getGameProfile().getName() + " fell to " + by.getDisplayName().getString()
 				: loser.getGameProfile().getName() + " is out";
 		toPlayers(server, g, Component.literal("☠ " + line).withStyle(ChatFormatting.YELLOW));
 		if (g.mode == Mode.WAVES) {
@@ -990,9 +1113,13 @@ public final class Match {
 			ArenaFx.title(loser, Component.literal("Knocked out").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), Component.literal("Back in when this wave is cleared").withStyle(ChatFormatting.GRAY));
 			return true;
 		}
-		if (g.mode == Mode.KOTH) {
-			int secs = Math.max(1, AuraConfig.MATCH_KOTH_RESPAWN_SECONDS);
+		if (g.mode == Mode.KOTH || g.mode == Mode.CRYSTAL) {
+			int secs = Math.max(1, g.mode == Mode.KOTH ? AuraConfig.MATCH_KOTH_RESPAWN_SECONDS : AuraConfig.CRYSTAL_RESPAWN_SECONDS);
 			g.respawnAt.put(loser.getUUID(), server.getTickCount() + secs * 20L);
+			if (g.mode == Mode.CRYSTAL && allDown(server, g)) {
+				finishCrystal(server, g, false);
+				return true;
+			}
 			ArenaFx.title(loser, Component.literal("Knocked out").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), Component.literal("Back in " + secs + "s").withStyle(ChatFormatting.GRAY));
 			return true;
 		}
@@ -1004,7 +1131,7 @@ public final class Match {
 
 	/** One side (or none) left standing: the round is decided. */
 	private static void checkRound(MinecraftServer server, Game g) {
-		if (g.phase != Phase.FIGHT || g.mode == Mode.KOTH || g.mode == Mode.WAVES) return;
+		if (g.phase != Phase.FIGHT || g.mode == Mode.KOTH || g.mode.together()) return;
 		Set<Integer> standing = new HashSet<>();
 		for (UUID id : g.players.keySet()) if (g.alive(id)) standing.add(g.side.get(id));
 		if (standing.size() > 1) return;
@@ -1066,8 +1193,8 @@ public final class Match {
 		ServerLevel arena = Arena.level(server);
 		if (arena != null && winner >= 0) ArenaFx.victory(arena, ArenaFx.rgbOf(AuraState.get(server).getOrCreate(winners.get(0)).aura));
 		String what = g.mode == Mode.KOTH ? " (" + hillScores(g) + ")" : g.mode == Mode.TEAMS ? " (" + g.wins[0] + "–" + g.wins[1] + ")" : "";
-		server.getPlayerList().broadcastSystemMessage(Component.literal("⚔ " + (winner < 0 ? "The " + g.mode.displayName + " ended in a draw" + what + "."
-				: g.sideName(winner) + " won the " + g.mode.displayName + what + (prize > 0 ? " and takes " + prize + " Aura" + (winners.size() > 1 ? " each" : "") : "") + "!"))
+		server.getPlayerList().broadcastSystemMessage(Component.literal("⚔ " + (winner < 0 ? g.mode.named(true) + " ended in a draw" + what + "."
+				: g.sideName(winner) + " won " + g.mode.named(false) + what + (prize > 0 ? " and takes " + prize + " Aura" + (winners.size() > 1 ? " each" : "") : "") + "!"))
 				.withStyle(ChatFormatting.GOLD), false);
 	}
 
@@ -1078,7 +1205,7 @@ public final class Match {
 		if (g == null || server == null || !g.players.containsKey(quitter.getUUID())) return;
 		if (g.phase == Phase.LOBBY) {
 			if (g.host.equals(quitter.getUUID())) {
-				toPlayers(server, g, Component.literal("The " + g.mode.displayName + " was closed (the host " + why + ").").withStyle(ChatFormatting.GRAY));
+				toPlayers(server, g, Component.literal(g.mode.named(true) + " was closed (the host " + why + ").").withStyle(ChatFormatting.GRAY));
 				current = null;
 			} else {
 				g.players.remove(quitter.getUUID());
@@ -1112,6 +1239,15 @@ public final class Match {
 			}
 			return;
 		}
+		if (g.mode == Mode.CRYSTAL) {
+			if (g.crystal != null) {
+				g.crystal.bar.removePlayer(quitter);
+				int aura = payCrystal(quitter, g.crystal);
+				quitter.sendSystemMessage(Component.literal("You held the Crystal for " + waves(g.crystal.held()) + (aura > 0 ? ": +" + aura + " Aura." : ".")).withStyle(ChatFormatting.AQUA));
+			}
+			if (g.players.isEmpty() || g.phase == Phase.FIGHT && allDown(server, g)) finishCrystal(server, g, g.players.isEmpty());
+			return;
+		}
 		// whole sides that are gone for good
 		Set<Integer> left = new HashSet<>();
 		for (UUID id : g.players.keySet()) left.add(g.side.get(id));
@@ -1134,6 +1270,11 @@ public final class Match {
 			WaveRetry.hidePanel(online(server, g, false));
 			Waves.cleanup(Arena.level(server), g.run);
 		}
+		if (g.crystal != null) {
+			// called off: what they had banked is theirs
+			for (ServerPlayer p : online(server, g, false)) payCrystal(p, g.crystal);
+			Crystal.end(Arena.level(server), g.crystal);
+		}
 		Spectate.duelOver(server);
 		for (UUID id : g.players.keySet()) {
 			ServerPlayer p = player(server, id);
@@ -1142,7 +1283,7 @@ public final class Match {
 			if (g.phase != Phase.LOBBY && Arena.in(p)) Arena.toLobby(p);
 			WaveAuras.restore(p);
 			WaveTwists.restore(p);
-			p.sendSystemMessage(Component.literal("The " + g.mode.displayName + " was called off.").withStyle(ChatFormatting.GRAY));
+			p.sendSystemMessage(Component.literal(g.mode.named(true) + " was called off.").withStyle(ChatFormatting.GRAY));
 		}
 		return 1;
 	}
@@ -1181,17 +1322,17 @@ public final class Match {
 		return g != null && g.phase != Phase.LOBBY && g.players.containsKey(player.getUUID());
 	}
 
-	/** In a started Wave Survival run (everyone in it is on one side). */
-	public static boolean isWaves(ServerPlayer player) {
+	/** In a started Wave Survival run or Hold the Crystal (everyone in it is on one side). */
+	public static boolean isTogether(ServerPlayer player) {
 		Game g = current;
-		return g != null && g.mode == Mode.WAVES && isIn(player);
+		return g != null && g.mode.together() && isIn(player);
 	}
 
-	/** Same side of a started match: Team Battle teammates, or two players in the same Wave Survival run. */
+	/** Same side of a started match: Team Battle teammates, or two players in the same co-op mode. */
 	public static boolean teammates(ServerPlayer a, ServerPlayer b) {
 		Game g = current;
 		if (g == null || a == b || !isIn(a) || !isIn(b)) return false;
-		if (g.mode == Mode.WAVES) return true;
+		if (g.mode.together()) return true;
 		return g.mode == Mode.TEAMS && java.util.Objects.equals(g.side.get(a.getUUID()), g.side.get(b.getUUID()));
 	}
 
@@ -1207,7 +1348,7 @@ public final class Match {
 		if (g == null || g.paused || g.phase != Phase.FIGHT || !g.alive(victim.getUUID())) return false;
 		if (!(attacker instanceof ServerPlayer a)) return true;
 		if (!g.alive(a.getUUID())) return false;
-		if (g.mode == Mode.WAVES) return false; // everyone in a Wave Survival run is on one side
+		if (g.mode.together()) return false; // everyone in it is on one side
 		return g.mode != Mode.TEAMS || !g.side.get(a.getUUID()).equals(g.side.get(victim.getUUID()));
 	}
 
@@ -1278,6 +1419,7 @@ public final class Match {
 			if (at != null) WaveRetry.refund(at, g.run, id -> player(at, id));
 		}
 		current = null;
+		Crystal.clearAll();
 		Waves.clearAll();
 	}
 }

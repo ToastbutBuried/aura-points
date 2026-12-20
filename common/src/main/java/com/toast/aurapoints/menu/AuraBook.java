@@ -50,9 +50,12 @@ public final class AuraBook {
 
 	/** DEV ONLY (/auradev tometour book:...): main, aura, branches, rifts, world, combos, earn, settings, news, newsmine. */
 	public static void devOpen(ServerPlayer player, String page) {
+		if (page.equals("branches")) {
+			AuraCards.branches(player, false, 0);
+			return;
+		}
 		Page p = switch (page) {
 			case "aura" -> new AuraPage();
-			case "branches" -> new BranchPage();
 			case "rifts" -> new RiftsPage();
 			case "world" -> new WorldPage();
 			case "combos" -> new CombosPage();
@@ -460,7 +463,8 @@ public final class AuraBook {
 				}
 				case ROLL -> {
 					pageSound(player);
-					open(player, new RollPage());
+					player.closeContainer();
+					AuraCards.auras(player);
 				}
 				case SKILLS -> {
 					pageSound(player);
@@ -726,7 +730,8 @@ public final class AuraBook {
 			}
 			if (barClick(player, slot) || data.aura == null) return;
 			if (slot == 6 && !com.toast.aurapoints.ability.Branch.of(data.aura).isEmpty() && AuraConfig.BRANCHES_ENABLED) {
-				open(player, new BranchPage());
+				player.closeContainer();
+				AuraCards.branches(player, false, 0);
 				return;
 			}
 			if (slot == ULTIMATE) {
@@ -751,185 +756,6 @@ public final class AuraBook {
 					return;
 				}
 			}
-		}
-	}
-
-	/** The branches of the held aura (plus the Mage's Default): what each changes, the pick (free the first time, then BRANCH_SWITCH_COST). */
-	static final class BranchPage extends Page {
-		/** 5.79.3: centred in row 3 for 2, 3 or 4 entries (a fixed 2 hid the Warden and Default); 5.81.0: 5 use the whole row with gaps;
-		 *  5.84.1: 6 to 9 (the Mage's 6 branches + Default = 7) side by side, centred (5 spots hid the Summoner and Default). */
-		static int[] spots(int n) {
-			if (n <= 2) return new int[]{21, 23};
-			if (n == 3) return new int[]{20, 22, 24};
-			if (n == 4) return new int[]{19, 21, 23, 25};
-			if (n == 5) return new int[]{18, 20, 22, 24, 26};
-			int k = Math.min(n, 9), start = 18 + (9 - k) / 2;
-			int[] at = new int[k];
-			for (int i = 0; i < k; i++) at[i] = start + i;
-			return at;
-		}
-
-		/** Branches first, then the Default spot when the aura has one. */
-		static int[] spots(AuraType aura, int branches) {
-			return spots(branches + (com.toast.aurapoints.ability.Branch.hasDefault(aura) ? 1 : 0));
-		}
-
-		@Override
-		void opened(ServerPlayer player, AuraPlayerData data) {
-			Tutorial.visited(player, data, Tutorial.Step.BRANCHES);
-		}
-
-		@Override
-		Component title(ServerPlayer player) {
-			AuraType aura = data(player).aura;
-			return Component.literal(aura == null ? "Branches" : aura.displayName + " branches");
-		}
-
-		@Override
-		void fill(ServerPlayer player, AuraPlayerData data, ItemStack[] slots) {
-			bar(slots, true);
-			if (data.aura == null) return;
-			String blocker = com.toast.aurapoints.ability.Branch.blocker(data);
-			List<com.toast.aurapoints.ability.Branch> branches = com.toast.aurapoints.ability.Branch.of(data.aura);
-			var mine = data.branches.get(data.aura);
-			int[] at = spots(data.aura, branches.size());
-			slots[4] = icon(Items.RECOVERY_COMPASS, text("Branches", ChatFormatting.GOLD), blocker != null
-					? List.of(text(blocker, ChatFormatting.RED))
-					: List.of(text(com.toast.aurapoints.ability.Branch.firstPickFree(data) ? "Pick one (free the first time)." : "Switching costs " + AuraConfig.BRANCH_SWITCH_COST + " Aura.", ChatFormatting.GRAY),
-							text("Aura: " + AuraCurrency.get(player), ChatFormatting.LIGHT_PURPLE)), false);
-			for (int i = 0; i < branches.size() && i < at.length; i++) {
-				var b = branches.get(i);
-				List<Component> lore = new ArrayList<>();
-				lore.add(text(b.role, ChatFormatting.DARK_AQUA));
-				for (String line : b.description()) lore.addAll(wrap(line, 38, ChatFormatting.GRAY));
-				if (b == mine) lore.add(text("✔ Your branch", ChatFormatting.GREEN));
-				else if (blocker == null) lore.add(text(com.toast.aurapoints.ability.Branch.firstPickFree(data) ? "Click: choose (free)" : "Click: switch for " + AuraConfig.BRANCH_SWITCH_COST + " Aura", ChatFormatting.YELLOW));
-				slots[at[i]] = icon(b.icon,
-						text(b.displayName, b.color, ChatFormatting.BOLD), lore, b == mine);
-			}
-			// 5.72.4: the Mage's own spells, to go back to after a branch (the spot after its branches)
-			if (com.toast.aurapoints.ability.Branch.hasDefault(data.aura) && branches.size() < at.length) {
-				List<Component> lore = new ArrayList<>();
-				lore.add(text("Your own spells", ChatFormatting.DARK_AQUA));
-				lore.addAll(wrap(com.toast.aurapoints.ability.Branch.defaultKit(data.aura), 38, ChatFormatting.GRAY));
-				if (mine == null) lore.add(text("✔ Your branch", ChatFormatting.GREEN));
-				else if (blocker == null) lore.add(text("Click: switch back for " + AuraConfig.BRANCH_SWITCH_COST + " Aura", ChatFormatting.YELLOW));
-				slots[at[branches.size()]] = icon(com.toast.aurapoints.AuraPoints.APPRENTICE_WAND.get(),
-						text("Default", ChatFormatting.AQUA, ChatFormatting.BOLD), lore, mine == null);
-			}
-		}
-
-		@Override
-		void click(ServerPlayer player, AuraPlayerData data, int slot) {
-			if (barClick(player, slot) || data.aura == null) return;
-			List<com.toast.aurapoints.ability.Branch> branches = com.toast.aurapoints.ability.Branch.of(data.aura);
-			int[] at = spots(data.aura, branches.size());
-			for (int i = 0; i < branches.size() && i < at.length; i++) {
-				if (at[i] == slot) {
-					run(player, "aura branch " + branches.get(i).id());
-					return;
-				}
-			}
-			if (com.toast.aurapoints.ability.Branch.hasDefault(data.aura) && branches.size() < at.length && at[branches.size()] == slot
-					&& data.branches.get(data.aura) != null) {
-				run(player, "aura branch " + com.toast.aurapoints.ability.Branch.DEFAULT_ID);
-			}
-		}
-	}
-
-	/** Every rollable aura, plus the roll button (a reroll needs a second click). Auras you had switch back on a second click too. */
-	static final class RollPage extends Page {
-		static final int ROLL = 49;
-		private boolean armed;
-		/** The aura you had whose icon was clicked once; the second click switches to it. */
-		private AuraType armedSwitch;
-		/** Slot -> the aura you had shown there. */
-		private final java.util.Map<Integer, AuraType> hadAt = new java.util.HashMap<>();
-
-		@Override
-		Component title(ServerPlayer player) {
-			return Component.literal("Roll an aura");
-		}
-
-		/** How many rollable auras the player never had. */
-		private static int unrolled(AuraPlayerData data) {
-			int n = 0;
-			for (AuraType aura : AuraType.values()) if (aura.rollable() && aura != data.aura && !data.rolled.contains(aura)) n++;
-			return n;
-		}
-
-		@Override
-		void fill(ServerPlayer player, AuraPlayerData data, ItemStack[] slots) {
-			int i = 10, left = 0;
-			hadAt.clear();
-			for (AuraType aura : AuraType.values()) {
-				if (!aura.rollable()) continue;
-				if (i % 9 == 8) i += 2;
-				if (i > 43) break;
-				List<Component> lore = new ArrayList<>(wrap(AuraCommand.role(aura), 36, ChatFormatting.GRAY));
-				boolean had = aura != data.aura && data.rolled.contains(aura);
-				if (aura == data.aura) {
-					lore.add(text("Yours", ChatFormatting.DARK_GRAY));
-				} else if (had) {
-					hadAt.put(i, aura);
-					lore.add(text("You had this one. Mastery " + com.toast.aurapoints.ability.Mastery.roman(data.mastery.getOrDefault(aura, 0)), ChatFormatting.DARK_GRAY));
-					lore.add(text(armedSwitch == aura ? "Click again: switch back for " + AuraConfig.SWITCH_COST + " Aura"
-							: "Click: switch back for " + AuraConfig.SWITCH_COST + " Aura", ChatFormatting.YELLOW));
-				} else {
-					left++;
-					lore.add(text("Not had yet - a roll can give it.", ChatFormatting.DARK_GRAY));
-				}
-				slots[i++] = icon(auraStack(aura), auraName(aura), lore, aura == data.aura || armedSwitch == aura);
-			}
-			bar(slots, true);
-			boolean free = !data.freeRollUsed;
-			if (!free && left == 0) {
-				slots[ROLL] = icon(Items.GRAY_DYE, text("You've had every aura", ChatFormatting.GRAY, ChatFormatting.BOLD), List.of(
-						text("Click an aura above to switch back to it.", ChatFormatting.DARK_GRAY)), false);
-			} else {
-				String label = free ? "Roll - free" : armed ? "Click again to reroll" : "Reroll - " + AuraConfig.REROLL_COST + " Aura";
-				slots[ROLL] = icon(armed ? Items.LIME_CONCRETE : Items.AMETHYST_CLUSTER, text(label, ChatFormatting.GREEN, ChatFormatting.BOLD), List.of(
-						text("You have " + AuraCurrency.get(player) + " Aura.", ChatFormatting.GRAY),
-						text(free ? "Your aura is picked at random." : "Always an aura you never had (" + left + " left).", ChatFormatting.DARK_GRAY),
-						text(free ? "" : "Bought actives come back when you return to an aura.", ChatFormatting.DARK_GRAY)), true);
-			}
-			slots[53] = icon(Items.BARRIER, text("Close", ChatFormatting.RED), List.of(), false);
-		}
-
-		@Override
-		void click(ServerPlayer player, AuraPlayerData data, int slot) {
-			if (slot == ROLL) {
-				if (data.freeRollUsed && unrolled(data) == 0) {
-					pageSound(player);
-					return;
-				}
-				if (data.freeRollUsed && !armed) {
-					armed = true;
-					armedSwitch = null;
-					pageSound(player);
-					return;
-				}
-				player.closeContainer();
-				run(player, "aura roll confirm");
-				return;
-			}
-			AuraType back = hadAt.get(slot);
-			if (back != null) {
-				if (armedSwitch != back) {
-					armedSwitch = back;
-					armed = false;
-					pageSound(player);
-					return;
-				}
-				player.closeContainer();
-				run(player, "aura switch " + back.id());
-				return;
-			}
-			if (slot == 53) {
-				player.closeContainer();
-				return;
-			}
-			if (slot == BACK) barClick(player, slot);
 		}
 	}
 

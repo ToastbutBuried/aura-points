@@ -17,7 +17,7 @@ public final class WaveModules {
 	private WaveModules() {
 	}
 
-	static final List<WaveModule> ALL = List.of(new WaveRunRules(), new WaveBlessings(), new WaveEvents(), new WaveMobs(), new WaveBosses());
+	static final List<WaveModule> ALL = List.of(new WaveRunRules(), new WaveAuraPick(), new WaveBlessings(), new WaveEvents(), new WaveMobs(), new WaveBosses());
 
 	/** Calls every module; one that throws is logged and never takes the run (or the server) down. */
 	static void each(Consumer<WaveModule> call) {
