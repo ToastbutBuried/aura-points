@@ -37,8 +37,8 @@ import java.util.UUID;
  * The Mage's Blood Mage branch (5.89.0): health is the currency. Not the Blood aura, which makes others bleed.
  * <ul>
  * <li>Blood Lance (staff right-click): paid with health, never mana. Hold = more health for a harder hit.</li>
- * <li>Blood Boil (key 1): the target's blood boils, then bursts over it and everyone next to it. Walk away from your
- * friends, or get purified.</li>
+ * <li>Blood Boil (key 1): the target's blood boils. If it keeps moving (falling counts) it bursts over it and everyone
+ * next to it; if it holds still it only takes half. Or get purified.</li>
  * <li>Blood Ward (key 2, Toast 2026-12-20): for a moment an enemy's hit does no damage and heals you. Whether you heal is up
  * to them, so it is made to be seen: turning blood crystals and rings round the caster.</li>
  * <li>Blood Pact (key 3): links you with an ally or an enemy and evens out your shares of health, both ways.</li>
@@ -165,12 +165,19 @@ public final class BloodMage {
 	private static final class Boil {
 		final UUID owner;
 		final LivingEntity target;
-		final long bursts;
+		final long counts;
+		long ends;
+		/** Where it was a tick ago, and the blocks it moved since it counts. */
+		Vec3 last;
+		double moved;
+		int beat;
 
-		Boil(UUID owner, LivingEntity target, long bursts) {
+		Boil(UUID owner, LivingEntity target, long now, int ticks) {
 			this.owner = owner;
 			this.target = target;
-			this.bursts = bursts;
+			this.counts = now + Math.max(0, AuraConfig.MAGE_BLOOD_BOIL_GRACE_TICKS);
+			this.ends = now + ticks;
+			this.last = target.position();
 		}
 	}
 
@@ -198,7 +205,7 @@ public final class BloodMage {
 
 	private static void boil(ServerPlayer p, LivingEntity t, long now) {
 		int ticks = Math.max(10, AuraConfig.MAGE_BLOOD_BOIL_TICKS);
-		BOILS.add(new Boil(p.getUUID(), t, now + ticks));
+		BOILS.add(new Boil(p.getUUID(), t, now, ticks));
 		SpellMark.put(t, SpellMark.Kind.BOIL, ticks);
 		ServerLevel level = p.serverLevel();
 		AuraFx.line(level, Mage.tipPointed(p), AuraFx.chest(t), AuraFx.dust(DARK, 0.9f), 16);
@@ -206,27 +213,44 @@ public final class BloodMage {
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_MAGE, 0);
 	}
 
-	/** False once it burst (or can't any more). */
+	/** False once it burst, cooled down (or can't any more). */
 	private static boolean tickBoil(MinecraftServer server, Boil b, long now) {
 		ServerPlayer p = online(server, b.owner);
 		LivingEntity t = b.target;
-		if (p == null || t.isRemoved() || p.level() != t.level()) {
+		if (p == null || t.isRemoved() || !t.isAlive() || p.level() != t.level()) {
 			SpellMark.clear(t, SpellMark.Kind.BOIL);
 			return false;
 		}
 		ServerLevel level = (ServerLevel) t.level();
-		long left = b.bursts - now;
+		Vec3 at = t.position();
+		if (now >= b.counts) b.moved += at.distanceTo(b.last);
+		b.last = at;
+		double heat = b.moved / Math.max(0.5, t instanceof ServerPlayer ? AuraConfig.MAGE_BLOOD_BOIL_MOVE_BLOCKS : AuraConfig.MAGE_BLOOD_BOIL_MOB_MOVE_BLOCKS);
 		double r = Math.max(0.5, AuraConfig.MAGE_BLOOD_BOIL_RADIUS);
-		if (left > 0 && t.isAlive()) {
-			// bubbling faster and faster; in the last second the burst's reach lies on the ground
-			int every = left > 30 ? 4 : left > 15 ? 2 : 1;
+		if (heat < 1 && now < b.ends) {
+			// bubbling faster the more they move; from a third of the way on the burst's reach lies on the ground
+			int every = heat > 0.66 ? 1 : heat > 0.33 ? 2 : 4;
 			if (now % every == 0) AuraFx.particles(level, AuraFx.dust(now % 2 == 0 ? BLOOD : BRIGHT, 1.0f), t.getX(), t.getY() + t.getBbHeight() * 0.7, t.getZ(), 2, t.getBbWidth() * 0.4, t.getBbHeight() * 0.3, t.getBbWidth() * 0.4, 0);
-			if (left <= 20 && now % 4 == 0) AuraFx.ring(level, t.getX(), t.getY() + 0.1, t.getZ(), r, AuraFx.dust(BLOOD, 1.2f), (int) (r * 10));
-			if (left == 30 || left == 20 || left == 12 || left == 6) sound(level, AuraFx.chest(t), AuraSounds.WARDEN_HEARTBEAT.value(), 1.3f, left > 15 ? 1.1f : 1.5f);
+			if (heat > 0.33 && now % 4 == 0) AuraFx.ring(level, t.getX(), t.getY() + 0.1, t.getZ(), r, AuraFx.dust(BLOOD, 1.2f), (int) (r * 10));
+			int beat = heat > 0.66 ? 2 : heat > 0.33 ? 1 : 0;
+			if (beat > b.beat) {
+				b.beat = beat;
+				sound(level, AuraFx.chest(t), AuraSounds.WARDEN_HEARTBEAT.value(), 1.3f, beat == 1 ? 1.1f : 1.5f);
+			}
 			return true;
 		}
 		SpellMark.clear(t, SpellMark.Kind.BOIL);
 		Vec3 c = AuraFx.chest(t);
+		if (heat < 1) {
+			// held still: it cools down, no burst
+			AuraFx.particles(level, AuraFx.dust(DARK, 1.2f), c.x, c.y, c.z, 12, t.getBbWidth() * 0.4, t.getBbHeight() * 0.25, t.getBbWidth() * 0.4, 0);
+			sound(level, c, AuraSounds.PLAYER_SPLASH_HIGH_SPEED.value(), 0.6f, 1.3f);
+			if (Handhelds.enemy(p, t)) {
+				HitOrigin.mark(t, c);
+				Mage.hit(p, t, AuraConfig.MAGE_BLOOD_BOIL_STILL_DAMAGE);
+			}
+			return false;
+		}
 		AuraFx.burst(level, c.x, c.y, c.z, AuraFx.dust(BLOOD, 1.8f), 40, r * 0.35, 0);
 		AuraFx.ring(level, t.getX(), t.getY() + 0.1, t.getZ(), r, AuraFx.dust(BRIGHT, 1.5f), (int) (r * 14));
 		AuraFx.particles(level, ParticleTypes.DAMAGE_INDICATOR, c.x, c.y, c.z, 8, 0.4, 0.4, 0.4, 0.2);
@@ -241,7 +265,7 @@ public final class BloodMage {
 		return false;
 	}
 
-	/** Purify (Healer) cools the blood: no burst, and a Pact on them breaks. */
+	/** Purify (Healer) cools the blood: no damage, and a Pact on them breaks. */
 	public static boolean purify(LivingEntity e) {
 		boolean any = BOILS.removeIf(b -> b.target == e);
 		if (any) SpellMark.clear(e, SpellMark.Kind.BOIL);
@@ -746,13 +770,9 @@ public final class BloodMage {
 		return PACTS.containsKey(p.getUUID());
 	}
 
-	/** The boil on {@code t} is due now. */
+	/** The time of the boil on {@code t} is over now. */
 	public static void endForTest(LivingEntity t) {
-		for (Boil b : new ArrayList<>(BOILS)) {
-			if (b.target != t) continue;
-			BOILS.remove(b);
-			BOILS.add(new Boil(b.owner, t, 0));
-		}
+		for (Boil b : BOILS) if (b.target == t) b.ends = 0;
 	}
 
 	public static float devWardHealed(ServerPlayer p) {

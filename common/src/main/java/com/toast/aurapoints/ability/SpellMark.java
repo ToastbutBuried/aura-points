@@ -38,7 +38,7 @@ public final class SpellMark {
 		SHACKLE(Warden.RUNE, "Shackled", 0.12),
 		STAGGER(Warden.RUNE, "Staggered", 1.05),
 		HUNTED(Summoner.SOUL, "Minions hunt you", 0.08),
-		BOIL(BloodMage.BLOOD, "Blood boiling", 0.75),
+		BOIL(BloodMage.BLOOD, "Blood boiling: hold still", 0.75),
 		PACT(BloodMage.BRIGHT, "Blood Pact", 0.55);
 
 		final int rgb;

@@ -52,6 +52,7 @@ final class BloodMageDevTest {
 			return 1;
 		})));
 		dispatcher.register(Commands.literal("auradev").then(Commands.literal("bloodmageshow").executes(ctx -> show(ctx.getSource()))));
+		dispatcher.register(Commands.literal("auradev").then(Commands.literal("boilshow").executes(ctx -> boil(ctx.getSource()))));
 		dispatcher.register(Commands.literal("auradev").then(Commands.literal("spellmarks").executes(ctx -> marks(ctx.getSource()))));
 	}
 
@@ -136,6 +137,50 @@ final class BloodMageDevTest {
 			p.hurt(level.damageSources().mobAttack(mid), 5);
 			AuraPoints.LOGGER.info("[bloodshow] owed {}, health {}", BloodMage.devOwed(p), p.getHealth());
 		});
+		return 1;
+	}
+
+	/**
+	 * /auradev boilshow (aura-playtest): Blood Boil on three real zombies at tick 20: one that can't move, one that walks at
+	 * you and one that falls. Logs when each was hurt and for how much. Ends with the mark on your own screen (tick 90).
+	 */
+	private static int boil(CommandSourceStack src) {
+		ServerPlayer p = src.getPlayer();
+		if (p == null) return 0;
+		MinecraftServer server = src.getServer();
+		ServerLevel level = p.serverLevel();
+		Vec3 look = Vec3.directionFromRotation(0, p.getYRot()), side = new Vec3(-look.z, 0, look.x);
+		String[] names = {"still", "walking", "falling"};
+		for (int i = 0; i < 3; i++) {
+			String name = names[i];
+			Zombie z = new Zombie(EntityType.ZOMBIE, level);
+			Vec3 at = p.position().add(look.scale(i == 1 ? 13 : 8)).add(side.scale((i - 1) * 5));
+			z.moveTo(at.x, p.getY() + (i == 2 ? 14 : 0), at.z, p.getYRot() + 180, 0);
+			z.setNoAi(true);
+			z.setPersistenceRequired();
+			z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+			z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(40);
+			z.setHealth(100);
+			level.addFreshEntity(z);
+			int kind = i;
+			AuraFx.later(server, 110, z::discard);
+			AuraFx.later(server, 20, () -> {
+				if (kind > 0) z.setNoAi(false);
+				if (kind == 1) z.setTarget(p);
+				Vec3 from = z.position();
+				BloodMage.devBoil(p, z, server.getTickCount());
+				boolean[] told = {false};
+				for (int t = 1; t <= 60; t++) {
+					int tick = t;
+					AuraFx.later(server, t, () -> {
+						if (told[0] || z.getHealth() >= 100) return;
+						told[0] = true;
+						AuraPoints.LOGGER.info("[boilshow] {}: hurt {} after {} ticks, {} blocks from where it began", name, fmt(100 - z.getHealth()), tick, fmt((float) z.position().distanceTo(from)));
+					});
+				}
+			});
+		}
+		AuraFx.later(server, 90, () -> SpellMark.put(p, SpellMark.Kind.BOIL, 50));
 		return 1;
 	}
 
@@ -235,16 +280,48 @@ final class BloodMageDevTest {
 			log("last drop: full " + fmt(full) + ", half " + fmt(BloodMage.devPower(c)) + " (must be 1.00, " + fmt(1 + AuraConfig.MAGE_BLOOD_LAST_DROP_BONUS / 2) + ")");
 			c.setHealth(max);
 
-			// ---- Blood Boil: bursts over the target and its neighbour; not over one out of reach; Purify stops it
+			// ---- Blood Boil: holding still = half and no burst; moving too far (up and down here) = the full burst over it
+			// and its neighbour, not one out of reach; the first moment is free; Purify stops it
 			Zombie near = zombie(level, sx + 5, sy, sz + 2, spawned), far = zombie(level, sx + 5, sy, sz + 8, spawned);
+			double zx = z.getX(), zy = z.getY(), zz = z.getZ(), hop = AuraConfig.MAGE_BLOOD_BOIL_MOB_MOVE_BLOCKS * 0.4, phop = AuraConfig.MAGE_BLOOD_BOIL_MOVE_BLOCKS * 0.4;
 			fresh(z);
 			BloodMage.devBoil(c, z, now - AuraConfig.MAGE_BLOOD_BOIL_TICKS + 1);
 			BloodMage.devTickAll(server);
 			log("boiling: " + BloodMage.devBoiling(z) + ", marked " + SpellMark.has(z, SpellMark.Kind.BOIL) + ", hurt " + fmt(100 - z.getHealth()) + " (must be true, true, 0.00)");
 			BloodMage.endForTest(z);
 			BloodMage.devTickAll(server);
-			log("burst: target " + fmt(100 - z.getHealth()) + ", neighbour " + fmt(100 - near.getHealth()) + ", far " + fmt(100 - far.getHealth()) + ", marked "
-					+ SpellMark.has(z, SpellMark.Kind.BOIL) + " (must be " + vs(z, AuraConfig.MAGE_BLOOD_BOIL_DAMAGE) + ", " + vs(z, AuraConfig.MAGE_BLOOD_BOIL_SPLASH) + ", 0.00, false)");
+			log("held still: target " + fmt(100 - z.getHealth()) + ", neighbour " + fmt(100 - near.getHealth()) + ", marked " + SpellMark.has(z, SpellMark.Kind.BOIL)
+					+ " (must be " + vs(z, AuraConfig.MAGE_BLOOD_BOIL_STILL_DAMAGE) + ", 0.00, false)");
+			fresh(z);
+			BloodMage.devBoil(c, z, now - AuraConfig.MAGE_BLOOD_BOIL_GRACE_TICKS);
+			for (int i = 1; i <= 2; i++) {
+				z.setPos(zx, zy + (i % 2) * hop, zz);
+				BloodMage.devTickAll(server);
+			}
+			log("moved 0.8 of the limit: boiling " + BloodMage.devBoiling(z) + ", hurt " + fmt(100 - z.getHealth()) + " (must be true, 0.00)");
+			z.setPos(zx, zy + hop, zz);
+			BloodMage.devTickAll(server);
+			log("moved too far: target " + fmt(100 - z.getHealth()) + ", neighbour " + fmt(100 - near.getHealth()) + ", far " + fmt(100 - far.getHealth()) + ", boiling " + BloodMage.devBoiling(z) + ", marked "
+					+ SpellMark.has(z, SpellMark.Kind.BOIL) + " (must be " + vs(z, AuraConfig.MAGE_BLOOD_BOIL_DAMAGE) + ", " + vs(z, AuraConfig.MAGE_BLOOD_BOIL_SPLASH) + ", 0.00, false, false)");
+			fresh(z);
+			BloodMage.devBoil(c, z, now);
+			for (int i = 1; i <= 6; i++) {
+				z.setPos(zx, zy + (i % 2) * hop, zz);
+				BloodMage.devTickAll(server);
+			}
+			log("moved in the free first moment: boiling " + BloodMage.devBoiling(z) + ", hurt " + fmt(100 - z.getHealth()) + " (must be true, 0.00)");
+			BloodMage.purify(z);
+			z.setPos(zx, zy, zz);
+			double my = m.getY();
+			BloodMage.devBoil(c, m, now - AuraConfig.MAGE_BLOOD_BOIL_GRACE_TICKS);
+			boolean[] boils = new boolean[3];
+			for (int i = 1; i <= 3; i++) {
+				m.setPos(m.getX(), my + (i % 2) * phop, m.getZ());
+				BloodMage.devTickAll(server);
+				boils[i - 1] = BloodMage.devBoiling(m);
+			}
+			log("a player's limit: boiling after 0.4, 0.8, 1.2 of it " + boils[0] + ", " + boils[1] + ", " + boils[2] + " (must be true, true, false)");
+			m.setPos(m.getX(), my, m.getZ());
 			BloodMage.devBoil(c, z, now);
 			log("purified: " + BloodMage.purify(z) + ", boiling " + BloodMage.devBoiling(z) + " (must be true, false)");
 

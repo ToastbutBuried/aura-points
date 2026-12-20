@@ -117,7 +117,7 @@ The numbers below are the defaults (`MAGE_BLOOD_*` in the config). Damage is bef
 | Spell | What it does | Cost |
 |---|---|---|
 | **Blood Lance** (right-click) | A lance of blood at what you look at: 2 hearts. Hold to pour in more health, up to 5.5 hearts. | half a heart, more while you hold |
-| **Blood Boil** (key 1) | Marks an enemy. After 2.5 s their blood bursts: 3 hearts to them and 2 to enemies within 3 blocks. Purify stops it. | 14 mana |
+| **Blood Boil** (key 1) | Makes an enemy's blood boil for 2.5 s. If they move more than 4 blocks in that time (1.5 for mobs; walking, jumping, falling and being pushed all count; the first half second is free), it bursts at once: 3 hearts to them and 2 to enemies within 3 blocks. If they hold still, there is no burst and they only take 1.5 hearts. Purify stops it. | 14 mana |
 | **Blood Ward** (key 2) | Red crystals circle you for 3 s. An enemy's hit does no damage meanwhile and heals you for half of it instead (3 hearts a hit, 5 in all at most, then the ward breaks), with a bit of saturation. If nobody hits you, you get nothing. Again after 15 s. | 20 mana |
 | **Blood Pact** (key 3) | Ties you to a friend or an enemy for 5 s: health flows from whoever has the bigger share left to the other. Press again to cut it. | 18 mana |
 | **Borrowed Time** (Ultimate) | For 5 s nothing hurts you, but every hit is written down. Damage you deal pays off half of its amount. What is left is taken at the end, and it can kill you. | 40 mana |

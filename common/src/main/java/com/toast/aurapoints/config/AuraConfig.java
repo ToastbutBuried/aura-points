@@ -2764,10 +2764,18 @@ public final class AuraConfig {
 	public static double MAGE_BLOOD_LANCE_RANGE = 24.0;
 	public static float MAGE_BLOOD_LANCE_DAMAGE = 4.0f;
 	public static float MAGE_BLOOD_LANCE_CHARGED_DAMAGE = 11.0f;
-	/** Blood Boil (key 1): COST, a target within RANGE; after TICKS its blood bursts: DAMAGE to it, SPLASH to enemies within RADIUS. */
+	/**
+	 * Blood Boil (key 1): COST, a target within RANGE boils for TICKS. Every block it moves after the first GRACE_TICKS
+	 * counts (walking, jumping, falling, being pushed): past MOVE_BLOCKS (a mob: MOB_MOVE_BLOCKS, a zombie walks about 1.2
+	 * blocks a second) it bursts at once, DAMAGE to it and SPLASH to enemies within RADIUS. If it holds still until the end there is no burst, only STILL_DAMAGE to the target.
+	 */
 	public static double MAGE_BLOOD_BOIL_COST = 14.0;
 	public static double MAGE_BLOOD_BOIL_RANGE = 20.0;
 	public static int MAGE_BLOOD_BOIL_TICKS = 50;
+	public static int MAGE_BLOOD_BOIL_GRACE_TICKS = 10;
+	public static double MAGE_BLOOD_BOIL_MOVE_BLOCKS = 4.0;
+	public static double MAGE_BLOOD_BOIL_MOB_MOVE_BLOCKS = 1.5;
+	public static float MAGE_BLOOD_BOIL_STILL_DAMAGE = 3.0f;
 	public static float MAGE_BLOOD_BOIL_DAMAGE = 6.0f;
 	public static float MAGE_BLOOD_BOIL_SPLASH = 4.0f;
 	public static double MAGE_BLOOD_BOIL_RADIUS = 3.0;

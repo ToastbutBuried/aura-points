@@ -257,7 +257,7 @@ public enum Branch {
 	BLOOD_MAGE(AuraType.MAGE, "Blood Mage", ChatFormatting.RED, "Risk", Items.REDSTONE,
 			() -> List.of(
 					"Blood Lance costs health, not mana, and when your mana runs out your spells take health too. They never take your last heart.",
-					"Blood Boil bursts over your target and its friends. Blood Ward: an enemy who hits you heals you. Blood Pact evens out your health with theirs.",
+					"Blood Boil bursts over your target and its friends if it keeps moving. Blood Ward: an enemy who hits you heals you. Blood Pact evens out your health with theirs.",
 					"Borrowed Time replaces the Last Prism as your Ultimate: nothing hurts you for a moment, then you pay it all back. Last Drop: the lower your health, the harder you hit. Focus stays.",
 					"The new spells are yours free when you pick it.")) {
 	};

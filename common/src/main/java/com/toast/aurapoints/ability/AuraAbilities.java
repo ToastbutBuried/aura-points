@@ -624,9 +624,10 @@ public final class AuraAbilities {
 						+ " hearts, no mana. Hold to put more blood in: up to " + fmt(AuraConfig.MAGE_BLOOD_LANCE_CHARGED_DAMAGE) + " damage. It never takes your last "
 						+ fmt((float) AuraConfig.MAGE_BLOOD_MIN_HEALTH / 2) + " hearts."),
 		BLOOD_BOIL("Blood Boil", true, () ->
-				"Tap your Blood Boil key at a target within " + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_RANGE) + " blocks (" + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_COST) + " mana): after "
-						+ fmt(AuraConfig.MAGE_BLOOD_BOIL_TICKS / 20f) + "s their blood bursts for " + fmt(AuraConfig.MAGE_BLOOD_BOIL_DAMAGE) + " damage, and " + fmt(AuraConfig.MAGE_BLOOD_BOIL_SPLASH)
-						+ " to enemies within " + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_RADIUS) + " blocks of them."),
+				"Tap your Blood Boil key at a target within " + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_RANGE) + " blocks (" + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_COST) + " mana): their blood boils for "
+						+ fmt(AuraConfig.MAGE_BLOOD_BOIL_TICKS / 20f) + "s. If they move more than " + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_MOVE_BLOCKS) + " blocks (mobs: " + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_MOB_MOVE_BLOCKS) + "; falling counts) it bursts at once: "
+						+ fmt(AuraConfig.MAGE_BLOOD_BOIL_DAMAGE) + " damage, and " + fmt(AuraConfig.MAGE_BLOOD_BOIL_SPLASH) + " to enemies within " + fmt((float) AuraConfig.MAGE_BLOOD_BOIL_RADIUS)
+						+ " blocks of them. If they hold still they only take " + fmt(AuraConfig.MAGE_BLOOD_BOIL_STILL_DAMAGE) + "."),
 		BLOOD_WARD("Blood Ward", true, () ->
 				"Tap your Blood Ward key (" + fmt((float) AuraConfig.MAGE_BLOOD_WARD_COST) + " mana): for " + fmt(AuraConfig.MAGE_BLOOD_WARD_TICKS / 20f)
 						+ "s enemy hits do no damage and heal you for " + Math.round(AuraConfig.MAGE_BLOOD_WARD_HEAL_SHARE * 100) + "% of the hit (" + fmt((float) AuraConfig.MAGE_BLOOD_WARD_HIT_CAP / 2)
