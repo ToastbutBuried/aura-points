@@ -97,15 +97,17 @@ record AuraCard(String id, int state, String name, int rgb, ItemStack icon, Stri
 		p.clip(x + 1, y + 1, W - 2, art);
 		CardArt.scene(p, scene, rgb, x - 4 - 3 * lookX, y - 2 - 2 * lookY, W + 8, art + 5, t + id.hashCode() % 40, 1, calm);
 		if (state == LOCKED) p.rect(x, y, W, art + 2, 0x6A100F19);
+		// the icon and its shade stay inside the picture: long texts leave it little room, and the name is right below
+		float size = Math.min(1.5f + 0.25f * bright, art / 19f) + (calm ? 0 : 0.04f * Mth.sin(t * 2.9f));
+		float iconX = 2 * lookX, iconY = y + art * 0.5f + (calm ? 0 : 1.6f * Mth.sin(t * 2.1f)) + lookY;
+		p.disc(iconX, iconY, 17 * size * 0.8f, 0x90000000, 0);
 		// the picture sinks into the paper
 		p.grad(x, y + art - 11, W, 12, HudColors.argb(0, PAPER), 0xFF000000 | HudColors.mix(PAPER, tint, 0.34f));
 		p.free();
 		CardArt.border(p, W, H, tint, t + id.hashCode() % 9, bright);
 
 		g.pose().pushPose();
-		g.pose().translate(2 * lookX, y + art * 0.5f + (calm ? 0 : 1.6f * Mth.sin(t * 2.1f)) + lookY, 10);
-		float size = 1.5f + 0.25f * bright + (calm ? 0 : 0.04f * Mth.sin(t * 2.9f));
-		p.disc(0, 0, 17 * size * 0.8f, 0x90000000, 0);
+		g.pose().translate(iconX, iconY, 10);
 		g.pose().scale(size, size, 1);
 		g.renderFakeItem(icon, -8, -8);
 		g.pose().popPose();

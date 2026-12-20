@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.91.2
+- Fixed: on cards with a long description (like Blood Mage) the shadow of the icon covered the name.
+- Aura Points has its own icon in the mod list now.
+
 == 5.91.1
 - The aura cards only show auras you have had. If you have none yet, /aura switch, /aura roll and the Aura Book open the deck right away.
 

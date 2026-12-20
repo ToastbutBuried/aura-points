@@ -9,6 +9,8 @@ version = "${version}"
 displayName = "Aura Points"
 authors = "ToastbutBuried"
 displayURL = "https://github.com/ToastbutBuried/aura-points"
+logoFile = "assets/aurapoints/icon.png"
+logoBlur = false
 description = '''
 Roll one of ten auras (Shadow, Water, Fire, Wind, Frost, Verdant, Thunder, Earth, Light,
 Blood) with /aura roll and buy its abilities in the Aura Book or /shop, triggered with

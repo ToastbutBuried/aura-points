@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.91.1)
+# Aura Points – Changelog (4.10 → 5.91.2)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.91.2
+- Fixed: on cards with a long description (like Blood Mage) the shadow of the icon covered the name.
+- Aura Points has its own icon in the mod list now.
 
 ## 5.91.1
 - The aura cards only show auras you have had. If you have none yet, /aura switch, /aura roll and the Aura Book open the deck right away.

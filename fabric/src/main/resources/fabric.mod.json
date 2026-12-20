@@ -11,6 +11,7 @@
     "issues": "https://github.com/ToastbutBuried/aura-points/issues"
   },
   "license": "GPL-3.0-or-later",
+  "icon": "assets/aurapoints/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": ["com.toast.aurapoints.fabric.AuraFabric"],
