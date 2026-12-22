@@ -379,6 +379,83 @@ final class IronboundDevTest {
 			p.moveTo(sx, y, sz, -90, 0);
 			p.setDeltaMovement(Vec3.ZERO);
 		});
+		// ---- cooldowns off: a block about 100 blocks away, out of reach otherwise
+		BlockPos far = new BlockPos(x0 + 80, y + 60, z0);
+		step.accept(2, () -> {
+			for (int cx = (x0 - 16) >> 4; cx <= (x0 + 96) >> 4; cx++) for (int cz = (z0 - 16) >> 4; cz <= (z0 + 16) >> 4; cz++) level.setChunkForced(cx, cz, true);
+			level.setBlockAndUpdate(far, Blocks.STONE.defaultBlockState());
+			Ironbound.forget(p);
+			Ironbound.devShards(p, 6);
+			look(p, Vec3.atCenterOf(far));
+			long later = server.getTickCount() + 2000;
+			state.cooldownsDisabled = false;
+			boolean on = AuraAbilities.tryActivate(p, Ability.METAL_CABLE, later, CastMode.TAP);
+			state.cooldownsDisabled = true;
+			log("100 blocks: with cooldowns " + on + ", without " + cast(p, Ability.METAL_CABLE, CastMode.TAP) + " (must be false, true)");
+		});
+		for (int i = 0; i < 110; i++) step.accept(1, () -> {
+			if (Ironbound.shards(p) == 0) p.setPos(p.position().add(p.getDeltaMovement()));
+		});
+		step.accept(1, () -> {
+			log("pulled all the way: " + fmt(p.position().distanceTo(Vec3.atCenterOf(far))) + " from the block, shards " + Ironbound.shards(p) + " (must be under 4, 6)");
+			p.moveTo(sx, y, sz, -90, 0);
+			p.setDeltaMovement(Vec3.ZERO);
+			z.setPos(sx + 7, y, sz);
+			look(p, z.position().add(0, 1, 0));
+			boolean enemy = cast(p, Ability.METAL_CABLE, CastMode.SNEAK);
+			look(p, Vec3.atCenterOf(far));
+			log("long shackle: " + enemy + ", " + cast(p, Ability.METAL_CABLE, CastMode.SNEAK) + ", chained " + Ironbound.chained(z) + " (must be true, true, true)");
+		});
+		step.accept(10, () -> {
+			log("still chained after 10 ticks: " + Ironbound.chained(z) + ", pulled " + fmt(z.position().distanceTo(new Vec3(sx + 7, y, sz))) + " (must be true, over 2)");
+			Ironbound.forget(p);
+			Ironbound.devShards(p, 6);
+			z.setDeltaMovement(Vec3.ZERO);
+		});
+		// ---- pressed again during the pull: on to a block the other way, then the let-go (with cooldowns on)
+		BlockPos behind = new BlockPos(x0 - 10, y + 50, z0);
+		Runnable fly = () -> {
+			if (Ironbound.shards(p) == 0) p.setPos(p.position().add(p.getDeltaMovement()));
+		};
+		step.accept(1, () -> {
+			level.setBlockAndUpdate(behind, Blocks.STONE.defaultBlockState());
+			p.moveTo(sx, y, sz, -90, 0);
+			p.setDeltaMovement(Vec3.ZERO);
+			look(p, Vec3.atCenterOf(far));
+			cast(p, Ability.METAL_CABLE, CastMode.TAP);
+		});
+		for (int i = 0; i < 25; i++) step.accept(1, fly);
+		step.accept(1, () -> {
+			look(p, Vec3.atCenterOf(far));
+			boolean same = cast(p, Ability.METAL_CABLE, CastMode.TAP);
+			look(p, Vec3.atCenterOf(behind));
+			log("mid-pull: the same block " + same + ", another " + cast(p, Ability.METAL_CABLE, CastMode.TAP) + ", pulling " + Ironbound.pulling(p) + ", shards " + Ironbound.shards(p) + " (must be false, true, true, 0)");
+		});
+		for (int i = 0; i < 80; i++) step.accept(1, fly);
+		step.accept(1, () -> {
+			log("went to the second: " + fmt(p.position().distanceTo(Vec3.atCenterOf(behind))) + " from it, shards " + Ironbound.shards(p) + ", forms " + Ironbound.devForms(p) + " (must be under 4, 6, 0 or 1)");
+			p.moveTo(sx, y, sz, -90, 0);
+			p.setDeltaMovement(Vec3.ZERO);
+			look(p, new Vec3(x0 + 14, y + 5, sz));
+			long later = server.getTickCount() + 4000;
+			state.cooldownsDisabled = false;
+			boolean first = AuraAbilities.tryActivate(p, Ability.METAL_CABLE, later, CastMode.TAP);
+			look(p, new Vec3(x0 + 14, y + 3, sz + 3));
+			boolean other = AuraAbilities.tryActivate(p, Ability.METAL_CABLE, later + 4, CastMode.TAP), still = Ironbound.pulling(p);
+			p.setXRot(-90);
+			boolean cancel = AuraAbilities.tryActivate(p, Ability.METAL_CABLE, later + 5, CastMode.TAP);
+			state.cooldownsDisabled = true;
+			log("cooldowns on: cable " + first + ", another block " + other + ", still pulling " + still + ", at the sky " + cancel + ", pulling " + Ironbound.pulling(p) + " (must be true, false, true, true, false)");
+		});
+		step.accept(8, () -> {
+			log("let go: shards " + Ironbound.shards(p) + " (must be 6)");
+			Ironbound.forget(p);
+			Ironbound.devShards(p, 6);
+			p.moveTo(sx, y, sz, -90, 0);
+			p.setDeltaMovement(Vec3.ZERO);
+			for (BlockPos b : List.of(far, behind)) level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+			for (int cx = (x0 - 16) >> 4; cx <= (x0 + 96) >> 4; cx++) for (int cz = (z0 - 16) >> 4; cz <= (z0 + 16) >> 4; cz++) level.setChunkForced(cx, cz, false);
+		});
 		// ---- the Ultimate: swings throw, the rest rains
 		step.accept(2, () -> {
 			z.setPos(sx + 7, y, sz);

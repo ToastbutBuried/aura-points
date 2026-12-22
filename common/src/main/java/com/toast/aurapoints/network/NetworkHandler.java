@@ -577,6 +577,9 @@ public final class NetworkHandler {
 				} else {
 					com.toast.aurapoints.ability.WindLaunch.release(player, ability, now);
 				}
+			} else if (packet.down() && ability == AuraAbilities.Ability.METAL_CABLE && com.toast.aurapoints.ability.Ironbound.pulling(player)) {
+				// pulled by the cable: let go, or on to the next block, right on the press
+				com.toast.aurapoints.ability.Ironbound.pressPulling(player, now);
 			} else if (packet.down()) {
 				// sneak + key = the sneak cast; an ability with a charged cast fires on the release (Casts says tap or charge); else the normal cast now
 				if (sneak && com.toast.aurapoints.ability.CastMode.unlocked(player, ability, com.toast.aurapoints.ability.CastMode.SNEAK)) {

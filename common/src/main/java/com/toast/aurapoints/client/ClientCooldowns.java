@@ -222,7 +222,7 @@ public final class ClientCooldowns {
 		long now = System.currentTimeMillis();
 		// a Mage spell they can't pay for (the server says so too)
 		boolean starved = ClientAuraState.mana >= 0 && ClientAuraState.manaCost(ability) > ClientAuraState.mana + 1.0e-3f;
-		if (cd != null && now < cd[1] || starved) {
+		if (cd != null && now < cd[1] && !(ability == Ability.METAL_CABLE && IronHud.pulled()) || starved) {
 			DENIED_AT.put(ability, now);
 			if (starved) lastManaDenied = now;
 			if (AuraClientConfig.NOT_READY_SOUND.get()) ClientSounds.ui(AuraSounds.UI_NOT_READY.value(), 1.0f, 1.0f);

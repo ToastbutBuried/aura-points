@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.94.3
+- Ironbound: press the Metal Cable key again during the pull, with no block in reach under your crosshair, to let go. You keep your speed.
+- While an admin has switched cooldowns off, Metal Cable, Slingshot and Shackle have no length limit, and firing at another block during the pull takes you there right away.
+
 == 5.94.2
 - Ironbound: a tap on Shard Volley now throws one shard, as fast as you can tap. Holding the key still throws them all as the Iron Lance. Calling the shards back now starts the 8 second cooldown.
 

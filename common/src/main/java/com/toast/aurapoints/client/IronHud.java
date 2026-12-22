@@ -29,6 +29,15 @@ public final class IronHud {
 		return null;
 	}
 
+	/** Your cable is pulling you: its key works although the ability cools down (it lets go). */
+	static boolean pulled() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return false;
+		int me = mc.player.getId();
+		return !mc.level.getEntitiesOfClass(IronForm.class, mc.player.getBoundingBox().inflate(6),
+				f -> f.kind() == IronForm.LINK && f.state() == IronForm.IDLE && f.ownerId() == me && f.endA() == me && f.endB() == -1).isEmpty();
+	}
+
 	/** Draws on a finished slot whose top left corner is at (x, y). */
 	public static void slot(GuiGraphics g, Ability ability, int x, int y, int size) {
 		if (ability == Ability.THOUSAND_BLADES) {

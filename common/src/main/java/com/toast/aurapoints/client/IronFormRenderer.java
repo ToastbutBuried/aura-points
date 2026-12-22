@@ -200,6 +200,7 @@ public class IronFormRenderer extends EntityRenderer<IronForm> {
 
 	/** Ticks the head of a link needs from the hand to the far end; the shards turn into chain behind it, from the tip back. */
 	private static final float SHOOT = 4f, TURN = 9f;
+	private static final double LINK_FAR = 40;
 
 	/**
 	 * A cable or chain: shards shot out of the hand in one line, tip to tail, each turning into five links as the line
@@ -226,18 +227,21 @@ public class IronFormRenderer extends EntityRenderer<IronForm> {
 		Vec3 line = a.subtract(b);
 		double len = line.length();
 		if (len < 0.05) return;
-		float s = 0.8f * e.scale();
-		double step = pitch * rings * s / UNIT;
+		float near = 0.8f * e.scale();
 		// slack hangs down: the shorter it is than it could be, the deeper (LINK count = its full length in tenths of a block; 0 = always tight)
 		double slack = e.count() <= 0 ? 0 : Mth.clamp((e.count() / 10.0 - len) * 0.3, 0, 0.9);
-		int n = (int) Math.min(64, Math.ceil(len / step));
-		for (int k = 0; k < n; k++) {
-			double d0 = k * step / len, d1 = Math.min(1.0, (k + 1) * step / len);
-			Vec3 tip = b.add(line.scale(d0)).subtract(0, slack * 4 * d0 * (1 - d0), 0);
+		Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+		double done = 0;
+		for (int k = 0; k < 400 && done < len - 1.0e-4; k++) {
+			Vec3 at0 = b.add(line.scale(done / len));
+			// past LINK_FAR blocks from the camera the links grow with the distance: a chain over hundreds of blocks stays visible and cheap
+			float s = near * (float) Math.max(1, at0.distanceTo(eye) / LINK_FAR);
+			double step = pitch * rings * s / UNIT, d0 = done / len, d1 = Math.min(1.0, (done + step) / len);
+			Vec3 tip = at0.subtract(0, slack * 4 * d0 * (1 - d0), 0);
 			Vec3 next = b.add(line.scale(d1)).subtract(0, slack * 4 * d1 * (1 - d1), 0);
 			Vec3 dir = tip.subtract(next);
 			if (dir.lengthSqr() < 1.0e-6) dir = line.scale(-1);
-			float turn = Mth.clamp((t - k * 0.18f) / TURN, 0f, 1f);
+			float turn = Mth.clamp((t - Math.min(k, 60) * 0.18f) / TURN, 0f, 1f);
 			Vec3 at = tip.subtract(origin);
 			ps.pushPose();
 			ps.translate(at.x, at.y, at.z);
@@ -246,9 +250,10 @@ public class IronFormRenderer extends EntityRenderer<IronForm> {
 			ps.translate(0, -pitch * rings / UNIT, 0);
 			int light = LevelRenderer.getLightColor(e.level(), BlockPos.containing(tip));
 			// the last shard ends at the hand: only the rings that still fit
-			int fits = (int) Math.ceil((len - k * step) / (step / rings));
+			int fits = (int) Math.ceil((len - done) / (step / rings));
 			model(ps, vc, light, turn, turn, k * rings, true, turn < 1f, fits);
 			ps.popPose();
+			done += step;
 		}
 	}
 

@@ -4,6 +4,7 @@ import com.toast.aurapoints.AuraPoints;
 import com.toast.aurapoints.ability.AuraAbilities.Ability;
 import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.data.AuraPlayerData;
+import com.toast.aurapoints.data.AuraState;
 import com.toast.aurapoints.entity.IronForm;
 import com.toast.aurapoints.network.BendingAnimPacket;
 import com.toast.aurapoints.network.NetworkHandler;
@@ -197,13 +198,14 @@ public final class Ironbound {
 		final IronForm form;
 		final Vec3 to;
 		final BlockPos block;
-		final int borrowed;
+		/** {@code grace}: ticks in which getting no closer is fine (it first has to turn them round). */
+		final int borrowed, limit, grace;
 		final boolean sling;
 		final Set<Entity> rammed = new HashSet<>();
 		int t, stuck, ending;
 		double best = Double.MAX_VALUE;
 
-		Cable(UUID owner, ServerLevel level, IronForm form, Vec3 to, BlockPos block, int borrowed, boolean sling) {
+		Cable(UUID owner, ServerLevel level, IronForm form, Vec3 to, BlockPos block, int borrowed, boolean sling, int limit, int grace) {
 			this.owner = owner;
 			this.level = level;
 			this.form = form;
@@ -211,6 +213,8 @@ public final class Ironbound {
 			this.block = block;
 			this.borrowed = borrowed;
 			this.sling = sling;
+			this.limit = limit;
+			this.grace = grace;
 		}
 	}
 
@@ -220,16 +224,78 @@ public final class Ironbound {
 		return Math.max(2, AuraConfig.EARTH_IRON_CABLE_RANGE_BASE + AuraConfig.EARTH_IRON_CABLE_RANGE_PER_SHARD * shards);
 	}
 
-	/** Metal Cable; CHARGED = Slingshot (further, faster, past the block, ramming whoever is in the way). */
+	/** /aura cooldowns off: cables and chains have no length limit. Not the Training Hall's free cooldowns: practice keeps the real reach. */
+	private static boolean endless(ServerPlayer p) {
+		return AuraState.get(p.getServer()).cooldownsDisabled;
+	}
+
+	/** How far an endless cable can look: to the edge of the loaded chunks (a longer ray would load more of them), at most 512 blocks. */
+	private static double sight(ServerPlayer p) {
+		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+		double d = 0;
+		while (d < 512) {
+			Vec3 at = eye.add(look.scale(d + 4));
+			if (!p.serverLevel().hasChunk(Mth.floor(at.x) >> 4, Mth.floor(at.z) >> 4)) break;
+			d += 4;
+		}
+		return Math.max(2, d);
+	}
+
+	/** Whether a cable is pulling this player right now. */
+	public static boolean pulling(ServerPlayer p) {
+		Cable c = CABLES.get(p.getUUID());
+		return c != null && c.ending == 0;
+	}
+
+	/** The key pressed during a pull (NetworkHandler): acts at once, no charging. A Slingshot stays one. */
+	public static void pressPulling(ServerPlayer p, long now) {
+		Cable c = CABLES.get(p.getUUID());
+		if (c != null) AuraAbilities.tryActivate(p, Ability.METAL_CABLE, now, c.sling ? CastMode.CHARGED : CastMode.TAP);
+	}
+
+	/** The block a cable would bite into with {@code n} shards, or null. */
+	private static BlockHitResult cableBlock(ServerPlayer p, int n, boolean sling) {
+		return block(p, endless(p) ? sight(p) : reach(n) * (sling ? AuraConfig.EARTH_IRON_SLING_RANGE_FACTOR : 1));
+	}
+
+	/**
+	 * Metal Cable; CHARGED = Slingshot (further, faster, past the block, ramming whoever is in the way). Again during the
+	 * pull: with no block in reach under the crosshair it lets go (always); at another block it goes there instead, with
+	 * the speed you have (only while cooldowns are switched off).
+	 */
 	static boolean cable(ServerPlayer p, long now, CastMode mode) {
+		boolean sling = mode == CastMode.CHARGED, pulling = pulling(p);
+		Cable old = CABLES.get(p.getUUID());
+		if (pulling) {
+			// the Echo blessing's second cast is no press of theirs
+			if (WaveEcho.on()) return false;
+			BlockHitResult to = cableBlock(p, old.borrowed, old.sling);
+			if (to == null) {
+				// the speed they have carries them on
+				Earth.safeFall(p);
+				endCable(p, old);
+				sound(old.level, p.position(), AuraSounds.CHAIN_BREAK, 0.8f, 1.3f);
+				AuraAbilities.markOnly = true;
+				return true;
+			}
+			if (endless(p) && to.getBlockPos().equals(old.block)) return false;
+		}
 		if (!AuraAbilities.checkCooldown(p, Ability.METAL_CABLE, AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS, now)) return false;
-		if (CABLES.containsKey(p.getUUID()) || !needs(p, 1)) return false;
-		boolean sling = mode == CastMode.CHARGED;
+		if (pulling && !endless(p)) return false;
 		Metal m = metal(p);
-		BlockHitResult hit = block(p, reach(m.free()) * (sling ? AuraConfig.EARTH_IRON_SLING_RANGE_FACTOR : 1));
+		// the shards of a cable that is still out are thrown again
+		int n = m.free() + (old == null ? 0 : old.borrowed);
+		if (n < 1 && !needs(p, 1)) return false;
+		BlockHitResult hit = cableBlock(p, n, sling);
 		if (hit == null) {
-			say(p, "No block in reach for the cable (" + Math.round(reach(m.free())) + " blocks with " + m.free() + " shards).");
+			say(p, endless(p) ? "No block in sight for the cable." : "No block in reach for the cable (" + Math.round(reach(n)) + " blocks with " + n + " shards).");
 			return false;
+		}
+		if (old != null) {
+			m.borrowed = Math.max(0, m.borrowed - old.borrowed);
+			old.form.setState(IronForm.SECOND);
+			AuraFx.later(p.getServer(), 6, old.form::discard);
+			Earth.safeFall(p);
 		}
 		// a chain still waiting for its other end is let go
 		Lock waiting = LOCKS.get(p.getUUID());
@@ -240,14 +306,19 @@ public final class Ironbound {
 		f.setEndB(-1, hit.getLocation());
 		f.setCount(0);
 		level.addFreshEntity(f);
-		int n = m.free();
 		m.borrowed += n;
-		CABLES.put(p.getUUID(), new Cable(p.getUUID(), level, f, hit.getLocation(), hit.getBlockPos(), n, sling));
+		// time enough for the whole way, however long
+		int limit = Math.max(60, 20 + (int) (hit.getLocation().distanceTo(p.position()) / cableSpeed(sling) * 1.5));
+		CABLES.put(p.getUUID(), new Cable(p.getUUID(), level, f, hit.getLocation(), hit.getBlockPos(), n, sling, limit, pulling ? 14 : 0));
 		sound(level, p.position(), AuraSounds.CHAIN_PLACE, 1.2f, sling ? 0.6f : 0.8f);
 		sound(level, p.position(), AuraSounds.TRIDENT_THROW, 0.8f, 0.7f);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 3);
 		Casts.used(p, Ability.METAL_CABLE, now, mode);
 		return true;
+	}
+
+	private static double cableSpeed(boolean sling) {
+		return Math.max(0.2, AuraConfig.EARTH_IRON_CABLE_SPEED) * (sling ? AuraConfig.EARTH_IRON_SLING_SPEED_FACTOR : 1);
 	}
 
 	private static void endCable(ServerPlayer p, Cable c) {
@@ -290,14 +361,15 @@ public final class Ironbound {
 		}
 		Vec3 body = p.position().add(0, p.getBbHeight() * 0.6, 0), pull = c.to.subtract(body);
 		double d = pull.length();
-		double speed = Math.max(0.2, AuraConfig.EARTH_IRON_CABLE_SPEED) * (c.sling ? AuraConfig.EARTH_IRON_SLING_SPEED_FACTOR : 1);
+		double speed = cableSpeed(c.sling);
 		Vec3 dir = pull.scale(1 / Math.max(0.01, d));
 		// no closer for a few ticks (a ledge, a wall in between): that is as far as it goes
-		c.stuck = d < c.best - 0.08 ? 0 : c.stuck + 1;
-		c.best = Math.min(c.best, d);
+		boolean turning = c.t < c.grace;
+		c.stuck = turning || d < c.best - 0.08 ? 0 : c.stuck + 1;
+		c.best = turning ? d : Math.min(c.best, d);
 		Earth.safeFall(p);
 		if (c.sling) ram(p, c);
-		if (d < (c.sling ? 2.4 : 1.5) || c.t > 60 || c.stuck > 5) {
+		if (d < (c.sling ? 2.4 : 1.5) || c.t > c.limit || c.stuck > 5) {
 			// arriving: a hop up onto the ledge; the sling throws you on instead
 			Vec3 v = c.sling ? dir.scale(speed * 0.95).add(0, 0.55, 0) : new Vec3(dir.x * 0.25, 0.48, dir.z * 0.25);
 			p.setDeltaMovement(v);
@@ -370,7 +442,7 @@ public final class Ironbound {
 		Lock k = LOCKS.get(p.getUUID());
 		if (k != null && (k.done() || k.ending > 0)) return false;
 		if (k == null && !needs(p, 1)) return false;
-		double range = reach(k == null ? metal(p).free() : metal(p).shards);
+		double range = endless(p) ? sight(p) : reach(k == null ? metal(p).free() : metal(p).shards);
 		ServerLevel level = p.serverLevel();
 		LivingEntity enemy = k != null && k.target != null ? null : aimed(p, range);
 		BlockHitResult hit = enemy != null || k != null && k.anchor != null ? null : block(p, range);
@@ -392,7 +464,7 @@ public final class Ironbound {
 			LOCKS.put(p.getUUID(), k);
 		} else {
 			Vec3 other = k.target != null ? AuraFx.chest(k.target) : k.anchor;
-			if (other.distanceTo(at) > AuraConfig.EARTH_IRON_CHAIN_LENGTH) {
+			if (!endless(p) && other.distanceTo(at) > AuraConfig.EARTH_IRON_CHAIN_LENGTH) {
 				say(p, "The chain only reaches " + AuraAbilities.fmt((float) AuraConfig.EARTH_IRON_CHAIN_LENGTH) + " blocks from one end to the other.");
 				return false;
 			}
@@ -441,7 +513,10 @@ public final class Ironbound {
 		}
 		k.form.keepAlive();
 		Vec3 middle = k.anchor != null ? k.anchor : k.target.position();
-		k.form.setPos(middle.x, middle.y, middle.z);
+		boolean endless = endless(p);
+		// an end far away would be out of the form's tracking range: it stays with the owner then
+		Vec3 seen = middle.distanceTo(p.position()) > 64 ? p.position() : middle;
+		k.form.setPos(seen.x, seen.y, seen.z);
 		if (k.ending > 0) {
 			k.ending++;
 			return true;
@@ -452,7 +527,7 @@ public final class Ironbound {
 			return true;
 		}
 		if (!k.done()) {
-			if (++k.waited > AuraConfig.EARTH_IRON_CHAIN_WAIT_TICKS || middle.distanceTo(p.position()) > reach(max()) * 1.4) {
+			if (++k.waited > AuraConfig.EARTH_IRON_CHAIN_WAIT_TICKS || !endless && middle.distanceTo(p.position()) > reach(max()) * 1.4) {
 				say(p, "The chain let go - it needs an enemy and a block.");
 				letGo(p, k);
 			}
@@ -460,7 +535,7 @@ public final class Ironbound {
 		}
 		Vec3 back = k.anchor.subtract(AuraFx.chest(k.target));
 		double d = back.length(), leash = Math.max(1, AuraConfig.EARTH_IRON_CHAIN_LEASH);
-		if (++k.held > k.hold || d > AuraConfig.EARTH_IRON_CHAIN_LENGTH + 6) {
+		if (++k.held > k.hold || !endless && d > AuraConfig.EARTH_IRON_CHAIN_LENGTH + 6) {
 			letGo(p, k);
 			return true;
 		}
