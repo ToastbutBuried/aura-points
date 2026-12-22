@@ -660,6 +660,9 @@ public final class AuraConfig {
 	public static double EARTH_IRON_SHARD_ARMOR = 1.0;
 	/** Wear: a shard can be thrown this often (Shard Volley, Iron Lance); after its last throw it shatters where it lands (0 = never). */
 	public static int EARTH_IRON_SHARD_THROWS = 3;
+	/** A shard in the hand (sneak + scroll): damage per hit, and how many hits wear it as much as one throw (0 = no shards in the hand). */
+	public static double EARTH_IRON_SHARD_MELEE_DAMAGE = 4.0;
+	public static int EARTH_IRON_SHARD_MELEE_HITS = 2;
 	public static int EARTH_IRON_REFILL_TICKS = 40;
 	public static int EARTH_IRON_REFILL_OTHER_TICKS = 70;
 	public static double EARTH_IRON_REFILL_ORE_FACTOR = 0.5;

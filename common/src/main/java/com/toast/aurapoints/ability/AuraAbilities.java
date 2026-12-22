@@ -662,7 +662,9 @@ public final class AuraAbilities {
 		LIVING_METAL("Living Metal", false, () ->
 				"You pull metal out of the ground you stand on: up to " + AuraConfig.EARTH_IRON_SHARDS_MAX + " shards circle you, each worth "
 						+ fmt((float) AuraConfig.EARTH_IRON_SHARD_ARMOR) + " armor. A new one every " + fmt(AuraConfig.EARTH_IRON_REFILL_TICKS / 20f) + "s on natural ground ("
-						+ fmt(AuraConfig.EARTH_IRON_REFILL_OTHER_TICKS / 20f) + "s on any other floor), faster near ores. Your abilities use them up."),
+						+ fmt(AuraConfig.EARTH_IRON_REFILL_OTHER_TICKS / 20f) + "s on any other floor), faster near ores. Your abilities use them up."
+						+ (AuraConfig.EARTH_IRON_SHARD_MELEE_HITS > 0 ? " Sneak and scroll to choose a shard, let go of sneak to take it into your hand: a weak blade ("
+						+ fmt((float) AuraConfig.EARTH_IRON_SHARD_MELEE_DAMAGE) + " damage) that soon breaks. Right-click throws it. Needs a free inventory slot." : "")),
 		MAGNETISM("Magnetism", false, () ->
 				"Your abilities hit " + Math.round(AuraConfig.EARTH_IRON_MAGNETISM_PER_PIECE * 100) + "% harder for every piece of iron, gold, chain or netherite armor your target wears. Leather and diamond don't pull."),
 		THOUSAND_BLADES("Thousand Blades", true, () ->

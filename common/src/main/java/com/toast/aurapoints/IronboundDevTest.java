@@ -619,6 +619,94 @@ final class IronboundDevTest {
 			p.moveTo(sx, y, sz, -90, 0);
 			lost(z);
 		});
+		// ---- a shard in the hand: taking, hitting, breaking, throwing, putting away
+		var inv = p.getInventory();
+		Runnable tick = () -> Ironbound.tickPassives(p, data, server.getTickCount());
+		java.util.function.Supplier<String> hand = () -> p.getMainHandItem().is(AuraPoints.IRON_SHARD.get()) ? "shard " + p.getMainHandItem().getDamageValue() : p.getMainHandItem().isEmpty() ? "empty" : p.getMainHandItem().getItem().toString();
+		step.accept(2, () -> {
+			inv.clearContent();
+			inv.selected = 0;
+			ItemStack sword = new ItemStack(Items.IRON_SWORD);
+			inv.setItem(0, sword);
+			Ironbound.devWorn(p, 0, 0, 0, 0, 1, 2);
+			Ironbound.takeInHand(p, 4);
+			tick.run();
+			log("hand, the fifth: " + hand.get() + ", left " + Ironbound.devThrown(p) + ", sword kept " + inv.contains(sword) + " (must be shard " + AuraConfig.EARTH_IRON_SHARD_MELEE_HITS + ", [0, 0, 0, 0, 2], true)");
+			Ironbound.takeInHand(p, 0);
+			tick.run();
+			log("hand, another: " + hand.get() + ", left " + Ironbound.devThrown(p) + " (must be shard 0, [0, 0, 0, 1, 2])");
+			inv.selected = 3;
+			tick.run();
+			log("hand, slot changed: " + hand.get() + ", left " + Ironbound.devThrown(p) + ", first slot " + inv.getItem(0).getItem() + " (must be empty, [0, 0, 0, 0, 1, 2], minecraft:iron_sword)");
+			inv.selected = 0;
+			Ironbound.takeInHand(p, 0);
+			ItemStack moved = p.getMainHandItem();
+			inv.setItem(0, ItemStack.EMPTY);
+			inv.setItem(20, moved);
+			tick.run();
+			log("hand, moved to a bag slot: " + hand.get() + ", left " + Ironbound.devThrown(p).size() + ", copies " + inv.countItem(AuraPoints.IRON_SHARD.get()) + " (must be minecraft:iron_sword, 6, 0)");
+			Ironbound.takeInHand(p, 0);
+			p.drop(true);
+			tick.run();
+			int lying = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(8)).size();
+			log("hand, dropped: " + hand.get() + ", left " + Ironbound.devThrown(p).size() + ", on the floor " + lying + " (must be minecraft:iron_sword, 6, 0)");
+			for (int i = 1; i < 36; i++) inv.setItem(i, new ItemStack(Items.DIRT, 64));
+			Ironbound.takeInHand(p, 0);
+			tick.run();
+			log("hand, inventory full: " + hand.get() + ", left " + Ironbound.devThrown(p).size() + " (must be minecraft:iron_sword, 6)");
+			inv.clearContent();
+			ItemStack stray = com.toast.aurapoints.item.IronShardItem.of(0, 6);
+			inv.setItem(5, stray);
+			stray.inventoryTick(level, p, 5, false);
+			log("hand, a stray copy: " + inv.countItem(AuraPoints.IRON_SHARD.get()) + " (must be 0)");
+			inv.setItem(0, sword);
+			inv.offhand.set(0, new ItemStack(Items.SHIELD));
+			Ironbound.devShards(p, 6);
+			Ironbound.takeInHand(p, 0);
+			z.setPos(sx + 2, y, sz);
+			look(p, z.position().add(0, 1, 0));
+			lost(z);
+		});
+		int hits = AuraConfig.EARTH_IRON_SHARD_THROWS * AuraConfig.EARTH_IRON_SHARD_MELEE_HITS;
+		for (int i = 1; i <= hits; i++) {
+			int hit = i;
+			step.accept(2, () -> {
+				// a fake player doesn't tick: its weapon's attributes by hand
+				p.getMainHandItem().forEachModifier(EquipmentSlot.MAINHAND, (a, m) -> p.getAttribute(a).addOrUpdateTransientModifier(m));
+				p.attack(z);
+				float hurt = lost(z);
+				String before = hand.get();
+				tick.run();
+				if (hit == 1 || hit == hits) log("hand, hit " + hit + ": " + fmt(hurt) + ", " + before + ", then " + hand.get() + ", left " + Ironbound.devThrown(p).size() + ", shield kept " + p.getOffhandItem().is(Items.SHIELD)
+						+ " (must be about " + fmt(AuraConfig.EARTH_IRON_SHARD_MELEE_DAMAGE * 0.2) + " - a fake player never winds up, a real one does 5 x that -, shard " + hit + ", then " + (hit == hits ? "minecraft:iron_sword" : "shard 1") + ", 5, true)");
+			});
+		}
+		step.accept(2, () -> {
+			inv.offhand.set(0, ItemStack.EMPTY);
+			z.setPos(sx + 7, y, sz);
+			look(p, z.position().add(0, 1, 0));
+			Ironbound.devWorn(p, 0, 1);
+			Ironbound.takeInHand(p, 1);
+			var used = p.getMainHandItem().use(level, p, InteractionHand.MAIN_HAND);
+			log("hand, thrown: " + used.getResult() + ", " + hand.get() + ", left " + Ironbound.devThrown(p) + ", out " + Ironbound.out(p) + " (must be CONSUME, minecraft:iron_sword, [0], 1)");
+		});
+		step.accept(12, () -> {
+			log("hand, the throw hit: " + fmt(lost(z)) + " (must be over 1)");
+			cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK);
+		});
+		step.accept(20, () -> {
+			log("hand, called back: " + Ironbound.devThrown(p) + " (must be [0, 2])");
+			Ironbound.takeInHand(p, 0);
+			Ironbound.forget(p);
+			log("hand, all gone: " + hand.get() + " (must be minecraft:iron_sword)");
+			inv.clearContent();
+			for (var a : List.of(Attributes.ATTACK_DAMAGE, Attributes.ATTACK_SPEED)) {
+				p.getAttribute(a).removeModifier(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID);
+				p.getAttribute(a).removeModifier(net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID);
+			}
+			Ironbound.devShards(p, 6);
+			lost(z);
+		});
 		// ---- the Ultimate: swings throw, the rest rains
 		step.accept(2, () -> {
 			z.setPos(sx + 7, y, sz);

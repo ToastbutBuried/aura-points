@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.95.0)
+# Aura Points – Changelog (4.10 → 5.96.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.96.0
+- Ironbound: take a shard into your hand. Sneak and scroll to choose one of the shards round you, let go of sneak to take it. It hits like a weak blade and soon breaks; right-click throws it. Your inventory needs a free slot.
+- Switch to another slot and the shard circles you again. Everyone has to update for this version.
 
 ## 5.95.0
 - Ironbound: shards wear out. After 3 throws a shard shatters where it lands; new ones grow back from the ground. They rust as they wear.

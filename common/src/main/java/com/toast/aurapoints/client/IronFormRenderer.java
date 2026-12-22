@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -130,6 +131,27 @@ public class IronFormRenderer extends EntityRenderer<IronForm> {
 		return owner == mc.player && owner == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
 	}
 
+	/** While you choose a shard (sneak + scroll): how far the ring is open (0..1), and how far it is turned so that the chosen one is in front. */
+	private static float open, turned, phase;
+	private static boolean choosing;
+	private static long lastFrame;
+
+	private static void carousel(int pick, float yaw, float age, int slots) {
+		long now = System.nanoTime();
+		float dt = Mth.clamp((now - lastFrame) / 1.0e9f, 0f, 0.1f), ease = 1f - (float) Math.exp(-dt * 14f);
+		lastFrame = now;
+		open += ((pick >= 0 ? 1f : 0f) - open) * ease;
+		// the ring stands still while you choose, and goes on from there
+		if (pick >= 0 && !choosing) phase = turned + age * 0.07f;
+		choosing = pick >= 0;
+		if (!choosing) return;
+		float off = (yaw * Mth.DEG_TO_RAD + Mth.HALF_PI - pick * Mth.TWO_PI / slots - phase) % Mth.TWO_PI;
+		if (off > Mth.PI) off -= Mth.TWO_PI;
+		if (off < -Mth.PI) off += Mth.TWO_PI;
+		phase = (phase + off * ease) % Mth.TWO_PI;
+		turned = phase - age * 0.07f;
+	}
+
 	/** The shards round their owner: each one climbs out of the ground into its place, tip down, bobbing a little. */
 	private static void orbit(IronForm e, Entity owner, Vec3 origin, float partial, float age, PoseStack ps, VertexConsumer vc, int light) {
 		if (owner == null || owner.isSpectator()) return;
@@ -138,21 +160,29 @@ public class IronFormRenderer extends EntityRenderer<IronForm> {
 		boolean own = firstPerson(owner);
 		float radius = own ? 0.95f : 0.85f + owner.getBbWidth() * 0.1f, height = own ? 0.5f : 0.95f;
 		int slots = Math.max(1, (int) e.scale());
+		boolean mine = owner == Minecraft.getInstance().player;
+		int pick = mine ? IronHud.picked() : -1;
+		if (mine) {
+			carousel(pick, owner.getViewYRot(partial), age, slots);
+			radius = Mth.lerp(open, radius, own ? 1.05f : 1.15f);
+			height = Mth.lerp(open, height, own ? owner.getEyeHeight() - 0.4f : 1.1f);
+		}
 		for (int i = 0; i < slots; i++) {
 			float g = Mth.lerp(partial, e.grownO[i], e.grown[i]);
 			if (g <= 0.001f) continue;
 			float k = smooth(g);
-			float a = age * 0.07f + i * Mth.TWO_PI / slots;
+			float a = age * 0.07f + i * Mth.TWO_PI / slots + (mine ? turned : 0f);
 			float bob = Mth.sin(age * 0.11f + i * 1.7f) * 0.06f;
 			ps.pushPose();
 			ps.translate(c.x + Mth.cos(a) * radius, c.y + Mth.lerp(k, -0.6f, height + bob), c.z + Mth.sin(a) * radius);
 			// flat side out, tip down and swept back a little against the turn
 			ps.mulPose(new Quaternionf().rotateY(-a - Mth.HALF_PI).rotateZ(Mth.PI - 0.25f));
-			float s = (own ? 0.52f : 0.72f) * Math.min(1f, 0.6f + k * 0.4f);
+			float s = (own ? 0.52f : 0.72f) * Math.min(1f, 0.6f + k * 0.4f) * (i == pick ? 1.45f : 1f);
 			ps.scale(s, s, s);
 			ps.translate(0, -0.5, 0);
-			tint = RUST[e.wear(i)];
-			model(ps, vc, light, 0f, 0f, 0, true, true, -1);
+			// the chosen one is lit and clean of soil, the others step back
+			tint = pick < 0 || i == pick ? RUST[e.wear(i)] : FastColor.ARGB32.multiply(RUST[e.wear(i)], 0xFF8C8C8C);
+			model(ps, vc, i == pick ? LightTexture.FULL_BRIGHT : light, 0f, 0f, 0, i != pick, i != pick, -1);
 			tint = RUST[0];
 			ps.popPose();
 		}

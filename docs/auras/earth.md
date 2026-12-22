@@ -59,6 +59,7 @@ You pull metal out of the ground. Up to six shards orbit you, each one is worth 
 
 - **Living Metal** *(passive)*: shards grow back while you stand on natural ground, twice as fast near ore.
 - **Wear**: throwing wears a shard. It rusts, and after its third throw it shatters where it lands.
+- **In the hand**: sneak and scroll to choose a shard, let go of sneak to take it. It is a weak blade that breaks after 6 hits; right-click throws it. Switch slots and it circles you again. Does nothing while your inventory is full.
 - **On screen**: one small blade for every shard you have, filled as far as it is unworn. `/aurahud` moves and resizes them, turns the tips and lines them up in a row or a column.
 - **Magnetism** *(passive)*: more damage for every piece of iron, gold, chain or netherite armor your enemy wears. Diamond and leather are safe.
 - **Grounded** stays.

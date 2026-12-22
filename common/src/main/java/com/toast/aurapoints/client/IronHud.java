@@ -1,5 +1,6 @@
 package com.toast.aurapoints.client;
 
+import com.toast.aurapoints.AuraPoints;
 import com.toast.aurapoints.ability.AuraAbilities.Ability;
 import com.toast.aurapoints.ability.AuraType;
 import com.toast.aurapoints.ability.Branch;
@@ -12,7 +13,14 @@ import com.mojang.math.Axis;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * CLIENT ONLY. The Ironbound's shards on the HUD: one little blade for each you have (place, direction and line-up are
@@ -72,6 +80,53 @@ public final class IronHud {
 		g.pose().translate(0, 0, 210);
 		g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x90000008);
 		g.pose().popPose();
+	}
+
+	// ---- choosing one for the hand: sneak + scroll (5.96.0) ----
+
+	/** The chosen shard's place in the row, -1 while none is being chosen. */
+	private static int pick = -1;
+
+	public static int picked() {
+		return pick;
+	}
+
+	/** Something goes into the hand only when what is there now has somewhere to go. */
+	private static boolean roomInHand(Player p) {
+		ItemStack held = p.getMainHandItem();
+		return held.isEmpty() || held.is(AuraPoints.IRON_SHARD.get()) || p.getInventory().getFreeSlot() >= 0;
+	}
+
+	private static int choices(Minecraft mc) {
+		if (mc.player == null || mc.screen != null || !mc.player.isAlive() || mc.player.isSpectator() || AuraConfig.EARTH_IRON_SHARD_MELEE_HITS <= 0
+				|| ClientAuraState.aura != AuraType.EARTH || ClientAuraState.branch != Branch.IRONBOUND || !roomInHand(mc.player)) return 0;
+		IronForm f = orbit = own(IronForm.ORBIT, orbit);
+		return f == null ? 0 : Math.min(12, f.count());
+	}
+
+	/** The mouse wheel in the world: true = it chose a shard, the hotbar slot stays. */
+	public static boolean scroll(Inventory inv, double direction) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || inv != mc.player.getInventory() || direction == 0 || !mc.player.isShiftKeyDown() || !AuraClientConfig.SHARD_SCROLL.get()) return false;
+		int n = choices(mc);
+		if (n == 0) return false;
+		pick = pick < 0 ? 0 : Math.floorMod(pick - (int) Math.signum(direction), n);
+		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.CHAIN_STEP, 1.5f + pick * 0.05f, 0.5f));
+		mc.gui.setOverlayMessage(Component.translatable("hud.aurapoints.shard_pick", pick + 1, n, Component.keybind("key.sneak")).withStyle(ChatFormatting.GRAY), false);
+		return true;
+	}
+
+	/** Once a tick: the shard to take now that sneak was let go, else -1. */
+	public static int tickPick() {
+		if (pick < 0) return -1;
+		Minecraft mc = Minecraft.getInstance();
+		int n = choices(mc), take = Math.min(pick, n - 1);
+		if (n > 0 && mc.player.isShiftKeyDown()) {
+			pick = take;
+			return -1;
+		}
+		pick = -1;
+		return take;
 	}
 
 	// ---- your shards, one little blade each (5.95.0) ----
@@ -139,7 +194,17 @@ public final class IronHud {
 			g.pose().translate(x + w / 2f, y + h / 2f, 0);
 			g.pose().mulPose(Axis.ZP.rotationDegrees(90 * AuraClientConfig.SHARD_TIP.get().ordinal()));
 			g.pose().translate(-HudLayout.SHARD_W / 2f - 1, -HudLayout.SHARD_H / 2f - 1, 0);
-			blade(g, now[i], Math.min(1f, age / 180f));
+			if (i == pick) {
+				// the chosen one: pushed out towards its tip, on a white rim
+				g.pose().translate(0, -3, 0);
+				for (int side = 0; side < 4; side++) {
+					int dx = side == 0 ? 1 : side == 1 ? -1 : 0, dy = side == 2 ? 1 : side == 3 ? -1 : 0;
+					g.pose().translate(dx, dy, 0);
+					blade(g, 3, 1f);
+					g.pose().translate(-dx, -dy, 0);
+				}
+			}
+			blade(g, now[i], Math.min(1f, age / 180f) * (pick >= 0 && i != pick ? 0.55f : 1f));
 			// a new one flashes white
 			if (age < 500) blade(g, 3, 1f - age / 500f);
 			g.pose().popPose();

@@ -6,6 +6,7 @@ import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.data.AuraPlayerData;
 import com.toast.aurapoints.data.AuraState;
 import com.toast.aurapoints.entity.IronForm;
+import com.toast.aurapoints.item.IronShardItem;
 import com.toast.aurapoints.network.BendingAnimPacket;
 import com.toast.aurapoints.network.NetworkHandler;
 import net.minecraft.ChatFormatting;
@@ -33,10 +34,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -71,10 +74,11 @@ public final class Ironbound {
 
 	/** A player's metal: {@code shards()} are theirs right now, {@code borrowed} of them are in a cable or a chain (they come back). */
 	private static final class Metal {
-		/** One entry per shard: how often it was thrown, the freshest first. */
+		/** One entry per shard: how worn it is (a throw = {@link #unit()}, a hit with it in the hand = 1), the freshest first. */
 		final List<Integer> thrown = new ArrayList<>();
 		int borrowed, refill, idle;
 		IronForm orbit;
+		Hand hand;
 
 		int shards() {
 			return thrown.size();
@@ -99,14 +103,19 @@ public final class Ironbound {
 		}
 	}
 
-	/** Thrown as often as a shard can be: it shatters. */
-	private static boolean spent(int thrown) {
-		return AuraConfig.EARTH_IRON_SHARD_THROWS > 0 && thrown >= AuraConfig.EARTH_IRON_SHARD_THROWS;
+	/** What one throw wears a shard. */
+	private static int unit() {
+		return Math.max(1, AuraConfig.EARTH_IRON_SHARD_MELEE_HITS);
+	}
+
+	/** Worn as far as a shard can be: it shatters. */
+	private static boolean spent(int worn) {
+		return AuraConfig.EARTH_IRON_SHARD_THROWS > 0 && worn >= AuraConfig.EARTH_IRON_SHARD_THROWS * unit();
 	}
 
 	/** How a shard looks: 0 fresh, 1 worn, 2 the next throw is its last. */
-	private static int wear(int thrown) {
-		return AuraConfig.EARTH_IRON_SHARD_THROWS <= 0 || thrown <= 0 ? 0 : spent(thrown + 1) ? 2 : 1;
+	private static int wear(int worn) {
+		return AuraConfig.EARTH_IRON_SHARD_THROWS <= 0 || worn <= 0 ? 0 : spent(worn + unit()) ? 2 : 1;
 	}
 
 	private static void shatter(ServerLevel level, Vec3 at, int n) {
@@ -119,12 +128,12 @@ public final class Ironbound {
 	/** DEV ONLY: shards that were thrown this often. */
 	public static void devWorn(ServerPlayer p, int... thrown) {
 		devShards(p, 0);
-		for (int t : thrown) metal(p).add(t);
+		for (int t : thrown) metal(p).add(t * unit());
 	}
 
 	/** DEV ONLY: how often each of the player's shards was thrown. */
 	public static List<Integer> devThrown(ServerPlayer p) {
-		return List.copyOf(metal(p).thrown);
+		return metal(p).thrown.stream().map(t -> t / unit()).toList();
 	}
 
 	private static final Map<UUID, Metal> METAL = new HashMap<>();
@@ -797,7 +806,7 @@ public final class Ironbound {
 			Shard s = launch(p, from, dir, speed, AuraConfig.EARTH_IRON_BURST_DAMAGE, 1, false, false, AuraConfig.EARTH_IRON_BURST_RANGE, 1.15f);
 			if (i == 0) s.seek = foe;
 			int t = used.get(i);
-			s.form.setEndA(wear(t - 1), Vec3.ZERO);
+			s.form.setEndA(wear(t - unit()), Vec3.ZERO);
 			s.thrown = List.of(t);
 			crumbs(level, from, IRON, 5, 0.1);
 		}
@@ -822,16 +831,16 @@ public final class Ironbound {
 		int n = lance ? m.free() : 1;
 		List<Integer> used = m.take(n);
 		int look0 = wear(used.get(used.size() - 1));
-		used.replaceAll(t -> t + 1);
+		used.replaceAll(t -> t + unit());
 		ServerLevel level = p.serverLevel();
-		Vec3 look = p.getLookAngle(), eye = p.getEyePosition(), aim = crosshair(p, AuraConfig.EARTH_IRON_VOLLEY_RANGE);
+		Vec3 look = p.getLookAngle(), eye = p.getEyePosition();
 		double speed = Math.max(0.3, AuraConfig.EARTH_IRON_VOLLEY_SPEED);
 		if (burst) {
 			burst(p, used, speed);
 		} else if (lance) {
 			Vec3 from = eye.add(look.scale(0.9)).subtract(0, 0.25, 0);
 			float damage = AuraConfig.EARTH_IRON_LANCE_DAMAGE + AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD * n;
-			Shard s = launch(p, from, aim.subtract(from).normalize(), speed * 1.3, damage, n, true, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE * 1.4, 1.6f + 0.2f * n);
+			Shard s = launch(p, from, crosshair(p, AuraConfig.EARTH_IRON_VOLLEY_RANGE).subtract(from).normalize(), speed * 1.3, damage, n, true, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE * 1.4, 1.6f + 0.2f * n);
 			s.thrown = used;
 			s.form.setEndA(look0, Vec3.ZERO);
 			crumbs(level, from, IRON, 20, 0.3);
@@ -839,20 +848,138 @@ public final class Ironbound {
 			sound(level, from, AuraSounds.TRIDENT_RIPTIDE_3, 0.9f, 0.8f);
 			sound(level, from, AuraSounds.ANVIL_LAND, 0.4f, 1.2f);
 		} else {
-			// out of the throwing hand
-			Vec3 side = new Vec3(-look.z, 0, look.x);
-			side = side.lengthSqr() < 1.0e-6 ? Vec3.ZERO : side.normalize().scale(p.getMainArm() == HumanoidArm.RIGHT ? 0.35 : -0.35);
-			Vec3 from = eye.add(look.scale(0.7)).add(side).subtract(0, 0.2, 0);
-			Shard s = launch(p, from, aim.subtract(from).normalize(), speed, AuraConfig.EARTH_IRON_VOLLEY_DAMAGE, 1, false, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE, 1f);
-			s.thrown = used;
-			s.form.setEndA(look0, Vec3.ZERO);
-			float pitch = 1.15f + p.getRandom().nextFloat() * 0.15f;
-			sound(level, eye, AuraSounds.TRIDENT_THROW, 0.8f, pitch);
-			sound(level, eye, AuraSounds.CHAIN_BREAK, 0.6f, pitch + 0.2f);
+			throwOne(p, used, look0);
 		}
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, burst ? 7 : lance ? 4 : 6);
 		if (lance) Casts.used(p, Ability.SHARD_VOLLEY, now, mode);
 		else AuraAbilities.startCooldown(p, Ability.SHARD_VOLLEY, Math.max(1, AuraConfig.EARTH_IRON_SHOT_COOLDOWN_TICKS), now);
+		return true;
+	}
+
+	/** One shard out of the throwing hand, {@code look0} worn to look at; {@code used} already counts this throw. */
+	private static void throwOne(ServerPlayer p, List<Integer> used, int look0) {
+		ServerLevel level = p.serverLevel();
+		Vec3 look = p.getLookAngle(), eye = p.getEyePosition(), side = new Vec3(-look.z, 0, look.x);
+		side = side.lengthSqr() < 1.0e-6 ? Vec3.ZERO : side.normalize().scale(p.getMainArm() == HumanoidArm.RIGHT ? 0.35 : -0.35);
+		Vec3 from = eye.add(look.scale(0.7)).add(side).subtract(0, 0.2, 0);
+		Shard s = launch(p, from, crosshair(p, AuraConfig.EARTH_IRON_VOLLEY_RANGE).subtract(from).normalize(), Math.max(0.3, AuraConfig.EARTH_IRON_VOLLEY_SPEED),
+				AuraConfig.EARTH_IRON_VOLLEY_DAMAGE, 1, false, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE, 1f);
+		s.thrown = used;
+		s.form.setEndA(look0, Vec3.ZERO);
+		float pitch = 1.15f + p.getRandom().nextFloat() * 0.15f;
+		sound(level, eye, AuraSounds.TRIDENT_THROW, 0.8f, pitch);
+		sound(level, eye, AuraSounds.CHAIN_BREAK, 0.6f, pitch + 0.2f);
+	}
+
+	// ---------------------------------------------------------------
+	// A shard in the hand (sneak + scroll)
+	// ---------------------------------------------------------------
+
+	/** The shard in the hand: its hotbar slot, how worn it is, and where the item that was in that slot waits (-1: it was empty). */
+	private static final class Hand {
+		final int slot, aside;
+		final ItemStack kept;
+		int worn;
+
+		Hand(int slot, int worn, int aside, ItemStack kept) {
+			this.slot = slot;
+			this.worn = worn;
+			this.aside = aside;
+			this.kept = kept;
+		}
+	}
+
+	private static boolean isShard(ItemStack stack) {
+		return stack.is(AuraPoints.IRON_SHARD.get());
+	}
+
+	/** This stack is the shard the player really holds (every other one is a leftover, item/IronShardItem removes it). */
+	public static boolean holds(ServerPlayer p, ItemStack stack) {
+		Metal m = METAL.get(p.getUUID());
+		return m != null && m.hand != null && p.getInventory().selected == m.hand.slot && p.getMainHandItem() == stack;
+	}
+
+	private static boolean helpless(ServerPlayer p) {
+		return !p.isAlive() || p.isSpectator() || Stun.isStunned(p) || IceSpike.isFrozen(p);
+	}
+
+	/** Takes shard {@code index} of the row into the hand. What was there waits in a free slot; with no free slot nothing happens. */
+	public static void takeInHand(ServerPlayer p, int index) {
+		Metal m = METAL.get(p.getUUID());
+		if (AuraConfig.EARTH_IRON_SHARD_MELEE_HITS <= 0 || m == null || helpless(p) || index < 0 || index >= m.free()) return;
+		Inventory inv = p.getInventory();
+		if (m.hand == null && !p.getMainHandItem().isEmpty() && inv.getFreeSlot() < 0) return;
+		Integer worn = m.thrown.get(index);
+		// one is in the hand already: it goes back first
+		if (m.hand != null) putBack(p, m);
+		ItemStack had = p.getMainHandItem();
+		int aside = -1;
+		if (!had.isEmpty()) {
+			// rather not in the hotbar: scrolling to it would put the shard away again
+			for (int i = Inventory.getSelectionSize(); i < inv.items.size() && aside < 0; i++) if (inv.items.get(i).isEmpty()) aside = i;
+			if (aside < 0) aside = inv.getFreeSlot();
+			if (aside < 0) return;
+			inv.setItem(aside, had);
+		}
+		m.thrown.remove(worn);
+		m.hand = new Hand(inv.selected, worn, aside, had);
+		inv.setItem(inv.selected, IronShardItem.of(worn, Math.max(0, AuraConfig.EARTH_IRON_SHARD_THROWS) * unit()));
+		sound(p.serverLevel(), p.position(), AuraSounds.ARMOR_EQUIP_IRON, 0.7f, 1.4f);
+	}
+
+	/** The shard leaves the hand; the item it pushed aside comes back, unless somebody touched it meanwhile. */
+	private static void emptyHand(ServerPlayer p, Hand h) {
+		Inventory inv = p.getInventory();
+		if (isShard(inv.getItem(h.slot))) inv.setItem(h.slot, ItemStack.EMPTY);
+		if (h.aside < 0 || h.aside == inv.selected || h.kept.isEmpty() || inv.getItem(h.aside) != h.kept || !inv.getItem(h.slot).isEmpty()) return;
+		inv.setItem(h.aside, ItemStack.EMPTY);
+		inv.setItem(h.slot, h.kept);
+	}
+
+	/** Back into the orbit, as worn as it is now. */
+	private static void putBack(ServerPlayer p, Metal m) {
+		Hand h = m.hand;
+		m.hand = null;
+		// wherever it was moved to: the cursor, a chest, another slot
+		if (isShard(p.containerMenu.getCarried())) p.containerMenu.setCarried(ItemStack.EMPTY);
+		for (var slot : p.containerMenu.slots) if (isShard(slot.getItem())) slot.set(ItemStack.EMPTY);
+		Inventory inv = p.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) if (isShard(inv.getItem(i))) inv.setItem(i, ItemStack.EMPTY);
+		emptyHand(p, h);
+		m.add(h.worn);
+		sound(p.serverLevel(), p.position(), AuraSounds.CHAIN_PLACE, 0.4f, 1.4f);
+	}
+
+	private static void tickHand(ServerPlayer p, Metal m) {
+		Hand h = m.hand;
+		if (spent(h.worn)) {
+			m.hand = null;
+			emptyHand(p, h);
+			shatter(p.serverLevel(), p.getEyePosition().add(p.getLookAngle().scale(0.7)).subtract(0, 0.3, 0), 1);
+		} else if (p.getInventory().selected != h.slot || !isShard(p.getMainHandItem())) {
+			putBack(p, m);
+		}
+	}
+
+	/** A hit with the shard in the hand wears it. It breaks in {@link #tickHand}, not in the middle of the attack. */
+	public static void heldHit(ServerPlayer p, ItemStack stack, LivingEntity target) {
+		if (!holds(p, stack)) return;
+		Vec3 c = AuraFx.chest(target);
+		crumbs(p.serverLevel(), c, IRON, 5, 0.15);
+		sound(p.serverLevel(), c, AuraSounds.CHAIN_HIT, 0.7f, 1.3f);
+		if (AuraConfig.EARTH_IRON_SHARD_THROWS <= 0) return;
+		stack.setDamageValue(++metal(p).hand.worn);
+	}
+
+	/** Right-click with a shard in the hand: it flies like one of Shard Volley's. */
+	public static boolean throwHeld(ServerPlayer p) {
+		Metal m = METAL.get(p.getUUID());
+		if (m == null || m.hand == null || helpless(p) || !holds(p, p.getMainHandItem()) || spent(m.hand.worn)) return false;
+		Hand h = m.hand;
+		m.hand = null;
+		emptyHand(p, h);
+		throwOne(p, List.of(h.worn + unit()), wear(h.worn));
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 6);
 		return true;
 	}
 
@@ -1315,7 +1442,8 @@ public final class Ironbound {
 			return;
 		}
 		if (m == null) m = metal(p);
-		if (m.shards() + out(p) < max()) {
+		if (m.hand != null) tickHand(p, m);
+		if (m.shards() + out(p) + (m.hand == null ? 0 : 1) < max()) {
 			if (p.onGround()) {
 				BlockPos under = p.getOnPos();
 				int need = Earth.natural(p.level().getBlockState(under)) ? AuraConfig.EARTH_IRON_REFILL_TICKS : AuraConfig.EARTH_IRON_REFILL_OTHER_TICKS;
@@ -1427,6 +1555,7 @@ public final class Ironbound {
 		UUID id = p.getUUID();
 		Metal m = METAL.remove(id);
 		if (m != null) drop(m.orbit);
+		if (m != null && m.hand != null) emptyHand(p, m.hand);
 		CLIMBS.remove(id);
 		OFF.remove(id);
 		Cable c = CABLES.remove(id);

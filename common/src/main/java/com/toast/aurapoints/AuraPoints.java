@@ -229,6 +229,9 @@ public class AuraPoints {
 			new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
 	public static final DeferredItem<Item> TUNING_FORK = ITEMS.registerItem("tuning_fork", com.toast.aurapoints.item.TuningForkItem::new, new Item.Properties().stacksTo(1));
 
+	/** Ironbound (5.96.0): a shard taken into the hand; only real while its owner holds it (ability/Ironbound). */
+	public static final DeferredItem<Item> IRON_SHARD = ITEMS.registerItem("iron_shard", com.toast.aurapoints.item.IronShardItem::new, new Item.Properties());
+
 	/** Not obtainable: only the frost shard model the Frost aura's Ice Spike shows in the hand and in flight (ability/IceSpike). */
 	public static final DeferredItem<Item> ICE_SPIKE_SHARD = ITEMS.registerSimpleItem("ice_spike_shard");
 	// the Awakening Altar's ritual props (AltarRitual flies them as item displays); altar_cap picks its aura by custom_model_data 1..10
@@ -867,6 +870,8 @@ public class AuraPoints {
 					|| com.toast.aurapoints.ability.Earth.isLeftover(event.getEntity())
 					|| com.toast.aurapoints.ability.Mage.isLeftover(event.getEntity())
 					|| com.toast.aurapoints.ability.Summoner.isLeftover(event.getEntity()))) event.setCanceled(true);
+			// a shard in the hand can't be dropped: it goes back to its owner (Ironbound.tickHand)
+			if (!event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().is(IRON_SHARD.get())) event.setCanceled(true);
 		}
 
 		/** The shadow dragon's body (item displays holding its segments) is drawn from further away. */

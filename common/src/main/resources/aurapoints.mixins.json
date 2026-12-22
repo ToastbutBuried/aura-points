@@ -30,6 +30,7 @@
     "AbstractContainerScreenAccessor",
     "MinecraftMixin",
     "MouseHandlerMixin",
+    "InventoryScrollMixin",
     "GuiTitleMixin",
     "PlayerRendererMixin",
     "ClientLevelMixin",

@@ -38,6 +38,9 @@ public record AbilityKeyPacket(int key, boolean down) implements CustomPacketPay
 	/** Not a key of its own: the jump key pressed while the player's Metal Cable pulls them, or right after (5.94.5, ability/Ironbound). */
 	public static final int CABLE_JUMP = com.toast.aurapoints.ability.AuraType.KEY_SLOTS + 8;
 
+	/** Not keys: Ironbound takes one of their shards into the hand (5.96.0), this + the shard's place in the row (0-11). */
+	public static final int SHARD_TAKE = com.toast.aurapoints.ability.AuraType.KEY_SLOTS + 9, SHARD_TAKE_END = SHARD_TAKE + 12;
+
 	public static final Type<AbilityKeyPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "ability_key"));
 

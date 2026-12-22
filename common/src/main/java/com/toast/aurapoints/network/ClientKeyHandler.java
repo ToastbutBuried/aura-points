@@ -121,6 +121,10 @@ public final class ClientKeyHandler {
 		}
 		cableJumpWasDown = jump;
 
+		// Ironbound: letting go of sneak takes the chosen shard into the hand
+		int shard = com.toast.aurapoints.client.IronHud.tickPick();
+		if (shard >= 0) PacketDistributor.sendToServer(new AbilityKeyPacket(AbilityKeyPacket.SHARD_TAKE + shard, true));
+
 		// Mjölnir flight: the server wants to know how long left mouse stays down (and that it was let go)
 		boolean attack = inGame && client.options.keyAttack.isDown()
 				&& client.player.getMainHandItem().is(com.toast.aurapoints.AuraPoints.MJOLNIR_ITEM.get());

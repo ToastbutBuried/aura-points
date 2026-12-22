@@ -102,7 +102,7 @@ public final class AuraClientConfig {
 			return Integer.parseInt(DEFAULT_AIM_HINT_RGB.substring(1), 16);
 		}
 	}
-	public static final ModConfigSpec.BooleanValue CAST_BUFFER, AUTO_PERFORMANCE, PARTY_HUD, COMBO_PROMPT, DUEL_CARDS, WEEKLY_RECAP;
+	public static final ModConfigSpec.BooleanValue CAST_BUFFER, SHARD_SCROLL, AUTO_PERFORMANCE, PARTY_HUD, COMBO_PROMPT, DUEL_CARDS, WEEKLY_RECAP;
 	public static final ModConfigSpec.ConfigValue<String> SHADER_STAFF_RGB, SHADER_HEALER_RGB, SHADER_CHRONO_RGB, SHADER_WARDEN_RGB, SHADER_BLACK_RGB, STAFF_LIGHT_HISTORY;
 	public static final ModConfigSpec.IntValue SHADER_STAFF_BRIGHTNESS, STAFF_BLOCK_LIGHT;
 
@@ -471,6 +471,9 @@ public final class AuraClientConfig {
 		CAST_BUFFER = b.comment("An ability key pressed in the last 0.2 seconds of its cooldown is held and cast the moment it is ready.")
 				.translation("aurapoints.configuration.castBuffer")
 				.define("castBuffer", true);
+		SHARD_SCROLL = b.comment("Ironbound: sneak and scroll to choose one of your shards, let go of sneak to take it into your hand.")
+				.translation("aurapoints.configuration.shardScroll")
+				.define("shardScroll", true);
 		DUEL_CARDS = b.comment("Duels: a banner of both auras clashing at the start, and a card with damage, chains and reactions at the end.")
 				.translation("aurapoints.configuration.duelCards")
 				.define("duelCards", true);
