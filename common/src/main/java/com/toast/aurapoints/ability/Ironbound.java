@@ -10,6 +10,7 @@ import com.toast.aurapoints.network.BendingAnimPacket;
 import com.toast.aurapoints.network.NetworkHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -220,6 +221,54 @@ public final class Ironbound {
 
 	private static final Map<UUID, Cable> CABLES = new HashMap<>();
 
+	/** Lifted up a wall at the end of a pull: a push along {@code dir} once the feet are over the edge at {@code ledge}. */
+	private record Climb(ServerLevel level, double ledge, Vec3 dir, double push, int until) {
+	}
+
+	private static final Map<UUID, Climb> CLIMBS = new HashMap<>();
+
+	/** The top of the wall right in front (lowest place to stand on, up to the climb height above the feet), or NaN. */
+	private static double ledge(ServerPlayer p, Vec3 dir) {
+		ServerLevel level = p.serverLevel();
+		double feet = p.getY(), most = AuraConfig.EARTH_IRON_CABLE_CLIMB;
+		for (double ahead = 0.6; ahead < 1.7; ahead += 0.5) {
+			BlockPos.MutableBlockPos at = BlockPos.containing(p.position().add(dir.scale(ahead))).mutable();
+			double top = Double.NaN;
+			for (int y = Mth.floor(feet); y <= feet + most; y++) {
+				var shape = level.getBlockState(at.setY(y)).getCollisionShape(level, at);
+				if (!shape.isEmpty()) top = y + shape.max(Direction.Axis.Y);
+				else if (!Double.isNaN(top) && level.getBlockState(at.setY(y + 1)).getCollisionShape(level, at).isEmpty()) break;
+			}
+			if (Double.isNaN(top)) continue;
+			// the top has to be in reach, with room to stand on it and nothing over the head on the way
+			double up = top - feet;
+			AABB box = p.getBoundingBox().deflate(0.05, 0, 0.05);
+			AABB there = box.move(dir.x * (ahead + 0.2), up + 0.05, dir.z * (ahead + 0.2));
+			return up > 0.1 && up <= most && level.noCollision(p, box.move(0, 0.05, 0).expandTowards(0, up, 0)) && level.noCollision(p, there) ? top : Double.NaN;
+		}
+		return Double.NaN;
+	}
+
+	/** The upward speed that carries a player {@code height} blocks high. */
+	private static double lift(ServerPlayer p, double height) {
+		double g = Math.max(0.01, p.getGravity());
+		for (double v = 0.48; v < 1.6; v += 0.02) {
+			double y = 0;
+			for (double s = v; s > 0; s = (s - g) * 0.98) y += s;
+			if (y >= height) return v;
+		}
+		return 1.6;
+	}
+
+	private static boolean tickClimb(MinecraftServer server, UUID id, Climb c) {
+		ServerPlayer p = Handhelds.player(server, id);
+		if (p == null || !p.isAlive() || p.serverLevel() != c.level || server.getTickCount() > c.until || pulling(p)) return false;
+		if (p.getY() < c.ledge) return true;
+		p.setDeltaMovement(c.dir.x * c.push, 0.15, c.dir.z * c.push);
+		p.hurtMarked = true;
+		return false;
+	}
+
 	private static double reach(int shards) {
 		return Math.max(2, AuraConfig.EARTH_IRON_CABLE_RANGE_BASE + AuraConfig.EARTH_IRON_CABLE_RANGE_PER_SHARD * shards);
 	}
@@ -372,6 +421,15 @@ public final class Ironbound {
 		if (d < (c.sling ? 2.4 : 1.5) || c.t > c.limit || c.stuck > 5) {
 			// arriving: a hop up onto the ledge; the sling throws you on instead
 			Vec3 v = c.sling ? dir.scale(speed * 0.95).add(0, 0.55, 0) : new Vec3(dir.x * 0.25, 0.48, dir.z * 0.25);
+			// below the edge of a wall: enough lift to get over it
+			Vec3 flat = new Vec3(dir.x, 0, dir.z);
+			if (flat.lengthSqr() < 0.01) flat = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
+			flat = flat.normalize();
+			double ledge = ledge(p, flat);
+			if (!Double.isNaN(ledge)) {
+				v = new Vec3(v.x, Math.max(v.y, lift(p, ledge - p.getY() + 0.3)), v.z);
+				CLIMBS.put(p.getUUID(), new Climb(c.level, ledge, flat, c.sling ? speed * 0.7 : 0.2, server.getTickCount() + 25));
+			}
 			p.setDeltaMovement(v);
 			p.hurtMarked = true;
 			endCable(p, c);
@@ -1152,6 +1210,7 @@ public final class Ironbound {
 	}
 
 	public static void tickAll(MinecraftServer server) {
+		if (!CLIMBS.isEmpty()) CLIMBS.entrySet().removeIf(e -> !tickClimb(server, e.getKey(), e.getValue()));
 		if (!CABLES.isEmpty()) CABLES.values().removeIf(c -> !safe("Metal Cable", () -> tickCable(server, c), c.form));
 		if (!LOCKS.isEmpty()) LOCKS.values().removeIf(k -> !safe("Metal Cable's chain", () -> tickLock(server, k), k.form));
 		if (!GRIPS.isEmpty()) GRIPS.removeIf(g -> !safe("Iron Grip", () -> tickGrip(server, g), g.form));
@@ -1166,6 +1225,7 @@ public final class Ironbound {
 
 	/** Stunned or frozen: the cable and a chain still in the hand are let go. */
 	static void breakHolds(ServerPlayer p) {
+		CLIMBS.remove(p.getUUID());
 		Cable c = CABLES.get(p.getUUID());
 		if (c != null) endCable(p, c);
 		Lock k = LOCKS.get(p.getUUID());
@@ -1177,6 +1237,7 @@ public final class Ironbound {
 		UUID id = p.getUUID();
 		Metal m = METAL.remove(id);
 		if (m != null) drop(m.orbit);
+		CLIMBS.remove(id);
 		Cable c = CABLES.remove(id);
 		if (c != null) drop(c.form);
 		Lock k = LOCKS.remove(id);
@@ -1201,6 +1262,7 @@ public final class Ironbound {
 	public static void clearAll() {
 		METAL.clear();
 		CABLES.clear();
+		CLIMBS.clear();
 		LOCKS.clear();
 		SHARDS.clear();
 		GRIPS.clear();

@@ -646,7 +646,7 @@ public final class AuraAbilities {
 						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
 		// ---- Ironbound (Earth's kit branch, 5.94.0, ability/Ironbound): every ability spends or borrows the shards round you ----
 		METAL_CABLE("Metal Cable", true, () ->
-				"Your shards shoot out in a line and turn into a cable: it bites into the block you look at and pulls you there. Reaches "
+				"Your shards shoot out in a line and turn into a cable: it bites into the block you look at and pulls you there, up over the edge if one is close above. Reaches "
 						+ fmt((float) AuraConfig.EARTH_IRON_CABLE_RANGE_BASE) + " blocks and " + fmt((float) AuraConfig.EARTH_IRON_CABLE_RANGE_PER_SHARD)
 						+ " more for every shard; the shards come back, and you take no fall damage. Press again with no block in reach under your crosshair to let go. " + (AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS / 20) + "s cooldown."),
 		SHARD_VOLLEY("Shard Volley", true, () ->

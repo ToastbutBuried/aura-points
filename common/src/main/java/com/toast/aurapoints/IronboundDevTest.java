@@ -379,6 +379,40 @@ final class IronboundDevTest {
 			p.moveTo(sx, y, sz, -90, 0);
 			p.setDeltaMovement(Vec3.ZERO);
 		});
+		// ---- the end of the pull: over the edge of the wall (its top is 8 up), but not from far below it. With gravity and collisions
+		Runnable fall = () -> {
+			p.move(net.minecraft.world.entity.MoverType.SELF, p.getDeltaMovement());
+			Vec3 v = p.getDeltaMovement();
+			boolean ground = p.onGround();
+			p.setDeltaMovement(v.x * (ground ? 0.55 : 0.91), (v.y - 0.08) * 0.98, v.z * (ground ? 0.55 : 0.91));
+		};
+		record Climb(String name, double aim, CastMode mode, String must) {
+		}
+		for (Climb k : List.of(new Climb("near the top", 7.4, CastMode.TAP, "8.00 or more, over 13.7, 8.00: on top"), new Climb("two below", 6.2, CastMode.TAP, "8.00 or more, over 13.7, 8.00: on top"),
+				new Climb("far below", 2.5, CastMode.TAP, "under 7, under 13.8, 0"), new Climb("slingshot", 6.5, CastMode.CHARGED, "8.00 or more, over 16, any: flung over it"))) {
+			double[] best = {0, 0};
+			step.accept(2, () -> {
+				z.setPos(sx + 2, y, sz + 7);
+				Ironbound.forget(p);
+				Ironbound.devShards(p, 6);
+				p.moveTo(sx + 3, y, sz, -90, 0);
+				p.setDeltaMovement(Vec3.ZERO);
+				look(p, new Vec3(x0 + 14, y + k.aim, sz));
+				if (!cast(p, Ability.METAL_CABLE, k.mode)) log("climb, " + k.name + ": the cast FAILED");
+			});
+			for (int i = 0; i < 45; i++) step.accept(1, () -> {
+				fall.run();
+				best[0] = Math.max(best[0], p.getY() - y);
+				best[1] = Math.max(best[1], p.getX() - x0);
+			});
+			step.accept(1, () -> {
+				log("climb, " + k.name + ": highest " + fmt(best[0]) + ", furthest " + fmt(best[1]) + ", now " + fmt(p.getY() - y) + " (must be " + k.must + ")");
+				Ironbound.forget(p);
+				Ironbound.devShards(p, 6);
+				p.moveTo(sx, y, sz, -90, 0);
+				p.setDeltaMovement(Vec3.ZERO);
+			});
+		}
 		// ---- cooldowns off: a block about 100 blocks away, out of reach otherwise
 		BlockPos far = new BlockPos(x0 + 80, y + 60, z0);
 		step.accept(2, () -> {
