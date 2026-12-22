@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.98.0
+- Something new is hiding in here. No roll will ever give it to you, and we are not saying what it is.
+- Everyone has to update for this version. NeoForge only.
+
 == 5.97.0
 - New Frost branch: Skater. Ice skates on your feet, ice under them wherever you go, even on water. The faster you skate, the harder you hit. A new bar under your crosshair shows your speed.
 - Get faster: skate downhill, duck, or jump again right as you land while looking where you fly. The marks on the speed bar meet at the right moment. At high speed your jumps become spins.

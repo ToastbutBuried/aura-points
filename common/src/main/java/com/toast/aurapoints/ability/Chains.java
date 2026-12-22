@@ -54,11 +54,11 @@ public final class Chains {
 	}
 
 	public enum Effect {
-		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM;
+		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM, ACE, FALLS;
 
 		/** Fires when the chain is made, not on a hit. */
 		boolean onCast() {
-			return this == REFUND || this == SPEED || this == HEAL || this == SLAM;
+			return this == REFUND || this == SPEED || this == HEAL || this == SLAM || this == ACE || this == FALLS;
 		}
 
 		String text(double power) {
@@ -78,6 +78,8 @@ public final class Chains {
 				case HEAL -> "heals you " + fmt(power) + " HP";
 				case SWEEP -> "+" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage to enemies slipping on your Slick";
 				case SLAM -> "slams you down out of the air for " + fmt(power) + " damage all round";
+				case ACE -> "a second card at " + pct(power) + "% strength";
+				case FALLS -> "every card left in your House hits for " + fmt(power);
 			};
 		}
 	}
@@ -237,6 +239,8 @@ public final class Chains {
 			case SPEED -> player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks(link.power), 1, false, true));
 			case HEAL -> player.heal((float) link.power);
 			case SLAM -> SkateMoves.dropIn(player, link.power);
+			case ACE -> Fate.ace(player, link.power);
+			case FALLS -> FateHouse.falls(player, link.power);
 			case REFUND -> {
 				// the cooldown runs already (most abilities), or starts when the ability ends: then the refund waits for it
 				if (AuraAbilities.cooldownTicksLeft(player, ability, now) > 0) refund(player, ability, link.power);
@@ -461,7 +465,8 @@ public final class Chains {
 				+ "A link may name a cast: ability:sneak / :charged / :tap. bonus = extra damage of your ability hits for CHAINS_EMPOWER_TICKS "
 				+ "(capped by CHAINS_MAX_BONUS). effect: none, ignite, chill, wet, charged, poison, slow, weaken, knockup (on hit), "
 				+ "lifesteal (power = share of the damage), refund (power = share of the cooldown given back), speed, heal (power = HP), "
-				+ "sweep (Skater: power = extra damage to enemies on your Slick), slam (Skater: from the air, power = damage). "
+				+ "sweep (Skater: power = extra damage to enemies on your Slick), slam (Skater: from the air, power = damage), "
+				+ "ace (Fate: a second card behind the thrown one, power = its strength), falls (Fate: the House of Cards comes down, power = damage per card). "
 				+ "power is seconds for the timed effects. Optional per link: window (seconds you have for the second ability) and lasts (seconds the bonus stays). "
 				+ "A use is the key press.  Keys are aura ids, 'shadow:dark' for the Dark branch's kit. Edit, then /aura reload.");
 		add(json, "shadow", "vanish", "dash", "Shade Step", 0.30, "speed", 3);
@@ -482,6 +487,10 @@ public final class Chains {
 		// the slick lies for 8 s: time to come round for it
 		add(json, "frost:skater", "slick:tap", "skate_slash:tap", "Clean Sweep", 0.0, "sweep", 0.40).addProperty("window", 6);
 		add(json, "frost:skater", "glide:charged", "skate_slash:tap", "Drop In", 0.20, "slam", 6);
+		// put a card away and draw another, or take it back and throw: either way the throw brings a second card
+		add(json, "fate", "sleeve:tap", "draw:tap", "Ace Up the Sleeve", 0.0, "ace", 0.50).addProperty("window", 4);
+		// the wall stands for 9 s
+		add(json, "fate", "pick_a_card:charged", "draw:charged", "Bring Down the House", 0.15, "falls", 1.5).addProperty("window", 9);
 		add(json, "verdant", "vine_hook", "entanglement", "Snare", 0.25, "slow", 3);
 		add(json, "verdant", "entanglement", "verdant_viper", "Ambush Bite", 0.35, "poison", 4).addProperty("lasts", 8);
 		// Chidori waits for the Thunderbolt combo to end

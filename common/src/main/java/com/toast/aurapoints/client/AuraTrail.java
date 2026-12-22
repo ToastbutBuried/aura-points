@@ -32,7 +32,7 @@ public final class AuraTrail {
 
 	private static final DustParticleOptions SHADOW = dust(0x5A2A8C, 1.0f), WATER = dust(0x5FC8FF, 0.8f), FIRE = dust(0xFF8A2A, 0.7f),
 			WIND = dust(0xF4FBFF, 0.7f), FROST = dust(0xBDEBFF, 0.8f), VERDANT = dust(0x7CD957, 0.9f), THUNDER = dust(0xFFE347, 0.6f),
-			RESONANCE = dust(0xB01CE0, 0.8f), EARTH = dust(0x9A7148, 1.0f), LIGHT = dust(0xFFF1C2, 0.7f), BLOOD = dust(0xB0121B, 0.8f);
+			RESONANCE = dust(0xB01CE0, 0.8f), EARTH = dust(0x9A7148, 1.0f), LIGHT = dust(0xFFF1C2, 0.7f), BLOOD = dust(0xB0121B, 0.8f), FATE = dust(0xE2AC3C, 0.8f);
 
 	@SubscribeEvent
 	public static void onClientTick(ClientTickEvent.Post event) {
@@ -104,6 +104,10 @@ public final class AuraTrail {
 			case MAGE -> {
 				level.addParticle(ParticleTypes.ENCHANT, x, y + 0.4, z, 0, -0.3, 0);
 				if (r.nextInt(3) == 0) level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, x, y + 0.05, z, 0, 0.005, 0);
+			}
+			case FATE -> {
+				level.addParticle(FATE, x, y, z, 0, 0, 0);
+				if (r.nextInt(5) == 0) level.addParticle(ParticleTypes.WAX_ON, x, y + 0.2, z, 0, 0.6, 0);
 			}
 		}
 	}

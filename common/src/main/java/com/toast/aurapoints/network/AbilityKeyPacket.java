@@ -41,6 +41,9 @@ public record AbilityKeyPacket(int key, boolean down) implements CustomPacketPay
 	/** Not keys: Ironbound takes one of their shards into the hand (5.96.0), this + the shard's place in the row (0-11). */
 	public static final int SHARD_TAKE = com.toast.aurapoints.ability.AuraType.KEY_SLOTS + 9, SHARD_TAKE_END = SHARD_TAKE + 12;
 
+	/** Not keys: Fate is looking at this card of a choice (Marked Deck, Blank), this + its place in the row. */
+	public static final int FATE_PICK = SHARD_TAKE_END, FATE_PICK_END = FATE_PICK + 64;
+
 	public static final Type<AbilityKeyPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "ability_key"));
 

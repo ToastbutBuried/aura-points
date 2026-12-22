@@ -42,7 +42,10 @@ public enum AuraType {
 	// "Arcane" to players since 5.94.0; the id stays "mage" (saves, configs, datapacks, quests)
 	// 5.62.0: the mana aura (ability/Mage): no cooldowns, its spells spend mana; Focus = the mana passive, sneak to focus
 	MAGE("Arcane", ChatFormatting.BLUE, 0x7A6CFF,
-			Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.FOCUS, Ability.ARCANE_BOLT);
+			Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.FOCUS, Ability.ARCANE_BOLT),
+	// the card aura (ability/Fate, FateCards): draw a card, then throw it or play it on yourself
+	FATE("Fate", ChatFormatting.GOLD, 0xE2AC3C,
+			Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD, Ability.LOADED_DICE, Ability.BAD_HAND);
 	// Void was an aura until 5.10.0: it is Shadow's Dark branch now (ability/Branch.DARK); old saves are migrated on load
 
 	/** Abilities every aura has. */
@@ -107,6 +110,7 @@ public enum AuraType {
 			case LIGHT -> java.util.List.of(Ability.RADIANT_PULSE, Ability.SOLAR_FLASH, Ability.PRISM_BEAM);
 			case BLOOD -> java.util.List.of(Ability.HEMORRHAGE, Ability.BLOOD_TETHER, Ability.CRIMSON_SACRIFICE);
 			case MAGE -> java.util.List.of(Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB);
+			case FATE -> java.util.List.of(Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD);
 		};
 	}
 
@@ -181,11 +185,24 @@ public enum AuraType {
 			case FIRE -> com.toast.aurapoints.config.AuraConfig.FIRE_ROLLABLE;
 			case WIND -> com.toast.aurapoints.config.AuraConfig.WIND_ROLLABLE;
 			case MAGE -> com.toast.aurapoints.config.AuraConfig.MAGE_ROLLABLE;
+			case FATE -> com.toast.aurapoints.config.AuraConfig.FATE_ROLLABLE;
 		};
 	}
 
 
 	/** Null if there is no aura with that id. */
+	/** An easter egg (Toast 2026-12-23): only an owner gives it, with /aura setaura. Nothing a player sees may name it before they hold it. */
+	public boolean secret() {
+		return this == FATE;
+	}
+
+	private static final AuraType[] OPEN = java.util.Arrays.stream(values()).filter(a -> !a.secret()).toArray(AuraType[]::new);
+
+	/** Every aura but the secret ones: for lists players see and for random picks (touched mobs, bosses, weekly challenges). */
+	public static AuraType[] open() {
+		return OPEN;
+	}
+
 	/** What commands suggest for it: the name players know. {@link #byId} takes this and the id. */
 	public String typed() {
 		return this == MAGE ? "arcane" : id();

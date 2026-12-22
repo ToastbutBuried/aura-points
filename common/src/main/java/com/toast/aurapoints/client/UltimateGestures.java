@@ -20,7 +20,7 @@ final class UltimateGestures {
 	private UltimateGestures() {
 	}
 
-	private static final int[] LENGTH = {40, 45, 120, 125, 76, 60, 56, 50, 150, 50, 100, 0, 0, 54, 0, 0, 72, 0, 0, 34};
+	private static final int[] LENGTH = {40, 45, 120, 125, 76, 60, 56, 50, 150, 50, 100, 0, 0, 54, 0, 0, 72, 0, 0, 34, 0, 48};
 
 	static Key[][] arms(int variant) {
 		if (variant < 0 || variant >= LENGTH.length) return null;
@@ -94,6 +94,8 @@ final class UltimateGestures {
 			}
 			// Thousand Blades: both fists hauled up out of the ground, then the arms flung wide as the blades stand behind you
 			case 19 -> Gestures.both(track().rest(0).at(4, -0.35f, -0.2f, 0.1f).at(12, -2.7f, 0.1f, 0.1f).at(16, -1.5f, 0.3f, 1.3f).at(26, -1.45f, 0.3f, 1.25f).rest(end).done());
+			// House Rules: he is called up with both hands, and the card comes down with them (FateRules.LAID = 30)
+			case 21 -> Gestures.both(track().rest(0).at(6, -0.3f, 0.2f, 0.6f).at(18, -1.0f, 0.3f, 1.35f).at(26, -1.1f, 0.3f, 1.5f).at(30, -0.45f, 0.1f, 0.3f).at(38, -0.45f, 0.1f, 0.3f).rest(end).done());
 			default -> null;
 		};
 	}
@@ -135,6 +137,7 @@ final class UltimateGestures {
 				yield b.rest(end).done();
 			}
 			case 19 -> bodyTrack().rest(0).at(4, 0.35f, 0, 0, 0.05f, 0, 0.3f).at(12, -0.15f, 0, 0, 0, 0, 0.1f).at(16, -0.2f, 0, 0, 0, 0, 0.15f).at(26, -0.15f, 0, 0, 0, 0, 0.12f).rest(end).done();
+			case 21 -> bodyTrack().rest(0).at(18, -0.15f, 0, 0, 0, 0, 0.08f).at(26, -0.18f, 0, 0, 0, 0, 0.08f).at(30, 0.35f, 0, 0, 0.1f, 0, 0.3f).at(38, 0.33f, 0, 0, 0.1f, 0, 0.3f).rest(end).done();
 			default -> null;
 		};
 	}

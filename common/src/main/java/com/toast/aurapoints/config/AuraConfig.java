@@ -3269,6 +3269,170 @@ public final class AuraConfig {
 	public static boolean COSMETICS_ENABLED = true;
 	public static double COSMETIC_PRICE_MULTIPLIER = 1.0;
 
+	// ---------------------------------------------------------------
+	// Fate: aurapoints-fate.json. The card aura (ability/Fate, FateCards).
+	// ---------------------------------------------------------------
+
+	/** Whether /aura roll can land on Fate. Off: it is an easter egg, only an owner gives it (/aura setaura). */
+	public static boolean FATE_ROLLABLE = false;
+	/** From using a card to the next draw. */
+	public static int FATE_DRAW_COOLDOWN_TICKS = 120;
+	/** A drawn card shows its face for this long before it can be used. */
+	public static int FATE_DRAW_REVEAL_TICKS = 8;
+	/** The thrown card: how far, and blocks a tick. */
+	public static double FATE_DRAW_RANGE = 28;
+	public static double FATE_DRAW_SPEED = 1.6;
+	/** Table Slam: everyone within this, at this share of the card's strength, at most this many. */
+	public static double FATE_DRAW_SLAM_RADIUS = 6;
+	public static double FATE_DRAW_SLAM_POWER = 0.7;
+	public static int FATE_DRAW_SLAM_MOST = 6;
+	/** What a card's damage is worth on yourself. */
+	public static double FATE_DRAW_SELF_DAMAGE = 0.5;
+	/** Loaded Dice: below this share of your health rescue cards, with this many enemies within 10 blocks chaos cards, weigh this much more. */
+	public static double FATE_DICE_HURT = 0.4;
+	public static int FATE_DICE_CROWD = 3;
+	public static double FATE_DICE_WEIGHT = 3.0;
+	/** Bad Hand: the next card is this much stronger for every card that turned against you. */
+	public static double FATE_HAND_BONUS = 0.25;
+	public static int FATE_HAND_MAX = 3;
+	/** Heads Up: the lightest block (wool) and the heaviest (anvil); the helmet it makes on yourself. */
+	public static float FATE_CARD_BLOCK_DAMAGE_MIN = 3f;
+	public static float FATE_CARD_BLOCK_DAMAGE = 10f;
+	public static int FATE_CARD_HELMET_TICKS = 300;
+	/** Special Delivery: how long the mob stays, and its bite. */
+	public static float FATE_CARD_MOB_DAMAGE = 3f;
+	public static int FATE_CARD_MOB_TICKS = 200;
+	/** Wrong Floor: how high up, what the landing does to them, and the slam of your own. */
+	public static double FATE_CARD_FALL_HEIGHT = 14;
+	public static float FATE_CARD_FALL_DAMAGE = 8f;
+	public static float FATE_CARD_FALL_SLAM = 7f;
+	public static double FATE_CARD_FALL_RADIUS = 4;
+	/** Piano. */
+	public static float FATE_CARD_PIANO_DAMAGE = 9f;
+	public static double FATE_CARD_PIANO_RADIUS = 2;
+	public static int FATE_CARD_PIANO_TICKS = 200;
+	public static double FATE_CARD_PIANO_HEAR = 9;
+	/** Chicken: mobs, players, yourself. */
+	public static int FATE_CARD_CHICKEN_TICKS = 100;
+	public static int FATE_CARD_CHICKEN_PLAYER_TICKS = 60;
+	public static int FATE_CARD_CHICKEN_SELF_TICKS = 200;
+	public static double FATE_CARD_CHICKEN_DAMAGE = 0.15;
+	/** Boat: they sit in it, you drive it. */
+	public static int FATE_CARD_BOAT_TICKS = 80;
+	public static int FATE_CARD_BOAT_PLAYER_TICKS = 50;
+	public static int FATE_CARD_BOAT_SELF_TICKS = 200;
+	public static double FATE_CARD_BOAT_SPEED = 0.8;
+	public static float FATE_CARD_BOAT_RAM = 4f;
+	/** Death: the countdown and its hit; how long your own next death does not count, and the health you are left with. */
+	public static int FATE_CARD_DEATH_TICKS = 260;
+	public static float FATE_CARD_DEATH_DAMAGE = 14f;
+	public static int FATE_CARD_DEATH_WARD_TICKS = 600;
+	public static float FATE_CARD_DEATH_WARD_HEALTH = 6f;
+	/** Coin Flip: the share of the health it takes, and never more than this. */
+	public static double FATE_CARD_COIN_SHARE = 0.3334;
+	public static float FATE_CARD_COIN_MOST = 14f;
+
+	/** Up the Sleeve and Turn Over; the Marked Deck has its own. */
+	public static int FATE_SLEEVE_COOLDOWN_TICKS = 15;
+	public static int FATE_SLEEVE_MARKED_COOLDOWN_TICKS = 300;
+	/** Pick a Card: how far, and how long they may think (mobs, players). */
+	public static int FATE_PICK_COOLDOWN_TICKS = 280;
+	public static double FATE_PICK_RANGE = 18;
+	public static int FATE_PICK_TICKS = 30;
+	public static int FATE_PICK_PLAYER_TICKS = 50;
+	/** Raise: the next card times this, and how often it turns on you instead. */
+	public static double FATE_PICK_RAISE_POWER = 2.0;
+	public static double FATE_PICK_RAISE_RISK = 0.35;
+	public static int FATE_PICK_RAISE_COOLDOWN_TICKS = 400;
+	/** House of Cards: how long, how many hits it stops, the strength of the cards that go off. */
+	public static int FATE_HOUSE_COOLDOWN_TICKS = 480;
+	public static int FATE_HOUSE_TICKS = 180;
+	public static int FATE_HOUSE_CARDS = 10;
+	public static double FATE_HOUSE_POWER = 0.4;
+	/** House Rules, the Ultimate: how far the rule reaches from the middle of the table, how long it holds. All damage is half for the caster (FATE_DRAW_SELF_DAMAGE). */
+	public static double FATE_ULT_RADIUS = 14;
+	public static int FATE_ULT_TICKS = 240;
+	/** The giant card landing on whoever stands there, and the Dealer's hand at the end (half beside it). */
+	public static double FATE_ULT_LAY_DAMAGE = 3;
+	public static double FATE_ULT_COLLECT_DAMAGE = 10;
+	/** What breaking each rule costs, every time. */
+	public static double FATE_ULT_LAVA_DAMAGE = 1.5;
+	public static double FATE_ULT_CHAIRS_DAMAGE = 7;
+	public static double FATE_ULT_SWAP_DAMAGE = 2;
+	public static double FATE_ULT_LIGHT_DAMAGE = 1.5;
+	/** Opposite Day: the Dealer's medicine, once a second; the share of a hit that heals instead, and of how much at most. */
+	public static double FATE_ULT_OPPOSITE_DAMAGE = 1;
+	public static double FATE_ULT_OPPOSITE_HEAL = 0.4;
+	public static double FATE_ULT_OPPOSITE_HEAL_MOST = 10;
+	/** One Punch: the huge hit (times, and at most this much more), the weak ones, ticks until the next huge one. */
+	public static double FATE_ULT_PUNCH_POWER = 3.0;
+	public static double FATE_ULT_PUNCH_MOST = 10;
+	public static double FATE_ULT_PUNCH_WEAK = 0.4;
+	public static int FATE_ULT_PUNCH_TICKS = 100;
+	/** Low Gravity: a hard landing. Hot Seat: holding it for this long, and how much more whoever has it takes. */
+	public static double FATE_ULT_MOON_DAMAGE = 4;
+	public static double FATE_ULT_SEAT_DAMAGE = 5;
+	public static int FATE_ULT_SEAT_TICKS = 60;
+	public static double FATE_ULT_SEAT_POWER = 2.0;
+	public static double FATE_ULT_SEAT_PLAYER_POWER = 1.5;
+
+	/** Cards that last: on a mob, on a player, on yourself. */
+	public static int FATE_CARD_STATE_TICKS = 140;
+	public static int FATE_CARD_STATE_PLAYER_TICKS = 100;
+	public static int FATE_CARD_STATE_SELF_TICKS = 220;
+	/** Cards that hold somebody still (Statue, Fake News). */
+	public static int FATE_CARD_HOLD_TICKS = 70;
+	public static int FATE_CARD_HOLD_PLAYER_TICKS = 40;
+	/** What a boss takes instead of being held, moved or shrunk; the bump that comes with being sent somewhere. */
+	public static double FATE_CARD_BOSS_DAMAGE = 6;
+	public static double FATE_CARD_MOVE_DAMAGE = 4;
+	public static int FATE_CARD_COWS = 7;
+	public static double FATE_CARD_COW_DAMAGE = 1.5;
+	public static int FATE_CARD_COW_WALL = 8;
+	public static int FATE_CARD_COW_WALL_TICKS = 200;
+	public static double FATE_CARD_TNT_DAMAGE = 11;
+	public static double FATE_CARD_TNT_RADIUS = 3.2;
+	public static double FATE_CARD_FISH_DAMAGE = 1.2;
+	public static double FATE_CARD_SALMON_HEAL = 1.0;
+	public static int FATE_CARD_FANS = 10;
+	public static int FATE_CARD_FANS_TICKS = 200;
+	/** Each fan of your own takes this much off a hit. */
+	public static double FATE_CARD_FANS_TAKE = 4;
+	public static double FATE_CARD_CREEPER_DAMAGE = 12;
+	public static double FATE_CARD_CREEPER_RADIUS = 3;
+	public static double FATE_CARD_GOAT_DAMAGE = 4;
+	public static int FATE_CARD_GOAT_RAMS = 3;
+	/** Goat on yourself: how many of your hits ram. */
+	public static int FATE_CARD_GOAT_HITS = 4;
+	public static int FATE_CARD_BEES = 5;
+	public static int FATE_CARD_BEES_TICKS = 200;
+	public static double FATE_CARD_BEE_STING = 1;
+	/** Each bee stings this often, then it is done. */
+	public static int FATE_CARD_BEE_STINGS = 2;
+	public static int FATE_CARD_LAWYER_TICKS = 200;
+	public static double FATE_CARD_LAWYER_BILL = 3;
+	public static int FATE_CARD_LAWYER_BLOCKS = 3;
+	public static int FATE_CARD_TWIN_TICKS = 200;
+	public static double FATE_CARD_TWIN_DAMAGE = 2;
+	public static double FATE_CARD_BIG_REACH = 2.5;
+	public static double FATE_CARD_RUBBER_BOUNCE = 0.5;
+	public static int FATE_CARD_BUTTER_TICKS = 90;
+	public static int FATE_CARD_BUTTER_PLAYER_TICKS = 60;
+	public static int FATE_CARD_BLADE_HITS = 4;
+	public static int FATE_CARD_STATUE_SELF_TICKS = 80;
+	public static double FATE_CARD_LAG_SKIP = 2.6;
+	public static double FATE_CARD_DOOR_RANGE = 48;
+	public static double FATE_CARD_CUFFS_LENGTH = 3;
+	/** Refund, both ways: at least and at most. */
+	public static double FATE_CARD_REFUND_LEAST = 3;
+	public static double FATE_CARD_REFUND_MOST = 14;
+	public static int FATE_CARD_PRIVATE_TICKS = 160;
+	/** Midas: gold nuggets one card can drop. */
+	public static int FATE_CARD_MIDAS_NUGGETS = 5;
+	public static double FATE_CARD_CLOUD_ZAP = 2;
+	public static double FATE_CARD_SUN_HEAL = 1;
+	public static double FATE_CARD_ENCORE_POWER = 1.3;
+
 	public static final String PUFFISH_CATEGORY_PVP = "aura_pvp";
 
 	/** Overview tree listing the abilities. */

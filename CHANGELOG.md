@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 5.97.0)
+# Aura Points – Changelog (4.10 → 5.98.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.98.0
+- Something new is hiding in here. No roll will ever give it to you, and we are not saying what it is.
+- Everyone has to update for this version. NeoForge only.
 
 ## 5.97.0
 - New Frost branch: Skater. Ice skates on your feet, ice under them wherever you go, even on water. The faster you skate, the harder you hit. A new bar under your crosshair shows your speed.

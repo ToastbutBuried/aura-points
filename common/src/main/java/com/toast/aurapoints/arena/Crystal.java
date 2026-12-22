@@ -265,7 +265,7 @@ public final class Crystal {
 				break;
 			}
 		}
-		AuraType[] auras = AuraType.values();
+		AuraType[] auras = AuraType.open();
 		AuraType aura = arena.getRandom().nextDouble() < Waves.touchedShare(s.run.wave) ? auras[arena.getRandom().nextInt(auras.length)] : null;
 		Mob m = Waves.spawn(arena, s.run, kind, aura, Waves.gate(arena.getRandom().nextInt(4)));
 		if (m == null) return;

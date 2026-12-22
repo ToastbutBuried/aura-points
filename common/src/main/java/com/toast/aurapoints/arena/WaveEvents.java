@@ -703,7 +703,7 @@ final class WaveEvents implements WaveModule {
 		int cost = 0;
 		for (Waves.Kind k : Waves.KINDS) if (k.fromWave() <= run.wave) cost = Math.max(cost, k.cost());
 		for (Waves.Kind k : Waves.KINDS) if (k.fromWave() <= run.wave && k.cost() >= cost - 1) best.add(k);
-		AuraType[] auras = AuraType.values();
+		AuraType[] auras = AuraType.open();
 		Mob m = Waves.spawn(arena, run, best.get(arena.getRandom().nextInt(best.size())), auras[arena.getRandom().nextInt(auras.length)], at);
 		if (m == null) return null;
 		run.counted.add(m);

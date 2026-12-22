@@ -919,6 +919,8 @@ public final class BlackMage {
 	 * {@code thief} null = no Mastery (a mob's aura).
 	 */
 	static boolean stealable(Ability a, ServerPlayer thief) {
+		// a card game takes more than one press
+		if (a == Ability.DRAW || a == Ability.SLEEVE || a == Ability.PICK_A_CARD) return false;
 		if (a == null || !a.active || !AuraAbilities.KEY_ORDER.contains(a) || Ultimates.auraOf(a) != null) return false;
 		Branch b = branchOf(a);
 		if (b == null) return true;

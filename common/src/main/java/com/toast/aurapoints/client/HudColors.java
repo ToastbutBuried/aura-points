@@ -39,6 +39,7 @@ public final class HudColors {
 				case LIGHT -> 0xFFF3C4;
 				case BLOOD -> 0xD55E00;
 				case MAGE -> 0x7A88FF;
+				case FATE -> 0xD9A21B;
 			};
 			// no blue-against-yellow pairs (tritanopia)
 			case BLUE_YELLOW -> switch (aura) {
@@ -54,6 +55,7 @@ public final class HudColors {
 				case LIGHT -> 0xFFF0B0;
 				case BLOOD -> 0xE31A1C;
 				case MAGE -> 0x9F7AFF;
+				case FATE -> 0xE0A030;
 			};
 			case HIGH_CONTRAST -> switch (aura) {
 				case SHADOW -> 0xC040FF;
@@ -68,6 +70,7 @@ public final class HudColors {
 				case LIGHT -> 0xFFFFC0;
 				case BLOOD -> 0xFF2020;
 				case MAGE -> 0x8080FF;
+				case FATE -> 0xFFC830;
 			};
 		};
 	}

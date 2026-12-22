@@ -125,7 +125,7 @@ public final class Weekly {
 				: a < 0.3 ? Type.DPS : a < 0.5 ? Type.DUEL_WINS : a < 0.65 ? Type.DUEL_ROUNDS : a < 0.82 ? Type.WAVES : Type.TRAINER;
 		out.add(new Challenge(arena, r.nextInt(3), null, null));
 		Type[] hunts = week < RIFTS_WEEK ? new Type[]{Type.TOUCHED, Type.TOUCHED_AURA, Type.MONSTERS} : new Type[]{Type.TOUCHED, Type.TOUCHED_AURA, Type.MONSTERS, Type.RIFTS};
-		out.add(new Challenge(hunts[r.nextInt(hunts.length)], r.nextInt(3), AuraType.values()[r.nextInt(AuraType.values().length)], null));
+		out.add(new Challenge(hunts[r.nextInt(hunts.length)], r.nextInt(3), AuraType.open()[r.nextInt(AuraType.open().length)], null));
 		Type[] stats = week < COMBOS_WEEK ? new Type[]{Type.REACTIONS, Type.REACTION_ONE, Type.MASTERY}
 				: week < CHAINS_WEEK ? new Type[]{Type.REACTIONS, Type.REACTION_ONE, Type.MASTERY, Type.COMBOS}
 				: new Type[]{Type.REACTIONS, Type.REACTION_ONE, Type.MASTERY, Type.COMBOS, Type.CHAINS};

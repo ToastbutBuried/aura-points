@@ -69,7 +69,7 @@ public final class TouchedMobs {
 	public static void onFinalizeSpawn(Mob mob, MobSpawnType type) {
 		if (!AuraConfig.TOUCHED_ENABLED || type != MobSpawnType.NATURAL || !(mob instanceof Enemy)) return;
 		if (mob.getRandom().nextDouble() >= AuraConfig.TOUCHED_CHANCE) return;
-		AuraType[] auras = AuraType.values();
+		AuraType[] auras = AuraType.open();
 		touch(mob, auras[mob.getRandom().nextInt(auras.length)]);
 	}
 
@@ -280,6 +280,14 @@ public final class TouchedMobs {
 				t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), mob);
 				AuraFx.line(level, c, tc, AuraFx.dust(0x7A6CFF, 1.0f), (int) (dist * 4));
 				AuraFx.sound(level, mob, AuraSounds.ILLUSIONER_CAST_SPELL.value(), 1.0f, 1.3f);
+			}
+			case FATE -> { // Coin toss: a hard hit, or it hurts itself
+				if (dist > 8) return false;
+				boolean heads = mob.getRandom().nextInt(3) > 0;
+				if (heads) t.hurt(src, dmg * 1.4f);
+				else mob.hurt(level.damageSources().magic(), dmg);
+				AuraFx.burst(level, heads ? tc.x : c.x, heads ? tc.y : c.y, heads ? tc.z : c.z, AuraFx.dust(0xE2AC3C, 1.0f), 20, 0.3, 0.1);
+				AuraFx.sound(level, mob, AuraSounds.NOTE_BLOCK_PLING.value(), 1.0f, heads ? 1.6f : 0.6f);
 			}
 		}
 		return true;

@@ -691,7 +691,27 @@ public final class AuraAbilities {
 		MOMENTUM("Momentum", false, () ->
 				"The faster you skate, the harder you hit: up to +" + Math.round(AuraConfig.FROST_SKATER_MOMENTUM_DAMAGE * 100) + "% damage at full speed. The bar under your crosshair shows it."),
 		CLEAN_EDGES("Clean Edges", false, () ->
-				"Turning costs you no speed on your skates, and landing on them never hurts.");
+				"Turning costs you no speed on your skates, and landing on them never hurts."),
+		// ---- Fate (the card aura, ability/Fate + FateCards) ----
+		DRAW("Draw", true, () ->
+				"Draw a card out of thin air. Press again to throw it: it hits the first enemy in its way (up to " + fmt((float) AuraConfig.FATE_DRAW_RANGE)
+						+ " blocks). Cards can do anything: drop a piano, turn someone into a chicken, flip a coin for a third of their health. "
+						+ fmt(AuraConfig.FATE_DRAW_COOLDOWN_TICKS / 20f) + "s cooldown after you use one."),
+		SLEEVE("Up the Sleeve", true, () ->
+				"Put the card in your hand away for later. Press again to take it back, or to swap it with the one you hold then."),
+		PICK_A_CARD("Pick a Card", true, () ->
+				"Two face-down cards in front of whoever you look at (up to " + fmt((float) AuraConfig.FATE_PICK_RANGE) + " blocks). They have to choose, a player by looking at one. "
+						+ "What they pick hits them, the other one is yours. " + fmt(AuraConfig.FATE_PICK_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		LOADED_DICE("Loaded Dice", false, () ->
+				"The deck knows how you are doing. Below " + Math.round(AuraConfig.FATE_DICE_HURT * 100) + "% health you draw more cards that save you, against "
+						+ AuraConfig.FATE_DICE_CROWD + " or more enemies more cards that cause chaos."),
+		BAD_HAND("Bad Hand", false, () ->
+				"Every time a card turns against you, your next one is " + Math.round(AuraConfig.FATE_HAND_BONUS * 100) + "% stronger, up to " + AuraConfig.FATE_HAND_MAX + " times."),
+		HOUSE_RULES("House Rules", true, () ->
+				"Press your Ultimate key: a giant Dealer rises and lays down one of " + FateRules.Rule.values().length + " rules for everyone within " + fmt((float) AuraConfig.FATE_ULT_RADIUS)
+						+ " blocks, for " + fmt(AuraConfig.FATE_ULT_TICKS / 20f) + "s: The Floor Is Lava, Musical Chairs, Everyone Swaps, Red Light Green Light, Opposite Day, One Punch, Low Gravity or Hot Seat. "
+						+ "Breaking it hurts, you too, but only " + Math.round(AuraConfig.FATE_DRAW_SELF_DAMAGE * 100) + "%. At the end the Dealer's hand comes down on the enemy who broke it most: "
+						+ fmt((float) AuraConfig.FATE_ULT_COLLECT_DAMAGE) + " damage. Friends only watch. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
 
 		public final String displayName;
 		public final boolean active;
@@ -755,12 +775,15 @@ public final class AuraAbilities {
 				case GLIDE -> AuraConfig.FROST_SKATER_GLIDE_COOLDOWN_TICKS;
 				case SKATE_SLASH -> AuraConfig.FROST_SKATER_SLASH_COOLDOWN_TICKS;
 				case SLICK -> AuraConfig.FROST_SKATER_SLICK_COOLDOWN_TICKS;
+				case DRAW -> AuraConfig.FATE_DRAW_COOLDOWN_TICKS;
+				case SLEEVE -> AuraConfig.FATE_SLEEVE_COOLDOWN_TICKS;
+				case PICK_A_CARD -> AuraConfig.FATE_PICK_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE ->
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -795,7 +818,7 @@ public final class AuraAbilities {
 					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER,
 					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
 					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
-					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK);
+					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1192,6 +1215,9 @@ public final class AuraAbilities {
 			case GLIDE -> Skater.glide(player, now);
 			case SKATE_SLASH -> SkateMoves.slash(player, now);
 			case SLICK -> SkateMoves.slick(player, now);
+			case DRAW -> Fate.press(player, now, CastMode.TAP);
+			case SLEEVE -> Fate.sleeve(player, now, CastMode.TAP);
+			case PICK_A_CARD -> Fate.third(player, now, CastMode.TAP);
 			default -> false;
 		};
 	}

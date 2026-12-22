@@ -46,7 +46,7 @@ public final class CastDevTest {
 			try {
 				int i = 0;
 				for (AuraType aura : new AuraType[]{AuraType.FIRE, AuraType.WATER, AuraType.SHADOW, AuraType.WIND, AuraType.FROST, AuraType.THUNDER, AuraType.VERDANT,
-						AuraType.EARTH, AuraType.LIGHT, AuraType.BLOOD, AuraType.MAGE}) {
+						AuraType.EARTH, AuraType.LIGHT, AuraType.BLOOD, AuraType.MAGE, AuraType.FATE}) {
 					ServerPlayer fake = FakePlayerFactory.get(level, new GameProfile(UUID.fromString("5d1e3c1a-0000-4000-8000-00000000c0" + (10 + i++)), "Cast" + aura.displayName));
 					var spawn = level.getSharedSpawnPos();
 					// looking a little down: the root casts want ground under the crosshair
@@ -85,6 +85,11 @@ public final class CastDevTest {
 							boolean needsOther = aura == AuraType.BLOOD && mode == CastMode.SNEAK && ability != Ability.CRIMSON_SACRIFICE
 									|| ability == Ability.BLOOD_TETHER || ability == Ability.PRISM_BEAM && mode == CastMode.SNEAK;
 							if (aura == AuraType.MAGE) com.toast.aurapoints.ability.Mage.devReady(fake);
+							if (aura == AuraType.FATE) { // no card in the hand: every draw is a new one; the sleeve needs one, the offer somebody to pick
+								com.toast.aurapoints.ability.Fate.forget(fake);
+								if (ability == Ability.SLEEVE && mode != CastMode.CHARGED) com.toast.aurapoints.ability.Fate.devHand(fake);
+							}
+							if (ability == Ability.PICK_A_CARD && mode == CastMode.TAP) needsOther = true;
 							boolean fired = AuraAbilities.tryActivate(fake, ability, server.getTickCount(), mode);
 							log(aura + " " + ability + " " + mode + " fired=" + fired + (needsOther ? " (must be false: nobody to target)" : " (must be true)"));
 							if (ability == Ability.BOULDER_TOSS && mode == CastMode.SNEAK) {

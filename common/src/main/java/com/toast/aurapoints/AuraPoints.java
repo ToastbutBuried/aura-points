@@ -429,6 +429,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Ironbound.tickAll(server);
 			com.toast.aurapoints.ability.SkateMoves.tickAll(server);
 			com.toast.aurapoints.ability.Avalanche.tickAll(server);
+			com.toast.aurapoints.ability.Fate.tickAll(server);
 			com.toast.aurapoints.ability.Gardening.tickAll(server);
 			com.toast.aurapoints.ability.Light.tickAll(server);
 			com.toast.aurapoints.ability.Blood.tickAll(server);
@@ -493,6 +494,13 @@ public class AuraPoints {
 				return;
 			}
 			if (minionDamage != event.getAmount()) event.setAmount(minionDamage);
+			// Fate: a chicken pecks, a delivered mob leaves its owner alone, a hit on the dealer lifts a Death card
+			float carded = com.toast.aurapoints.ability.FateCards.onIncoming(event.getEntity(), event.getSource(), event.getAmount());
+			if (carded < 0) {
+				event.setCanceled(true);
+				return;
+			}
+			if (carded != event.getAmount()) event.setAmount(carded);
 			// Verdant Thornless: berry bushes and cacti hurt less, or not at all
 			if (com.toast.aurapoints.ability.Gardening.onIncomingDamage(event)) return;
 			// ability damage goes through protection enchantments (armor points still count)
@@ -510,6 +518,13 @@ public class AuraPoints {
 				event.setCanceled(true);
 				return;
 			}
+			// Fate: everything its cards do to somebody (mirrors, statues, glass, handcuffs ...) and the House of Cards
+			float fated = com.toast.aurapoints.ability.FateStates.onIncoming(event.getEntity(), event.getSource(), event.getAmount(), abilityHit);
+			if (fated < 0) {
+				event.setCanceled(true);
+				return;
+			}
+			if (fated != event.getAmount()) event.setAmount(fated);
 			// Slateskin (Warden): nothing gets through the slate
 			if (com.toast.aurapoints.ability.Warden.slateImmune(event.getEntity(), event.getSource(), event.getAmount())) {
 				event.setCanceled(true);
@@ -875,7 +890,8 @@ public class AuraPoints {
 					|| com.toast.aurapoints.ability.Ultimates.isLeftover(event.getEntity())
 					|| com.toast.aurapoints.ability.Earth.isLeftover(event.getEntity())
 					|| com.toast.aurapoints.ability.Mage.isLeftover(event.getEntity())
-					|| com.toast.aurapoints.ability.Summoner.isLeftover(event.getEntity()))) event.setCanceled(true);
+					|| com.toast.aurapoints.ability.Summoner.isLeftover(event.getEntity())
+					|| com.toast.aurapoints.ability.FateCards.isLeftover(event.getEntity()))) event.setCanceled(true);
 			// a shard in the hand can't be dropped: it goes back to its owner (Ironbound.tickHand)
 			if (!event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().is(IRON_SHARD.get())) event.setCanceled(true);
 		}
@@ -942,6 +958,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Skater.clearAll();
 			com.toast.aurapoints.ability.SkateMoves.clearAll();
 			com.toast.aurapoints.ability.Avalanche.clearAll();
+			com.toast.aurapoints.ability.Fate.clearAll();
 			com.toast.aurapoints.ability.Gardening.clearAll();
 			com.toast.aurapoints.ability.Reactions.clearAll();
 			com.toast.aurapoints.ability.Combos.clearAll();
@@ -1003,7 +1020,7 @@ public class AuraPoints {
 		@SubscribeEvent
 		public static void onDrops(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingDropsEvent event) {
 			// a Summoner's raised mob drops nothing a second time
-			if (com.toast.aurapoints.ability.Summoner.isMinion(event.getEntity())) event.getDrops().clear();
+			if (com.toast.aurapoints.ability.Summoner.isMinion(event.getEntity()) || com.toast.aurapoints.ability.FateCards.isDelivered(event.getEntity())) event.getDrops().clear();
 			if (event.getEntity() instanceof ServerPlayer player) {
 				AccessorySlots.onDrops(player, event.getDrops());
 				// the owner's Mjölnir stays out of the drops (and a grave): it stands up next to the death point
@@ -1052,6 +1069,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Skater.forget(player);
 				com.toast.aurapoints.ability.SkateMoves.forget(player);
 				com.toast.aurapoints.ability.Avalanche.forget(player);
+				com.toast.aurapoints.ability.Fate.forget(player);
 				com.toast.aurapoints.ability.Gardening.onLogout(player);
 				com.toast.aurapoints.ability.Light.onLogout(player);
 				com.toast.aurapoints.ability.Blood.onLogout(player);
@@ -1119,6 +1137,8 @@ public class AuraPoints {
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Healer.onDamage(victim, event.getNewDamage(), event.getSource()));
 			// Summoner: a Bone Ward puts a share of the hit on the nearest minion
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Summoner.onOwnerDamage(victim, event.getNewDamage(), event.getSource()));
+			// Fate: with the Death card played on yourself the next death does not count
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.FateCards.spared(victim, event.getNewDamage(), event.getSource()));
 			// Black Mage: an armed Cheat Death turns a killing blow into a corpse and a step behind the killer
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.BlackMage.cheatDeath(victim, event.getNewDamage(), event.getSource()));
 			// Blood Mage: during Borrowed Time the hit is owed, not taken
@@ -1167,7 +1187,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onWaveXp(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingExperienceDropEvent event) {
-			if (com.toast.aurapoints.arena.Waves.isWaveMob(event.getEntity()) || com.toast.aurapoints.rift.Rifts.isRiftMob(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.arena.Waves.isWaveMob(event.getEntity()) || com.toast.aurapoints.rift.Rifts.isRiftMob(event.getEntity()) || com.toast.aurapoints.ability.FateCards.isDelivered(event.getEntity())) event.setCanceled(true);
 		}
 
 		/** Nothing in the Aura Arena breaks or sets fire to the map: creepers, blazes, ravagers, evokers. */
@@ -1264,7 +1284,7 @@ public class AuraPoints {
 			// Aura Trials stunts: only does something if this hit killed a monster.
 			AuraStunts.onDamageDealt(attacker, event.getEntity(), event.getNewDamage(), event.getSource());
 
-			if (AuraAbilities.hasAbility(data, AuraAbilities.Ability.LIFESTEAL)) {
+			if (AuraAbilities.hasAbility(data, AuraAbilities.Ability.LIFESTEAL) && !com.toast.aurapoints.ability.FateRules.dealing()) {
 				AuraAbilities.applyLifesteal(attacker, event.getEntity(), event.getNewDamage());
 			}
 

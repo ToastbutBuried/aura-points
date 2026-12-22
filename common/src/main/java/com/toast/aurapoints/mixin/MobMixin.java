@@ -37,19 +37,19 @@ public abstract class MobMixin {
 	/** Minions don't burn in daylight (5.84.0). */
 	@Inject(method = "isSunBurnTick", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$minionNoSun(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
-		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this)) cir.setReturnValue(false);
+		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this) || com.toast.aurapoints.ability.FateCards.isDelivered((Mob) (Object) this)) cir.setReturnValue(false);
 	}
 
 	/** Minions never turn into another mob (a raised zombie under water, a skeleton in powder snow): the new one would be wild. */
 	@Inject(method = "convertTo", at = @At("HEAD"), cancellable = true)
 	private <T extends Mob> void aurapoints$minionNoConvert(net.minecraft.world.entity.EntityType<T> type, boolean keepEquipment,
 			org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<T> cir) {
-		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this)) cir.setReturnValue(null);
+		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this) || com.toast.aurapoints.ability.FateCards.isDelivered((Mob) (Object) this)) cir.setReturnValue(null);
 	}
 
 	/** A cloaked Shadow player can't be taken as a target at all, not even by a mob they just hit (5.42.1). */
 	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$notCloaked(LivingEntity target, CallbackInfo ci) {
-		if (target instanceof net.minecraft.server.level.ServerPlayer p && com.toast.aurapoints.ability.ShadowCloak.isCloaked(p)) ci.cancel();
+		if (target instanceof net.minecraft.server.level.ServerPlayer p && (com.toast.aurapoints.ability.ShadowCloak.isCloaked(p) || com.toast.aurapoints.ability.FateCards.isPlainChicken(p))) ci.cancel();
 	}
 }

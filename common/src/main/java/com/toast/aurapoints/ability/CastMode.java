@@ -67,6 +67,10 @@ public enum CastMode {
 		put(Ability.HEMORRHAGE, SNEAK, CHARGED);
 		put(Ability.BLOOD_TETHER, SNEAK, CHARGED);
 		put(Ability.CRIMSON_SACRIFICE, SNEAK);
+		// Fate (with no card in the hand every cast draws one)
+		put(Ability.DRAW, SNEAK, CHARGED);
+		put(Ability.SLEEVE, SNEAK, CHARGED);
+		put(Ability.PICK_A_CARD, SNEAK, CHARGED);
 	}
 
 	private static void put(Ability ability, CastMode first, CastMode... more) {

@@ -131,6 +131,8 @@ public final class Handhelds {
 		if (e instanceof ServerPlayer mate && com.toast.aurapoints.arena.Match.teammates(owner, mate)) return false;
 		// Hold the Crystal: the thing they defend
 		if (com.toast.aurapoints.arena.Crystal.is(e)) return false;
+		// whoever your own card brought along
+		if (FateCards.ownerOf(e) == owner) return false;
 		// a Summoner's minions (5.84.0): never your own, nor a friend's
 		ServerPlayer minionOwner = Summoner.ownerOf(e);
 		if (minionOwner != null && (minionOwner == owner || !enemy(owner, minionOwner))) return false;

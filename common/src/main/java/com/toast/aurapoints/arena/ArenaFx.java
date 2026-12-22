@@ -247,6 +247,7 @@ public final class ArenaFx {
 			case BLOOD -> 10;
 			// no slot in the old tables: its label colour and white glass
 			case MAGE -> -1;
+			case FATE -> -1;
 		};
 	}
 

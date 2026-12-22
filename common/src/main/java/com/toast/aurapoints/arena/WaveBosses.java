@@ -60,7 +60,7 @@ final class WaveBosses implements WaveModule {
 	public boolean spawnBoss(ServerLevel arena, Waves.Run run, int players) {
 		Who who = who(run.wave);
 		if (who == null) return false;
-		AuraType[] auras = AuraType.values();
+		AuraType[] auras = AuraType.open();
 		AuraType aura = auras[new Random(run.seed + run.wave * 7L).nextInt(auras.length)];
 		Fight f = new Fight(run, who);
 		double hp = Waves.bossHealth(run.wave, players);

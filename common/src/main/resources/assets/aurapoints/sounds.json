@@ -2200,6 +2200,13 @@
    }
   ]
  },
+ "ui.ready.fate": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/ready"
+   }
+  ]
+ },
  "ui.ready.mage": {
   "sounds": [
    {
@@ -5471,5 +5478,1077 @@
    }
   ],
   "subtitle": "subtitles.aurapoints.skate.avalanche_loop"
+ },
+ "fate.dealer_rise": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/dealer_rise",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.dealer_rise"
+ },
+ "fate.dealer_lay": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/dealer_lay",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.dealer_lay"
+ },
+ "fate.dealer_collect": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/dealer_collect",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.dealer_collect"
+ },
+ "fate.dealer_leave": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/dealer_leave",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.dealer_leave"
+ },
+ "fate.rule_strike": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_strike1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "aurapoints:fate/rule_strike2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "aurapoints:fate/rule_strike3",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_strike"
+ },
+ "fate.rule_lava": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_lava1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "aurapoints:fate/rule_lava2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "aurapoints:fate/rule_lava3",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_lava"
+ },
+ "fate.rule_music": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_music",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_music"
+ },
+ "fate.rule_music_stop": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_music_stop",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_music_stop"
+ },
+ "fate.rule_swap": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_swap1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "aurapoints:fate/rule_swap2",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_swap"
+ },
+ "fate.rule_green": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_green",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_green"
+ },
+ "fate.rule_red": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_red",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_red"
+ },
+ "fate.rule_opposite": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_opposite1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "aurapoints:fate/rule_opposite2",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_opposite"
+ },
+ "fate.rule_punch": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_punch",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_punch"
+ },
+ "fate.rule_float": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_float",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_float"
+ },
+ "fate.rule_hotseat": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/rule_hotseat",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.rule_hotseat"
+ },
+ "fate.ace": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/ace1"
+   },
+   {
+    "name": "aurapoints:fate/ace2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.ace"
+ },
+ "fate.house_falls": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/house_falls",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.house_falls"
+ },
+ "fate.draw": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/draw1"
+   },
+   {
+    "name": "aurapoints:fate/draw2"
+   },
+   {
+    "name": "aurapoints:fate/draw3"
+   },
+   {
+    "name": "aurapoints:fate/draw4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.draw"
+ },
+ "fate.draw_strong": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/draw_strong"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.draw_strong"
+ },
+ "fate.throw": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/throw1"
+   },
+   {
+    "name": "aurapoints:fate/throw2"
+   },
+   {
+    "name": "aurapoints:fate/throw3"
+   },
+   {
+    "name": "aurapoints:fate/throw4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.throw"
+ },
+ "fate.hit": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/hit1"
+   },
+   {
+    "name": "aurapoints:fate/hit2"
+   },
+   {
+    "name": "aurapoints:fate/hit3"
+   },
+   {
+    "name": "aurapoints:fate/hit4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.hit"
+ },
+ "fate.flutter": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/flutter1"
+   },
+   {
+    "name": "aurapoints:fate/flutter2"
+   },
+   {
+    "name": "aurapoints:fate/flutter3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.flutter"
+ },
+ "fate.play": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/play1"
+   },
+   {
+    "name": "aurapoints:fate/play2"
+   },
+   {
+    "name": "aurapoints:fate/play3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.play"
+ },
+ "fate.slam": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/slam1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "aurapoints:fate/slam2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "aurapoints:fate/slam3",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.slam"
+ },
+ "fate.sleeve": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/sleeve1"
+   },
+   {
+    "name": "aurapoints:fate/sleeve2"
+   },
+   {
+    "name": "aurapoints:fate/sleeve3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.sleeve"
+ },
+ "fate.turn": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/turn1"
+   },
+   {
+    "name": "aurapoints:fate/turn2"
+   },
+   {
+    "name": "aurapoints:fate/turn3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.turn"
+ },
+ "fate.deal": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/deal1"
+   },
+   {
+    "name": "aurapoints:fate/deal2"
+   },
+   {
+    "name": "aurapoints:fate/deal3"
+   },
+   {
+    "name": "aurapoints:fate/deal4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.deal"
+ },
+ "fate.scroll": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/scroll"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.scroll"
+ },
+ "fate.offer": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/offer"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.offer"
+ },
+ "fate.picked": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/picked"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.picked"
+ },
+ "fate.raise": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/raise"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.raise"
+ },
+ "fate.backfire": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/backfire"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.backfire"
+ },
+ "fate.house_card": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/house_card1"
+   },
+   {
+    "name": "aurapoints:fate/house_card2"
+   },
+   {
+    "name": "aurapoints:fate/house_card3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.house_card"
+ },
+ "fate.house_down": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/house_down"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.house_down"
+ },
+ "fate.whistle": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/whistle"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.whistle"
+ },
+ "fate.piano_crash": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/piano_crash1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "aurapoints:fate/piano_crash2",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.piano_crash"
+ },
+ "fate.piano_note": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/piano_note"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.piano_note"
+ },
+ "fate.coin_flip": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/coin_flip"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.coin_flip"
+ },
+ "fate.coin_heads": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/coin_heads"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.coin_heads"
+ },
+ "fate.coin_tails": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/coin_tails"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.coin_tails"
+ },
+ "fate.lift_a": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/lift_a1"
+   },
+   {
+    "name": "aurapoints:fate/lift_a2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.lift_a"
+ },
+ "fate.lift_b": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/lift_b1"
+   },
+   {
+    "name": "aurapoints:fate/lift_b2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.lift_b"
+ },
+ "fate.lift_ding": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/lift_ding"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.lift_ding"
+ },
+ "fate.spotlight": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/spotlight"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.spotlight"
+ },
+ "fate.treadmill": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/treadmill"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.treadmill"
+ },
+ "fate.door": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/door1"
+   },
+   {
+    "name": "aurapoints:fate/door2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.door"
+ },
+ "fate.objection": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/objection1"
+   },
+   {
+    "name": "aurapoints:fate/objection2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.objection"
+ },
+ "fate.register": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/register"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.register"
+ },
+ "fate.midas": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/midas"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.midas"
+ },
+ "fate.news": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/news"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.news"
+ },
+ "fate.lag": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/lag1"
+   },
+   {
+    "name": "aurapoints:fate/lag2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.lag"
+ },
+ "fate.cuffs": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/cuffs"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.cuffs"
+ },
+ "fate.joker": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/joker"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.joker"
+ },
+ "fate.encore": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/encore"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.encore"
+ },
+ "fate.nothing": {
+  "sounds": [
+   {
+    "name": "aurapoints:fate/nothing"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.fate.nothing"
+ },
+ "fx.entity.arrow.hit_player": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.arrow.hit_player",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.arrow.hit_player",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.arrow.hit_player",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.arrow.hit_player"
+ },
+ "fx.entity.boat.paddle_land": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.boat.paddle_land",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.boat.paddle_land",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.boat.paddle_land",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.boat.paddle_land"
+ },
+ "fx.entity.chicken.ambient": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.ambient",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.chicken.ambient",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.chicken.ambient",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.chicken.ambient"
+ },
+ "fx.entity.chicken.egg": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.egg",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.chicken.egg",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.chicken.egg",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.chicken.egg"
+ },
+ "fx.entity.chicken.hurt": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.hurt",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.chicken.hurt",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.chicken.hurt",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.chicken.hurt"
+ },
+ "fx.entity.bee.loop_aggressive": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.bee.loop_aggressive",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.bee.loop_aggressive",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.bee.loop_aggressive",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.bee.loop_aggressive"
+ },
+ "fx.entity.bee.sting": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.bee.sting",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.bee.sting",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.bee.sting",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.bee.sting"
+ },
+ "fx.block.chest.open": {
+  "sounds": [
+   {
+    "name": "minecraft:block.chest.open",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:block.chest.open",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:block.chest.open",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.block.chest.open"
+ },
+ "fx.entity.cow.hurt": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.cow.hurt",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.cow.hurt",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.cow.hurt",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.cow.hurt"
+ },
+ "fx.entity.creeper.primed": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.creeper.primed",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.creeper.primed",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.creeper.primed",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.creeper.primed"
+ },
+ "fx.entity.generic.eat": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.generic.eat",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.generic.eat",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.generic.eat",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.generic.eat"
+ },
+ "fx.entity.goat.horn_break": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.goat.horn_break",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.goat.horn_break",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.goat.horn_break",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.goat.horn_break"
+ },
+ "fx.entity.goat.prepare_ram": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.goat.prepare_ram",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.goat.prepare_ram",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.goat.prepare_ram",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.goat.prepare_ram"
+ },
+ "fx.entity.goat.ram_impact": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.goat.ram_impact",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.goat.ram_impact",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.goat.ram_impact",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.goat.ram_impact"
+ },
+ "fx.entity.goat.screaming.prepare_ram": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.goat.screaming.prepare_ram",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.goat.screaming.prepare_ram",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.goat.screaming.prepare_ram",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.goat.prepare_ram"
+ },
+ "fx.entity.puffer_fish.blow_out": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.puffer_fish.blow_out",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.puffer_fish.blow_out",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.puffer_fish.blow_out",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.puffer_fish.blow_out"
+ },
+ "fx.entity.puffer_fish.flop": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.puffer_fish.flop",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.puffer_fish.flop",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.puffer_fish.flop",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.puffer_fish.flop"
+ },
+ "fx.entity.slime.attack": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.attack",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.slime.attack",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.slime.attack",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.slime.attack"
+ },
+ "fx.entity.slime.jump": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.jump",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.slime.jump",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.slime.jump",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.slime.squish"
+ },
+ "fx.entity.slime.squish": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.squish",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.slime.squish",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.slime.squish",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.slime.squish"
+ },
+ "fx.entity.tnt.primed": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.tnt.primed",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.tnt.primed",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.tnt.primed",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.tnt.primed"
+ },
+ "fx.entity.villager.no": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.villager.no",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.villager.no",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.villager.no",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.villager.no"
+ },
+ "fx.entity.villager.trade": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.villager.trade",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.villager.trade",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.villager.trade",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.villager.trade"
+ },
+ "fx.entity.villager.yes": {
+  "sounds": [
+   {
+    "name": "minecraft:entity.villager.yes",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:entity.villager.yes",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:entity.villager.yes",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.entity.villager.yes"
+ },
+ "fx.block.wooden_door.open": {
+  "sounds": [
+   {
+    "name": "minecraft:block.wooden_door.open",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:block.wooden_door.open",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:block.wooden_door.open",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.block.door.toggle"
+ },
+ "fx.block.wool.place": {
+  "sounds": [
+   {
+    "name": "minecraft:block.wool.place",
+    "type": "event",
+    "pitch": 0.95
+   },
+   {
+    "name": "minecraft:block.wool.place",
+    "type": "event"
+   },
+   {
+    "name": "minecraft:block.wool.place",
+    "type": "event",
+    "pitch": 1.05
+   }
+  ],
+  "subtitle": "subtitles.block.generic.place"
  }
 }

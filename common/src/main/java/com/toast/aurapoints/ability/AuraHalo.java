@@ -50,6 +50,9 @@ public final class AuraHalo {
 			// Mage: a violet-blue halo that sheds runes (enchant glyphs), pale motes circling
 			case MAGE -> new Style(0x7A6CFF, 0x6FE7FF, null, ParticleTypes.ENCHANT, 0.3,
 					AuraFx.dust(0xD9D2FF, 0.55f), 0.14);
+			// Fate: gold and violet, now and then a spark of luck
+			case FATE -> new Style(0xE2AC3C, 0x8A4BE0, null, ParticleTypes.WAX_ON, 0.12,
+					AuraFx.dust(0xFFE88C, 0.55f), 0.14);
 		};
 	}
 

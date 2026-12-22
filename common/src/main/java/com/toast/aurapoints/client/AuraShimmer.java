@@ -123,6 +123,7 @@ public final class AuraShimmer {
 			case LIGHT -> ParticleTypes.END_ROD;
 			case BLOOD -> ParticleTypes.DAMAGE_INDICATOR;
 			case MAGE -> ParticleTypes.ENCHANT;
+			case FATE -> ParticleTypes.WAX_ON;
 		};
 	}
 }

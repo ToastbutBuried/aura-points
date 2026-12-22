@@ -159,7 +159,7 @@ public final class AuraRoll {
 
 	/** What everyone around sees while the card turns; the player has the sounds of the cards instead. */
 	private static void show(MinecraftServer server, ServerPlayer player, AuraType rolled, int ticks) {
-		AuraType[] all = AuraType.values();
+		AuraType[] all = AuraType.open();
 		int frames = ticks / 2;
 		others(player, AuraSounds.BEACON_ACTIVATE.value(), 0.8f, 1.6f);
 		for (int i = 0; i < frames; i++) {

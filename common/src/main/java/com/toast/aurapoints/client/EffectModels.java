@@ -91,6 +91,18 @@ public final class EffectModels {
 	/** Ice Lance and Ramp (client/SkateForms). */
 	static final ModelResourceLocation ICE_LANCE = item("ice_lance"), ICE_RAMP = item("ice_ramp");
 
+	/** Fate (client/FateFx): a model per card face, by the card's picture, and the piano. */
+	static final Map<String, ModelResourceLocation> FATE_CARDS = new HashMap<>();
+	static final ModelResourceLocation FATE_PIANO = item("fate_piano"), FATE_COIN = item("fate_coin"),
+			FATE_HEAD = item("fate_dealer_head"), FATE_BODY = item("fate_dealer_body"), FATE_HAND_L = item("fate_dealer_hand_l"), FATE_HAND_R = item("fate_dealer_hand_r"), FATE_CHAIR = item("fate_chair");
+	/** House Rules: the picture of each rule. */
+	static final Map<String, ModelResourceLocation> FATE_RULES = new HashMap<>();
+
+	static {
+		for (var c : com.toast.aurapoints.ability.FateCards.Card.values()) FATE_CARDS.put(c.name(), item("fate_card_" + c.picture));
+		for (var r : com.toast.aurapoints.ability.FateRules.Rule.values()) FATE_RULES.put(r.name(), item("fate_card_" + r.picture));
+	}
+
 	private static ModelResourceLocation item(String name) {
 		return com.toast.aurapoints.shim.ClientPlatform.get().standaloneModel(ResourceLocation.fromNamespaceAndPath("aurapoints", "item/" + name));
 	}
@@ -110,6 +122,11 @@ public final class EffectModels {
 		event.register(SKATE_LEFT);
 		event.register(ICE_LANCE);
 		event.register(ICE_RAMP);
+		event.register(FATE_PIANO);
+		event.register(FATE_COIN);
+		FATE_CARDS.values().forEach(event::register);
+		FATE_RULES.values().forEach(event::register);
+		for (var part : java.util.List.of(FATE_HEAD, FATE_BODY, FATE_HAND_L, FATE_HAND_R, FATE_CHAIR)) event.register(part);
 		for (Fx fx : FX.values()) {
 			event.register(fx.model);
 			if (fx.glow != null) event.register(fx.glow);

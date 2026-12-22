@@ -23,6 +23,13 @@ public abstract class ItemInHandRendererMixin {
 	@Inject(method = "renderHandsWithItems", at = @At("HEAD"))
 	private void aurapoints$recoil(float partialTick, PoseStack pose, MultiBufferSource.BufferSource buffers, LocalPlayer player, int light, CallbackInfo ci) {
 		ImpactFx.applyHand(pose);
+		com.toast.aurapoints.client.FateFx.renderHand(pose, buffers, player, light, partialTick);
+	}
+
+	/** Fate's Butterfingers: the weapon is lying about or flying somewhere (client/FateBodies), the hand is empty. */
+	@Inject(method = "renderItem", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$butterfingers(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ItemDisplayContext how, boolean left, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
+		if (com.toast.aurapoints.client.FateBodies.handEmpty(entity, stack)) ci.cancel();
 	}
 
 	/** On ice skates your real arms swing in the view (client/SkateView): the empty hand steps aside. */

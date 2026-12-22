@@ -28,7 +28,7 @@ public final class NetworkHandler {
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar("58");
+		PayloadRegistrar registrar = event.registrar("59");
 		registrar.playToServer(
 				AbilityKeyPacket.TYPE,
 				AbilityKeyPacket.STREAM_CODEC,
@@ -515,6 +515,10 @@ public final class NetworkHandler {
 				if (packet.down()) com.toast.aurapoints.ability.Ironbound.takeInHand(player, packet.key() - AbilityKeyPacket.SHARD_TAKE);
 				return;
 			}
+			if (packet.key() >= AbilityKeyPacket.FATE_PICK && packet.key() < AbilityKeyPacket.FATE_PICK_END) {
+				com.toast.aurapoints.ability.Fate.look(player, packet.key() - AbilityKeyPacket.FATE_PICK);
+				return;
+			}
 			if (packet.key() == AbilityKeyPacket.MJOLNIR_ATTACK_HELD) {
 				com.toast.aurapoints.ability.Mjolnir.attackHeld(player, packet.down());
 				return;
@@ -546,6 +550,8 @@ public final class NetworkHandler {
 			if (ability == null) return;
 			// frozen by an Ice Spike: no abilities (releases still count, so nothing stays held)
 			if (packet.down() && com.toast.aurapoints.ability.IceSpike.isFrozen(player)) return;
+			// a chicken has no aura
+			if (packet.down() && com.toast.aurapoints.ability.FateCards.isCursedChicken(player)) return;
 			// busy with a big move (Inferno Slam windup / stun): keys do nothing, but releases still count
 			if (packet.down() && com.toast.aurapoints.ability.Stun.isBusy(player)) {
 				if (com.toast.aurapoints.ability.Stun.isStunned(player)) {

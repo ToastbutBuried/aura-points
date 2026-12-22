@@ -160,6 +160,7 @@ public final class AuraHooks {
 	public static void abilityUsed(ServerPlayer player, Ability ability) {
 		// Theft (Black Mage) remembers what everyone used last
 		com.toast.aurapoints.ability.BlackMage.noteUsed(player, ability);
+		com.toast.aurapoints.ability.FateStates.noteUsed(player, ability);
 		com.toast.aurapoints.ability.IdleAnimations.markActive(player);
 		com.toast.aurapoints.ability.Mastery.onAbilityUsed(player);
 		com.toast.aurapoints.ability.AuraStats.used(player, ability);

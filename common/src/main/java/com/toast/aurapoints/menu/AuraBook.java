@@ -243,6 +243,7 @@ public final class AuraBook {
 			case LIGHT -> Items.GLOWSTONE_DUST;
 			case BLOOD -> Items.REDSTONE;
 			case MAGE -> Items.AMETHYST_SHARD;
+			case FATE -> Items.PAPER;
 		};
 	}
 

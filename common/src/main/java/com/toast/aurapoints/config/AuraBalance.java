@@ -59,7 +59,7 @@ public final class AuraBalance {
 	private static final java.util.Set<String> RETIRED = java.util.Set.of("WAVES_TWIST_NO_COOLDOWN_HEALTH"); // 5.88.0
 
 	/** The five files, in order: general first, then one per aura. */
-	private static final List<String> SECTIONS = List.of("general", "shadow", "water", "fire", "wind", "frost", "verdant", "thunder", "resonance", "earth", "light", "blood", "mage", "void", "handhelds", "arena", "ultimates", "reactions", "combos", "touched", "weekly", "weather");
+	private static final List<String> SECTIONS = List.of("general", "shadow", "water", "fire", "wind", "frost", "verdant", "thunder", "resonance", "earth", "light", "blood", "mage", "fate", "void", "handhelds", "arena", "ultimates", "reactions", "combos", "touched", "weekly", "weather");
 
 	/** Field name prefix -> section. Anything not listed is general. */
 	private static final Map<String, String> PREFIXES = new LinkedHashMap<>();
@@ -71,6 +71,7 @@ public final class AuraBalance {
 		for (String p : List.of("VANISH_", "SHADOW_", "PHANTOM_", "BLOODRUSH_")) PREFIXES.put(p, "shadow");
 		for (String p : List.of("WATER_ROLLABLE", "SHOCKWAVE_", "HEALING_TIDE_", "IRON_SKIN_", "FLOW_", "BUBBLE_", "WATER_TIDECALLER_", "WATER_LEVIATHAN_")) PREFIXES.put(p, "water");
 		for (String p : List.of("FROST_", "ICE_SHELL_", "SHATTER_", "ICE_SPIKE_", "BRITTLE_", "BLUE_BELL_")) PREFIXES.put(p, "frost");
+		PREFIXES.put("FATE_", "fate");
 		for (String p : List.of("VERDANT_", "VINE_HOOK_", "BLOOM_", "VIRULENCE_", "GREEN_THUMB_", "WELL_FED_", "THORNLESS_", "ENTANGLE_", "VIPER_")) PREFIXES.put(p, "verdant");
 		for (String p : List.of("THUNDER_", "THUNDERBOLT_", "STATIC_CHARGE_", "STORMBORN_", "CHIDORI_", "MJOLNIR_")) PREFIXES.put(p, "thunder");
 		for (String p : List.of("RESONANCE_", "NOISE_", "ECHO_", "BLOSSOM_", "LISTENING_TREE_", "GRASP_")) PREFIXES.put(p, "resonance");
@@ -188,7 +189,7 @@ public final class AuraBalance {
 	 * (EARTH_..., ULT_...). Only the tome's submenus use them; which file a value lives in doesn't change.
 	 */
 	private static final List<String> SUBGROUPS = List.of(
-			"SHADOW_NIGHTSTALKER_",
+			"SHADOW_NIGHTSTALKER_", "FATE_DRAW_", "FATE_SLEEVE_", "FATE_PICK_", "FATE_HOUSE_", "FATE_ULT_", "FATE_DICE_", "FATE_HAND_", "FATE_CARD_",
 			"EARTH_PILLAR_", "EARTH_BOULDER_", "EARTH_QUAKE_", "EARTH_STONE_SKIN_", "EARTH_GROUNDED_", "EARTH_RIFT_", "EARTH_IRON_",
 			"LIGHT_PULSE_", "LIGHT_FLASH_", "LIGHT_BEAM_", "LIGHT_HALO_", "LIGHT_LUMINOUS_", "LIGHT_SUN_", "LIGHT_UNDEAD_",
 			"BLOOD_HEMO_", "BLOOD_BLEED_", "BLOOD_TETHER_", "BLOOD_SACRIFICE_", "BLOOD_LUST_", "BLOOD_THIN_", "BLOOD_MOON_",
@@ -246,7 +247,8 @@ public final class AuraBalance {
 			Map.entry("ENTROPY", "VOID_ENTROPY_"), Map.entry("SINGULARITY", "VOID_HOLE_"),
 			Map.entry("ECLIPSE", "ULT_ECLIPSE_"), Map.entry("TIDAL_ASCENSION", "ULT_TIDAL_"), Map.entry("PHOENIX", "ULT_PHOENIX_"),
 			Map.entry("TEMPEST", "ULT_TEMPEST_"), Map.entry("PERMAFROST", "ULT_PERMAFROST_"), Map.entry("OVERGROWTH", "ULT_OVERGROWTH_"),
-			Map.entry("JUDGEMENT", "ULT_JUDGEMENT_"), Map.entry("AVALANCHE", "FROST_SKATER_ULT_"));
+			Map.entry("JUDGEMENT", "ULT_JUDGEMENT_"), Map.entry("AVALANCHE", "FROST_SKATER_ULT_"),
+			Map.entry("DRAW", "FATE_DRAW_"), Map.entry("SLEEVE", "FATE_SLEEVE_"), Map.entry("PICK_A_CARD", "FATE_PICK_"), Map.entry("LOADED_DICE", "FATE_DICE_"), Map.entry("BAD_HAND", "FATE_HAND_"), Map.entry("HOUSE_RULES", "FATE_ULT_"));
 
 	/** Groups that are no single ability, with a name for the tome. */
 	private static final Map<String, String> GROUP_TITLES = Map.ofEntries(

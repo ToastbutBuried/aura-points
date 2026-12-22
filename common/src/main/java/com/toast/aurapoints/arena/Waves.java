@@ -252,7 +252,7 @@ public final class Waves {
 		}
 		java.util.Collections.shuffle(run.queue, r);
 		double share = touchedShare(run.wave);
-		AuraType[] auras = AuraType.values();
+		AuraType[] auras = AuraType.open();
 		for (int i = 0; i < run.queue.size(); i++) run.queueAura.add(r.nextDouble() < share ? auras[r.nextInt(auras.length)] : null);
 		WaveModules.each(m -> m.onRoll(run, players, r));
 	}
@@ -548,7 +548,7 @@ public final class Waves {
 
 	/** The plain champion: a big vanilla mob, for a boss wave whose fight (WaveBosses) is switched off. */
 	private static void spawnBoss(ServerLevel arena, Run run, int players) {
-		AuraType[] auras = AuraType.values();
+		AuraType[] auras = AuraType.open();
 		AuraType aura = auras[new Random(run.seed + run.wave * 7L).nextInt(auras.length)];
 		EntityType<? extends Mob> type = bossType(run.wave);
 		Component name = Component.literal("★ " + aura.displayName + "-touched ").append(type.getDescription()).append(" Champion ★").withStyle(aura.color, ChatFormatting.BOLD);

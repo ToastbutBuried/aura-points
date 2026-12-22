@@ -115,6 +115,13 @@ public final class Elementalist {
 		return out;
 	}
 
+	/** Any one of the pool that hurts or controls and needs no key held down (Fate's Borrowed Talent). */
+	static List<Ability> attacks() {
+		List<Ability> all = wildPool();
+		all.retainAll(STRONG);
+		return all;
+	}
+
 	private static List<Ability> wildPool() {
 		List<Ability> out = new ArrayList<>(pool());
 		out.removeAll(HELD);

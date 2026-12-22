@@ -558,6 +558,30 @@
   },
   {
    "predicate": {
+    "custom_model_data": 93
+   },
+   "model": "aurapoints:item/ability_icon/draw"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 94
+   },
+   "model": "aurapoints:item/ability_icon/sleeve"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 95
+   },
+   "model": "aurapoints:item/ability_icon/pick_a_card"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 96
+   },
+   "model": "aurapoints:item/ability_icon/house_rules"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -2141,6 +2165,27 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/avalanche"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2093,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/draw"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2094,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/sleeve"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2095,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/pick_a_card"
   }
  ]
 }

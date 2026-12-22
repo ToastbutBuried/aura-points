@@ -71,7 +71,7 @@ public final class AuraCommand {
 	};
 
 	private static final SuggestionProvider<CommandSourceStack> AURA_SUGGESTIONS = (context, builder) -> {
-		for (AuraType type : AuraType.values()) builder.suggest(type.typed());
+		for (AuraType type : AuraType.values()) if (!type.secret() || isOwner(context.getSource())) builder.suggest(type.typed());
 		return builder.buildFuture();
 	};
 
@@ -477,6 +477,7 @@ public final class AuraCommand {
 			case LIGHT -> "Radiance: heal everyone around you, blind your enemies and burn them with a beam of pure light.";
 			case BLOOD -> "Hunger: cut them open, drain them dry, and spend your own blood for the hits that count.";
 			case MAGE -> "Spellcraft: no cooldowns, only mana. Train your pool with every spell, focus to refill it, and pick a path of magic later.";
+			case FATE -> "Gambler: draw a card out of thin air and throw it at someone, or play it on yourself. Anything can happen.";
 		};
 	}
 
@@ -486,7 +487,7 @@ public final class AuraCommand {
 		ServerPlayer player = source.getPlayer();
 		AuraPlayerData data = player == null ? null : AuraState.get(source.getServer()).getOrCreate(player.getUUID());
 		AuraType aura = auraId == null ? (data == null ? null : data.aura) : AuraType.byId(auraId.toLowerCase(java.util.Locale.ROOT));
-		if (auraId != null && aura == null) {
+		if (auraId != null && (aura == null || aura.secret() && !isOwner(source) && (data == null || data.aura != aura))) {
 			source.sendFailure(Component.literal("There is no aura called '" + auraId + "'."));
 			return 0;
 		}
@@ -503,7 +504,7 @@ public final class AuraCommand {
 				.append(com.toast.aurapoints.ability.AuraLabel.of(aura, aura.displayName + " Aura"))
 				.append(Component.literal(" ━━━━").withStyle(style -> style.withColor(accent))));
 		source.sendSystemMessage(Component.literal(role(aura)).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
-		if (!aura.rollable()) source.sendSystemMessage(Component.literal("Not in /aura roll yet.").withStyle(ChatFormatting.DARK_GRAY));
+		if (!aura.rollable()) source.sendSystemMessage(Component.literal(aura.secret() ? "No roll will ever give you this one." : "Not in /aura roll yet.").withStyle(ChatFormatting.DARK_GRAY));
 		if (!aura.strongAgainst(br).isEmpty() || !aura.weakAgainst(br).isEmpty()) {
 			MutableComponent matchups = Component.empty();
 			if (!aura.strongAgainst(br).isEmpty()) {
@@ -571,7 +572,7 @@ public final class AuraCommand {
 	private static MutableComponent auraLinks(AuraType skip) {
 		MutableComponent out = Component.empty();
 		boolean first = true;
-		for (AuraType type : AuraType.values()) {
+		for (AuraType type : AuraType.open()) {
 			if (type == skip) continue;
 			if (!first) out.append(Component.literal("  "));
 			first = false;
@@ -1050,7 +1051,7 @@ public final class AuraCommand {
 	}
 
 	/** /aura lock and unlock: an owner in game, or the server console / rcon. */
-	private static boolean isOwner(CommandSourceStack src) {
+	static boolean isOwner(CommandSourceStack src) {
 		ServerPlayer player = src.getPlayer();
 		return player == null ? src.getEntity() == null && src.hasPermission(4) : com.toast.aurapoints.config.CommandRules.isOwner(player);
 	}
@@ -1233,7 +1234,7 @@ public final class AuraCommand {
 			case FROST -> com.toast.aurapoints.AuraPoints.ABSOLUTE_ZERO;
 			case VERDANT -> com.toast.aurapoints.AuraPoints.WORLD_TREE_BOW;
 			case THUNDER -> com.toast.aurapoints.AuraPoints.ZEUS_GAUNTLETS;
-			case RESONANCE, EARTH, LIGHT, BLOOD, MAGE -> null;
+			case RESONANCE, EARTH, LIGHT, BLOOD, MAGE, FATE -> null;
 		});
 	}
 

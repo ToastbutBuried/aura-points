@@ -69,10 +69,10 @@ public final class AltarRitual {
 
 	public static final int GATHER = 60, VISION = 160, ASCEND = 260, REVEAL = 340, END = 400;
 
-	/** The auras with a pillar (every aura that has an Ultimate), in pillar order. */
+	/** The auras with a pillar (every aura that has an Ultimate, but no secret one), in pillar order. The hall is built once per ArenaBuilder.MAP_VERSION: one more aura here needs a new one. */
 	public static List<AuraType> auras() {
 		List<AuraType> out = new ArrayList<>();
-		for (AuraType a : AuraType.values()) if (Ultimates.of(a) != null) out.add(a);
+		for (AuraType a : AuraType.open()) if (Ultimates.of(a) != null) out.add(a);
 		return out;
 	}
 
@@ -488,6 +488,7 @@ public final class AltarRitual {
 			case BLOOD -> ParticleTypes.DAMAGE_INDICATOR;
 			case SHADOW -> ParticleTypes.SQUID_INK;
 			case MAGE -> ParticleTypes.ENCHANT;
+			case FATE -> ParticleTypes.WAX_ON;
 			default -> ParticleTypes.ENCHANT;
 		};
 	}
@@ -505,6 +506,7 @@ public final class AltarRitual {
 			case BLOOD -> AuraSounds.WARDEN_HEARTBEAT.value();
 			case SHADOW -> AuraSounds.ENDERMAN_STARE.value();
 			case MAGE -> AuraSounds.ILLUSIONER_CAST_SPELL.value();
+			case FATE -> AuraSounds.BOOK_PAGE_TURN.value();
 			default -> AuraSounds.BEACON_AMBIENT.value();
 		};
 	}
@@ -704,11 +706,15 @@ public final class AltarRitual {
 		LORE.put(AuraType.MAGE, new String[]{"Magic was never a gift. It is a muscle, and the mage trains it every day.",
 				"Its pillar was carved by apprentices, one rune per lesson, until it glowed on its own.",
 				"The awakened hold a prism that splits light like a scholar splits hairs."});
+		LORE.put(AuraType.FATE, new String[]{"Fate is not written. It is dealt, face down, by someone who will not say who shuffled.",
+				"It has no pillar here. The keepers lost it in a game, and never told the hall what they had bet.",
+				"The awakened know every card in the deck, and still they gasp at each one."});
 	}
 
 	/** /aura altar lore [aura]: the keeper's story of a pillar (the aura you hold without an argument). */
 	public static void lore(ServerPlayer player, AuraType aura) {
-		if (aura == null || !LORE.containsKey(aura)) {
+		boolean hidden = aura != null && aura.secret() && !com.toast.aurapoints.AuraCommand.isOwner(player) && AuraState.get(player.getServer()).getOrCreate(player.getUUID()).aura != aura;
+		if (aura == null || hidden || !LORE.containsKey(aura)) {
 			player.sendSystemMessage(Component.literal("The keeper has no story for that.").withStyle(ChatFormatting.GRAY));
 			return;
 		}
@@ -785,6 +791,7 @@ public final class AltarRitual {
 			case BLOOD -> AuraSounds.WARDEN_HEARTBEAT.value();
 			case SHADOW -> AuraSounds.SCULK_CLICKING.value();
 			case MAGE -> AuraSounds.AMETHYST_BLOCK_RESONATE.value();
+			case FATE -> AuraSounds.NOTE_BLOCK_CHIME.value();
 			default -> AuraSounds.AMETHYST_BLOCK_CHIME.value();
 		};
 	}
