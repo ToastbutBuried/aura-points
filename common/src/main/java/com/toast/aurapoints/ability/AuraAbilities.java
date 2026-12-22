@@ -648,7 +648,7 @@ public final class AuraAbilities {
 		METAL_CABLE("Metal Cable", true, () ->
 				"Your shards shoot out in a line and turn into a cable: it bites into the block you look at and pulls you there, up over the edge if one is close above. Reaches "
 						+ fmt((float) AuraConfig.EARTH_IRON_CABLE_RANGE_BASE) + " blocks and " + fmt((float) AuraConfig.EARTH_IRON_CABLE_RANGE_PER_SHARD)
-						+ " more for every shard; the shards come back, and you take no fall damage. Press again with no block in reach under your crosshair to let go. " + (AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS / 20) + "s cooldown."),
+						+ " more for every shard; the shards come back, and you take no fall damage. Jump during the pull to leap off the chain, higher up. Press again with no block in reach under your crosshair to let go. " + (AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS / 20) + "s cooldown."),
 		SHARD_VOLLEY("Shard Volley", true, () ->
 				"Throws one shard at your crosshair for " + fmt(AuraConfig.EARTH_IRON_VOLLEY_DAMAGE) + " damage. Tap again for the next one. They stick where they land for "
 						+ (AuraConfig.EARTH_IRON_STUCK_TICKS / 20) + "s, so you can call them back. " + fmt(AuraConfig.EARTH_IRON_SHOT_COOLDOWN_TICKS / 20f) + "s cooldown."),

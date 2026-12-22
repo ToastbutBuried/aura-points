@@ -248,13 +248,16 @@ final class IronboundDevTest {
 		int[] at = {0};
 		java.util.function.BiConsumer<Integer, Runnable> step = (wait, what) -> {
 			at[0] += wait;
-			AuraFx.later(server, at[0], () -> {
+			Runnable run = () -> {
 				try {
 					what.run();
 				} catch (Exception ex) {
 					AuraPoints.LOGGER.error("[irontest] a step failed", ex);
 				}
-			});
+			};
+			// AuraFx.later runs anything more than 1200 ticks ahead at once: late steps are queued in two goes
+			if (at[0] <= 1000) AuraFx.later(server, at[0], run);
+			else AuraFx.later(server, at[0] - 1000, () -> AuraFx.later(server, 1000, run));
 		};
 		log("kit " + Branch.current(data) + ", keys " + AuraType.EARTH.keySlots(Branch.IRONBOUND) + ", ult " + Ultimates.of(AuraType.EARTH, Branch.IRONBOUND) + ", stone skin "
 				+ AuraAbilities.hasAbility(data, Ability.STONE_SKIN) + ", grounded " + AuraAbilities.hasAbility(data, Ability.GROUNDED)
@@ -413,6 +416,39 @@ final class IronboundDevTest {
 				p.setDeltaMovement(Vec3.ZERO);
 			});
 		}
+		// ---- the jump key: hooked 2.5 up a wall that is 8 high, off the chain mid-pull, right after it, and never twice
+		for (String when : List.of("mid-pull", "right after", "too late")) {
+			double[] best = {0, 0};
+			int press = when.equals("mid-pull") ? 9 : 0;
+			int[] over = {-1};
+			step.accept(2, () -> {
+				z.setPos(sx + 2, y, sz + 7);
+				Ironbound.forget(p);
+				Ironbound.devShards(p, 6);
+				p.moveTo(sx + 3, y, sz, -90, 0);
+				p.setDeltaMovement(Vec3.ZERO);
+				look(p, new Vec3(x0 + 14, y + 2.5, sz));
+				Ironbound.jump(p);
+				if (p.getDeltaMovement().y > 0.1 || !cast(p, Ability.METAL_CABLE, CastMode.TAP)) log("jump, " + when + ": the start FAILED");
+			});
+			for (int i = 0; i < 45; i++) {
+				int tick = i;
+				step.accept(1, () -> {
+					if (over[0] < 0 && tick > 4 && !Ironbound.pulling(p)) over[0] = tick;
+					if (press > 0 ? tick == press || tick == press + 3 : over[0] >= 0 && tick == over[0] + (when.equals("too late") ? 16 : 3)) Ironbound.jump(p);
+					fall.run();
+					best[0] = Math.max(best[0], p.getY() - y);
+					best[1] = Math.max(best[1], p.getX() - x0);
+				});
+			}
+			step.accept(1, () -> log("jump, " + when + ": highest " + fmt(best[0]) + ", furthest " + fmt(best[1]) + " (must be " + (when.equals("too late") ? "about 3.0" : "4 to 6") + ")"));
+		}
+		step.accept(1, () -> {
+			Ironbound.forget(p);
+			Ironbound.devShards(p, 6);
+			p.moveTo(sx, y, sz, -90, 0);
+			p.setDeltaMovement(Vec3.ZERO);
+		});
 		// ---- cooldowns off: a block about 100 blocks away, out of reach otherwise
 		BlockPos far = new BlockPos(x0 + 80, y + 60, z0);
 		step.accept(2, () -> {

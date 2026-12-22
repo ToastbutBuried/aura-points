@@ -672,6 +672,8 @@ public final class AuraConfig {
 	public static double EARTH_IRON_SLING_SPEED_FACTOR = 1.35;
 	/** The end of a pull lifts you over an edge up to this many blocks above your feet (0 = only the small hop). */
 	public static double EARTH_IRON_CABLE_CLIMB = 4;
+	/** The jump key during a pull (or right after it): off the chain with this much upward speed (0.75 = about 3 blocks, more on a pull going up; 0 = off). */
+	public static double EARTH_IRON_CABLE_JUMP = 0.75;
 	public static float EARTH_IRON_SLING_DAMAGE = 5.0f;
 	/** Shackle (Metal Cable, sneak): the hold on mobs and players, how far the two ends may be apart, the slack, how long the first end waits. */
 	public static int EARTH_IRON_CHAIN_TICKS = 80;

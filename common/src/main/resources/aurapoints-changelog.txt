@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.94.5
+- Ironbound: press jump while Metal Cable or Slingshot pulls you, or right after, to leap off the chain with a boost upwards. Good for climbing.
+
 == 5.94.4
 - Ironbound: when Metal Cable pulls you to a wall just below its edge, you get a boost that lifts you up onto it. Slingshot flings you over it.
 

@@ -30,7 +30,7 @@ public final class IronHud {
 	}
 
 	/** Your cable is pulling you: its key works although the ability cools down (it lets go). */
-	static boolean pulled() {
+	public static boolean pulled() {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return false;
 		int me = mc.player.getId();

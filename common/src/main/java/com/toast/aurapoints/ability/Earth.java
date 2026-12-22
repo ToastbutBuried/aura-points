@@ -120,13 +120,13 @@ public final class Earth {
 	// Pillar Lift
 	// ---------------------------------------------------------------
 
-	/** Players thrown up by their own pillar: no fall damage until they land. */
-	private static final Map<UUID, Integer> SAFE_FALL = new HashMap<>();
+	/** No fall damage until they have landed: ticks since the start, ticks on the ground in a row (brushing an edge is no landing). */
+	private static final Map<UUID, int[]> SAFE_FALL = new HashMap<>();
 
 	/** No fall damage until they land (their own pillar, an Ironbound's cable). */
 	static void safeFall(ServerPlayer p) {
 		p.fallDistance = 0;
-		SAFE_FALL.put(p.getUUID(), 0);
+		SAFE_FALL.put(p.getUUID(), new int[2]);
 	}
 
 	static boolean pillar(ServerPlayer p, long now) {
@@ -168,7 +168,7 @@ public final class Earth {
 			p.setDeltaMovement(dm.x, AuraConfig.EARTH_PILLAR_SELF_LAUNCH * (self ? AuraConfig.EARTH_CATAPULT_LAUNCH_FACTOR : launchFactor), dm.z);
 			p.hurtMarked = true;
 			p.fallDistance = 0;
-			SAFE_FALL.put(p.getUUID(), 0);
+			SAFE_FALL.put(p.getUUID(), new int[2]);
 		}
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 0);
 		Casts.used(p, Ability.PILLAR_LIFT, now, self ? AuraConfig.EARTH_CATAPULT_COOLDOWN_FACTOR : titan ? AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR : 1.0);
@@ -703,16 +703,17 @@ public final class Earth {
 	public static void tickAll(MinecraftServer server) {
 		Props.tick();
 		if (!SAFE_FALL.isEmpty()) {
-			for (Iterator<Map.Entry<UUID, Integer>> it = SAFE_FALL.entrySet().iterator(); it.hasNext(); ) {
+			for (Iterator<Map.Entry<UUID, int[]>> it = SAFE_FALL.entrySet().iterator(); it.hasNext(); ) {
 				var e = it.next();
 				ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
-				e.setValue(e.getValue() + 1);
-				if (p == null || e.getValue() > 200) {
+				int[] t = e.getValue();
+				if (p == null || ++t[0] > 200) {
 					it.remove();
 					continue;
 				}
 				p.fallDistance = 0;
-				if (e.getValue() > 3 && (p.onGround() || p.isInWater())) it.remove();
+				t[1] = p.onGround() ? t[1] + 1 : 0;
+				if (t[0] > 3 && (t[1] > 3 || p.isInWater())) it.remove();
 			}
 		}
 		if (!BOULDERS.isEmpty()) {

@@ -260,6 +260,53 @@ public final class Ironbound {
 		return 1.6;
 	}
 
+	/** Just off a cable: the way it pulled, and until when a jump still counts. */
+	private record Off(Vec3 dir, double speed, int until) {
+	}
+
+	private static final Map<UUID, Off> OFF = new HashMap<>();
+
+	/** The jump key during the pull, or right after it while still in the air: off the chain, up, with most of the speed. Once per cable. */
+	public static void jump(ServerPlayer p) {
+		if (AuraConfig.EARTH_IRON_CABLE_JUMP <= 0 || !p.isAlive() || Stun.isStunned(p) || IceSpike.isFrozen(p) || Reactions.isRooted(p)) return;
+		int now = p.getServer().getTickCount();
+		Cable c = CABLES.get(p.getUUID());
+		Off off = OFF.get(p.getUUID());
+		Vec3 dir;
+		double speed;
+		if (c != null && c.ending == 0) {
+			// not before the chain has bitten
+			if (c.t < 4) return;
+			dir = c.to.subtract(p.position().add(0, p.getBbHeight() * 0.6, 0)).normalize();
+			speed = cableSpeed(c.sling);
+			endCable(p, c);
+		} else if (off != null && now <= off.until && !p.onGround()) {
+			dir = off.dir;
+			speed = off.speed * 0.4;
+		} else {
+			return;
+		}
+		OFF.remove(p.getUUID());
+		CLIMBS.remove(p.getUUID());
+		double up = AuraConfig.EARTH_IRON_CABLE_JUMP + Math.max(0, dir.y) * speed * 0.4;
+		Vec3 flat = new Vec3(dir.x, 0, dir.z);
+		if (flat.lengthSqr() > 1.0e-4) {
+			// a wall in front with its edge in reach: over it, not along it
+			double ledge = ledge(p, flat.normalize());
+			if (!Double.isNaN(ledge)) {
+				up = Math.max(up, lift(p, ledge - p.getY() + 0.3));
+				CLIMBS.put(p.getUUID(), new Climb(p.serverLevel(), ledge, flat.normalize(), 0.2, now + 25));
+			}
+		}
+		p.setDeltaMovement(dir.x * speed * 0.8, up, dir.z * speed * 0.8);
+		p.hurtMarked = true;
+		Earth.safeFall(p);
+		ServerLevel level = p.serverLevel();
+		crumbs(level, p.position(), IRON, 14, 0.2);
+		sound(level, p.position(), AuraSounds.CHAIN_BREAK, 1.1f, 0.8f);
+		sound(level, p.position(), AuraSounds.TRIDENT_THROW, 0.9f, 1.3f);
+	}
+
 	private static boolean tickClimb(MinecraftServer server, UUID id, Climb c) {
 		ServerPlayer p = Handhelds.player(server, id);
 		if (p == null || !p.isAlive() || p.serverLevel() != c.level || server.getTickCount() > c.until || pulling(p)) return false;
@@ -323,6 +370,7 @@ public final class Ironbound {
 				// the speed they have carries them on
 				Earth.safeFall(p);
 				endCable(p, old);
+				OFF.put(p.getUUID(), new Off(old.to.subtract(p.position()).normalize(), cableSpeed(old.sling), p.getServer().getTickCount() + 12));
 				sound(old.level, p.position(), AuraSounds.CHAIN_BREAK, 0.8f, 1.3f);
 				AuraAbilities.markOnly = true;
 				return true;
@@ -432,6 +480,7 @@ public final class Ironbound {
 			}
 			p.setDeltaMovement(v);
 			p.hurtMarked = true;
+			OFF.put(p.getUUID(), new Off(dir, speed, server.getTickCount() + 12));
 			endCable(p, c);
 			return true;
 		}
@@ -1210,6 +1259,7 @@ public final class Ironbound {
 	}
 
 	public static void tickAll(MinecraftServer server) {
+		if (!OFF.isEmpty()) OFF.values().removeIf(o -> server.getTickCount() > o.until);
 		if (!CLIMBS.isEmpty()) CLIMBS.entrySet().removeIf(e -> !tickClimb(server, e.getKey(), e.getValue()));
 		if (!CABLES.isEmpty()) CABLES.values().removeIf(c -> !safe("Metal Cable", () -> tickCable(server, c), c.form));
 		if (!LOCKS.isEmpty()) LOCKS.values().removeIf(k -> !safe("Metal Cable's chain", () -> tickLock(server, k), k.form));
@@ -1226,6 +1276,7 @@ public final class Ironbound {
 	/** Stunned or frozen: the cable and a chain still in the hand are let go. */
 	static void breakHolds(ServerPlayer p) {
 		CLIMBS.remove(p.getUUID());
+		OFF.remove(p.getUUID());
 		Cable c = CABLES.get(p.getUUID());
 		if (c != null) endCable(p, c);
 		Lock k = LOCKS.get(p.getUUID());
@@ -1238,6 +1289,7 @@ public final class Ironbound {
 		Metal m = METAL.remove(id);
 		if (m != null) drop(m.orbit);
 		CLIMBS.remove(id);
+		OFF.remove(id);
 		Cable c = CABLES.remove(id);
 		if (c != null) drop(c.form);
 		Lock k = LOCKS.remove(id);
@@ -1263,6 +1315,7 @@ public final class Ironbound {
 		METAL.clear();
 		CABLES.clear();
 		CLIMBS.clear();
+		OFF.clear();
 		LOCKS.clear();
 		SHARDS.clear();
 		GRIPS.clear();

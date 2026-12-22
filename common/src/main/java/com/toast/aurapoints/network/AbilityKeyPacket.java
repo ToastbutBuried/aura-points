@@ -35,6 +35,9 @@ public record AbilityKeyPacket(int key, boolean down) implements CustomPacketPay
 	/** The "Mjölnir Unleash" key (5.71.0): lets the hammer hunt on its own (also sneak + Summon). After SUMMON so older indexes stay. */
 	public static final int MJOLNIR_UNLEASH = com.toast.aurapoints.ability.AuraType.KEY_SLOTS + 7;
 
+	/** Not a key of its own: the jump key pressed while the player's Metal Cable pulls them, or right after (5.94.5, ability/Ironbound). */
+	public static final int CABLE_JUMP = com.toast.aurapoints.ability.AuraType.KEY_SLOTS + 8;
+
 	public static final Type<AbilityKeyPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "ability_key"));
 

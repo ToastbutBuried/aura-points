@@ -501,6 +501,10 @@ public final class NetworkHandler {
 				if (packet.down()) com.toast.aurapoints.ability.Mjolnir.unleash(player);
 				return;
 			}
+			if (packet.key() == AbilityKeyPacket.CABLE_JUMP) {
+				if (packet.down()) com.toast.aurapoints.ability.Ironbound.jump(player);
+				return;
+			}
 			if (packet.key() == AbilityKeyPacket.MJOLNIR_ATTACK_HELD) {
 				com.toast.aurapoints.ability.Mjolnir.attackHeld(player, packet.down());
 				return;

@@ -75,6 +75,9 @@ public final class ClientKeyHandler {
 		event.register(UNLEASH);
 	}
 
+	private static boolean cableJumpWasDown;
+	private static int cablePulled = -100;
+
 	@SubscribeEvent
 	public static void onClientTick(ClientTickEvent.Post event) {
 		Minecraft client = Minecraft.getInstance();
@@ -109,6 +112,14 @@ public final class ClientKeyHandler {
 			unleashWasDown = unleash;
 			if (client.player != null) PacketDistributor.sendToServer(new AbilityKeyPacket(AbilityKeyPacket.MJOLNIR_UNLEASH, unleash));
 		}
+
+		// Metal Cable: the jump key during the pull, or up to half a second after it, jumps off the chain
+		if (inGame && ClientAuraState.aura == com.toast.aurapoints.ability.AuraType.EARTH && com.toast.aurapoints.client.IronHud.pulled()) cablePulled = client.player.tickCount;
+		boolean jump = inGame && client.options.keyJump.isDown();
+		if (jump && !cableJumpWasDown && Math.abs(client.player.tickCount - cablePulled) <= 10) {
+			PacketDistributor.sendToServer(new AbilityKeyPacket(AbilityKeyPacket.CABLE_JUMP, true));
+		}
+		cableJumpWasDown = jump;
 
 		// Mjölnir flight: the server wants to know how long left mouse stays down (and that it was let go)
 		boolean attack = inGame && client.options.keyAttack.isDown()

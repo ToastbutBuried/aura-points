@@ -1,10 +1,13 @@
-# Aura Points – Changelog (4.10 → 5.94.4)
+# Aura Points – Changelog (4.10 → 5.94.5)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.94.5
+- Ironbound: press jump while Metal Cable or Slingshot pulls you, or right after, to leap off the chain with a boost upwards. Good for climbing.
 
 ## 5.94.4
 - Ironbound: when Metal Cable pulls you to a wall just below its edge, you get a boost that lifts you up onto it. Slingshot flings you over it.
