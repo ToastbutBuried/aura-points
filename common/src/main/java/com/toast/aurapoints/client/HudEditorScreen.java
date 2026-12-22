@@ -43,7 +43,7 @@ public class HudEditorScreen extends Screen {
 	}
 
 	private enum Part {
-		NONE, PANEL, BAR, MANA, ARMY
+		NONE, PANEL, BAR, MANA, ARMY, STYLE
 	}
 
 	private Part dragging = Part.NONE;
@@ -175,8 +175,11 @@ public class HudEditorScreen extends Screen {
 			AuraClientConfig.MANA_OFFSET_X.set(0);
 			AuraClientConfig.MANA_OFFSET_Y.set(0);
 			AuraClientConfig.MANA_SCALE.set(1.0);
+			AuraClientConfig.STYLE_OFFSET_X.set(0);
+			AuraClientConfig.STYLE_OFFSET_Y.set(0);
+			AuraClientConfig.STYLE_SCALE.set(1.0);
 			rebuildWidgets();
-		}).bounds(x1, y, half, BH).build(), "Panel, charge bar and mana bar back to where and how big they start. Other options stay."));
+		}).bounds(x1, y, half, BH).build(), "Panel, charge bar, mana bar and style meter back to where and how big they start. Other options stay."));
 		y += ROW + 6;
 
 		// footer
@@ -352,6 +355,14 @@ public class HudEditorScreen extends Screen {
 			if (inside(m, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Mana bar (Mage)"), mouseX, mouseY);
 		}
 
+		// the style meter, in a made-up fight
+		if (StyleMeter.on()) {
+			int[] st = styleRect();
+			StyleMeter.sample(g, font, st[0], st[1], now);
+			outline(g, st, inside(st, mouseX, mouseY) || dragging == Part.STYLE);
+			if (inside(st, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Style meter"), mouseX, mouseY);
+		}
+
 		// the army badge (Summoner)
 		if (armyShown()) {
 			int[] a = armyRect();
@@ -359,6 +370,12 @@ public class HudEditorScreen extends Screen {
 			outline(g, a, inside(a, mouseX, mouseY) || dragging == Part.ARMY);
 			if (inside(a, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Army badge (Summoner)"), mouseX, mouseY);
 		}
+	}
+
+	private int[] styleRect() {
+		int[] at = HudLayout.style(width, height);
+		float s = HudLayout.styleScale();
+		return new int[]{at[0], at[1], Math.round(StyleMeter.W * s), Math.round(StyleMeter.H * s)};
 	}
 
 	private static boolean armyShown() {
@@ -406,10 +423,10 @@ public class HudEditorScreen extends Screen {
 		if (super.mouseClicked(x, y, button)) return true;
 		if (button != 0) return false;
 		int[] p = panelRect(), b = barRect(), m = manaRect();
-		int[] am = armyRect();
-		Part part = armyShown() && inside(am, x, y) ? Part.ARMY : manaShown() && inside(m, x, y) ? Part.MANA : inside(b, x, y) ? Part.BAR : inside(p, x, y) ? Part.PANEL : Part.NONE;
+		int[] am = armyRect(), st = styleRect();
+		Part part = StyleMeter.on() && inside(st, x, y) ? Part.STYLE : armyShown() && inside(am, x, y) ? Part.ARMY : manaShown() && inside(m, x, y) ? Part.MANA : inside(b, x, y) ? Part.BAR : inside(p, x, y) ? Part.PANEL : Part.NONE;
 		if (part == Part.NONE) return false;
-		int[] r = part == Part.ARMY ? am : part == Part.MANA ? m : part == Part.BAR ? b : p;
+		int[] r = part == Part.STYLE ? st : part == Part.ARMY ? am : part == Part.MANA ? m : part == Part.BAR ? b : p;
 		dragging = part;
 		grabX = x - r[0];
 		grabY = y - r[1];
@@ -430,6 +447,12 @@ public class HudEditorScreen extends Screen {
 			float s = HudLayout.chargeScale();
 			AuraClientConfig.CHARGE_OFFSET_X.set((int) Math.round(x - grabX + 4 * s) - base[0]);
 			AuraClientConfig.CHARGE_OFFSET_Y.set((int) Math.round(y - grabY + 24 * s) - base[1]);
+			return true;
+		}
+		if (dragging == Part.STYLE) {
+			int[] base = HudLayout.styleBase(width, height);
+			AuraClientConfig.STYLE_OFFSET_X.set((int) Math.round(x - grabX) - base[0]);
+			AuraClientConfig.STYLE_OFFSET_Y.set((int) Math.round(y - grabY) - base[1]);
 			return true;
 		}
 		if (dragging == Part.ARMY) {
@@ -474,6 +497,9 @@ public class HudEditorScreen extends Screen {
 		int[] army = HudLayout.army(width, height), armyBase = HudLayout.armyBase(width, height);
 		AuraClientConfig.ARMY_OFFSET_X.set(army[0] - armyBase[0]);
 		AuraClientConfig.ARMY_OFFSET_Y.set(army[1] - armyBase[1]);
+		int[] style = HudLayout.style(width, height), styleBase = HudLayout.styleBase(width, height);
+		AuraClientConfig.STYLE_OFFSET_X.set(style[0] - styleBase[0]);
+		AuraClientConfig.STYLE_OFFSET_Y.set(style[1] - styleBase[1]);
 	}
 
 	@Override
@@ -481,6 +507,11 @@ public class HudEditorScreen extends Screen {
 		double step = scrollY > 0 ? 0.05 : -0.05;
 		if (manaShown() && inside(manaRect(), x, y)) {
 			AuraClientConfig.MANA_SCALE.set(clamp(AuraClientConfig.MANA_SCALE.get() + step));
+			snapStored();
+			return true;
+		}
+		if (StyleMeter.on() && inside(styleRect(), x, y)) {
+			AuraClientConfig.STYLE_SCALE.set(clamp(AuraClientConfig.STYLE_SCALE.get() + step));
 			snapStored();
 			return true;
 		}

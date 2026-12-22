@@ -25,7 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
  * /aura arena duel <player> [rounds] [wager], /aura arena duel accept|decline
  * /aura arena match create teams|ffa|koth, join, leave, start - matches for more than two (Match)
  * /aura arena duel stop, /aura arena match stop, /aura arena rebuild - owner only
- * /aura arena layout pillars|shattered|terraces|random - owner only: the ring layout every duel and match uses (RingLayout)
+ * /aura arena layout <map|random> - owner only: the ring layout every duel and match uses (RingLayout)
  * Shortcuts: /aura duel …, /aura match …; /aura leave gets you out of anything arena, from anywhere.
  */
 public final class ArenaCommand {
@@ -249,7 +249,7 @@ public final class ArenaCommand {
 		String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "layout");
 		RingLayout layout = RingLayout.byId(id);
 		if (layout == null && !id.equals("random")) {
-			ctx.getSource().sendFailure(Component.literal("Layouts: pillars, shattered, terraces, random."));
+			ctx.getSource().sendFailure(Component.literal("Layouts: " + String.join(", ", java.util.Arrays.stream(RingLayout.values()).map(RingLayout::id).toList()) + ", random."));
 			return 0;
 		}
 		RingLayout.forced = layout;

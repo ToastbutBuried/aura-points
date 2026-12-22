@@ -115,7 +115,7 @@ public final class ScreenFxHooks {
 	}
 
 	/** Mastery progress for the HUD line (5.74), sent when it changed. */
-	private static void sendMastery(ServerPlayer player) {
+	public static void sendMastery(ServerPlayer player) {
 		var data = com.toast.aurapoints.data.AuraState.get(player.getServer()).getOrCreate(player.getUUID());
 		int level = data.aura == null ? 0 : data.mastery.getOrDefault(data.aura, 0);
 		int permille = 0;

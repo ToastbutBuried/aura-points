@@ -310,37 +310,44 @@ public final class BlessingPicker {
 		mates(g, font, w, y + CH + 12, now);
 	}
 
+	/** One size for all cards on offer: whole screen pixels, 0.75 at most, 0.5 at least. */
+	private static float textSize(Font font, int cw) {
+		float gui = (float) Minecraft.getInstance().getWindow().getGuiScale(), s = Math.max(0.5f, Mth.floor(0.75f * gui + 0.01f) / gui);
+		for (Card c : CARDS) while (s > 0.5f && font.split(Component.literal(c.blurb), (int) ((cw - 12) / s)).size() * 9 * s > CH - 73) s = Math.max(0.5f, s - 1 / gui);
+		return s;
+	}
+
 	private static void card(GuiGraphics g, Font font, Card c, int i, int cw, boolean hover, boolean white, long now, boolean calm) {
 		int rgb = c.blessing == null ? 0x9A94A8 : c.blessing.rgb, x = -cw / 2, y = -CH / 2;
 		if (white) {
-			g.fill(x, y, x + cw, y + CH, 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.7f));
+			g.fill(x, y + 2, x + cw, y + CH - 2, 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.7f));
+			g.fill(x + 2, y, x + cw - 2, y + CH, 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.7f));
 			return;
 		}
-		g.fill(x + 1, y + 1, x + cw - 1, y + CH - 1, 0xFF100F19);
-		g.fillGradient(x + 2, y + 2, x + cw - 2, y + 46, 0xFF000000 | HudColors.mix(0x100F19, rgb, hover ? 0.5f : 0.3f), 0xFF100F19);
-		TrialHud.outline(g, x, y, cw, CH, 0xFF000000 | (hover ? HudColors.mix(rgb, 0xFFFFFF, 0.5f) : rgb));
-		if (hover) TrialHud.outline(g, x - 2, y - 2, cw + 4, CH + 4, HudColors.argb(0.8f, rgb));
-		g.pose().pushPose();
-		g.pose().translate(0, y + 23 + (calm ? 0 : 1.5f * Mth.sin(now / 420f + i * 2)), 10);
-		g.pose().scale(1.75f, 1.75f, 1);
-		if (c.blessing != null) g.renderFakeItem(new ItemStack(icon(c.blessing)), -8, -8);
-		g.pose().popPose();
+		// the same frame, paper and light as the aura cards
+		String key = "blessing_" + i;
+		PixelTexture tex = AuraCard.sheet(key, cw, CH);
+		tex.paint(PixelTexture.step(AuraCard.time(), key), p -> {
+			float t = AuraCard.time() + i * 3;
+			CardArt.plain(p, x + 1, y + 1, cw - 2, 42, rgb, t, hover ? 1 : 0);
+			CardArt.paper(p, x + 1, y + 42, cw - 2, CH - 43, rgb);
+			CardArt.frame(p, cw, CH, 41, rgb, t, hover ? 1 : 0);
+			CardArt.rim(p, cw, CH, hover ? 6 : 3, rgb, hover ? 0.95f : 0.45f);
+		});
+		tex.draw(g, 1);
+		if (c.blessing != null) AuraCard.icon(g, new ItemStack(icon(c.blessing)), 0, y + 22 + (calm ? 0 : AuraCard.onPixel(1.5f * Mth.sin(now / 420f + i * 2))), 2);
 		String name = c.blessing == null ? "?" : c.blessing.displayName + (c.have > 0 && c.blessing != Blessing.WILD_MAGIC ? " x" + (c.have + 1) : "");
 		float fit = Math.min(1, (cw - 8f) / font.width(name));
-		TrialHud.text(g, font, name, 0, y + 46 - 4 * fit, fit, 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.35f));
-		// the text, as large as it fits
-		float s = 0.75f;
-		List<FormattedCharSequence> lines = font.split(Component.literal(c.blurb), (int) ((cw - 10) / s));
-		while (lines.size() * 9 * s > CH - 70 && s > 0.5f) {
-			s -= 0.0625f;
-			lines = font.split(Component.literal(c.blurb), (int) ((cw - 10) / s));
-		}
+		TrialHud.text(g, font, name, 0, y + 50 - 4 * fit, fit, 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.35f));
+		// the text, as large as it fits on every card of the offer
+		float s = textSize(font, cw);
+		List<FormattedCharSequence> lines = font.split(Component.literal(c.blurb), (int) ((cw - 12) / s));
 		g.pose().pushPose();
-		g.pose().translate(0, y + 55, 0);
+		g.pose().translate(0, y + 57, 0);
 		g.pose().scale(s, s, 1);
 		for (int l = 0; l < lines.size(); l++) g.drawString(font, lines.get(l), -font.width(lines.get(l)) / 2, l * 9, 0xFFD6D3E4, false);
 		g.pose().popPose();
-		TrialHud.text(g, font, "[" + (i + 1) + "]", 0, y + CH - 11, 0.75f, hover ? 0xFFFFFFFF : 0xFF8C86A4);
+		TrialHud.text(g, font, "[" + (i + 1) + "]", 0, y + CH - 12, AuraCard.crisp(0.75f), hover ? 0xFFFFFFFF : 0xFF8C86A4);
 	}
 
 	/** One row per party member: their cards small, or what they took. */
@@ -370,6 +377,7 @@ public final class BlessingPicker {
 		sparksAt = now;
 		// you: the middle of the bottom, where the hearts are
 		float tx = w / 2f, ty = h - 36;
+		CardArt.Dots dots = AuraCard.dots(g);
 		for (Iterator<Spark> it = SPARKS.iterator(); it.hasNext(); ) {
 			Spark s = it.next();
 			s.age += dt;
@@ -387,11 +395,10 @@ public final class BlessingPicker {
 				s.vx *= 1 - 4 * dt;
 				s.vy *= 1 - 4 * dt;
 			}
-			float px = s.x, py = s.y;
 			s.x += s.vx * dt;
 			s.y += s.vy * dt;
-			float len = Math.max(1.2f, Math.min(10, Mth.sqrt(s.vx * s.vx + s.vy * s.vy) * 0.03f)), m = Math.max(0.01f, Mth.sqrt((s.x - px) * (s.x - px) + (s.y - py) * (s.y - py)));
-			WildMagicSpinner.line(g, s.x - (s.x - px) / m * len, s.y - (s.y - py) / m * len, s.x, s.y, 1.5f, 0xFF000000 | s.rgb);
+			// a square with two paler ones behind it
+			for (int k = 2; k >= 0; k--) dots.dot(s.x - s.vx * 0.012f * k, s.y - s.vy * 0.012f * k, k == 0 ? 2 : 1, HudColors.argb(1 - 0.35f * k, s.rgb));
 		}
 	}
 

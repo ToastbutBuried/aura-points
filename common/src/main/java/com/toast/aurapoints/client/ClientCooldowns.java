@@ -39,6 +39,22 @@ public final class ClientCooldowns {
 	/** Abilities whose last-second tick already played this cooldown. */
 	private static final java.util.Set<Ability> TICKED = java.util.EnumSet.noneOf(Ability.class);
 
+	/** How long the cooldown was that just ended (the longer the wait, the bigger the ready moment). */
+	private static final Map<Ability, Long> SPAN = new EnumMap<>(Ability.class);
+	/** Mage: spells the mana did not reach for, when each could be paid again, and the last spell that took mana. */
+	private static final java.util.Set<Ability> SHORT = java.util.EnumSet.noneOf(Ability.class);
+	private static final Map<Ability, Long> REFILLED_AT = new EnumMap<>(Ability.class);
+	private static float lastMana = -1;
+	private static long manaSpentAt = 0, lastChime = 0;
+
+	public static long span(Ability ability) {
+		return SPAN.getOrDefault(ability, 10_000L);
+	}
+
+	public static Long refilledAt(Ability ability) {
+		return REFILLED_AT.get(ability);
+	}
+
 	/** Ice Shell: whether it was whole last tick, and when it became whole. */
 	private static boolean shellWasWhole = true;
 	private static long shellWholeAt = 0;
@@ -66,6 +82,9 @@ public final class ClientCooldowns {
 		DENIED_AT.clear();
 		BUFFERED_AT.clear();
 		TICKED.clear();
+		SHORT.clear();
+		REFILLED_AT.clear();
+		lastMana = -1;
 		shellWasWhole = true;
 	}
 
@@ -79,6 +98,7 @@ public final class ClientCooldowns {
 		AuraType aura = ClientAuraState.aura;
 		check(null, READY_AT, aura, now);
 		check(AuraAbilities.Slot.FLIGHT, READY_AT_FLIGHT, aura, now);
+		mana(aura, now);
 		// the Wind launch bar just runs out, no chime of its own
 		for (Ability a : Ability.values()) {
 			long[] cd = ClientAuraState.cooldown(a, AuraAbilities.Slot.LAUNCH);
@@ -94,6 +114,32 @@ public final class ClientCooldowns {
 		shellWasWhole = whole;
 	}
 
+	/** A Mage's spells have no cooldown: they go off when mana leaves, and come back when there is enough again. */
+	private static void mana(AuraType aura, long now) {
+		float mana = ClientAuraState.mana;
+		if (mana < 0 || aura == null) {
+			lastMana = -1;
+			SHORT.clear();
+			return;
+		}
+		float spent = lastMana < 0 ? 0 : lastMana - mana;
+		lastMana = mana;
+		if (spent >= 1) manaSpentAt = now;
+		for (Ability a : ClientAuraState.keySlots()) {
+			int cost = ClientAuraState.manaCost(a);
+			if (cost <= 0) continue;
+			Long pressed = PRESSED_AT.get(a), went = ClientAuraState.wentOffAt(a);
+			// once per press, also for beams that keep drinking
+			if (spent >= Math.min(cost, 4) * 0.5f && pressed != null && now - pressed < 5000 && (went == null || went < pressed)) ClientAuraState.wentOff(a, now);
+			if (mana < cost) SHORT.add(a);
+			else if (SHORT.remove(a)) {
+				// not while the mana hovers around the price: only after another spell, at most once a second
+				Long last = REFILLED_AT.get(a);
+				if (last == null || manaSpentAt > last && now - last > 1000) REFILLED_AT.put(a, now);
+			}
+		}
+	}
+
 	private static void check(AuraAbilities.Slot slot, Map<Ability, Long> readyAt, AuraType aura, long now) {
 		List<Ability> done = new ArrayList<>();
 		for (Ability a : Ability.values()) {
@@ -107,11 +153,20 @@ public final class ClientCooldowns {
 			}
 		}
 		for (Ability a : done) {
+			long[] cd = ClientAuraState.cooldown(a, slot);
+			if (cd != null) SPAN.put(a, cd[1] - cd[0]);
 			ClientAuraState.clearCooldown(a, slot);
 			readyAt.put(a, now);
 			if (slot == null) TICKED.remove(a);
 			// only for abilities this aura shows; leftovers from an old aura stay quiet
-			if (aura != null && aura.has(a, ClientAuraState.branch)) ClientSounds.readyChime(aura, slotPitch(aura, a));
+			if (aura == null) continue;
+			if (com.toast.aurapoints.ability.Ultimates.auraOf(a) != null) {
+				if (ClientAuraState.isOwned(a)) ClientSounds.ultReady();
+			} else if (aura.has(a, ClientAuraState.branch) && now - lastChime >= 150) {
+				// two at once share one chime
+				lastChime = now;
+				ClientSounds.readyChime(aura, slotPitch(aura, a), span(a) < 5000);
+			}
 		}
 	}
 

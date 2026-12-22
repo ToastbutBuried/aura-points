@@ -361,7 +361,7 @@ public final class Match {
 		g.wins = new int[g.sides()];
 		g.score = new int[g.sides()];
 		g.rounds = g.mode == Mode.KOTH || g.mode.together() ? 1 : Math.max(1, AuraConfig.MATCH_ROUNDS);
-		RingLayout layout = RingLayout.roll(g.weekly ? net.minecraft.util.RandomSource.create(g.run.seed) : server.overworld().getRandom(), g.mode.together());
+		RingLayout layout = RingLayout.roll(g.weekly ? net.minecraft.util.RandomSource.create(g.run.seed) : server.overworld().getRandom(), g.mode);
 		placeSpawns(g);
 		Component title = Component.literal(g.mode.displayName).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 		MutableComponent lineup = Component.empty();
@@ -425,8 +425,8 @@ public final class Match {
 		g.out.clear();
 		g.respawnAt.clear();
 		ArenaBuilder.resetRing(arena);
-		RingPillars.reset(arena.getGameTime());
-		RingPillars.stop();
+		RingMotion.reset(arena, arena.getGameTime());
+		RingMotion.stop();
 		if (g.mode == Mode.CRYSTAL) g.crystal = Crystal.begin(arena, g.players.size());
 		String which = g.mode == Mode.WAVES ? "Wave Survival" : g.mode == Mode.CRYSTAL ? "Hold the Crystal" : g.mode == Mode.KOTH ? "First to " + target() + " on the hill"
 				: g.round > g.rounds ? "Sudden death!" : "Round " + g.round + " of " + g.rounds;
@@ -511,7 +511,7 @@ public final class Match {
 				if (g.ticks <= 0) {
 					g.phase = Phase.FIGHT;
 					g.ticks = g.mode == Mode.KOTH ? Math.max(10, AuraConfig.MATCH_KOTH_SECONDS) * 20 : Integer.MAX_VALUE;
-					RingPillars.reset(arena.getGameTime());
+					RingMotion.reset(arena, arena.getGameTime());
 					for (UUID id : g.players.keySet()) {
 						ServerPlayer p = player(server, id);
 						if (p == null) continue;
@@ -530,7 +530,7 @@ public final class Match {
 				}
 			}
 			case FIGHT -> {
-				RingPillars.tick(arena, arena.getGameTime());
+				RingMotion.tick(arena, arena.getGameTime());
 				if (g.mode == Mode.WAVES) tickWaves(server, arena, g);
 				else if (g.mode == Mode.CRYSTAL) tickCrystal(server, arena, g);
 				else if (g.mode == Mode.KOTH) tickHill(server, arena, g);
@@ -672,7 +672,7 @@ public final class Match {
 		}
 		g.phase = Phase.RETRY;
 		g.ticks = WaveRetry.seconds() * 20;
-		RingPillars.stop();
+		RingMotion.stop();
 		Waves.resetWave(arena, g.run);
 	}
 
@@ -708,7 +708,7 @@ public final class Match {
 		s.rising = false;
 		g.phase = Phase.FIGHT;
 		g.ticks = Integer.MAX_VALUE;
-		RingPillars.reset(arena.getGameTime());
+		RingMotion.reset(arena, arena.getGameTime());
 		ArenaFx.shockwave(arena, 0xFFE08A);
 		Waves.beginWave(server, arena, g.run, here);
 	}
@@ -818,7 +818,7 @@ public final class Match {
 	private static void finishWaves(MinecraftServer server, Game g, boolean abandoned) {
 		if (g.paused) setPaused(server, g, false, null);
 		current = null;
-		RingPillars.stop();
+		RingMotion.stop();
 		Spectate.duelOver(server);
 		ServerLevel arena = Arena.level(server);
 		int cleared = g.run == null ? 0 : g.phase == Phase.BREAK ? g.run.wave : g.run.wave - 1;
@@ -1049,7 +1049,7 @@ public final class Match {
 	/** Broken, or nobody left to hold it ({@code abandoned}: the last one walked out with their pay, nothing is broadcast). */
 	private static void finishCrystal(MinecraftServer server, Game g, boolean abandoned) {
 		current = null;
-		RingPillars.stop();
+		RingMotion.stop();
 		Spectate.duelOver(server);
 		Crystal.State c = g.crystal;
 		int held = c.held();
@@ -1135,7 +1135,7 @@ public final class Match {
 		Set<Integer> standing = new HashSet<>();
 		for (UUID id : g.players.keySet()) if (g.alive(id)) standing.add(g.side.get(id));
 		if (standing.size() > 1) return;
-		RingPillars.stop();
+		RingMotion.stop();
 		g.phase = Phase.KNOCKOUT;
 		g.ticks = Math.max(1, AuraConfig.DUEL_KNOCKOUT_SECONDS) * 20;
 		if (standing.isEmpty()) {
@@ -1162,7 +1162,7 @@ public final class Match {
 	/** Over: MATCH_PRIZE_AURA to each winner (side {@code winner}, -1 = nobody), everyone back to the lobby. */
 	private static void finish(MinecraftServer server, Game g, int winner) {
 		current = null;
-		RingPillars.stop();
+		RingMotion.stop();
 		Spectate.duelOver(server);
 		int prize = Math.max(0, AuraConfig.MATCH_PRIZE_AURA);
 		List<UUID> winners = winner >= 0 ? g.members(winner) : List.of();
@@ -1264,7 +1264,7 @@ public final class Match {
 		if (g == null) return 0;
 		if (g.paused) setPaused(server, g, false, null);
 		current = null;
-		RingPillars.stop();
+		RingMotion.stop();
 		if (g.run != null) {
 			WaveRetry.refund(server, g.run, id -> player(server, id));
 			WaveRetry.hidePanel(online(server, g, false));

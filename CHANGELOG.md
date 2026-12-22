@@ -1,10 +1,16 @@
-# Aura Points – Changelog (4.10 → 5.91.2)
+# Aura Points – Changelog (4.10 → 5.93.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.93.0
+- Seven new ring maps for duels and matches: Overgrowth, Frozen Lake, Updraft, Low Tide, Clockwork, Eruption and Blackout. The ring is bigger, and a duel's vote offers three random maps.
+- New style meter: a rank word in the top right corner climbs while you fight, from Spark up to Aurakill, which you have to earn and which burns in the color of your aura. Move it or turn it off with /aurahud.
+- All cards are pixel art now, and the roll is smooth from start to end: your cards become the deck.
+- The HUD reacts better: a big moment when your Ultimate is ready, a flash when a spell goes off, chains link the two slots, and Aura gains count up.
 
 ## 5.91.2
 - Fixed: on cards with a long description (like Blood Mage) the shadow of the icon covered the name.

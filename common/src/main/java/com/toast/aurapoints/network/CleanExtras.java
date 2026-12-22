@@ -49,7 +49,7 @@ public final class CleanExtras {
 
 	static void clear() {
 		CHAIN_NEXT.clear();
-		chainUntil = empowerUntil = stunnedUntil = 0;
+		chainUntil = empowerUntil = stunnedUntil = chainHitAt = 0;
 		streak = 0;
 		shatterAt = 0;
 		lastCharge = 0;
@@ -84,6 +84,9 @@ public final class CleanExtras {
 					// unknown here
 				}
 			}
+			linkFrom = lastCast(lastChained);
+			com.toast.aurapoints.client.ClientSounds.chainLatch();
+			com.toast.aurapoints.client.StyleMeter.onChain();
 			empowerFrom = now;
 			empowerUntil = now + empower * 50L;
 		}
@@ -137,6 +140,12 @@ public final class CleanExtras {
 			CleanHud.arc(g, 0, 0, 4.5f, left, HudColors.argb(0.95f, b.rgb));
 			CleanHud.small(g, font, b.label, 0, -2, 0.5f, 0xFF000000 | b.rgb);
 			g.pose().popPose();
+		}
+		// the style meter counts the hits (5.93.0)
+		if (com.toast.aurapoints.client.StyleMeter.on()) {
+			streak = 0;
+			shatterAt = 0;
+			return;
 		}
 		// the streak, top right; it shatters when it ends
 		if (streak >= 2 && now - lastHit > STREAK_MILLIS) {
@@ -201,14 +210,7 @@ public final class CleanExtras {
 
 	/** In slot space: the gold edge, a countdown running round it and a little arrow on a slot that chains next. */
 	static void chainMark(GuiGraphics g, Ability ability, long now) {
-		if (now >= chainUntil || !CHAIN_NEXT.contains(ability)) {
-			// the chain fired: a gold ring bursts off every slot that was waiting for it
-			if (chainHitAt > 0 && now - chainHitAt < 400 && !CleanHud.calm() && ability == lastChained) {
-				float k = (now - chainHitAt) / 400f;
-				CleanHud.ring(g, 0, 0, 12 + 10 * (1 - (1 - k) * (1 - k)), HudColors.argb(1 - k, GOLD));
-			}
-			return;
-		}
+		if (now >= chainUntil || !CHAIN_NEXT.contains(ability)) return;
 		boolean calm = CleanHud.calm();
 		float left = (chainUntil - now) / (float) Math.max(1, chainUntil - chainFrom);
 		// the countdown: the edge's pixels from 12 o'clock clockwise, as many as there is time left
@@ -226,7 +228,54 @@ public final class CleanExtras {
 		for (int r = 0; r < 3; r++) g.fill(-2 + r, -19 + r + bob, 3 - r, -18 + r + bob, col);
 	}
 
-	private static Ability lastChained = null;
+	private static Ability lastChained = null, linkFrom = null;
+	private static final long LINK_MILLIS = 160, LINK_HOLD = 360;
+
+	/** The last ability you used before {@code now}: where a chain started. */
+	private static Ability lastCast(Ability now) {
+		Ability best = null;
+		long at = System.currentTimeMillis() - 15_000;
+		for (Ability a : Ability.values()) {
+			if (a == now) continue;
+			Long p = ClientCooldowns.pressedAt(a), w = ClientAuraState.wentOffAt(a);
+			long t = Math.max(p == null ? 0 : p, w == null ? 0 : w);
+			if (t > at) {
+				at = t;
+				best = a;
+			}
+		}
+		return best;
+	}
+
+	/** On screen, after the panels: a chain fired, gold pixels run from the old slot to the new one, which then lights up. */
+	static void link(GuiGraphics g, long now) {
+		long age = now - chainHitAt;
+		if (chainHitAt == 0 || age < 0 || age >= LINK_HOLD || lastChained == null) return;
+		float[] to = CleanHud.SLOT_AT.get(lastChained), from = linkFrom == null ? null : CleanHud.SLOT_AT.get(linkFrom);
+		if (to == null) return;
+		// a split panel has the hotbar between its halves: nothing runs across that, both slots just light up
+		boolean apart = from != null && (Math.abs(to[0] - from[0]) > 110 * to[2] || Math.abs(to[1] - from[1]) > 4), calm = CleanHud.calm();
+		if (from != null && !apart && !calm) {
+			int dir = to[0] > from[0] ? 1 : -1, steps = Math.min(4, 1 + (int) (age * 4 / LINK_MILLIS));
+			int length = Math.round(Math.abs(to[0] - from[0])), head = length * steps / 4, y = Math.round(from[1] - 13 * from[2]);
+			float fade = age < 240 ? 1f : 0.5f;
+			for (int d = 0; d <= head; d += 4) {
+				int x = Math.round(from[0]) + dir * d;
+				g.fill(x - 1, y - 1, x + 1, y + 1, HudColors.argb(fade, d + 4 > head ? 0xFFF3C8 : GOLD));
+			}
+		} else if (from != null && age < 200) lit(g, from);
+		if (from == null || apart || calm ? age < 200 : age >= LINK_MILLIS) lit(g, to);
+	}
+
+	/** A gold frame round a slot on screen. */
+	private static void lit(GuiGraphics g, float[] slot) {
+		g.pose().pushPose();
+		g.pose().translate(slot[0], slot[1], 200);
+		g.pose().scale(slot[2], slot[2], 1);
+		CleanHud.roundOutline(g, -12, -12, 24, 24, HudColors.argb(1f, GOLD));
+		CleanHud.roundOutline(g, -11, -11, 22, 22, HudColors.argb(0.6f, GOLD));
+		g.pose().popPose();
+	}
 
 	// ---------------------------------------------------------------
 	// The crosshair pips (Clean): thin arc segments under the crosshair

@@ -31,11 +31,15 @@ final class CleanHud {
 
 	static final int SLOT = 22, GAP = 3, PAD = 4;
 	static final int GOLD = 0xFFC83D, FLIGHT_RGB = 0x9FE3FF;
-	private static final long POP_MILLIS = 450, PUNCH_MILLIS = 160, DENY_MILLIS = 350, FLARE_MILLIS = 800;
+	private static final long POP_MILLIS = 400, PUNCH_MILLIS = 160, DENY_MILLIS = 350, FLARE_MILLIS = 500;
 
 	/** When each Ultimate last became ready (for the screen-edge flare, once per cooldown). */
 	private static final Map<Ability, Long> FLARED = new EnumMap<>(Ability.class);
 	private static long flareAt = 0;
+	/** Where the Ultimate's slot is on screen: its line along the bottom starts there. */
+	private static float flareX = 0;
+	/** Where each slot was drawn last: {middle x, middle y, scale} on screen, for the chain link. */
+	static final Map<Ability, float[]> SLOT_AT = new EnumMap<>(Ability.class);
 
 	static boolean calm() {
 		return AuraClientConfig.calm();
@@ -43,6 +47,7 @@ final class CleanHud {
 
 	static void clear() {
 		FLARED.clear();
+		SLOT_AT.clear();
 		flareAt = 0;
 		CleanExtras.clear();
 		CleanMana.clear();
@@ -72,6 +77,7 @@ final class CleanHud {
 			boolean flight = flying && ClientAuraState.hasFlightVersion(ability);
 			boolean ult = com.toast.aurapoints.ability.Ultimates.auraOf(ability) != null;
 			int slotRgb = flight ? FLIGHT_RGB : ult ? GOLD : rgb;
+			SLOT_AT.put(ability, new float[]{x + scale * (left + i * (SLOT + GAP) + SLOT / 2f), y + scale * (PAD + SLOT / 2f), scale});
 			slot(g, mc, font, aura, ability, flight, left + i * (SLOT + GAP), PAD, slotRgb, rgb, now, i);
 			if (main) com.toast.aurapoints.client.MasteryFeel.slotFlash(g, left + i * (SLOT + GAP), PAD, SLOT, i, now);
 		}
@@ -101,10 +107,6 @@ final class CleanHud {
 		Long readyAt = ability == Ability.ICE_SHELL ? (Long) ClientCooldowns.shellWholeAt() : ClientCooldowns.readyAt(ability, flight);
 		boolean popping = readyAt != null && ready && now - readyAt < POP_MILLIS;
 		if (!calm) {
-			if (popping) {
-				float t = (now - readyAt) / (float) POP_MILLIS;
-				scale += 0.25f * Mth.sin(t * Mth.PI) * (1 - t * 0.3f);
-			}
 			Long pressed = ClientCooldowns.pressedAt(ability);
 			if (pressed != null && now - pressed < PUNCH_MILLIS) scale -= 0.1f * Mth.sin((now - pressed) / (float) PUNCH_MILLIS * Mth.PI);
 			if (cooling && secs < 1f) scale += 0.03f * Mth.sin(now / 55f);
@@ -119,10 +121,13 @@ final class CleanHud {
 		if (ult && popping && !readyAt.equals(FLARED.get(ability))) {
 			FLARED.put(ability, readyAt);
 			flareAt = now;
+			flareX = SLOT_AT.containsKey(ability) ? SLOT_AT.get(ability)[0] : g.guiWidth() / 2f;
 		}
+		// the Ultimate dips a pixel before its frame bursts out
+		int dip = ult && popping && !calm && now - readyAt < 80 ? 1 : 0;
 
 		g.pose().pushPose();
-		g.pose().translate(sx + SLOT / 2f + shakeX, sy + SLOT / 2f, 0);
+		g.pose().translate(sx + SLOT / 2f + shakeX, sy + SLOT / 2f + dip, 0);
 		g.pose().scale(scale, scale, 1);
 		// slot space: (0,0) is the slot's middle, the slot runs -11..11
 
@@ -166,6 +171,7 @@ final class CleanHud {
 		com.toast.aurapoints.client.BlessingPicker.slot(g, ability, -11, -11, 22);
 		if (ability == Ability.ICE_SHELL) {
 			ClientAuraHud.drawIceShell(g, font, -11, -11, rgb, now);
+			if (popping) readyMoment(g, now - readyAt, 1, rgb, calm);
 			g.pose().popPose();
 			return;
 		}
@@ -207,10 +213,28 @@ final class CleanHud {
 			round(g, -10, -10, 20, 20, HudColors.argb(0.5f * buffered, 0xFFFFFF));
 			roundOutline(g, -12, -12, 24, 24, HudColors.argb(buffered, HudColors.mix(rgb, 0xFFFFFF, 0.6f)));
 		}
-		// the ring bursting out as it comes back
-		if (popping && !calm) {
-			float t = (now - readyAt) / (float) POP_MILLIS, e = 1 - (1 - t) * (1 - t) * (1 - t);
-			ring(g, 0, 0, 11 + 9 * e, HudColors.argb(1 - t, HudColors.mix(rgb, 0xFFFFFF, 0.5f)));
+		// it comes back: the longer the wait, the bigger the moment
+		if (popping || ult && ready && readyAt != null && now - readyAt < ULT_MILLIS) {
+			if (ult) ultMoment(g, now - readyAt, calm);
+			else {
+				long span = ClientCooldowns.span(ability);
+				readyMoment(g, now - readyAt, span < 5000 ? 0 : span <= 20_000 ? 1 : 2, rgb, calm);
+			}
+		}
+		// a Mage spell can be paid again
+		Long refilled = manaSlot ? ClientCooldowns.refilledAt(ability) : null;
+		if (refilled != null && ready && now - refilled < 120) roundOutline(g, -11, -11, 22, 22, HudColors.argb(0.95f, HudColors.mix(0x5A78FF, 0xFFFFFF, 0.35f)));
+		// it went off: the icon flashes and a few bits of it fly up (below the slot the screen ends)
+		Long went = ClientAuraState.wentOffAt(ability);
+		if (went != null && now - went < 200) {
+			long age = now - went;
+			if (calm) {
+				if (age < 100) round(g, -10, -10, 20, 20, HudColors.argb(0.35f, auraRgb));
+			} else if (age < 50) round(g, -10, -10, 20, 20, 0xE6FFFFFF);
+			else {
+				int up = -12 - (int) ((age - 50) / 25), col = HudColors.argb(age < 140 ? 1f : 0.55f, HudColors.mix(auraRgb, 0xFFFFFF, 0.3f));
+				for (int k = 0; k < 4; k++) g.fill(-8 + k * 5, up + k % 2, -7 + k * 5, up + k % 2 + 1, col);
+			}
 		}
 		// a sneak or charged cast is open to you: a tiny glowing corner dot
 		if (!cooling && hasVariant(mc, ability)) {
@@ -257,14 +281,73 @@ final class CleanHud {
 				|| CastMode.has(ability, CastMode.CHARGED) && mastery >= com.toast.aurapoints.config.AuraConfig.CAST_CHARGED_MASTERY;
 	}
 
-	/** After the panels: the Ultimate's flare along the bottom and left screen edges. */
+	private static final long ULT_MILLIS = 600;
+
+	/**
+	 * A slot is ready again, in hard steps. tier 0 (under 5 s): a thin frame, 120 ms; 1: the frame jumps 22, 26, 30 px;
+	 * 2 (over 20 s): four sparks fly off its corners too. Calm: the frame stands still for a moment.
+	 */
+	private static void readyMoment(GuiGraphics g, long age, int tier, int rgb, boolean calm) {
+		int col = HudColors.mix(rgb, 0xFFFFFF, 0.6f);
+		if (calm || tier == 0) {
+			if (age < (calm ? 250 : 120)) roundOutline(g, -11, -11, 22, 22, HudColors.argb(0.95f, col));
+			return;
+		}
+		if (age < 150) {
+			int r = 11 + 2 * (int) (age / 50);
+			roundOutline(g, -r, -r, 2 * r, 2 * r, HudColors.argb(1f - 0.25f * (r - 11) / 2f, col));
+		}
+		if (tier == 2 && age >= 50 && age < 300) {
+			int d = 11 + 2 * (int) ((age - 50) / 50);
+			for (int k = 0; k < 4; k++) bit(g, k % 2 == 0 ? -d : d, k < 2 ? -d : d, HudColors.argb(age < 200 ? 1f : 0.6f, col));
+		}
+	}
+
+	/** The Ultimate is back: a dip, a gold frame in three jumps, eight gold bits. Calm: a still gold frame. */
+	private static void ultMoment(GuiGraphics g, long age, boolean calm) {
+		if (calm) {
+			roundOutline(g, -13, -13, 26, 26, HudColors.argb(1f, GOLD));
+			roundOutline(g, -12, -12, 24, 24, HudColors.argb(1f, GOLD));
+			return;
+		}
+		if (age >= 80 && age < 260) {
+			int step = (int) ((age - 80) / 60), r = 11 + 4 * step;
+			int col = HudColors.argb(1f - 0.2f * step, step == 0 ? 0xFFFFFF : GOLD);
+			roundOutline(g, -r, -r, 2 * r, 2 * r, col);
+			roundOutline(g, -r - 1, -r - 1, 2 * r + 2, 2 * r + 2, col);
+		}
+		if (age >= 80 && age < 440) {
+			int d = 12 + 3 * (int) ((age - 80) / 45);
+			int[][] ways = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
+			int col = HudColors.argb(age < 300 ? 1f : 0.6f, HudColors.mix(GOLD, 0xFFFFFF, 0.3f));
+			for (int[] w : ways) {
+				int far = w[0] != 0 && w[1] != 0 ? d * 3 / 4 : d;
+				bit(g, w[0] * far, w[1] * far, col);
+			}
+		}
+	}
+
+	/** One 2x2 pixel spark round a point. */
+	static void bit(GuiGraphics g, int x, int y, int color) {
+		g.fill(x - 1, y - 1, x + 1, y + 1, color);
+	}
+
+	/** After the panels: the Ultimate's gold line, running in steps from its slot along the bottom of the screen. */
 	static void flare(GuiGraphics g, long now) {
 		if (calm() || now - flareAt >= FLARE_MILLIS) return;
-		float k = (1f - (now - flareAt) / (float) FLARE_MILLIS) * (float) (double) AuraClientConfig.FLASH_INTENSITY.get();
+		float k = (float) (double) AuraClientConfig.FLASH_INTENSITY.get();
 		if (k <= 0.01f) return;
-		int w = g.guiWidth(), h = g.guiHeight();
-		g.fillGradient(0, h - 26, w, h, HudColors.argb(0f, GOLD), HudColors.argb(0.45f * k, GOLD));
-		for (int x = 0; x < 18; x++) g.fill(x, 0, x + 1, h, HudColors.argb(0.4f * k * (1 - x / 18f), GOLD));
+		int w = g.guiWidth(), h = g.guiHeight(), x = Math.round(flareX), step = (int) ((now - flareAt) / 31);
+		int far = Math.max(x, w - x) * (step + 1) / 16;
+		// a bright head and three weaker pieces behind it, to both sides
+		int piece = Math.max(8, w / 24);
+		for (int i = 0; i < 4; i++) {
+			int a = far - i * piece, b = Math.max(0, a - piece);
+			if (a <= 0) break;
+			int col = HudColors.argb(k * (1f - i * 0.25f), i == 0 ? HudColors.mix(GOLD, 0xFFFFFF, 0.5f) : GOLD);
+			g.fill(x + b, h - 2, x + a, h, col);
+			g.fill(x - a, h - 2, x - b, h, col);
+		}
 	}
 
 	// ---------------------------------------------------------------

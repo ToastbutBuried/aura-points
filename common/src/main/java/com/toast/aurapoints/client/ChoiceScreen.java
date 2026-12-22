@@ -28,7 +28,7 @@ public final class ChoiceScreen extends Screen {
 	private static final char FIELD = '\u001F', CARD = '\u001E';
 	private static final int GOLD = WildMagicSpinner.GOLD;
 	/** How far the cards beside the front one stand, and the gap between two dots. */
-	private static final int SIDE = 64, DOT = 9;
+	private static final int SIDE = 75, DOT = 9;
 	private static final long POP = 380;
 
 	/** One offer: what the server sent, and how far you are with it. */
@@ -39,9 +39,9 @@ public final class ChoiceScreen extends Screen {
 		final List<AuraCard> cards = new ArrayList<>();
 		long dealtAt, until, length, poppedAt, shakeAt, rollAt;
 		int popped = -1, armed = -1, shaken = -1;
-		/** The card in front, counted on when the wheel goes round; {@code pos} follows it. */
+		/** The card in front, counted on when the wheel goes round; {@code pos} glides after it. */
 		int at;
-		float pos;
+		final Glide pos = new Glide(0);
 		/** The line above the card after a click that did nothing. */
 		String note = "";
 
@@ -53,7 +53,7 @@ public final class ChoiceScreen extends Screen {
 
 	private static Offer offer;
 	private double scrolled;
-	private long lastFrame;
+	private double lastFrame;
 
 	private ChoiceScreen() {
 		super(Component.literal("Choose"));
@@ -89,7 +89,7 @@ public final class ChoiceScreen extends Screen {
 				if (o.cards.isEmpty()) return;
 				// the first card you see is your own
 				for (int i = 0; i < o.cards.size(); i++) if (o.cards.get(i).state() == AuraCard.YOURS) o.at = i;
-				o.pos = o.at;
+				o.pos.set(o.at);
 				offer = o;
 				// the break's cards wait for an open window; asked for by hand they come at once
 				if (!f[2].equals("wave") || mc.screen == null || mc.screen instanceof ChoiceScreen) mc.setScreen(new ChoiceScreen());
@@ -253,58 +253,64 @@ public final class ChoiceScreen extends Screen {
 		Offer o = offer;
 		if (o == null) return;
 		long now = System.currentTimeMillis();
-		float dt = Math.min(0.1f, (now - lastFrame) / 1000f);
-		lastFrame = now;
+		double frame = AuraCard.now();
+		float dt = (float) Math.min(0.1, (frame - lastFrame) / 1000);
+		lastFrame = frame;
 		boolean calm = AuraClientConfig.calm();
-		o.pos = calm ? o.at : o.at + (o.pos - o.at) * (float) Math.exp(-13 * dt);
-		float gone = o.popped < 0 ? 0 : Mth.clamp((now - o.poppedAt) / (float) POP, 0, 1), in = Mth.clamp((now - o.dealtAt) / 250f, 0, 1) * (1 - gone);
-		// the front card comes up from below, the others slide out from behind it
-		float k = (calm ? 1 : Mth.clamp((now - o.dealtAt) / 340f, 0, 1)) - 1, up = 1 + 2.4f * k * k * k + 1.4f * k * k, spread = calm ? 1 : CardArt.smooth((now - o.dealtAt - 220) / 320f);
-		CardArt.Pen pen = AuraCard.pen(g);
-		int cy = cardY(), n = o.cards.size(), middle = Math.round(o.pos);
+		if (calm) o.pos.set(o.at);
+		else o.pos.to(o.at, 17, dt);
+		float pos = o.pos.at, gone = o.popped < 0 ? 0 : Mth.clamp((now - o.poppedAt) / (float) POP, 0, 1), in = Mth.clamp((now - o.dealtAt) / 250f, 0, 1) * (1 - gone);
+		int cy = cardY(), n = o.cards.size(), middle = Math.round(pos);
 		List<Integer> seen = new ArrayList<>();
-		for (int at = middle - 2; at <= middle + 2; at++) if ((o.round() || at >= 0 && at < n) && Math.abs(at - o.pos) <= 1.95f) seen.add(at);
+		for (int at = middle - 2; at <= middle + 2; at++) if ((o.round() || at >= 0 && at < n) && Math.abs(at - pos) <= 1.95f) seen.add(at);
 		// the nearest last, each a whole card (icon and shade included) in front of the one before
-		seen.sort(Comparator.comparingDouble(at -> -Math.abs(at - o.pos)));
+		seen.sort(Comparator.comparingDouble(at -> -Math.abs(at - pos)));
 		for (int rank = 0; rank < seen.size(); rank++) {
-			int at = seen.get(rank);
-			float d = at - o.pos, a = Math.abs(d);
-			int i = Math.floorMod(at, n);
+			int at = seen.get(rank), i = Math.floorMod(at, n);
+			float a = Math.abs(at - pos);
 			boolean front = i == shown() && a < 0.6f;
-			// a wheel seen from the front: past the neighbours the cards go back behind them
-			float x = Math.signum(d) * (a <= 1 ? SIDE * Mth.sin(a * Mth.HALF_PI) : SIDE - (a - 1) * 34) * spread, y = 9 * Math.min(1, a) + 5 * Math.max(0, a - 1), size = 1 - 0.2f * Math.min(1, a) - 0.14f * Math.max(0, a - 1), turn = 3 * Mth.clamp(d, -1, 1) * spread;
-			y += (1 - up) * (height - cy + AuraCard.H);
-			if (front && !calm) y += 1.4f * Mth.sin(now / 560f);
+			float[] lies = place(o, at, now, calm);
+			float x = lies[0], y = lies[1], turn = lies[2], size = lies[3];
+			if (front && !calm) y += 1.4f * Mth.sin((float) (frame / 560 % (Math.PI * 2)));
 			if (o.popped >= 0) {
 				if (i != o.popped) {
 					y += gone * gone * (height - cy + AuraCard.H);
-					turn += gone * 16 * Math.signum(d);
+					turn += gone * 16 * Math.signum(at - pos);
 				} else {
 					float u = (now - o.poppedAt) / 110f;
 					if (u >= 1) continue;
 					size *= 1 + 0.14f * u;
 				}
 			} else if (i == o.shaken && now - o.shakeAt < 260 && !calm) x += 3 * Mth.sin((now - o.shakeAt) / 18f) * (1 - (now - o.shakeAt) / 260f);
-			else if (i == o.armed && front) size *= calm ? 1.03f : 1.03f + 0.01f * Mth.sin(now / 110f);
+			else if (i == o.armed && front) size *= calm ? 1.03f : 1.03f + 0.01f * Mth.sin((float) (frame / 110 % (Math.PI * 2)));
 			g.pose().pushPose();
-			g.pose().translate(width / 2f + x, cy + y, 200 * rank);
-			g.pose().mulPose(Axis.ZP.rotationDegrees(turn));
+			g.pose().translate(AuraCard.onPixel(width / 2f + x), AuraCard.onPixel(cy + y), 200 * rank);
+			if (Math.abs(turn) > 0.02f) g.pose().mulPose(Axis.ZP.rotationDegrees(turn));
 			g.pose().scale(size, size, 1);
 			float lookX = front && !calm ? Mth.clamp((mouseX - width / 2f) / 120f, -1, 1) : 0, lookY = front && !calm ? Mth.clamp((mouseY - cy) / 120f, -1, 1) : 0;
-			face(g, pen, o, i, 1 - Math.min(1, a), lookX, lookY);
-			AuraCard.veil(g, pen, i == o.popped ? HudColors.argb((now - o.poppedAt) / 70f, HudColors.mix(o.cards.get(i).rgb(), 0xFFFFFF, 0.7f)) : HudColors.argb(0.42f * Math.min(1, a), 0x08070E));
+			face(g, o, i, 1 - Math.min(1, a), lookX, lookY);
+			AuraCard.veil(g, i == o.popped ? HudColors.argb((now - o.poppedAt) / 70f, HudColors.mix(o.cards.get(i).rgb(), 0xFFFFFF, 0.7f)) : HudColors.argb(0.42f * Math.min(1, a), 0x08070E));
 			g.pose().popPose();
 		}
 		if (in <= 0.05f) return;
 		g.pose().pushPose();
 		g.pose().translate(0, 0, 1200);
 		head(g, o, in, now);
-		dots(g, pen, o, in);
+		dots(g, o, in);
 		foot(g, o, mouseX, mouseY, in, now);
 		g.pose().popPose();
 	}
 
-	private void face(GuiGraphics g, CardArt.Pen pen, Offer o, int i, float bright, float lookX, float lookY) {
+	/** Where the card counted {@code at} lies: x and y from the middle, turn, size. All of it only depends on how far it is from the front, without a kink anywhere. */
+	private float[] place(Offer o, int at, long now, boolean calm) {
+		float d = at - o.pos.at, a = Math.abs(d), near = CardArt.smooth(a), back = CardArt.smooth(a - 1);
+		// the front card comes up from below, the others slide out from behind it
+		float k = (calm ? 1 : Mth.clamp((now - o.dealtAt) / 340f, 0, 1)) - 1, up = 1 + 2.4f * k * k * k + 1.4f * k * k, spread = calm ? 1 : CardArt.smooth((now - o.dealtAt - 220) / 320f);
+		// a wheel seen from the front: past the neighbours the cards go back behind them
+		return new float[]{Math.signum(d) * 80 * Mth.sin(a * Mth.PI / 2.6f) * spread, 9 * near + 5 * back + (1 - up) * (height - cardY() + AuraCard.H), 0, 1 - 0.2f * near - 0.14f * back};
+	}
+
+	private void face(GuiGraphics g, Offer o, int i, float bright, float lookX, float lookY) {
 		AuraCard c = o.cards.get(i);
 		boolean armed = i == o.armed, button = c.state() == AuraCard.PICK;
 		String tag = switch (c.state()) {
@@ -312,7 +318,7 @@ public final class ChoiceScreen extends Screen {
 			case AuraCard.LOCKED -> "";
 			default -> armed ? "Click again: " + o.price + " Aura" : o.price > 0 ? "Switch: " + o.price + " Aura" : "Choose";
 		};
-		c.draw(g, pen, font, bright, tag, armed ? 0xFFC93A : c.state() == AuraCard.YOURS ? 0x6BE08A : c.state() == AuraCard.LOCKED ? 0xA9A3BF : c.rgb(), button, lookX, lookY);
+		c.draw(g, font, bright, tag, armed ? 0xFFC93A : c.state() == AuraCard.YOURS ? 0x6BE08A : c.state() == AuraCard.LOCKED ? 0xA9A3BF : c.rgb(), button, lookX, lookY);
 	}
 
 	private void head(GuiGraphics g, Offer o, float in, long now) {
@@ -328,14 +334,22 @@ public final class ChoiceScreen extends Screen {
 	}
 
 	/** A gem per card in its color, the one in front larger. */
-	private void dots(GuiGraphics g, CardArt.Pen pen, Offer o, float in) {
+	private void dots(GuiGraphics g, Offer o, float in) {
 		int n = o.cards.size();
 		if (n < 2) return;
 		for (int i = 0; i < n; i++) {
 			AuraCard c = o.cards.get(i);
-			float away = Math.abs(Mth.positiveModulo(o.pos - i + n / 2f, n) - n / 2f), near = Math.max(0, 1 - away), r = 2.4f + 1.6f * near, x = width / 2f + (i - (n - 1) / 2f) * DOT, y = dotsY();
-			int color = HudColors.argb(in * (0.8f + 0.2f * near), c.state() == AuraCard.LOCKED ? HudColors.mix(c.rgb(), 0x5A586A, 0.6f) : HudColors.mix(c.rgb(), 0xFFFFFF, 0.35f * near));
-			pen.quad(x, y - r, color, x - r, y, color, x, y + r, color, x + r, y, color);
+			float away = Math.abs(Mth.positiveModulo(o.pos.at - i + n / 2f, n) - n / 2f), near = Math.max(0, 1 - away);
+			int rgb = c.state() == AuraCard.LOCKED ? HudColors.mix(c.rgb(), 0x5A586A, 0.6f) : HudColors.mix(c.rgb(), 0xFFFFFF, 0.3f * near), r = near > 0.5f ? 4 : 3;
+			g.pose().pushPose();
+			g.pose().translate(AuraCard.onPixel(width / 2f + (i - (n - 1) / 2f) * DOT), dotsY(), 0);
+			// a stepped diamond, light above, shade below
+			for (int k = -r; k < r; k++) {
+				int half = k < 0 ? r + k + 1 : r - k;
+				g.fill(-half, k, half, k + 1, HudColors.argb(in, HudColors.mix(rgb, 0x05040C, 0.82f)));
+				if (half > 1) g.fill(1 - half, k, half - 1, k + 1, HudColors.argb(in, k < 0 ? HudColors.mix(rgb, 0xFFFFFF, 0.3f) : HudColors.mix(rgb, 0x05040C, 0.25f)));
+			}
+			g.pose().popPose();
 		}
 	}
 
@@ -345,8 +359,7 @@ public final class ChoiceScreen extends Screen {
 			int[] b = rollButton();
 			boolean on = o.rollLeft > 0, hover = on && overRoll(mouseX, mouseY);
 			int rgb = on ? 0x6BE08A : 0x6A6678;
-			g.fill(b[0] + 1, b[1] + 1, b[0] + b[2] - 1, b[1] + b[3] - 1, HudColors.argb(0.94f * in, HudColors.mix(0x100F19, rgb, hover ? 0.45f : on ? 0.22f : 0.12f)));
-			TrialHud.outline(g, b[0], b[1], b[2], b[3], HudColors.argb(in, hover ? 0xFFFFFF : rgb));
+			AuraCard.plate(g, b[0], b[1], b[2], b[3], hover ? HudColors.mix(rgb, 0xFFFFFF, 0.35f) : rgb, in);
 			String label = !on ? "You've had every aura" : o.rollPrice == 0 ? "Roll an aura: free" : "Roll a new aura: " + o.rollPrice + " Aura";
 			TrialHud.text(g, font, label, width / 2f, b[1] + 5, Math.min(0.75f, (b[2] - 8f) / font.width(label)), HudColors.argb(in, on ? 0xFFFFFF : 0x9A96A8));
 			y += 18;
@@ -452,6 +465,7 @@ public final class ChoiceScreen extends Screen {
 
 	/** Every client tick (ChoiceTicker: a Screen can't subscribe itself, the server would load the class and crash). */
 	static void clientTick() {
+		PixelTexture.sweep();
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) offer = null;
 		if (offer == null || mc.screen != null) return;
@@ -460,8 +474,25 @@ public final class ChoiceScreen extends Screen {
 		else offer = null;
 	}
 
-	/** The roll's deck takes over. */
-	static void handOver() {
+	/** The roll's deck takes over: these cards turn into its first ones. */
+	static List<Dealt> handOver() {
+		List<Dealt> out = new ArrayList<>();
+		if (offer != null && Minecraft.getInstance().screen instanceof ChoiceScreen screen) {
+			Offer o = offer;
+			long now = System.currentTimeMillis();
+			int n = o.cards.size(), middle = Math.round(o.pos.at);
+			for (int at = middle - 1; at <= middle + 1; at++) {
+				if (!o.round() && (at < 0 || at >= n)) continue;
+				float[] p = screen.place(o, at, now, AuraClientConfig.calm());
+				out.add(new Dealt(o.cards.get(Math.floorMod(at, n)), screen.width / 2f + p[0], screen.cardY() + p[1], p[3], Math.abs(at - o.pos.at)));
+			}
+			out.sort(Comparator.comparingDouble(d -> -d.away));
+		}
 		offer = null;
+		return out;
+	}
+
+	/** A card that lay on the screen when the deck took over; the front one is the last. */
+	record Dealt(AuraCard card, float x, float y, float size, float away) {
 	}
 }

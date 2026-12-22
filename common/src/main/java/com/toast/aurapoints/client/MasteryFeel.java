@@ -7,8 +7,8 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * CLIENT ONLY. Mastery feel (5.74, plan Z5): a thin line under the ability slots shows the held aura's Mastery progress
- * to the next level (FxPacket.MASTERY). When it grows, a glow sweeps along it; on a level-up of the same aura the slots
- * flash one after another and a chord plays. Option hud.masteryLine; reduced motion keeps the line, drops the sweep
+ * to the next level (FxPacket.MASTERY). What was just gained shows white, then fills with color; on a level-up of the same aura the slots
+ * flash one after another and a chord plays. Option hud.masteryLine; reduced motion keeps the line, drops the white part, the sweep
  * and the flashes. Drawn by both HUD styles (CleanHud.panel, ClientAuraHud.panel).
  */
 public final class MasteryFeel {
@@ -19,7 +19,11 @@ public final class MasteryFeel {
 	private static int level = -1;
 	private static String aura = "";
 	private static float progress = 0, shown = -1;
-	private static long sweepAt = 0, levelUpAt = 0, lastFrame = 0;
+	private static long sweepAt = 0, levelUpAt = 0;
+	/** What was gained just now: from where, since when, and its last addition (gains within a second are one). */
+	private static float gainFrom = 0;
+	private static long gainAt = 0, gainLast = 0;
+	private static final long WHITE_MILLIS = 300, FILL_MILLIS = 250, MERGE_MILLIS = 1000;
 	private static final long SWEEP_MILLIS = 700, FLASH_MILLIS = 260, FLASH_STEP = 70;
 	static final int GOLD = 0xFFC83D;
 
@@ -38,12 +42,21 @@ public final class MasteryFeel {
 		boolean sameAura = id.equals(aura) && level >= 0;
 		if (sameAura && lv > level) {
 			levelUpAt = now;
+			gainFrom = 0;
+			gainAt = gainLast = now;
 			sweepAt = now;
 			chord();
 		} else if (sameAura && lv == level && p > progress + 0.0005f) {
-			sweepAt = now;
+			if (now - gainAt > MERGE_MILLIS) {
+				gainFrom = progress;
+				gainAt = now;
+			}
+			gainLast = now;
 		}
-		if (!sameAura) shown = -1;
+		if (!sameAura) {
+			shown = -1;
+			gainAt = 0;
+		}
 		level = lv;
 		aura = id;
 		progress = p;
@@ -72,14 +85,19 @@ public final class MasteryFeel {
 	/** The line, {@code w} wide at ({@code x}, {@code y}), 1 pixel high, in the aura's colour (gold once mastered). */
 	public static void drawLine(GuiGraphics g, int x, int y, int w, int rgb, long now) {
 		if (!on() || w <= 0) return;
-		float dt = lastFrame == 0 ? 0 : Math.min(0.1f, (now - lastFrame) / 1000f);
-		lastFrame = now;
 		boolean calm = AuraClientConfig.calm();
-		shown = shown < 0 || calm ? progress : shown + (progress - shown) * Math.min(1f, dt * 6f);
+		// the new part shows white first, then the color fills it
+		long settle = Math.min(gainLast + WHITE_MILLIS, gainAt + MERGE_MILLIS);
+		float filled = gainAt == 0 || calm ? 1f : net.minecraft.util.Mth.clamp((now - settle) / (float) FILL_MILLIS, 0f, 1f);
+		shown = gainFrom > progress ? progress : gainFrom + (progress - gainFrom) * filled;
 		g.fill(x, y, x + w, y + 1, 0x50101030);
 		int fill = Math.round(w * shown);
 		int col = level >= com.toast.aurapoints.ability.Mastery.MAX ? GOLD : HudColors.mix(rgb, 0xFFFFFF, 0.25f);
 		if (fill > 0) g.fill(x, y, x + fill, y + 1, 0xC0000000 | (col & 0xFFFFFF));
+		if (filled < 1f) {
+			int end = Math.round(w * progress), start = Math.min(fill, end - 1);
+			g.fill(x + Math.max(0, start), y, x + Math.max(1, end), y + 1, 0xFFFFFFFF);
+		}
 		long age = now - sweepAt;
 		if (calm || fill <= 0 || age < 0 || age >= SWEEP_MILLIS) return;
 		// a bright band running from the start to the end of the filled part, fading as it goes

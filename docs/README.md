@@ -8,7 +8,7 @@ Start at the [overview and matchups](auras/overview.md), or read one directly. E
 ## Features
 | | |
 |---|---|
-| Getting going | [Aura Book](features/aura-book.md) · [Rolling and switching](features/rolling-and-switching.md) · [Aura Trial](features/aura-trial.md) |
+| Getting going | [Aura Book](features/aura-book.md) · [Rolling and switching](features/rolling-and-switching.md) · [Aura Trial](features/aura-trial.md) · [Style meter and HUD](features/style-meter.md) |
 | Growing | [Mastery and branches](features/mastery-and-branches.md) · [Awakening Altar and Ultimates](features/awakening-altar.md) · [Skill trees](features/skill-trees.md) · [Loadouts](features/loadouts.md) |
 | Combat | [Casts](features/casts.md) · [Ability chains](features/chains.md) · [Reactions](features/reactions.md) · [Team combos](features/team-combos.md) |
 | Places and modes | [Aura Arena](features/arena.md) · [Training Hall](features/training-hall.md) · [Aura Rifts and Relic Trials](features/rift-trials.md) · [Territory shrines](features/shrines.md) · [Local storms](features/storms.md) |

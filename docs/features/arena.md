@@ -5,7 +5,23 @@ A separate dimension with a lobby, a duel ring, stands with live boards, the [Tr
 In duels, Free-for-All, King of the Hill and the Spar Pit, parties and teams don't count: everyone is an opponent.
 
 ## Duels
-Two players, a set number of rounds, a 3-2-1 countdown on the pads. A map vote picks one of the ring layouts (**Pillars**, **Shattered**, **Terraces**). The loser of a round spectates until the next; after the last round the player with more rounds wins the prize and the wager pot (a tie adds sudden death). `/aura duel`, `/aura arena duel`.
+Two players, a set number of rounds, a 3-2-1 countdown on the pads. A map vote offers three of the [ring maps](#ring-maps). The loser of a round spectates until the next; after the last round the player with more rounds wins the prize and the wager pot (a tie adds sudden death). `/aura duel`, `/aura arena duel`.
+
+## Ring maps
+Every duel and match gets one, picked at random or by the duel's vote.
+
+| Map | What it does | Not in |
+|---|---|---|
+| Pillars | pillars rise and sink every 20 s | |
+| Shattered | trenches of lava with bridges | Wave Survival, Hold the Crystal |
+| Terraces | a raised dais in the middle | |
+| Overgrowth | mossy ruins to hide behind | |
+| Frozen Lake | slippery ice, snow paths with grip | |
+| Updraft | wind vents throw you up to platforms (sneak to stand on one; no fall damage here) | Wave Survival, Hold the Crystal |
+| Low Tide | every 25 s the floor is under water for 12 s, the sandbars stay dry | |
+| Clockwork | a ring wall whose four gaps turn every 15 s | |
+| Eruption | after 20 s lava eats the ring from the edge in, every 10 s | everything but duels and Free-for-All |
+| Blackout | every 30 s it goes dark for 8 s | everything but duels and Free-for-All |
 
 ## Matches
 `/aura match` (or the NPC menu) starts a group mode:

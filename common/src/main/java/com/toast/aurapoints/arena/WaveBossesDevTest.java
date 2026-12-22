@@ -54,6 +54,18 @@ public final class WaveBossesDevTest {
 		}).then(Commands.literal("terraces").executes(ctx -> {
 			run(ctx.getSource().getServer(), RingLayout.TERRACES);
 			return 1;
+		})).then(Commands.literal("clockwork").executes(ctx -> {
+			run(ctx.getSource().getServer(), RingLayout.CLOCKWORK);
+			return 1;
+		})).then(Commands.literal("overgrowth").executes(ctx -> {
+			run(ctx.getSource().getServer(), RingLayout.OVERGROWTH);
+			return 1;
+		})).then(Commands.literal("low_tide").executes(ctx -> {
+			run(ctx.getSource().getServer(), RingLayout.LOW_TIDE);
+			return 1;
+		})).then(Commands.literal("frozen_lake").executes(ctx -> {
+			run(ctx.getSource().getServer(), RingLayout.FROZEN_LAKE);
+			return 1;
 		}))));
 	}
 
@@ -246,6 +258,20 @@ public final class WaveBossesDevTest {
 		}, 0);
 	}
 
+	/** {@code d}, or the nearest direction to it the charge can come from without a wall in between (Clockwork's ring wall stops it). */
+	private static Vec3 clearLine(Vec3 e, Vec3 d) {
+		for (int turn : new int[]{0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180}) {
+			Vec3 way = d.yRot((float) Math.toRadians(turn));
+			boolean clear = true;
+			for (double k = -2.5; k <= 10; k += 0.5) {
+				Vec3 at = e.add(way.scale(k));
+				if (f().rav.pillar(at) || Math.hypot(at.x - 0.5, at.z - Arena.RING_Z - 0.5) > Arena.RING_R - 2) clear = false;
+			}
+			if (clear) return way;
+		}
+		return d;
+	}
+
 	private static void ravager() {
 		boss(5, () -> {
 			RavagerBoss r = f().rav;
@@ -415,7 +441,7 @@ public final class WaveBossesDevTest {
 		});
 		step("it can charge", () -> f().ward && (f().rav.mode == RavagerBoss.Mode.IDLE || f().rav.mode == RavagerBoss.Mode.PAW), () -> {
 			// the Evoker stands between the two
-			Vec3 e = f().evo.position(), mid = ring(0, 0), d = mid.subtract(e).multiply(1, 0, 1).normalize();
+			Vec3 e = f().evo.position(), mid = ring(0, 0), d = clearLine(e, mid.subtract(e).multiply(1, 0, 1).normalize());
 			f().rav.blink(WaveMobs.onFloor(e.add(d.scale(9))));
 			put(a, WaveMobs.onFloor(e.subtract(d.scale(1.5))));
 			put(b, a.position());

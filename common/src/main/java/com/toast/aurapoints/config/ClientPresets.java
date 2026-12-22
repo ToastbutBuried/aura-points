@@ -18,7 +18,7 @@ public final class ClientPresets {
 	}
 
 	public enum Preset {
-		MINIMAL("Minimal", "Less on screen: no label, key hints, frame effects or crosshair marks; whole seconds; the panel fades when idle; no damage numbers, stunt or points popups; no shimmer."),
+		MINIMAL("Minimal", "Less on screen: no label, key hints, frame effects or crosshair marks; whole seconds; the panel fades when idle; no damage numbers, style meter, stunt or points popups; no shimmer."),
 		DEFAULT("Default", "Everything a preset changes goes back to how the mod ships."),
 		CINEMATIC("Cinematic", "All the show: Clean HUD with frame effects, bigger damage numbers, more camera shake, shimmer on you too, full body animations and effects."),
 		ACCESSIBILITY("Accessibility", "Calm and clear: reduced motion, no camera shake or zoom punches, faint flashes, high-contrast colours, a bigger panel and numbers that stay longer, no arm tremble.");
@@ -36,7 +36,7 @@ public final class ClientPresets {
 		return List.of(AuraClientConfig.HUD_STYLE, AuraClientConfig.HUD_LABEL, AuraClientConfig.HUD_KEYBINDS, AuraClientConfig.HUD_EFFECTS,
 				AuraClientConfig.CROSSHAIR_PIPS, AuraClientConfig.COOLDOWN_TEXT, AuraClientConfig.HUD_FADE_IDLE, AuraClientConfig.HUD_SCALE,
 				AuraClientConfig.DAMAGE_NUMBERS, AuraClientConfig.DAMAGE_NUMBER_SIZE, AuraClientConfig.DAMAGE_NUMBER_TIME,
-				AuraClientConfig.STUNT_POPUPS, AuraClientConfig.POINTS_TOAST, AuraClientConfig.TITLE_SIZE, AuraClientConfig.AURA_SHIMMER,
+				AuraClientConfig.STUNT_POPUPS, AuraClientConfig.STYLE_METER, AuraClientConfig.POINTS_TOAST, AuraClientConfig.TITLE_SIZE, AuraClientConfig.AURA_SHIMMER,
 				AuraClientConfig.EFFECT_LEVEL, AuraClientConfig.FULL_BODY, AuraClientConfig.HELD_SHAKE, AuraClientConfig.REDUCED_MOTION,
 				AuraClientConfig.CAMERA_SHAKE, AuraClientConfig.FOV_KICK, AuraClientConfig.FLASH_INTENSITY, AuraClientConfig.PALETTE,
 				AuraClientConfig.OVERLAY_STRENGTH);
@@ -56,6 +56,7 @@ public final class ClientPresets {
 				AuraClientConfig.HUD_FADE_IDLE.set(4);
 				AuraClientConfig.DAMAGE_NUMBERS.set(false);
 				AuraClientConfig.STUNT_POPUPS.set(false);
+				AuraClientConfig.STYLE_METER.set(false);
 				AuraClientConfig.POINTS_TOAST.set(false);
 				AuraClientConfig.AURA_SHIMMER.set(Shimmer.OFF);
 			}

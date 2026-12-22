@@ -39,6 +39,10 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.DoubleValue MANA_SCALE;
 	public static final ModConfigSpec.BooleanValue ARMY_BADGE;
 	public static final ModConfigSpec.IntValue ARMY_OFFSET_X, ARMY_OFFSET_Y;
+	/** The style meter (5.93.0). */
+	public static final ModConfigSpec.BooleanValue STYLE_METER;
+	public static final ModConfigSpec.IntValue STYLE_OFFSET_X, STYLE_OFFSET_Y;
+	public static final ModConfigSpec.DoubleValue STYLE_SCALE;
 	public static final ModConfigSpec.IntValue HUD_FADE_IDLE;
 	public static final ModConfigSpec.BooleanValue MASTERY_LINE, TRIAL_HUD;
 
@@ -289,6 +293,18 @@ public final class AuraClientConfig {
 						"It comes back the moment anything happens.")
 				.translation("aurapoints.configuration.hudFadeIdle")
 				.defineInRange("fadeWhenIdle", 0, 0, 60);
+		STYLE_METER = b.comment("A rank word in the top right corner that climbs while you fight (Spark up to Aurakill), with your combo under it. Only for show. Off: just the hit streak over the ability slots.")
+				.translation("aurapoints.configuration.styleMeter")
+				.define("styleMeter", true);
+		STYLE_OFFSET_X = b.comment("Moves the style meter right (negative: left), in GUI pixels.")
+				.translation("aurapoints.configuration.styleOffsetX")
+				.defineInRange("styleOffsetX", 0, -4000, 4000);
+		STYLE_OFFSET_Y = b.comment("Moves the style meter down (negative: up), in GUI pixels.")
+				.translation("aurapoints.configuration.styleOffsetY")
+				.defineInRange("styleOffsetY", 0, -4000, 4000);
+		STYLE_SCALE = b.comment("Size of the style meter (1.0 = normal).")
+				.translation("aurapoints.configuration.styleScale")
+				.defineInRange("styleScale", 1.0, 0.5, 2.0);
 		MASTERY_LINE = b.comment("A thin line under the ability slots shows how far your aura's Mastery is to the next level; on a level-up the slots flash and a chord plays.")
 				.translation("aurapoints.configuration.masteryLine")
 				.define("masteryLine", true);

@@ -45,7 +45,7 @@ public final class Arena {
 	public static final int FLOOR = 64;
 	public static final Vec3 LOBBY = new Vec3(0.5, FLOOR + 1, 0.5);
 	/** The duel ring: a pit (its floor RING_FLOOR) with centre z RING_Z and radius RING_R; spectators stand around it at FLOOR. */
-	public static final int RING_Z = -220, RING_R = 27, RING_FLOOR = FLOOR - 3;
+	public static final int RING_Z = -220, RING_R = 30, RING_FLOOR = FLOOR - 3;
 	/** How far the pads sit from the ring's centre (north and south). */
 	public static final int PAD_OFFSET = 19;
 	/** Duel pads, facing each other across the ring. */
@@ -355,6 +355,8 @@ public final class Arena {
 		if (!(victim instanceof ServerPlayer player) || !in(player)) return false;
 		if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
 		if (sparring(player, source.getEntity())) return false;
+		// Updraft throws you up: coming down again is free
+		if (RingLayout.current == RingLayout.UPDRAFT && source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && Duel.isIn(player)) return true;
 		return !Duel.canBeHurt(player, source.getEntity());
 	}
 

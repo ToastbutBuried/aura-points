@@ -63,6 +63,8 @@ public final class Duel {
 		ArenaCamera camera;
 		/** VOTE: each fighter's pick (a random pick = no preference), and who has answered. */
 		final Map<UUID, RingLayout> votes = new HashMap<>();
+		/** The maps this vote is about. */
+		List<RingLayout> offer = List.of();
 		final java.util.Set<UUID> voted = new java.util.HashSet<>();
 		/** The end card's tallies (5.76 W3), index 0 = side a, 1 = side b: damage dealt to the other, hits, chains, reactions. */
 		final float[] damage = new float[2];
@@ -246,6 +248,11 @@ public final class Duel {
 	// The map vote: both fighters pick a ring layout before the intro
 	// ---------------------------------------------------------------
 
+	/** So many maps, picked at random, are up for the vote. */
+	private static final int VOTE_MAPS = 3;
+	/** Dev tests: vote about these instead. */
+	static List<RingLayout> testOffer;
+
 	private static void startVote(MinecraftServer server) {
 		Match m = current;
 		int seconds = Math.max(0, AuraConfig.DUEL_VOTE_SECONDS);
@@ -256,11 +263,12 @@ public final class Duel {
 		}
 		m.phase = Phase.VOTE;
 		m.ticks = seconds * 20;
+		m.offer = testOffer != null ? testOffer : RingLayout.offer(server.overworld().getRandom(), VOTE_MAPS);
 		for (UUID id : new UUID[]{m.a, m.b}) {
 			ServerPlayer p = player(server, id);
 			if (p == null) continue;
 			MutableComponent line = Component.literal("⚔ Vote for the map: ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
-			for (RingLayout l : RingLayout.values()) {
+			for (RingLayout l : m.offer) {
 				line.append(button("[" + l.displayName + "]", ChatFormatting.AQUA, "/aura arena duel vote " + l.id(), l.blurb())).append(Component.literal(" "));
 			}
 			line.append(button("[Random]", ChatFormatting.GRAY, "/aura arena duel vote random", "No preference"));
@@ -274,7 +282,9 @@ public final class Duel {
 		Match m = current;
 		if (m == null || m.phase != Phase.VOTE || !m.has(voter.getUUID())) return fail(voter, "There's no map vote for you right now.");
 		RingLayout layout = id.equalsIgnoreCase("random") ? null : RingLayout.byId(id.toLowerCase(java.util.Locale.ROOT));
-		if (layout == null && !id.equalsIgnoreCase("random")) return fail(voter, "Maps: pillars, shattered, terraces, random.");
+		if (!id.equalsIgnoreCase("random") && (layout == null || !m.offer.contains(layout))) {
+			return fail(voter, "Maps in this vote: " + String.join(", ", m.offer.stream().map(RingLayout::id).toList()) + ", random.");
+		}
 		if (layout == null) m.votes.remove(voter.getUUID());
 		else m.votes.put(voter.getUUID(), layout);
 		// a random pick still counts as "done" so the vote can end early
@@ -322,12 +332,12 @@ public final class Duel {
 		ServerLevel arena = Arena.level(server);
 		ServerPlayer a = player(server, m.a), b = player(server, m.b);
 		if (arena == null || a == null || b == null) return;
-		RingLayout layout = RingLayout.roll(arena.getRandom(), false, wanted);
+		RingLayout layout = RingLayout.roll(arena.getRandom(), null, wanted);
 		m.layout = layout;
 		String series = series(m.a, m.b);
 		ArenaBuilder.resetRing(arena);
-		RingPillars.reset(arena.getGameTime());
-		RingPillars.stop();
+		RingMotion.reset(arena, arena.getGameTime());
+		RingMotion.stop();
 		m.phase = Phase.INTRO;
 		m.ticks = INTRO_TICKS;
 		m.camera = com.toast.aurapoints.AuraPoints.ARENA_CAMERA.get().create(arena);
@@ -460,8 +470,8 @@ public final class Duel {
 		m.phase = Phase.COUNTDOWN;
 		m.ticks = Math.max(1, AuraConfig.DUEL_COUNTDOWN_SECONDS) * 20;
 		ArenaBuilder.resetRing(arena);
-		RingPillars.reset(arena.getGameTime());
-		RingPillars.stop();
+		RingMotion.reset(arena, arena.getGameTime());
+		RingMotion.stop();
 		ready(a, arena, Arena.PAD_A, 0f);
 		ready(b, arena, Arena.PAD_B, 180f);
 		String which = m.round > m.rounds ? "Sudden death!" : "Round " + m.round + " of " + m.rounds;
@@ -543,7 +553,7 @@ public final class Duel {
 				}
 				if (m.ticks <= 0) {
 					m.phase = Phase.FIGHT;
-					RingPillars.reset(arena.getGameTime());
+					RingMotion.reset(arena, arena.getGameTime());
 					for (ServerPlayer p : new ServerPlayer[]{a, b}) {
 						ArenaFx.countdown(p, Component.literal("FIGHT!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
 						AuraFx.sound(p.serverLevel(), p, AuraSounds.NOTE_BLOCK_BELL.value(), 1f, 1.4f);
@@ -555,7 +565,7 @@ public final class Duel {
 				}
 			}
 			case FIGHT -> {
-				RingPillars.tick(arena, arena.getGameTime());
+				RingMotion.tick(arena, arena.getGameTime());
 				for (ServerPlayer p : new ServerPlayer[]{a, b}) {
 					p.displayClientMessage(Component.literal("⚔ " + m.score()).withStyle(ChatFormatting.GOLD), true);
 				}
@@ -596,7 +606,7 @@ public final class Duel {
 		com.toast.aurapoints.ability.Mastery.addXp(winner, com.toast.aurapoints.config.AuraConfig.MASTERY_DUEL_ROUND_XP);
 		m.phase = Phase.KNOCKOUT;
 		m.ticks = Math.max(1, AuraConfig.DUEL_KNOCKOUT_SECONDS) * 20;
-		RingPillars.stop();
+		RingMotion.stop();
 		// the knockout: a (harmless) bolt where they fell, the winner's color bursting and lighting the ring
 		ServerLevel arena = loser.serverLevel();
 		AuraType winnerAura = AuraState.get(server).getOrCreate(winner.getUUID()).aura;
@@ -635,7 +645,7 @@ public final class Duel {
 		current = null;
 		if (m == null) return;
 		endCamera(server, m);
-		RingPillars.stop();
+		RingMotion.stop();
 		sendEndCard(server, m, winner);
 		Spectate.duelOver(server);
 		int prize = Math.max(0, AuraConfig.DUEL_PRIZE_AURA) + m.wager * 2;
@@ -713,7 +723,7 @@ public final class Duel {
 		if (m == null) return 0;
 		current = null;
 		endCamera(server, m);
-		RingPillars.stop();
+		RingMotion.stop();
 		Spectate.duelOver(server);
 		for (UUID id : new UUID[]{m.a, m.b}) {
 			ServerPlayer p = player(server, id);

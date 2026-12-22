@@ -41,6 +41,38 @@ public final class ClientSounds {
 		mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
 	}
 
+	/** A sound file of ours only this client ever plays: not registered, so older clients and servers still fit. */
+	private static SoundEvent own(String path) {
+		return SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("aurapoints", path));
+	}
+
+	private static final SoundEvent ULT_READY = own("ui.ult_ready"), CHAIN_LATCH = own("ui.chain_latch"), COUNT_TICK = own("ui.count_tick"), RANK_UP = own("ui.rank_up"), AURAKILL = own("ui.aurakill");
+
+	/** The Ultimate is back: its own sound instead of the ready chime. */
+	static void ultReady() {
+		if (AuraClientConfig.READY_CHIME.get()) ui(ULT_READY, 1.0f, 1.0f);
+	}
+
+	/** A chain fired. */
+	public static void chainLatch() {
+		ui(CHAIN_LATCH, 1.0f, 1.0f);
+	}
+
+	/** One step of the Aura toast counting up. */
+	static void countTick() {
+		ui(COUNT_TICK, 1.0f, 1.0f);
+	}
+
+	/** The style meter reached one of the high ranks. */
+	static void rankUp() {
+		if (AuraClientConfig.HIT_SOUND.get()) ui(RANK_UP, 1.0f, 1.0f);
+	}
+
+	/** The top style rank: eight letters fall into place, the last one hits (timed to StyleMeter's slam). */
+	static void aurakill() {
+		if (AuraClientConfig.HIT_SOUND.get()) ui(AURAKILL, 1.0f, 1.0f);
+	}
+
 	/** The cooldown-ready chime: a soft shimmer, and the aura's own voice over it. */
 	public static void readyChime(AuraType aura) {
 		readyChime(aura, 1.0f);
@@ -48,9 +80,14 @@ public final class ClientSounds {
 
 	/** The ready chime at {@code pitch} (per slot with the slotChimes option); the aura's own voice keeps its pitch. */
 	public static void readyChime(AuraType aura, float pitch) {
+		readyChime(aura, pitch, false);
+	}
+
+	/** {@code quiet}: a short cooldown came back, so only the shimmer, softly. */
+	static void readyChime(AuraType aura, float pitch, boolean quiet) {
 		if (!AuraClientConfig.READY_CHIME.get()) return;
-		ui(AuraSounds.UI_READY.value(), 0.7f, pitch);
-		voice(aura);
+		ui(AuraSounds.UI_READY.value(), quiet ? 0.4f : 0.7f, pitch);
+		if (!quiet) voice(aura);
 	}
 
 	/** The aura's own voice: a short sound only it has. */

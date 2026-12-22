@@ -68,7 +68,7 @@ public final class WaveMobsDevTest {
 
 	/** No real player near: without this the ring's chunks don't tick and every mob stands still. */
 	static void hold(ServerLevel arena, boolean on) {
-		for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, on);
+		for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, on);
 	}
 
 	static ServerPlayer fake(ServerLevel arena, int n) {

@@ -26,6 +26,7 @@ final class DevTest {
 		com.toast.aurapoints.arena.WaveMobsDevTest.register(dispatcher);
 		com.toast.aurapoints.arena.WaveEventsDevTest.register(dispatcher);
 		com.toast.aurapoints.arena.WaveBossesDevTest.register(dispatcher);
+		com.toast.aurapoints.arena.RingMapsDevTest.register(dispatcher);
 		com.toast.aurapoints.arena.WaveFightDev.register(dispatcher);
 		registerResetTest(dispatcher);
 		registerBookTest(dispatcher);

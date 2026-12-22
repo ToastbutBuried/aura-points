@@ -227,7 +227,10 @@ public final class ClientAuraHud {
 				int[] at = HudLayout.clampPanel(g.guiWidth(), g.guiHeight(), w, h, x, y);
 				panel(g, mc, aura, label, List.of(held), false, rgb, at[0], at[1] + slideY, w, now, alpha, false);
 			}
-			if (AuraClientConfig.clean()) CleanHud.flare(g, now);
+			if (AuraClientConfig.clean()) {
+				CleanHud.flare(g, now);
+				CleanExtras.link(g, now);
+			}
 		} finally {
 			RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 		}

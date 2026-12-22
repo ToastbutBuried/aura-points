@@ -2360,6 +2360,41 @@
    }
   ]
  },
+ "ui.ult_ready": {
+  "sounds": [
+   {
+    "name": "aurapoints:ui/ult_ready"
+   }
+  ]
+ },
+ "ui.chain_latch": {
+  "sounds": [
+   {
+    "name": "aurapoints:ui/chain_latch"
+   }
+  ]
+ },
+ "ui.count_tick": {
+  "sounds": [
+   {
+    "name": "aurapoints:ui/count_tick"
+   }
+  ]
+ },
+ "ui.rank_up": {
+  "sounds": [
+   {
+    "name": "aurapoints:ui/rank_up"
+   }
+  ]
+ },
+ "ui.aurakill": {
+  "sounds": [
+   {
+    "name": "aurapoints:ui/aurakill"
+   }
+  ]
+ },
  "ui.points": {
   "sounds": [
    {

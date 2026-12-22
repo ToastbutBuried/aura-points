@@ -119,12 +119,12 @@ public final class WaveAuraPickDevTest {
 			if (arena == null) return 0;
 			checks = bad = 0;
 			Match.stop(server);
-			for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, true);
+			for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, true);
 			int pick = AuraConfig.WAVES_AURA_PICK_SECONDS, bless = AuraConfig.WAVES_BLESSING_PICK_SECONDS, every = AuraConfig.WAVES_TWIST_EVERY;
 			String off = AuraConfig.WAVES_BLESSINGS_OFF;
 			boolean special = AuraConfig.WAVES_SPECIAL_ENABLED, events = AuraConfig.WAVES_EVENTS_ENABLED;
 			UNDO.add(() -> {
-				for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, false);
+				for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, false);
 				AuraConfig.WAVES_AURA_PICK_SECONDS = pick;
 				AuraConfig.WAVES_BLESSING_PICK_SECONDS = bless;
 				AuraConfig.WAVES_BLESSINGS_OFF = off;

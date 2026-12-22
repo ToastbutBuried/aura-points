@@ -23,6 +23,7 @@ import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -162,7 +163,10 @@ public final class ArenaFx {
 			int[] p = ringGlass.get(i);
 			Block block = t < flashUntil ? flash : GLASS[(int) Math.floor((ringAngle[i] + phase) * GLASS.length) % GLASS.length];
 			BlockPos pos = new BlockPos(p[0], RING_FLOOR, RING_Z + p[1]);
-			if (!level.isLoaded(pos) || level.getBlockState(pos).is(block)) continue;
+			if (!level.isLoaded(pos)) continue;
+			// (Eruption's lava takes the glass too)
+			BlockState there = level.getBlockState(pos);
+			if (there.is(block) || there.is(Blocks.LAVA) || there.is(Blocks.MAGMA_BLOCK)) continue;
 			level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
 	}

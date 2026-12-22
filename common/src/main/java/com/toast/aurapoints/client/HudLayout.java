@@ -119,6 +119,25 @@ public final class HudLayout {
 		return new float[]{x, y};
 	}
 
+	// ---- the style meter (5.93.0) ----
+
+	public static float styleScale() {
+		return (float) (double) AuraClientConfig.STYLE_SCALE.get();
+	}
+
+	/** Top-left of the style meter without the offset: the top right corner (StyleMeter slides it below toasts and effect icons). */
+	public static int[] styleBase(int guiW, int guiH) {
+		return new int[]{guiW - 4 - Math.round(StyleMeter.W * styleScale()), 11};
+	}
+
+	/** Top-left of the style meter with the offset, kept on screen. */
+	public static int[] style(int guiW, int guiH) {
+		int[] base = styleBase(guiW, guiH);
+		int w = Math.round(StyleMeter.W * styleScale()), h = Math.round(StyleMeter.H * styleScale());
+		return new int[]{Math.max(2, Math.min(guiW - 2 - w, base[0] + AuraClientConfig.STYLE_OFFSET_X.get())),
+				Math.max(2, Math.min(guiH - 2 - h, base[1] + AuraClientConfig.STYLE_OFFSET_Y.get()))};
+	}
+
 	// ---- the Summoner's army badge (5.84.0) ----
 
 	/** The badge's size (unscaled): the 22 px slot plus the mode's name below it. */

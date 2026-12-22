@@ -121,6 +121,8 @@ public final class Mastery {
 	}
 
 	private static void celebrate(ServerPlayer player, AuraType aura, int level) {
+		// the HUD's part (slot flashes, chord) together with the title, not up to half a second later
+		com.toast.aurapoints.ScreenFxHooks.sendMastery(player);
 		MutableComponent title = Component.literal("✦ ").withStyle(ChatFormatting.GOLD)
 				.append(AuraLabel.of(aura, aura.displayName + " Mastery " + roman(level)))
 				.append(Component.literal(" ✦").withStyle(ChatFormatting.GOLD));

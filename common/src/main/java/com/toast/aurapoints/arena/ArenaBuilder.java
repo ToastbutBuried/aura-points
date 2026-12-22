@@ -68,7 +68,7 @@ public final class ArenaBuilder {
 	}
 
 	/** Raise when the layout changes: every server rebuilds the map on its next start. */
-	public static final int MAP_VERSION = 16;
+	public static final int MAP_VERSION = 17;
 
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Barrier walls and roof of the ring go up to here. */
@@ -168,7 +168,7 @@ public final class ArenaBuilder {
 	private static void clear(ServerLevel level, int z0, int z1) {
 		// round the lobby out to its islets (x -90..90); elsewhere as far east as the portal island (the Altar Hall clears its own volume)
 		boolean lobbyBand = z0 >= -100 && z1 <= 100;
-		for (int x = lobbyBand ? -90 : -40; x <= (lobbyBand ? 90 : Arena.ISLAND_X + Arena.ISLAND_R + 2); x++) {
+		for (int x = lobbyBand ? -90 : -46; x <= (lobbyBand ? 90 : Arena.ISLAND_X + Arena.ISLAND_R + 2); x++) {
 			for (int z = z0; z <= z1; z++) {
 				for (int y = FLOOR - 28; y <= RING_TOP + 2; y++) set(level, x, y, z, Blocks.AIR.defaultBlockState());
 			}
@@ -668,7 +668,8 @@ public final class ArenaBuilder {
 				double d = Math.sqrt(x * x + dz * dz);
 				if (d > RING_R + 0.5) continue;
 				int z = RING_Z + dz;
-				set(level, x, RING_FLOOR - 1, z, ArenaFx.isRingGlass(d) ? Blocks.SEA_LANTERN : Blocks.BLACKSTONE);
+				set(level, x, RING_FLOOR - 1, z, ArenaFx.isRingGlass(d) ? Blocks.SEA_LANTERN
+						: layout == RingLayout.ERUPTION && RingMaps.glowing(x, dz, d) ? Blocks.SHROOMLIGHT : Blocks.BLACKSTONE);
 				set(level, x, RING_FLOOR, z, ringFloor(layout, x, dz, d));
 				boolean pillar = layout.hasPillars() && RingPillars.standsAtStart(x, dz);
 				for (int y = RING_FLOOR + 1; y < RING_TOP; y++) {

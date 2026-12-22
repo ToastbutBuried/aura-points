@@ -385,6 +385,7 @@ public final class ClientAuraState {
 		aura = id.isEmpty() ? null : AuraType.byId(id);
 		COOLDOWNS.clear();
 		EXTRA_COOLDOWNS.values().forEach(Map::clear);
+		auraSetAt = System.currentTimeMillis();
 	}
 
 	public static synchronized void startCooldown(String ability, int ticks) {
@@ -396,10 +397,25 @@ public final class ClientAuraState {
 				slot = AuraAbilities.Slot.valueOf(ability.substring(sep + 1));
 				ability = ability.substring(0, sep);
 			}
-			map(slot).put(AuraAbilities.Ability.valueOf(ability), new long[]{now, now + ticks * 50L});
+			AuraAbilities.Ability a = AuraAbilities.Ability.valueOf(ability);
+			long[] old = map(slot).put(a, new long[]{now, now + ticks * 50L});
+			// it went off: the slot was ready until now (not a refund, and not the list that follows a new aura)
+			if (slot != AuraAbilities.Slot.LAUNCH && (old == null || now >= old[1]) && now - auraSetAt > 1000) WENT_OFF.put(a, now);
 		} catch (IllegalArgumentException ignored) {
 			// ability this client doesn't know - nothing to draw
 		}
+	}
+
+	/** When each ability last really went off (its cooldown or its mana started): the HUD flashes the icon. */
+	private static final Map<AuraAbilities.Ability, Long> WENT_OFF = new EnumMap<>(AuraAbilities.Ability.class);
+	private static long auraSetAt = 0;
+
+	public static synchronized Long wentOffAt(AuraAbilities.Ability ability) {
+		return WENT_OFF.get(ability);
+	}
+
+	public static synchronized void wentOff(AuraAbilities.Ability ability, long now) {
+		WENT_OFF.put(ability, now);
 	}
 
 	/** Entity ids of Shadow-cloaked players (drawn not at all while they are invisible). */
@@ -464,7 +480,7 @@ public final class ClientAuraState {
 
 	/** /aurahud's live preview: a made-up main cooldown, only where none runs (a real one is never covered). */
 	public static synchronized void previewCooldown(AuraAbilities.Ability ability, long[] cd) {
-		COOLDOWNS.putIfAbsent(ability, cd);
+		if (COOLDOWNS.putIfAbsent(ability, cd) == null) WENT_OFF.put(ability, cd[0]);
 	}
 
 	/** Ends the preview: drops its made-up cooldowns (by identity, so a real one that came in since stays). */

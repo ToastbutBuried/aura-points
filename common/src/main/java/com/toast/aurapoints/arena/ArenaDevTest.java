@@ -384,6 +384,7 @@ public final class ArenaDevTest {
 			state.getOrCreate(blue.getUUID()).aura = AuraType.FROST;
 			int oldVote = com.toast.aurapoints.config.AuraConfig.DUEL_VOTE_SECONDS;
 			com.toast.aurapoints.config.AuraConfig.DUEL_VOTE_SECONDS = 3;
+			Duel.testOffer = java.util.List.of(RingLayout.PILLARS, RingLayout.SHATTERED, RingLayout.TERRACES);
 			Runnable[] steps = new Runnable[5];
 			java.util.function.Consumer<Integer> next = i -> AuraFx.later(server, 5, steps[i]);
 			Runnable open = () -> {
@@ -426,6 +427,7 @@ public final class ArenaDevTest {
 					Duel.stop(server);
 					Duel.TEST_PLAYERS.clear();
 					com.toast.aurapoints.config.AuraConfig.DUEL_VOTE_SECONDS = oldVote;
+					Duel.testOffer = null;
 				});
 			};
 			steps[0].run();
@@ -633,7 +635,7 @@ public final class ArenaDevTest {
 		ServerLevel arena = Arena.level(server);
 		if (arena == null) return;
 		// fake players keep no chunks loaded
-		for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, true);
+		for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, true);
 		AuraState state = AuraState.get(server);
 		net.minecraft.server.level.ServerPlayer[] ps = new net.minecraft.server.level.ServerPlayer[2];
 		for (int i = 0; i < 2; i++) {
@@ -720,7 +722,7 @@ public final class ArenaDevTest {
 			AuraFx.later(server, 25, () -> {
 				log("called off: " + Match.stop(server) + ", aura +" + (got0.getAsInt() - had) + ", crystal " + Crystal.dev() + " (must be 1, " + pay + ", {})");
 			Duel.TEST_PLAYERS.clear();
-			for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, false);
+			for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, false);
 			log("crystaltest done");
 			});
 		});

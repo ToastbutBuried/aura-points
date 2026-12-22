@@ -71,7 +71,7 @@ public final class WaveBlessingsDevTest {
 
 	/** No real player is near: without this the ring's chunks unload and take the mobs along. */
 	private static void hold(ServerLevel arena, boolean on) {
-		for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, on);
+		for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, (Arena.RING_Z >> 4) + cz, on);
 	}
 
 	private static void finish(MinecraftServer server) {

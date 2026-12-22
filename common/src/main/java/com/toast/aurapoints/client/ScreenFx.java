@@ -50,11 +50,25 @@ public final class ScreenFx {
 	public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath("aurapoints", "hit_confirm"), ScreenFx::renderHit);
 		event.registerAboveAll(ResourceLocation.fromNamespaceAndPath("aurapoints", "popups"), ScreenFx::renderPopups);
+		event.registerAboveAll(ResourceLocation.fromNamespaceAndPath("aurapoints", "style_meter"), StyleMeter::render); // after popups: they tint the screen edges
 	}
 
 	// ---------------------------------------------------------------
 	// Incoming
 	// ---------------------------------------------------------------
+
+	/** Every frame, not every tick: a hit answers up to 50 ms sooner (5.93.0). Order stays: DAMAGE comes before its HIT. */
+	@SubscribeEvent
+	public static void onRenderFrame(com.toast.aurapoints.shim.neoforge.client.event.RenderFrameEvent.Pre event) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return;
+		drain(mc);
+	}
+
+	private static void drain(Minecraft mc) {
+		FxPacket p;
+		while ((p = ClientAuraState.pollFx()) != null) handle(mc, p);
+	}
 
 	@SubscribeEvent
 	public static void onClientTick(ClientTickEvent.Post event) {
@@ -63,13 +77,13 @@ public final class ScreenFx {
 			// drain what came in while there was no player, and start fresh next time
 			while (ClientAuraState.pollFx() != null) ;
 			stunts.clear();
+			StyleMeter.clear();
 			streak = 0;
 			warnedFor = null;
 			itemKeysChecked = false;
 			return;
 		}
-		FxPacket p;
-		while ((p = ClientAuraState.pollFx()) != null) handle(mc, p);
+		drain(mc);
 		checkKeybinds(mc);
 		devDemo(mc);
 	}
@@ -100,11 +114,13 @@ public final class ScreenFx {
 			case FxPacket.DAMAGE -> {
 				DamageNumbers.add(mc, p.value(), p.text());
 				com.toast.aurapoints.network.CleanExtras.onHit();
+				if (StyleMeter.on()) StyleMeter.onDamage(p.value(), p.text(), now);
 				flourish(p.text(), now);
 			}
 			case FxPacket.DEATH_RECAP -> DeathRecapCard.set(p.text());
 			case FxPacket.MASTERY -> MasteryFeel.onPacket(p.value(), p.text());
 			case FxPacket.STUNT -> {
+				StyleMeter.onStunt(now);
 				if (!AuraClientConfig.STUNT_POPUPS.get()) return;
 				stunts.add(new Stunt(title(p.text()), p.value() == 1, now));
 				while (stunts.size() > 3) stunts.remove(0);
@@ -116,7 +132,6 @@ public final class ScreenFx {
 				PointsToast open = toasts.getToast(PointsToast.class, PointsToast.TOKEN);
 				if (open != null) open.add(p.value(), p.text());
 				else toasts.addToast(new PointsToast(p.value(), p.text()));
-				ClientSounds.ui(AuraSounds.UI_POINTS.value(), 1.0f, 1.0f);
 			}
 			case FxPacket.ROLL -> RollDeck.onPacket(p.value(), p.text());
 			case FxPacket.STUNNED -> {
@@ -286,8 +301,26 @@ public final class ScreenFx {
 	private static int demoTick = -1;
 	private static final int[][] DEMO = {{40, 0}, {110, 1}, {190, 0}, {196, 0}, {202, 0}, {208, 0}, {214, 0}, {222, 1}};
 
+	private static int styleTick = 0;
+
+	/** DEV ONLY (-Paurapoints.styledemo=true): from tick 200 a made-up fight for the style meter, up to the top rank and back down. */
+	private static void styleDemo(Minecraft mc) {
+		if (!Boolean.getBoolean("aurapoints.styledemo") || mc.player == null) return;
+		int t = ++styleTick - 200;
+		if (t < 0 || t > 200) return;
+		String me = mc.player.getId() + ";";
+		if (t % 9 == 0) {
+			boolean kill = t % 18 == 0;
+			handle(mc, new FxPacket(FxPacket.DAMAGE, 60 + t % 70, me + (4 | (kill ? 2 : 0) | (t % 45 == 0 ? com.toast.aurapoints.ability.ImpactFeel.FLAG_CRIT : 0))));
+			handle(mc, new FxPacket(FxPacket.HIT, kill ? 1 : 0, ""));
+		}
+		if (t == 70) handle(mc, new FxPacket(FxPacket.STUNT, 0, "flame_lance"));
+		if (t == 40 || t == 120) handle(mc, new FxPacket(FxPacket.CHAIN, 0, ";60;HEAT_WAVE"));
+	}
+
 	private static void devDemo(Minecraft mc) {
 		feelDemo(mc);
+		styleDemo(mc);
 		if (!Boolean.getBoolean("aurapoints.hitdemo")) return;
 		if (demoTick < 0) demoTick = 0;
 		demoTick++;
@@ -393,25 +426,52 @@ public final class ScreenFx {
 	// Points toast
 	// ---------------------------------------------------------------
 
+	static boolean pointsToastUp(Minecraft mc) {
+		return mc.getToasts().getToast(PointsToast.class, PointsToast.TOKEN) != null;
+	}
+
 	/** "+20 Aura" in the corner; more gains while it shows add up and keep it open. */
 	private static final class PointsToast implements Toast {
 		static final Object TOKEN = new Object();
 		private static final ResourceLocation BACKGROUND = ResourceLocation.withDefaultNamespace("toast/advancement");
 		private static final ItemStack ICON = new ItemStack(Items.AMETHYST_SHARD);
-		private int amount;
-		private String total;
-		private long changedAt = -1;
+		private static final int BIG = 50, TICK_FROM = 10, TICKS = 6;
+		private int amount, total;
+		/** The count-up (5.93.0): from where, since when, how long; the last tick heard; when it landed. */
+		private int fromAmount, fromTotal, ticked, gain;
+		private long changedAt = -1, landedAt = -1;
+		private int length = 300;
 		private boolean changed = true;
 
 		PointsToast(int amount, String total) {
-			this.amount = amount;
-			this.total = total;
+			this.amount = gain = amount;
+			this.total = number(total, amount);
+			fromTotal = this.total - amount;
+		}
+
+		private static int number(String s, int or) {
+			try {
+				return Integer.parseInt(s);
+			} catch (NumberFormatException e) {
+				return or;
+			}
 		}
 
 		void add(int more, String total) {
+			float t = progress(System.currentTimeMillis());
+			// goes on from the number on screen
+			fromAmount = changedAt < 0 ? fromAmount : Math.round(Mth.lerp(t, fromAmount, amount));
+			fromTotal = changedAt < 0 ? fromTotal : Math.round(Mth.lerp(t, fromTotal, this.total));
 			amount += more;
-			this.total = total;
+			gain = amount - fromAmount;
+			this.total = number(total, this.total + more);
 			changed = true;
+		}
+
+		private float progress(long now) {
+			if (changedAt < 0) return 0f;
+			float t = AuraClientConfig.calm() ? 1f : Mth.clamp((now - changedAt) / (float) length, 0f, 1f);
+			return 1 - (1 - t) * (1 - t);
 		}
 
 		@Override
@@ -424,22 +484,39 @@ public final class ScreenFx {
 			// wall clock, not {@code time}: that restarts when a hiding toast is shown again (a gain as it slides out),
 			// which made the age negative and blew the icon up (5.83.1)
 			long now = System.currentTimeMillis();
-			if (changed) {
+			// a new toast slides in first (600 ms): it only counts once you can read it
+			if (changed && (changedAt >= 0 || time > 0 || AuraClientConfig.calm())) {
 				changedAt = now;
+				landedAt = -1;
+				ticked = 0;
+				length = Mth.clamp(300 + gain * 3, 300, 600);
 				changed = false;
 			}
-			long age = Math.max(0, now - changedAt);
+			long age = changedAt < 0 ? 0 : Math.max(0, now - changedAt);
+			boolean calm = AuraClientConfig.calm();
+			float t = progress(now);
+			if (landedAt < 0) {
+				if (t >= 1f) {
+					landedAt = now;
+					ClientSounds.ui(AuraSounds.UI_POINTS.value(), 1.0f, 1.0f);
+				} else if (gain >= TICK_FROM && age * TICKS / length > ticked) {
+					// a few even ticks, only for a gain worth counting
+					ticked = (int) (age * TICKS / length);
+					ClientSounds.countTick();
+				}
+			}
+			long landed = landedAt < 0 ? Long.MAX_VALUE : now - landedAt;
 			g.blitSprite(BACKGROUND, 0, 0, width(), height());
-			float bump = AuraClientConfig.calm() ? 0f : Mth.clamp(1f - age / 250f, 0f, 1f);
-			g.pose().pushPose();
-			g.pose().translate(16, 16, 0);
-			g.pose().scale(1 + 0.25f * bump, 1 + 0.25f * bump, 1);
-			g.renderFakeItem(ICON, -8, -8);
-			g.pose().popPose();
+			if (gain >= BIG && landed < 400) {
+				int gold = HudColors.argb(landed < 250 ? 1f : 0.5f, 0xFFD24A);
+				g.renderOutline(1, 1, width() - 2, height() - 2, gold);
+				g.renderOutline(2, 2, width() - 4, height() - 4, gold);
+			}
+			g.renderFakeItem(ICON, 8, !calm && landed < 100 ? 7 : 8);
 			Font font = toasts.getMinecraft().font;
-			g.drawString(font, Component.literal("+" + amount + " Aura").withStyle(ChatFormatting.BOLD), 30, 7,
-					0xFF000000 | HudColors.mix(0xFFD24A, 0xFFFFFF, bump), false);
-			g.drawString(font, "Total: " + total, 30, 18, 0xFFC8C8D0, false);
+			g.drawString(font, Component.literal("+" + Math.max(1, Math.round(Mth.lerp(t, fromAmount, amount))) + " Aura").withStyle(ChatFormatting.BOLD), 30, 7,
+					0xFF000000 | (landed < 100 ? 0xFFFFFF : 0xFFD24A), false);
+			g.drawString(font, "Total: " + Math.round(Mth.lerp(t, fromTotal, total)), 30, 18, 0xFFC8C8D0, false);
 			return age >= 3500 ? Visibility.HIDE : Visibility.SHOW;
 		}
 	}

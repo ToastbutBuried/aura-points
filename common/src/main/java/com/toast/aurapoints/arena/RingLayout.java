@@ -8,6 +8,8 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -19,10 +21,14 @@ import java.util.Locale;
  * <li>PILLARS - the two shifting pillar sets (RingPillars), low cover arcs round the middle and near the rim.</li>
  * <li>SHATTERED - three rings of lava trenches, each crossed by four bridges set off from the last ring's.</li>
  * <li>TERRACES - a raised dais in the middle (ramps from all four sides) and a stepped ring round it.</li>
+ * <li>OVERGROWTH, FROZEN_LAKE, UPDRAFT, LOW_TIDE, CLOCKWORK, ERUPTION, BLACKOUT - their blocks are in {@link RingMaps}, what
+ * moves in {@link RingMotion}.</li>
  * </ul>
  */
 public enum RingLayout {
-	PILLARS("Pillars"), SHATTERED("Shattered"), TERRACES("Terraces");
+	PILLARS("Pillars"), SHATTERED("Shattered"), TERRACES("Terraces"),
+	OVERGROWTH("Overgrowth"), FROZEN_LAKE("Frozen Lake"), UPDRAFT("Updraft"), LOW_TIDE("Low Tide"), CLOCKWORK("Clockwork"),
+	ERUPTION("Eruption"), BLACKOUT("Blackout");
 
 	final String displayName;
 
@@ -36,6 +42,13 @@ public enum RingLayout {
 			case PILLARS -> "Pillars rise and fall in the ring";
 			case SHATTERED -> "A broken floor over lava";
 			case TERRACES -> "A raised dais in the middle";
+			case OVERGROWTH -> "Mossy ruins to hide behind";
+			case FROZEN_LAKE -> "Slippery ice, snow paths to stand on";
+			case UPDRAFT -> "Wind vents throw you up to the platforms";
+			case LOW_TIDE -> "The tide comes in, the sandbars stay dry";
+			case CLOCKWORK -> "A ring wall whose gaps keep turning";
+			case ERUPTION -> "Lava eats the ring from the edge in";
+			case BLACKOUT -> "Every now and then the light goes out";
 		};
 	}
 
@@ -53,24 +66,35 @@ public enum RingLayout {
 		return null;
 	}
 
-	/** Wave Survival needs room to run without lava: never SHATTERED. */
-	boolean fitsWaves() {
-		return this != SHATTERED;
+	/**
+	 * Does this map work for the mode (null = a duel)? The waves' mobs can't cross lava or get up to the platforms; the ring
+	 * closing in or going dark is for duels and Free-for-All only.
+	 */
+	boolean fits(Match.Mode mode) {
+		return switch (this) {
+			case SHATTERED, UPDRAFT -> mode == null || !mode.together();
+			case ERUPTION, BLACKOUT -> mode == null || mode == Match.Mode.FFA;
+			default -> true;
+		};
 	}
 
-	/** A layout for a new duel or match (the forced one if it fits), made current. */
-	static RingLayout roll(RandomSource random, boolean waves) {
-		return roll(random, waves, null);
+	/** {@code n} different maps for a duel's vote. */
+	static List<RingLayout> offer(RandomSource random, int n) {
+		List<RingLayout> all = new ArrayList<>();
+		for (RingLayout l : values()) if (l.fits(null)) all.add(l);
+		while (all.size() > n) all.remove(random.nextInt(all.size()));
+		return all;
+	}
+
+	/** A layout for a new duel ({@code mode} null) or match (the forced one if it fits), made current. */
+	static RingLayout roll(RandomSource random, Match.Mode mode) {
+		return roll(random, mode, null);
 	}
 
 	/** Same, but {@code wanted} (a vote's winner) is used when no layout is forced and it fits. */
-	static RingLayout roll(RandomSource random, boolean waves, RingLayout wanted) {
-		RingLayout pick = forced;
-		if (pick == null && wanted != null && (!waves || wanted.fitsWaves())) pick = wanted;
-		if (pick == null || waves && !pick.fitsWaves()) {
-			do pick = values()[random.nextInt(values().length)];
-			while (waves && !pick.fitsWaves());
-		}
+	static RingLayout roll(RandomSource random, Match.Mode mode, RingLayout wanted) {
+		RingLayout pick = forced != null ? forced : wanted;
+		while (pick == null || !pick.fits(mode)) pick = values()[random.nextInt(values().length)];
 		current = pick;
 		return pick;
 	}
@@ -84,14 +108,25 @@ public enum RingLayout {
 	/** Height a player stands at on this column (the floor's top + 1). */
 	int standY(double x, double dz) {
 		if (this == TERRACES && x * x + dz * dz <= DAIS_R * DAIS_R) return Arena.RING_FLOOR + 3;
+		if (ordinal() > TERRACES.ordinal()) {
+			// the first two free blocks from the floor up (under a platform, on a sandbar or a wall)
+			int bx = (int) Math.floor(x + 0.5), bz = (int) Math.floor(dz + 0.5), h = 1;
+			while (h < 8 && (blocked(bx, bz, h) || blocked(bx, bz, h + 1))) h++;
+			return Arena.RING_FLOOR + h;
+		}
 		return Arena.RING_FLOOR + 1;
+	}
+
+	private boolean blocked(int x, int dz, int h) {
+		BlockState state = above(x, dz, Math.sqrt(x * x + dz * dz), h);
+		return state != null && state.blocksMotion();
 	}
 
 	/** The floor block (at RING_FLOOR) where the layout has its own; null = the ring's usual pattern. */
 	BlockState floor(int x, int dz, double d) {
 		if (this == SHATTERED && trench(x, dz, d)) return Blocks.LAVA.defaultBlockState();
 		if (this == SHATTERED && bridge(x, dz, d)) return Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-		return null;
+		return RingMaps.floor(this, x, dz, d);
 	}
 
 	/** The block {@code h} (1..) above the floor; null = air. Pillars are RingPillars' business. */
@@ -121,7 +156,7 @@ public enum RingLayout {
 				return null;
 			}
 			default -> {
-				return null;
+				return RingMaps.above(this, x, dz, d, h);
 			}
 		}
 	}
