@@ -204,5 +204,16 @@ public final class Changelog {
 						.withColor(ChatFormatting.AQUA).withUnderlined(true)
 						.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/changelog"))
 						.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("/changelog"))))));
+		// what nobody should miss (a new name for an aura) is said right here, not only behind the click
+		String seen = AuraState.get(player.getServer()).getOrCreate(player.getUUID()).changelogSeen;
+		for (Entry e : entries()) {
+			if (compare(e.version(), seen) <= 0) break;
+			for (String point : e.points()) if (point.startsWith(ANNOUNCEMENT)) {
+				player.sendSystemMessage(Component.literal("✦ ").withStyle(ChatFormatting.GOLD).append(Component.literal(point.substring(ANNOUNCEMENT.length())).withStyle(ChatFormatting.WHITE)));
+			}
+		}
 	}
+
+	/** A point that starts with this is also shown on join, until the player has opened the changelog. */
+	private static final String ANNOUNCEMENT = "Announcement: ";
 }

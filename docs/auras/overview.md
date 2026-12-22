@@ -11,10 +11,10 @@ Ten auras can be rolled. Each has a Keeper's story told at the [Awakening Altar]
 | [Frost](frost.md) | control | Ice Spike | Permafrost | Glacial / Frostbite |
 | [Verdant](verdant.md) | trapper, poisoner | Vine Hook, Entanglement, Verdant Viper | Overgrowth | Venomweaver / Grove Warden |
 | [Thunder](thunder.md) | burst | Thunderbolt, Chidori | Judgement | Surge / Conductor |
-| [Earth](earth.md) | tank, terrain | Pillar Lift, Boulder Toss, Quake | Tectonic Rift | Bulwark / Tectonic |
+| [Earth](earth.md) | tank, terrain | Pillar Lift, Boulder Toss, Quake | Tectonic Rift | Bulwark / Tectonic / [Ironbound](earth.md#ironbound-branch) |
 | [Light](light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst | Radiant / Prismatic |
 | [Blood](blood.md) | duelist | Hemorrhage, Blood Tether, Crimson Sacrifice | Blood Moon | Sanguine / Sacrificial |
-| [Mage](mage.md) *(not rollable yet)* | spellcaster, mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism | [Healer](mage.md#healer-branch), [Chronomancer](mage.md#chronomancer-branch) (more coming) |
+| [Arcane](arcane.md) *(not rollable yet)* | spellcaster, mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism | [Healer](arcane.md#healer-branch), [Chronomancer](arcane.md#chronomancer-branch) (more coming) |
 | [Resonance](resonance.md) *(retired)* | sound hunter | Abyssal Grasp, Listening Tree, Sonic Blossom | none | Dirge / Chorus |
 
 Every aura also has **Vein of Aura**: you heal a share of the damage you deal to mobs (not players).
@@ -40,6 +40,6 @@ The multiplier is `AURA_EFFECTIVE_MULTIPLIER` in `aurapoints-general.json`.
 Water, Fire, Frost, Verdant and Thunder leave a *mark* on what they hit (Wet, Burning, Chilled, Poisoned, Charged); the next hit of the right element sets off a [reaction](../features/reactions.md). Wind leaves no mark but sets off reactions.
 
 ## Aura IDs
-For commands and scoreboards: `shadow water fire wind frost verdant thunder resonance earth light blood mage`. The scoreboard `aura_type` is 1 + the place in that list, except Mage = 13 (12 was Void's). See [datapack reference](../reference/datapacks.md).
+For commands and scoreboards: `shadow water fire wind frost verdant thunder resonance earth light blood mage`. The scoreboard `aura_type` is 1 + the place in that list, except Arcane = 13 (12 was Void's). See [datapack reference](../reference/datapacks.md).
 
 [← back to the docs index](../README.md)

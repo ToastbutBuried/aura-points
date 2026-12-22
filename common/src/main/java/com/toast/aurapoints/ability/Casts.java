@@ -202,6 +202,9 @@ public final class Casts {
 			case RADIANT_PULSE -> sneak ? guidingLight(player, now) : Light.pulse(player, now, mode);
 			case SOLAR_FLASH -> Light.flash(player, now, mode);
 			case RIFT_STEP -> VoidAura.anchor(player, now);
+			case METAL_CABLE -> sneak ? Ironbound.chain(player, now) : Ironbound.cable(player, now, mode);
+			case SHARD_VOLLEY -> sneak ? Ironbound.recall(player, now) : Ironbound.volley(player, now, mode);
+			case IRON_GRIP -> sneak ? Ironbound.dome(player, now) : Ironbound.grip(player, now, mode);
 			case PRISM_BEAM -> mendingBeam(player, now);
 			case HEMORRHAGE -> sneak ? transfusion(player, now) : Blood.hemorrhage(player, now, mode);
 			case BLOOD_TETHER -> sneak ? lifeline(player, now) : Blood.tether(player, now, mode);
@@ -1058,7 +1061,8 @@ public final class Casts {
 			boolean ownShare = ability == Ability.DASH || ability == Ability.ABYSSAL_BUBBLE || ability == Ability.SUPER_WIND_CHARGE || ability == Ability.ICE_SPIKE
 					|| ability == Ability.THUNDERBOLT || ability == Ability.CHIDORI || ability == Ability.VINE_HOOK || ability == Ability.ENTANGLEMENT || ability == Ability.VERDANT_VIPER
 					|| ability == Ability.PILLAR_LIFT || ability == Ability.BOULDER_TOSS || ability == Ability.QUAKE || ability == Ability.RADIANT_PULSE || ability == Ability.SOLAR_FLASH || ability == Ability.PRISM_BEAM
-					|| ability == Ability.HEMORRHAGE || ability == Ability.BLOOD_TETHER || ability == Ability.CRIMSON_SACRIFICE || ability == Ability.RIFT_STEP;
+					|| ability == Ability.HEMORRHAGE || ability == Ability.BLOOD_TETHER || ability == Ability.CRIMSON_SACRIFICE || ability == Ability.RIFT_STEP
+					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP;
 			out.add("Sneak + key (Mastery " + Mastery.roman(AuraConfig.CAST_SNEAK_MASTERY) + "): " + sneak
 					+ (AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR != 1.0 && !ownShare ? " " + pct(AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
@@ -1126,6 +1130,12 @@ public final class Casts {
 					+ pct(AuraConfig.BLOOD_TRANSFUSION_COOLDOWN_FACTOR) + "% cooldown.";
 			case RIFT_STEP -> "Rift Anchor - marks where you stand for " + secs(AuraConfig.VOID_ANCHOR_TICKS) + "; sneak + key again within "
 					+ Math.round(AuraConfig.VOID_ANCHOR_RANGE) + " blocks steps you back to it (not in the arena), " + pct(AuraConfig.VOID_ANCHOR_COOLDOWN_FACTOR) + "% cooldown on the return.";
+			case METAL_CABLE -> "Shackle - chains an enemy to a block for " + secs(AuraConfig.EARTH_IRON_CHAIN_TICKS) + " (players " + secs(AuraConfig.EARTH_IRON_CHAIN_PLAYER_TICKS)
+					+ "): press once at the enemy and once at the block, in any order, at most " + AuraAbilities.fmt((float) AuraConfig.EARTH_IRON_CHAIN_LENGTH) + " blocks apart. "
+					+ pct(AuraConfig.EARTH_IRON_CHAIN_COOLDOWN_FACTOR) + "% cooldown.";
+			case SHARD_VOLLEY -> "Recall - every shard you threw flies back to you and cuts whoever is in its way for " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_RECALL_DAMAGE) + ". No cooldown.";
+			case IRON_GRIP -> "Iron Dome - shards circle you for " + secs(AuraConfig.EARTH_IRON_DOME_TICKS) + " and stop every projectile, "
+					+ pct(AuraConfig.EARTH_IRON_DOME_COOLDOWN_FACTOR) + "% cooldown.";
 			case BLOOD_TETHER -> "Lifeline - the ally " + (AuraConfig.BLOOD_LIFELINE_PETS ? "or pet of yours " : "") + "in your sights gets Regeneration " + Mastery.roman(AuraConfig.BLOOD_LIFELINE_REGEN_AMPLIFIER + 1) + " and Resistance I for "
 					+ secs(AuraConfig.BLOOD_LIFELINE_TICKS) + ", " + pct(AuraConfig.BLOOD_LIFELINE_COOLDOWN_FACTOR) + "% cooldown.";
 			case CRIMSON_SACRIFICE -> "Pinprick - " + pct(AuraConfig.BLOOD_PINPRICK_COST_FACTOR) + "% of the cost for " + pct(AuraConfig.BLOOD_PINPRICK_HITS_FACTOR)
@@ -1169,6 +1179,11 @@ public final class Casts {
 			case BOULDER_TOSS -> "Great Boulder - " + pct(AuraConfig.EARTH_BOULDER_CHARGED_SCALE) + "% size, " + pct(AuraConfig.EARTH_BOULDER_CHARGED_DAMAGE_FACTOR) + "% damage, "
 					+ pct(AuraConfig.EARTH_BOULDER_CHARGED_SPLASH_FACTOR) + "% splash (hold to pick it up, press again to throw).";
 			case QUAKE -> "Great Quake - " + pct(AuraConfig.EARTH_QUAKE_CHARGED_RADIUS_FACTOR) + "% range, " + pct(AuraConfig.EARTH_QUAKE_CHARGED_DAMAGE_FACTOR) + "% damage.";
+			case METAL_CABLE -> "Slingshot - " + pct(AuraConfig.EARTH_IRON_SLING_RANGE_FACTOR) + "% range, flings you on past the block and rams whoever you hit for "
+					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_SLING_DAMAGE) + ".";
+			case SHARD_VOLLEY -> "Iron Lance - your shards fuse into one lance that goes through everyone: " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_LANCE_DAMAGE) + " damage and "
+					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD) + " more per shard.";
+			case IRON_GRIP -> "Iron Maiden - the plates snap shut on them for " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_CRUSH_DAMAGE) + " more damage.";
 			case RADIANT_PULSE -> "Radiant Burst - " + pct(AuraConfig.LIGHT_PULSE_CHARGED_FACTOR) + "% range, heal and undead damage.";
 			case SOLAR_FLASH -> "Nova - " + pct(AuraConfig.LIGHT_FLASH_CHARGED_ANGLE_FACTOR) + "% cone, blinds " + pct(AuraConfig.LIGHT_FLASH_CHARGED_BLIND_FACTOR) + "% as long, "
 					+ pct(AuraConfig.LIGHT_FLASH_CHARGED_DAMAGE_FACTOR) + "% damage.";

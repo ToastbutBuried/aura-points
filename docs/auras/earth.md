@@ -13,7 +13,7 @@
 | Keys | Ability 1: **Pillar Lift**, 2: **Boulder Toss**, 3: **Quake** |
 | Passives | Stone Skin, Grounded |
 | Ultimate | **Tectonic Rift** |
-| Branches (Mastery V) | **Bulwark** or **Tectonic** |
+| Branches (Mastery V) | **Bulwark**, **Tectonic** or [**Ironbound**](#ironbound-branch) |
 | Handheld | none |
 | Strong against | Thunder |
 | Weak against | nobody |
@@ -46,6 +46,22 @@ You stamp and the ground splits open ahead of you. Jagged pillars erupt all alon
 ## Branches
 - **Bulwark** *(tank)*: far more armor and toughness, more knockback resistance, and every enemy your Quake hits gives you absorption hearts. Price: Pillar Lift and Boulder Toss deal less.
 - **Tectonic** *(offense and terrain)*: harder-hitting Pillar Lift, Boulder Toss and a wider Quake. Price: much less Stone Skin and Grounded.
+- **Ironbound** *(metal control)*: its own kit, below. Price: no Stone Skin, Pillar Lift, Boulder Toss or Quake.
+
+## Ironbound branch
+You pull metal out of the ground. Up to six shards orbit you, each one is worth a bit of armor, and every attack spends some: with none left you are soft.
+
+| Key | Tap | Sneak + key (Mastery II) | Hold the key (Mastery III) |
+|---|---|---|---|
+| 1 | **Metal Cable**: your shards line up, turn into a chain and pull you to the block you look at | **Shackle**: chain an enemy to a block. Two presses, one for each end, in either order | **Slingshot**: a longer pull that flings you on and rams who is in the way |
+| 2 | **Shard Volley**: fires every shard; they stick in walls and enemies | **Recall**: the shards that are out fly back and cut everything on the way | **Iron Lance**: all shards as one lance that goes through everyone |
+| 3 | **Iron Grip**: plates burst out of the ground and hold an enemy | **Iron Dome**: plates close around you and stop projectiles | **Iron Maiden**: the grip closes and crushes |
+
+- **Living Metal** *(passive)*: shards grow back while you stand on natural ground, twice as fast near ore.
+- **Magnetism** *(passive)*: more damage for every piece of iron, gold, chain or netherite armor your enemy wears. Diamond and leather are safe.
+- **Grounded** stays.
+- **Ultimate: Thousand Blades**: 24 blades circle you for 8 seconds. Every swing throws some; what is left rains down where you look.
+- **Chains**: *Iron Rain* (Iron Grip, then Shard Volley) and *Skewer* (Shackle, then Iron Lance).
 
 ---
 [← all auras](overview.md)

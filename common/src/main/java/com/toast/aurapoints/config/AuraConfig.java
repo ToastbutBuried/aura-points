@@ -652,6 +652,61 @@ public final class AuraConfig {
 	public static float EARTH_TECTONIC_QUAKE_DAMAGE = 6.0f;
 	public static double EARTH_TECTONIC_SKIN_ARMOR = 2.0;
 	public static double EARTH_TECTONIC_KNOCKBACK_RESISTANCE = 0.25;
+	/**
+	 * Earth - Ironbound (ability/Ironbound), its own kit. Shards: how many orbit you, armor each, ticks to pull one up on natural
+	 * ground and on any other floor; near ores or iron the wait is ORE_FACTOR of that.
+	 */
+	public static int EARTH_IRON_SHARDS_MAX = 6;
+	public static double EARTH_IRON_SHARD_ARMOR = 1.0;
+	public static int EARTH_IRON_REFILL_TICKS = 40;
+	public static int EARTH_IRON_REFILL_OTHER_TICKS = 70;
+	public static double EARTH_IRON_REFILL_ORE_FACTOR = 0.5;
+	/** Magnetism: this much more ability damage per piece of iron, gold, chain or netherite armor on the target. */
+	public static double EARTH_IRON_MAGNETISM_PER_PIECE = 0.06;
+	/** Metal Cable: its reach grows with your shards; the pull's speed in blocks a tick. Slingshot (charged): further, faster, rams. */
+	public static double EARTH_IRON_CABLE_RANGE_BASE = 8.0;
+	public static double EARTH_IRON_CABLE_RANGE_PER_SHARD = 2.5;
+	public static double EARTH_IRON_CABLE_SPEED = 1.15;
+	public static int EARTH_IRON_CABLE_COOLDOWN_TICKS = 6 * 20;
+	public static double EARTH_IRON_SLING_RANGE_FACTOR = 1.25;
+	public static double EARTH_IRON_SLING_SPEED_FACTOR = 1.35;
+	public static float EARTH_IRON_SLING_DAMAGE = 5.0f;
+	/** Shackle (Metal Cable, sneak): the hold on mobs and players, how far the two ends may be apart, the slack, how long the first end waits. */
+	public static int EARTH_IRON_CHAIN_TICKS = 80;
+	public static int EARTH_IRON_CHAIN_PLAYER_TICKS = 50;
+	public static double EARTH_IRON_CHAIN_LENGTH = 12.0;
+	public static double EARTH_IRON_CHAIN_LEASH = 3.0;
+	public static int EARTH_IRON_CHAIN_WAIT_TICKS = 100;
+	public static float EARTH_IRON_CHAIN_DAMAGE = 2.0f;
+	public static double EARTH_IRON_CHAIN_COOLDOWN_FACTOR = 2.0;
+	/** Shard Volley: damage per shard; stuck shards wait STUCK_TICKS for the Recall (sneak). Iron Lance (charged): base + per shard, piercing. */
+	public static float EARTH_IRON_VOLLEY_DAMAGE = 1.0f;
+	public static double EARTH_IRON_VOLLEY_SPEED = 2.0;
+	public static double EARTH_IRON_VOLLEY_RANGE = 28.0;
+	public static int EARTH_IRON_VOLLEY_COOLDOWN_TICKS = 8 * 20;
+	public static int EARTH_IRON_STUCK_TICKS = 8 * 20;
+	public static float EARTH_IRON_RECALL_DAMAGE = 0.75f;
+	public static float EARTH_IRON_LANCE_DAMAGE = 3.0f;
+	public static float EARTH_IRON_LANCE_DAMAGE_PER_SHARD = 1.0f;
+	/** Iron Grip: the shards it takes, the hold on mobs and players. Iron Maiden (charged) crushes for CRUSH_DAMAGE. Iron Dome (sneak) stops projectiles. */
+	public static double EARTH_IRON_GRIP_RANGE = 12.0;
+	public static int EARTH_IRON_GRIP_SHARDS = 2;
+	public static float EARTH_IRON_GRIP_DAMAGE = 3.0f;
+	public static int EARTH_IRON_GRIP_TICKS = 40;
+	public static int EARTH_IRON_GRIP_PLAYER_TICKS = 20;
+	public static int EARTH_IRON_GRIP_COOLDOWN_TICKS = 14 * 20;
+	public static float EARTH_IRON_CRUSH_DAMAGE = 6.0f;
+	public static double EARTH_IRON_DOME_RADIUS = 2.6;
+	public static int EARTH_IRON_DOME_TICKS = 60;
+	public static double EARTH_IRON_DOME_COOLDOWN_FACTOR = 1.0;
+	/** Thousand Blades (the Ultimate): how many (24 at most), how long they hang behind you, damage each, how many a swing throws. */
+	public static int EARTH_IRON_BLADES_COUNT = 24;
+	public static int EARTH_IRON_BLADES_TICKS = 8 * 20;
+	public static float EARTH_IRON_BLADES_DAMAGE = 1.25f;
+	public static int EARTH_IRON_BLADES_PER_SWING = 3;
+	public static int EARTH_IRON_BLADES_SWING_TICKS = 5;
+	public static double EARTH_IRON_BLADES_RAIN_RANGE = 30.0;
+	public static double EARTH_IRON_BLADES_RAIN_RADIUS = 6.0;
 
 	/** Light - Radiant: bigger heals, Halo shines on friends (Resistance I for BUFF_TICKS within RADIUS), a weaker Prism Beam (x BEAM_FACTOR) and a slower Solar Flash. */
 	public static float LIGHT_RADIANT_PULSE_HEAL = 6.0f;
@@ -1848,12 +1903,20 @@ public final class AuraConfig {
 	public static double WAVES_BOMBER_DAMAGE = 9.0;
 	/** Bomber: damage to other mobs in the middle of the blast. */
 	public static double WAVES_BOMBER_MOB_DAMAGE = 20.0;
-	/** Mender: health it gives back per second to the mob it heals, before the wave's scaling. */
+	/** Mender: health it gives back per second to the mob it heals (it does not grow with the wave). */
 	public static double WAVES_MENDER_HEAL = 3.0;
 	/** Mender: how close a player may come before it backs off, in blocks. */
 	public static double WAVES_MENDER_DISTANCE = 7.0;
 	/** Mender: how many may be alive at once (the others wait at the gate). */
 	public static int WAVES_MENDER_MAX = 2;
+	/** Mender: walking speed (a zombie has 0.23). */
+	public static double WAVES_MENDER_SPEED = 0.24;
+	/** Mender: how long a hit stops its healing, in ticks. */
+	public static int WAVES_MENDER_INTERRUPT_TICKS = 40;
+	/** Mender: how many a whole wave may bring; one more every WAVES_MENDER_WAVE_CAP_EVERY waves (counted from wave 5), up to the max. */
+	public static int WAVES_MENDER_WAVE_CAP = 1;
+	public static int WAVES_MENDER_WAVE_CAP_EVERY = 10;
+	public static int WAVES_MENDER_WAVE_CAP_MAX = 3;
 	/** Hunter: damage of a leap that lands on you, before the wave's scaling. */
 	public static double WAVES_HUNTER_DAMAGE = 9.0;
 	/** Hunter: seconds between two leaps. */

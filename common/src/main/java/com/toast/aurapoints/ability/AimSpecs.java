@@ -40,6 +40,7 @@ public final class AimSpecs {
 			case SOLAR_FLASH -> Math.max(2, AuraConfig.LIGHT_FLASH_RANGE);
 			case PRISM_BEAM -> Math.max(4, AuraConfig.LIGHT_BEAM_RANGE);
 			case VOID_PULL -> Math.max(2, AuraConfig.VOID_PULL_RANGE);
+			case IRON_GRIP -> Math.max(2, AuraConfig.EARTH_IRON_GRIP_RANGE);
 			case ARCANE_RAY -> Math.max(4, AuraConfig.MAGE_RAY_RANGE);
 			case THEFT -> Math.max(2, AuraConfig.MAGE_BLACK_STEAL_RANGE);
 			case POUNCE -> Math.max(4, AuraConfig.MAGE_SUMMON_POUNCE_RANGE);
@@ -62,6 +63,7 @@ public final class AimSpecs {
 			case VINE_HOOK -> new double[]{TARGET, AuraConfig.VINE_HOOK_RANGE * AuraConfig.VINE_HOOK_CHARGED_RANGE_FACTOR, 0, 0};
 			case ENTANGLEMENT -> new double[]{POINT, AuraConfig.ENTANGLE_RANGE, Math.max(1, AuraConfig.ENTANGLE_CHARGED_SPREAD), 0};
 			case PILLAR_LIFT -> new double[]{TARGET, Math.max(2, AuraConfig.EARTH_PILLAR_RANGE), 0, 0};
+			case IRON_GRIP -> new double[]{TARGET, Math.max(2, AuraConfig.EARTH_IRON_GRIP_RANGE), 0, 0};
 			case QUAKE -> new double[]{SELF, 0, Math.max(2, Branch.is(p, Branch.TECTONIC) ? AuraConfig.EARTH_TECTONIC_QUAKE_RADIUS : AuraConfig.EARTH_QUAKE_RADIUS)
 					* AuraConfig.EARTH_QUAKE_CHARGED_RADIUS_FACTOR, 0};
 			case RADIANT_PULSE -> new double[]{SELF, 0, Math.max(1, AuraConfig.LIGHT_PULSE_RADIUS) * Math.max(0.1, AuraConfig.LIGHT_PULSE_CHARGED_FACTOR), 0};

@@ -156,12 +156,12 @@ public class HudEditorScreen extends Screen {
 			AuraClientConfig.MANA_OFFSET_X.set(0);
 			AuraClientConfig.MANA_OFFSET_Y.set(0);
 			rebuildWidgets();
-		}).bounds(x1, y, half, BH).build(), "The Mage's mana bar: a screen edge, above the hearts, or off."));
+		}).bounds(x1, y, half, BH).build(), "The Arcane mana bar: a screen edge, above the hearts, or off."));
 		y += ROW;
 		addRenderableWidget(tip(Button.builder(Component.literal("Preview: " + (HudPreview.enabled ? "On" : "Off")), b -> {
 			HudPreview.enabled = !HudPreview.enabled;
 			rebuildWidgets();
-		}).bounds(x0, y, half, BH).build(), "Runs made-up cooldowns (and mana spends for a Mage) through your real HUD, so you can judge it without a fight. Nothing real is touched."));
+		}).bounds(x0, y, half, BH).build(), "Runs made-up cooldowns (and mana spends for Arcane) through your real HUD, so you can judge it without a fight. Nothing real is touched."));
 		addRenderableWidget(tip(Button.builder(Component.literal("Reset places"), b -> {
 			AuraClientConfig.HUD_ANCHOR.set(AuraClientConfig.Anchor.HOTBAR);
 			AuraClientConfig.HUD_OFFSET_X.set(0);
@@ -352,7 +352,7 @@ public class HudEditorScreen extends Screen {
 		if (manaShown()) {
 			int[] m = manaRect();
 			outline(g, m, inside(m, mouseX, mouseY) || dragging == Part.MANA);
-			if (inside(m, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Mana bar (Mage)"), mouseX, mouseY);
+			if (inside(m, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Mana bar (Arcane)"), mouseX, mouseY);
 		}
 
 		// the style meter, in a made-up fight

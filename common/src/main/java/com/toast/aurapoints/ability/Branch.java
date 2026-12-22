@@ -260,6 +260,15 @@ public enum Branch {
 					"Blood Boil bursts over your target and its friends if it keeps moving. Blood Ward: an enemy who hits you heals you. Blood Pact evens out your health with theirs.",
 					"Borrowed Time replaces the Last Prism as your Ultimate: nothing hurts you for a moment, then you pay it all back. Last Drop: the lower your health, the harder you hit. Focus stays.",
 					"The new spells are yours free when you pick it.")) {
+	},
+	// 5.94.0: Earth's third branch, metal control (ability/Ironbound)
+	IRONBOUND(AuraType.EARTH, "Ironbound", ChatFormatting.WHITE, "Metal control", Items.IRON_INGOT,
+			() -> List.of(
+					"Your actives become Metal Cable, Shard Volley and Iron Grip; Pillar Lift, Boulder Toss, Quake and Stone Skin are given up.",
+					"Living Metal: up to " + AuraConfig.EARTH_IRON_SHARDS_MAX + " metal shards rise out of the ground and circle you. Each one is armor, and every ability uses them.",
+					"Magnetism: your abilities hit harder on enemies in metal armor. Thousand Blades replaces Tectonic Rift as your Ultimate; Grounded stays.",
+					"Price: without shards you have no armor bonus and no abilities until new ones rise.",
+					"The three metal actives are yours free when you pick it.")) {
 	};
 
 	public final AuraType aura;
@@ -312,6 +321,7 @@ public enum Branch {
 			case GROVE_WARDEN -> List.of("VERDANT_GROVE_");
 			case BULWARK -> List.of("EARTH_BULWARK_");
 			case TECTONIC -> List.of("EARTH_TECTONIC_");
+			case IRONBOUND -> List.of("EARTH_IRON_");
 			case RADIANT -> List.of("LIGHT_RADIANT_");
 			case PRISMATIC -> List.of("LIGHT_PRISM_");
 			case SANGUINE -> List.of("BLOOD_SANGUINE_");
@@ -383,6 +393,12 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.BLOOD_BOIL, AuraAbilities.Ability.BLOOD_WARD, AuraAbilities.Ability.BLOOD_PACT),
 			AuraAbilities.Ability.BORROWED_TIME, null);
 
+	private static final Kit IRON_KIT = new Kit(
+			List.of(AuraAbilities.Ability.METAL_CABLE, AuraAbilities.Ability.SHARD_VOLLEY, AuraAbilities.Ability.IRON_GRIP,
+					AuraAbilities.Ability.LIVING_METAL, AuraAbilities.Ability.MAGNETISM, AuraAbilities.Ability.GROUNDED),
+			List.of(AuraAbilities.Ability.METAL_CABLE, AuraAbilities.Ability.SHARD_VOLLEY, AuraAbilities.Ability.IRON_GRIP),
+			AuraAbilities.Ability.THOUSAND_BLADES, null);
+
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
 		return switch (this) {
@@ -394,6 +410,7 @@ public enum Branch {
 			case ELEMENTALIST -> ELEMENT_KIT;
 			case SUMMONER -> SUMMON_KIT;
 			case BLOOD_MAGE -> BLOOD_MAGE_KIT;
+			case IRONBOUND -> IRON_KIT;
 			default -> null;
 		};
 	}
@@ -502,7 +519,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
+			case DARK, IRONBOUND, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
 		};
 	}
 

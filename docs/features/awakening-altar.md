@@ -24,10 +24,11 @@ The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/
 | Verdant | Overgrowth | a great tree roots enemies and heals you |
 | Thunder | Judgement | a rain of bolts, then one giant bolt |
 | Earth | Tectonic Rift | split the ground ahead, pillars launch everyone on it |
+| Earth (Ironbound) | Thousand Blades | a storm of 24 blades: every swing throws some, the rest rain down |
 | Light | Sunburst | a small sun lances enemies and heals friends, then bursts |
 | Blood | Blood Moon | red sky, lifesteal and bleeding for all nearby (needs the blood bar) |
-| Mage | Last Prism | six rainbow beams merge into one |
-| Mage (Healer) | Sanctum | a dome that heals and shields friends |
-| Mage (Chronomancer) | Stopped Clock | enemies around you freeze; hits on them land all at once |
+| Arcane | Last Prism | six rainbow beams merge into one |
+| Arcane (Healer) | Sanctum | a dome that heals and shields friends |
+| Arcane (Chronomancer) | Stopped Clock | enemies around you freeze; hits on them land all at once |
 
 [← docs index](../README.md)

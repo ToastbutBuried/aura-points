@@ -77,6 +77,7 @@ public final class Stun {
 		WindLaunch.cancelHolds(player);
 		Light.beamRelease(player, now);
 		Earth.dropBoulder(player);
+		Ironbound.breakHolds(player);
 		Resonance.dropGrasp(player);
 		Mage.dropHeld(player);
 	}

@@ -140,33 +140,33 @@ public class ApprenticeStaffItem extends Item implements software.bernie.geckoli
 		}
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.BLACK_MAGE)) {
 			tooltip.add(Component.literal("Right-click: Hex Bolt. Hold to Drain Life.").withStyle(ChatFormatting.BLUE));
-			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.literal("Arcane spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
 			super.appendHoverText(stack, context, tooltip, type);
 			return;
 		}
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.ELEMENTALIST)) {
 			tooltip.add(Component.literal("Right-click: Tome Bolt rolls an element. Hold to cast the roll at full power.").withStyle(ChatFormatting.BLUE));
-			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.literal("Arcane spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
 			super.appendHoverText(stack, context, tooltip, type);
 			return;
 		}
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.SUMMONER)) {
 			tooltip.add(Component.literal("Right-click: Soul Bolt; what it kills rises for you. Hold to charge it.").withStyle(ChatFormatting.BLUE));
 			tooltip.add(Component.literal("On your own minion: heal it.").withStyle(ChatFormatting.BLUE));
-			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.literal("Arcane spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
 			super.appendHoverText(stack, context, tooltip, type);
 			return;
 		}
 		if (look == Mage.staffLook(com.toast.aurapoints.ability.Branch.BLOOD_MAGE)) {
 			tooltip.add(Component.literal("Right-click: Blood Lance, paid with health. Hold to put more in.").withStyle(ChatFormatting.BLUE));
-			tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.literal("Arcane spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
 			super.appendHoverText(stack, context, tooltip, type);
 			return;
 		}
 		String bolt = look == Mage.staffLook(com.toast.aurapoints.ability.Branch.HEALER) ? "Mending Bolt"
 				: look == Mage.staffLook(com.toast.aurapoints.ability.Branch.CHRONOMANCER) ? "Chrono Bolt" : "Arcane Bolt";
 		tooltip.add(Component.literal("Right-click: " + bolt + ". Hold to charge it.").withStyle(ChatFormatting.BLUE));
-		tooltip.add(Component.literal("Mage spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
+		tooltip.add(Component.literal("Arcane spells are cast with it in hand.").withStyle(ChatFormatting.GRAY));
 		super.appendHoverText(stack, context, tooltip, type);
 	}
 }

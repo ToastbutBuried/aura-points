@@ -481,6 +481,8 @@ public final class Chains {
 		add(json, "resonance", "listening_tree", "sonic_blossom", "Attuned", 0.0, "refund", 0.30);
 		add(json, "earth", "pillar_lift", "boulder_toss", "Skyfall", 0.35, "slow", 3);
 		add(json, "earth", "boulder_toss", "quake", "Aftershock", 0.30, "knockup", 0);
+		add(json, "earth:ironbound", "iron_grip", "shard_volley", "Iron Rain", 0.30, "weaken", 3);
+		add(json, "earth:ironbound", "metal_cable:sneak", "shard_volley:charged", "Skewer", 0.25, "slow", 3);
 		add(json, "light", "solar_flash", "prism_beam", "Focused Light", 0.35, "weaken", 3);
 		add(json, "light", "radiant_pulse", "solar_flash", "Afterglow", 0.25, "heal", 2);
 		add(json, "blood", "crimson_sacrifice", "hemorrhage", "Blood Price", 0.40, "lifesteal", 0.20);

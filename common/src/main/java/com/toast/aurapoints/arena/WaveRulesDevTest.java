@@ -508,6 +508,26 @@ public final class WaveRulesDevTest {
 		step("wave 12", () -> in("FIGHT"), () -> {
 			allDown(arena, 2);
 			check("over, no record from a checkpoint", Match.running() + " " + state.partyWaveRecords.containsKey(PS[0].getUUID()), "false false");
+			fresh(server, PS[0]);
+
+			// 6: an owner's start at a wave nobody has (/aura waves start 17)
+			aura(0, 0, 0);
+			check("admin start at 17", Match.adminWaves(PS[0], 17, Waves.Modifier.NONE) + " " + Match.running(), "1 true");
+			check("a second one while it runs", Match.adminWaves(PS[0], 5, Waves.Modifier.NONE), 0);
+		});
+		step("admin: catching up", () -> in("BREAK"), () -> check("before wave 17", Match.devRun().wave + " " + Match.devRun().admin, "16 true"));
+		step("admin: wave 17", () -> {
+			var tw = Match.devRun().twists;
+			if (tw.open) WaveTwists.vote(PS[0], tw, 1);
+			return in("FIGHT");
+		}, () -> {
+			check("at wave 17", Match.devRun().wave, 17);
+			Waves.devClear(Match.devRun());
+		});
+		step("admin: wave 17 cleared", () -> in("BREAK"), () -> {
+			var d = state.getOrCreate(PS[0].getUUID());
+			check("nothing earned", AuraCurrency.get(PS[0]) + " " + d.waveBest + " " + d.waveCheckpoint, "0 0 0");
+			Match.stop(server);
 		});
 		next(server, 0);
 	}

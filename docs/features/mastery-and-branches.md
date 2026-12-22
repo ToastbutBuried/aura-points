@@ -21,12 +21,12 @@ At Mastery V you pick one of two branches of the aura you hold (`/aura branch`, 
 | Frost | Glacial (lockdown) | Frostbite (burst around the combo) |
 | Verdant | Venomweaver (damage over time) | Grove Warden (support, trapper) |
 | Thunder | Surge (tempo) | Conductor (area) |
-| Earth | Bulwark (tank) | Tectonic (offense and terrain) |
+| Earth | Bulwark (tank) | Tectonic (offense and terrain), or [Ironbound](../auras/earth.md#ironbound-branch) (metal control, its own kit) |
 | Light | Radiant (support) | Prismatic (damage) |
 | Blood | Sanguine (aggressive sustain) | Sacrificial (high risk, high reward) |
-| Mage *(not rollable yet)* | [Healer](../auras/mage.md#healer-branch) (support, its own kit) | [Chronomancer](../auras/mage.md#chronomancer-branch) (control, its own kit) |
+| Arcane *(not rollable yet)* | [Healer](../auras/arcane.md#healer-branch) (support, its own kit) | [Chronomancer](../auras/arcane.md#chronomancer-branch) (control, its own kit) |
 
-A Mage can also return to its own spells with `/aura branch default`, at the price of a switch.
+An Arcane player can also return to its own spells with `/aura branch default`, at the price of a switch.
 
 Details are on each [aura page](../auras/overview.md).
 

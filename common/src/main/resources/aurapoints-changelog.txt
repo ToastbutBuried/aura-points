@@ -1,6 +1,14 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.94.0
+- Announcement: the Mage aura is now called Arcane. Only the name changed: your mastery, mana, branch and staff are all still there, and Black Mage and Blood Mage keep their names.
+- New Earth branch: Ironbound. Metal shards from the ground orbit you as armor. Line them up into a chain that pulls you or ties an enemy to a block, fire them and call them back, or trap someone in an iron grip. Its Ultimate is Thousand Blades.
+- Wave Survival: Menders are slower, a hit stops their healing for a moment, and only a few can appear in one wave.
+- Admins: /aura waves start <wave> starts Wave Survival at any wave. Nothing is earned in such a run.
+- NeoForge only: Fabric support is paused for now. The last Fabric version is 5.93.0.
+- Everyone needs to update for this version.
+
 == 5.93.0
 - Seven new ring maps for duels and matches: Overgrowth, Frozen Lake, Updraft, Low Tide, Clockwork, Eruption and Blackout. The ring is bigger, and a duel's vote offers three random maps.
 - New style meter: a rank word in the top right corner climbs while you fight, from Spark up to Aurakill, which you have to earn and which burns in the color of your aura. Move it or turn it off with /aurahud.

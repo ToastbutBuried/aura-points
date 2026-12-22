@@ -78,6 +78,7 @@ final class WaveRunRules implements WaveModule {
 
 	/** This player's Aura for the wave just cleared: the first waves after a checkpoint pay less, fractions are kept for the next wave. */
 	static int pay(Waves.Run run, UUID player, int aura) {
+		if (run.admin) return 0;
 		if (run.firstWave <= 1) return aura;
 		boolean less = run.wave < run.firstWave + Math.max(0, AuraConfig.WAVES_CHECKPOINT_PAY_WAVES);
 		Map<UUID, Double> carry = run.state(Pay.class, Pay::new).carry;

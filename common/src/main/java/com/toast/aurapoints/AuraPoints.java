@@ -118,6 +118,11 @@ public class AuraPoints {
 			ENTITY_TYPES.register("viper_head", () -> net.minecraft.world.entity.EntityType.Builder
 					.<com.toast.aurapoints.geo.ViperHead>of(com.toast.aurapoints.geo.ViperHead::new, net.minecraft.world.entity.MobCategory.MISC)
 					.sized(0.5f, 0.75f).noSave().noSummon().fireImmune().clientTrackingRange(10).updateInterval(1).build("viper_head"));
+	/** Every metal shape of the Ironbound branch: shards, cables, plates, blades (entity/IronForm, ability/Ironbound). */
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.entity.IronForm>> IRON_FORM =
+			ENTITY_TYPES.register("iron_form", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.entity.IronForm>of(com.toast.aurapoints.entity.IronForm::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(0.5f, 0.5f).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1).build("iron_form"));
 	/** The shadow eastern dragon's head (geo/DragonHead): a saved, summonable LivingEntity (generic.scale works) a datapack drives by Motion/Rotation; no player interaction. */
 	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.geo.DragonHead>> DRAGON_HEAD =
 			ENTITY_TYPES.register("dragon_head", () -> net.minecraft.world.entity.EntityType.Builder
@@ -418,6 +423,7 @@ public class AuraPoints {
 			com.toast.aurapoints.arena.Arena.tick(server);
 			com.toast.aurapoints.ability.Ultimates.tickAll(server);
 			com.toast.aurapoints.ability.Earth.tickAll(server);
+			com.toast.aurapoints.ability.Ironbound.tickAll(server);
 			com.toast.aurapoints.ability.Gardening.tickAll(server);
 			com.toast.aurapoints.ability.Light.tickAll(server);
 			com.toast.aurapoints.ability.Blood.tickAll(server);
@@ -441,6 +447,7 @@ public class AuraPoints {
 				AuraPlayerData data = state.getOrCreate(player.getUUID());
 				AuraAbilities.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Earth.tickPassives(player, data, server.getTickCount());
+				com.toast.aurapoints.ability.Ironbound.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Relics.tick(player, server.getTickCount());
 				com.toast.aurapoints.ability.Light.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Blood.tickPassives(player, data, server.getTickCount());
@@ -622,6 +629,9 @@ public class AuraPoints {
 				AuraFx.particles((net.minecraft.server.level.ServerLevel) victim.level(), net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
 						victim.getX(), victim.getY() + victim.getBbHeight() * 0.6, victim.getZ(), 4, 0.25, 0.3, 0.25, 0.01);
 			}
+
+			// Magnetism (Ironbound branch): metal armor pulls the hit in
+			if (abilityHit) event.setAmount(com.toast.aurapoints.ability.Ironbound.magnetism(attackerData, victim, event.getAmount()));
 
 			// Scorch (Blue Flame branch): burning targets take more
 			if (AuraConfig.SCORCH_BONUS > 0 && victim.isOnFire() && AuraAbilities.hasAbility(attackerData, AuraAbilities.Ability.SCORCH)) {
@@ -917,6 +927,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Blood.clearAll();
 			com.toast.aurapoints.ability.VoidAura.clearAll();
 			com.toast.aurapoints.ability.Earth.clearAll();
+			com.toast.aurapoints.ability.Ironbound.clearAll();
 			com.toast.aurapoints.ability.Gardening.clearAll();
 			com.toast.aurapoints.ability.Reactions.clearAll();
 			com.toast.aurapoints.ability.Combos.clearAll();
@@ -1023,6 +1034,7 @@ public class AuraPoints {
 				com.toast.aurapoints.shrine.Shrines.forget(player.getUUID());
 				com.toast.aurapoints.ability.Ultimates.onLogout(player);
 				com.toast.aurapoints.ability.Earth.onLogout(player);
+				com.toast.aurapoints.ability.Ironbound.forget(player);
 				com.toast.aurapoints.ability.Gardening.onLogout(player);
 				com.toast.aurapoints.ability.Light.onLogout(player);
 				com.toast.aurapoints.ability.Blood.onLogout(player);

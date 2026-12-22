@@ -22,6 +22,8 @@ Use one ability, then a second one soon after, and the second **hits harder and 
 | Thunder | Arc Return | Chidori > Thunderbolt | cooldown refund |
 | Earth | Skyfall | Pillar Lift > Boulder Toss | slow |
 | Earth | Aftershock | Boulder Toss > Quake | knock up |
+| Earth (Ironbound) | Iron Rain | Iron Grip > Shard Volley | weaken |
+| Earth (Ironbound) | Skewer | Shackle > Iron Lance | slow |
 | Light | Focused Light | Solar Flash > Prism Beam | weaken |
 | Light | Afterglow | Radiant Pulse > Solar Flash | heal |
 | Blood | Blood Price | Crimson Sacrifice > Hemorrhage | lifesteal |

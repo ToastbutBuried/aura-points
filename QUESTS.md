@@ -270,10 +270,10 @@ Master your aura, level by level.
 | Blood Mastery II | Earn 300 Blood mastery XP (use your aura - /aura mastery shows it). | Blood Mastery II, 10 Aura | once |
 | Blood Mastery III | Earn 750 Blood mastery XP (use your aura - /aura mastery shows it). | Blood Mastery III, 20 Aura | once |
 | Blood Mastery IV | Earn 1500 Blood mastery XP (use your aura - /aura mastery shows it). | Blood Mastery IV, 35 Aura | once |
-| Mage Mastery I | Earn 100 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery I, 10 Aura | once |
-| Mage Mastery II | Earn 300 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery II, 10 Aura | once |
-| Mage Mastery III | Earn 750 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery III, 20 Aura | once |
-| Mage Mastery IV | Earn 1500 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery IV, 35 Aura | once |
+| Arcane Mastery I | Earn 100 Arcane mastery XP (use your aura - /aura mastery shows it). | Arcane Mastery I, 10 Aura | once |
+| Arcane Mastery II | Earn 300 Arcane mastery XP (use your aura - /aura mastery shows it). | Arcane Mastery II, 10 Aura | once |
+| Arcane Mastery III | Earn 750 Arcane mastery XP (use your aura - /aura mastery shows it). | Arcane Mastery III, 20 Aura | once |
+| Arcane Mastery IV | Earn 1500 Arcane mastery XP (use your aura - /aura mastery shows it). | Arcane Mastery IV, 35 Aura | once |
 | Shadow Mastery V | Earn 3000 Shadow mastery XP (use your aura - /aura mastery shows it). | Shadow Mastery V, 50 Aura | once |
 | Water Mastery V | Earn 3000 Water mastery XP (use your aura - /aura mastery shows it). | Water Mastery V, 50 Aura | once |
 | Fire Mastery V | Earn 3000 Fire mastery XP (use your aura - /aura mastery shows it). | Fire Mastery V, 50 Aura | once |
@@ -285,7 +285,7 @@ Master your aura, level by level.
 | Earth Mastery V | Earn 3000 Earth mastery XP (use your aura - /aura mastery shows it). | Earth Mastery V, 50 Aura | once |
 | Light Mastery V | Earn 3000 Light mastery XP (use your aura - /aura mastery shows it). | Light Mastery V, 50 Aura | once |
 | Blood Mastery V | Earn 3000 Blood mastery XP (use your aura - /aura mastery shows it). | Blood Mastery V, 50 Aura | once |
-| Mage Mastery V | Earn 3000 Mage mastery XP (use your aura - /aura mastery shows it). | Mage Mastery V, 50 Aura | once |
+| Arcane Mastery V | Earn 3000 Arcane mastery XP (use your aura - /aura mastery shows it). | Arcane Mastery V, 50 Aura | once |
 | Shadow Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Shadow ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Water Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Water ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Fire Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Fire ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
@@ -296,7 +296,7 @@ Master your aura, level by level.
 | Earth Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Earth ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Light Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Light ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Blood Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Blood ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
-| Mage Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Mage ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
+| Arcane Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Arcane ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 
 ### Aura Trials II (79)
 
@@ -382,4 +382,4 @@ Trials for the newer auras.
 | Earth Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Light Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Blood Trial Master | Kill 1 Zombie | 50 Aura | once |
-| Mage Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Arcane Trial Master | Kill 1 Zombie | 50 Aura | once |

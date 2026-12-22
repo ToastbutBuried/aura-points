@@ -51,6 +51,10 @@ public enum CastMode {
 		put(Ability.PILLAR_LIFT, SNEAK, CHARGED);
 		put(Ability.BOULDER_TOSS, SNEAK, CHARGED);
 		put(Ability.QUAKE, SNEAK, CHARGED);
+		// Ironbound (Earth's kit branch)
+		put(Ability.METAL_CABLE, SNEAK, CHARGED);
+		put(Ability.SHARD_VOLLEY, SNEAK, CHARGED);
+		put(Ability.IRON_GRIP, SNEAK, CHARGED);
 		// Light (the Prism Beam holds)
 		put(Ability.RADIANT_PULSE, SNEAK, CHARGED);
 		put(Ability.SOLAR_FLASH, SNEAK, CHARGED);

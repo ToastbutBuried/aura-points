@@ -12,8 +12,8 @@ All under `/aura` unless noted. Tab completion shows everything your permission 
 | `/aura redeem` | buy skill points |
 | `/aura info` | your aura's details, casts and chains |
 | `/aura mastery` | Mastery levels and XP |
-| `/aura branch` | pick or change your branch (Mastery V); `/aura branch default` = a Mage's own spells |
-| `/aura wand` | a new Mage staff if you lost yours |
+| `/aura branch` | pick or change your branch (Mastery V); `/aura branch default` = an Arcane player's own spells |
+| `/aura wand` | a new Arcane staff if you lost yours |
 | `/aura awaken`, `/aura altar` | the Awakening Altar (`/aura altar lore <aura>` = the Keeper's story) |
 | `/aura trial` | the Aura Trial (`/aura trial stop`) |
 | `/aura loadout` | loadout presets |
@@ -33,7 +33,7 @@ All under `/aura` unless noted. Tab completion shows everything your permission 
 | `/aura reload` | reload every config file |
 | `/aura platform ...` | spawn and set up collision platforms (permission level 2, see [Collision platform](collision-platform.md)) |
 | `/aura give`, `/aura set`, `/aura setaura` | give Aura, set someone's Aura balance outright, set an aura |
-| `/aura mana give\|set <players> level\|xp <n>` | Mage mana level and mana XP (xp = progress inside the current level; give level may be negative) |
+| `/aura mana give\|set <players> level\|xp <n>` | Arcane mana level and mana XP (xp = progress inside the current level; give level may be negative) |
 | `/aura mastery set ...` | set Mastery levels |
 | `/aura resetprogress` | reset parts of a player's progress |
 | `/aura balance` | the Balance Tome |

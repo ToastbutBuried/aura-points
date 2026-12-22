@@ -1,4 +1,6 @@
-# Mage
+# Arcane
+
+*Called Mage until 5.94.0. Commands, scoreboards and datapacks still use the id `mage`; commands take `arcane` too.*
 
 > *"Magic was never a gift. It is a muscle, and the mage trains it every day."*
 > *Its pillar was carved by apprentices, one rune per lesson, until it glowed on its own.*
@@ -26,8 +28,8 @@
 - Mana flows back a few points a second, starting a moment after your last spell.
 - **Focus** *(passive)*: sneak to focus. Mana flows back twice as fast and starts sooner after a spell (1 s instead of 2).
 - **Mana levels**: hits and kills with your spells, the mana you spend and focusing all give mana XP. Every level makes the pool bigger and the regen faster.
-- **Mana wisps**: a mob killed near a Mage may leave a little spirit flame behind. Walk close and it flies into you: mana and a bit of XP.
-- No sneak or hold-for-power casts: Mage keys are tap or hold only.
+- **Mana wisps**: a mob killed near an Arcane player may leave a little spirit flame behind. Walk close and it flies into you: mana and a bit of XP.
+- No sneak or hold-for-power casts: Arcane keys are tap or hold only.
 
 ## Abilities
 - **Arcane Ray**: a beam of light falls from the sky onto the enemy you aim at. Hold the key: a ritual circle marks the spot on the ground and grows while mana drains; let go and a far bigger beam hits everything inside it.
@@ -45,7 +47,7 @@ Lost your staff? `/aura wand` gives a new one. With `/aura cooldowns off` (and i
 Hold the Ultimate key: you put the staff away and raise the Last Prism (a nod to Terraria). Six rainbow beams fan out and spiral inward until they merge into one thick beam that hits three times as hard. Your aim turns slowly while you channel and the mana it eats rises as the beams close in; it ends when you let go or run dry. No cooldown.
 
 ## Healer branch
-A support kit, paid in mana like the rest of the Mage. Pick it at Mastery V (`/aura branch`, or the Aura Book); the new spells are yours free. `/aura branch default` brings back the Apprentice's spells. The first pick is free, every switch after it costs Aura.
+A support kit, paid in mana like the rest of Arcane. Pick it at Mastery V (`/aura branch`, or the Aura Book); the new spells are yours free. `/aura branch default` brings back the Apprentice's spells. The first pick is free, every switch after it costs Aura.
 
 | | |
 |---|---|
@@ -91,7 +93,7 @@ The numbers below are the defaults (`MAGE_CHRONO_*` in the config).
 | **Delay** (key 2, tap) | For 2 s, every hit you take is held back and lands 3 s later, one by one. Use it to spread a burst out, or to get a heal in first. Falling into the void is never held back. | 15 |
 | **Rewind** (key 2, hold) | You run backwards along the last 3 s of your path, twice as fast as you came (so 1.5 s at most). Where you let go your health goes back toward what it was then, by up to 3 hearts (never lower). Delayed hits still land. | 12, then 8 a second |
 | **Tempo Field** (key 3, tap) | A slow-time bubble at the spot you aim at (up to 16 blocks): 5 blocks wide for 6 s, enemies and projectiles inside slowed by 60%. | 16 |
-| **Haste Field** (key 3, hold) | Let go to set it at your feet: 6 blocks around for 8 s, you and your friends inside move 20% faster, running ability cooldowns tick 30% faster (not Ultimates) and Mage friends regain mana 1.3 times as fast. | 20 |
+| **Haste Field** (key 3, hold) | Let go to set it at your feet: 6 blocks around for 8 s, you and your friends inside move 20% faster, running ability cooldowns tick 30% faster (not Ultimates) and Arcane friends regain mana 1.3 times as fast. | 20 |
 | **Stopped Clock** (Ultimate) | You strike the pose and wind the clock for 1.2 s (its face spreads out round you, the ticks come faster; stunned or frozen meanwhile, it fizzles). Then the clock stops for everything within 12 blocks for 4 s: enemies freeze in place (players: slowed by 80%; bosses: halved). Hits on a frozen enemy are stored and land as one hit when time runs again (up to 15 hearts each). 300 s cooldown. | 40 |
 
 - **Dilation** *(passive)*: a spell that lands on a slowed or stopped target gives a quarter of its mana back.
@@ -125,7 +127,7 @@ The numbers below are the defaults (`MAGE_BLOOD_*` in the config). Damage is bef
 - **Last Drop** *(passive)*: the less health you have, the harder your spells hit, up to 40% more.
 
 ## Knowing what hit you
-When a Mage's spell sticks to you (a hex, a slow, a shackle, boiling blood and so on), its name shows under your crosshair with a bar for the time left, and the edge of your screen takes its colour. Turn it off with **Spells on you** in the client settings.
+When an Arcane player's spell sticks to you (a hex, a slow, a shackle, boiling blood and so on), its name shows under your crosshair with a bar for the time left, and the edge of your screen takes its colour. Turn it off with **Spells on you** in the client settings.
 
 ---
 

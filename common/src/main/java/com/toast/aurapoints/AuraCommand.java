@@ -71,7 +71,7 @@ public final class AuraCommand {
 	};
 
 	private static final SuggestionProvider<CommandSourceStack> AURA_SUGGESTIONS = (context, builder) -> {
-		for (AuraType type : AuraType.values()) builder.suggest(type.id());
+		for (AuraType type : AuraType.values()) builder.suggest(type.typed());
 		return builder.buildFuture();
 	};
 
@@ -80,7 +80,7 @@ public final class AuraCommand {
 		ServerPlayer player = context.getSource().getPlayer();
 		if (player != null) {
 			AuraPlayerData data = AuraState.get(context.getSource().getServer()).getOrCreate(player.getUUID());
-			for (AuraType type : had(data)) builder.suggest(type.id());
+			for (AuraType type : had(data)) builder.suggest(type.typed());
 		}
 		return builder.buildFuture();
 	};

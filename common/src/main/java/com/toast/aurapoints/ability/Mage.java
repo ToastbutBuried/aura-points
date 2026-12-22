@@ -312,7 +312,7 @@ public final class Mage {
 		else sync(p, data, true);
 		return "Mana level " + level(data) + ", XP " + fmt1(data.mageXp) + "/" + fmt1(xpFor(level(data)))
 				+ ", can carry " + maxMana(data) + " mana (regen " + fmt1(regenPerSecond(data)) + "/s)"
-				+ (data.aura == AuraType.MAGE ? "" : " (stored: not a Mage right now)");
+				+ (data.aura == AuraType.MAGE ? "" : " (stored: not Arcane right now)");
 	}
 
 	private static String fmt1(double v) {
@@ -499,7 +499,7 @@ public final class Mage {
 		if (hasWand(p)) return;
 		ItemStack wand = newStaff(p);
 		if (!p.getInventory().add(wand)) p.drop(wand, false);
-		p.sendSystemMessage(Component.literal("You got an Apprentice Staff: right-click for Arcane Bolt; your Mage keys need it in either hand.")
+		p.sendSystemMessage(Component.literal("You got an Apprentice Staff: right-click for Arcane Bolt; your Arcane keys need it in either hand.")
 				.withStyle(ChatFormatting.BLUE));
 	}
 
@@ -520,7 +520,7 @@ public final class Mage {
 	/** /aura wand: a new wand if the Mage has none. Returns what to tell them. */
 	public static String wandCommand(ServerPlayer p) {
 		AuraPlayerData data = data(p);
-		if (data.aura != AuraType.MAGE) return "Only a Mage can carry an Apprentice Staff.";
+		if (data.aura != AuraType.MAGE) return "Only an Arcane aura can carry an Apprentice Staff.";
 		if (hasWand(p)) return "You already carry an Apprentice Staff.";
 		ItemStack wand = newStaff(p);
 		if (!p.getInventory().add(wand)) p.drop(wand, false);
@@ -722,7 +722,7 @@ public final class Mage {
 		boolean summon = !healer && !chrono && !warden && !black && !elem && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.SOUL_BOLT);
 		boolean blood = !healer && !chrono && !warden && !black && !elem && !summon && p.getServer() != null && AuraAbilities.hasAbility(data(p), Ability.BLOOD_LANCE);
 		if (p.getServer() == null || !healer && !chrono && !warden && !black && !elem && !summon && !blood && !AuraAbilities.hasAbility(data(p), Ability.ARCANE_BOLT)) {
-			p.displayClientMessage(Component.literal("Only a Mage can cast with the Apprentice Staff.").withStyle(ChatFormatting.BLUE), true);
+			p.displayClientMessage(Component.literal("Only an Arcane aura can cast with the Apprentice Staff.").withStyle(ChatFormatting.BLUE), true);
 			return false;
 		}
 		if (IceSpike.isFrozen(p) || Stun.isBusy(p) || Entanglement.isEntangled(p) || com.toast.aurapoints.arena.Duel.holdsStill(p)) return false;

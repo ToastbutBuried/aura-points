@@ -418,7 +418,7 @@ public final class AuraAbilities {
 						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
 		// ---- Mage (5.62.0, ability/Mage): no cooldowns, every cast spends mana; Focus is the aura's passive ----
 		FOCUS("Focus", false, () ->
-				"Mage casts cost mana instead of cooldowns. Your pool starts at " + AuraConfig.MAGE_MANA_BASE + " and grows by "
+				"Arcane casts cost mana instead of cooldowns. Your pool starts at " + AuraConfig.MAGE_MANA_BASE + " and grows by "
 						+ AuraConfig.MAGE_MANA_PER_LEVEL + " with every mana level (up to level " + AuraConfig.MAGE_LEVEL_MAX + "): hits and kills with your spells, "
 						+ "spending mana and focusing train it. Mana flows back " + fmt((float) AuraConfig.MAGE_REGEN_PER_SECOND) + " a second, "
 						+ fmt(AuraConfig.MAGE_REGEN_DELAY_TICKS / 20f) + "s after your last spell. Sneak to focus: mana flows back "
@@ -511,7 +511,7 @@ public final class AuraAbilities {
 						+ fmt(AuraConfig.MAGE_CHRONO_BUBBLE_TICKS / 20f) + "s; enemies and projectiles inside crawl at " + Math.round(AuraConfig.MAGE_CHRONO_BUBBLE_SCALE * 100)
 						+ "% speed (" + fmt((float) AuraConfig.MAGE_CHRONO_BUBBLE_COST) + " mana). Hold and let go for a Haste field at your feet for "
 						+ fmt(AuraConfig.MAGE_CHRONO_HASTE_TICKS / 20f) + "s: friends inside run " + Math.round(AuraConfig.MAGE_CHRONO_HASTE_SPEED * 100) + "% faster, their cooldowns tick "
-						+ Math.round(AuraConfig.MAGE_CHRONO_HASTE_COOLDOWN_FACTOR * 100) + "% faster (not Ultimates) and Mages refill mana faster ("
+						+ Math.round(AuraConfig.MAGE_CHRONO_HASTE_COOLDOWN_FACTOR * 100) + "% faster (not Ultimates) and Arcane auras refill mana faster ("
 						+ fmt((float) AuraConfig.MAGE_CHRONO_HASTE_COST) + " mana). Needs your Apprentice Staff in either hand."),
 		STOPPED_CLOCK("Stopped Clock", true, () ->
 				"Press your Ultimate key: you wind the clock for " + fmt(AuraConfig.MAGE_CHRONO_CLOCK_WINDUP_TICKS / 20f) + "s, then time stops for every enemy within "
@@ -573,7 +573,7 @@ public final class AuraAbilities {
 						+ fmt((float) AuraConfig.MAGE_BLACK_SWAP_RANGE) + " blocks (" + fmt((float) AuraConfig.MAGE_BLACK_SWAP_COST) + " mana; not bosses)."),
 		THEFT("Theft", true, () ->
 				"Press your Theft key at a target within " + fmt((float) AuraConfig.MAGE_BLACK_STEAL_RANGE) + " blocks: you steal the last ability it used (a mob: its attack) and keep it ("
-						+ fmt((float) AuraConfig.MAGE_BLACK_STEAL_COST) + " mana). Press again to cast it once, as its owner would. Ultimates and other Mage branches' spells can't be stolen."),
+						+ fmt((float) AuraConfig.MAGE_BLACK_STEAL_COST) + " mana). Press again to cast it once, as its owner would. Ultimates and other Arcane branches' spells can't be stolen."),
 		FORBIDDEN_RITE("Forbidden Rite", true, () ->
 				"Press your Ultimate key: pay " + Math.round(AuraConfig.MAGE_BLACK_RITE_HEALTH_SHARE * 100) + "% of your health (it never kills), then for "
 						+ fmt(AuraConfig.MAGE_BLACK_RITE_TICKS / 20f) + "s your spells cost no mana, but Corruption fills " + fmt((float) AuraConfig.MAGE_BLACK_RITE_CORRUPTION_FACTOR)
@@ -643,7 +643,30 @@ public final class AuraAbilities {
 				"Press your Ultimate key (" + fmt((float) AuraConfig.MAGE_BLOOD_TIME_COST) + " mana): for " + fmt(AuraConfig.MAGE_BLOOD_TIME_TICKS / 20f)
 						+ "s no damage lands, you owe it instead. Spell damage you deal pays back " + Math.round(AuraConfig.MAGE_BLOOD_TIME_PAYBACK * 100)
 						+ "% of itself. What is left hits you at the end" + (AuraConfig.MAGE_BLOOD_TIME_LETHAL ? ", and it can kill you" : "") + ". Then the Ultimate cooldown ("
-						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s).");
+						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s)."),
+		// ---- Ironbound (Earth's kit branch, 5.94.0, ability/Ironbound): every ability spends or borrows the shards round you ----
+		METAL_CABLE("Metal Cable", true, () ->
+				"Your shards shoot out in a line and turn into a cable: it bites into the block you look at and pulls you there. Reaches "
+						+ fmt((float) AuraConfig.EARTH_IRON_CABLE_RANGE_BASE) + " blocks and " + fmt((float) AuraConfig.EARTH_IRON_CABLE_RANGE_PER_SHARD)
+						+ " more for every shard; the shards come back, and you take no fall damage. " + (AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS / 20) + "s cooldown."),
+		SHARD_VOLLEY("Shard Volley", true, () ->
+				"Throws every shard you have at your crosshair: " + fmt(AuraConfig.EARTH_IRON_VOLLEY_DAMAGE) + " damage each. They stick where they land for "
+						+ (AuraConfig.EARTH_IRON_STUCK_TICKS / 20) + "s, so you can call them back. " + (AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS / 20) + "s cooldown."),
+		IRON_GRIP("Iron Grip", true, () ->
+				"Metal plates burst out of the ground round the enemy in your sights (up to " + fmt((float) AuraConfig.EARTH_IRON_GRIP_RANGE) + " blocks): "
+						+ fmt(AuraConfig.EARTH_IRON_GRIP_DAMAGE) + " damage, and they can't move for " + fmt(AuraConfig.EARTH_IRON_GRIP_TICKS / 20f) + "s (players "
+						+ fmt(AuraConfig.EARTH_IRON_GRIP_PLAYER_TICKS / 20f) + "s). Takes " + AuraConfig.EARTH_IRON_GRIP_SHARDS + " shards. "
+						+ (AuraConfig.EARTH_IRON_GRIP_COOLDOWN_TICKS / 20) + "s cooldown."),
+		LIVING_METAL("Living Metal", false, () ->
+				"You pull metal out of the ground you stand on: up to " + AuraConfig.EARTH_IRON_SHARDS_MAX + " shards circle you, each worth "
+						+ fmt((float) AuraConfig.EARTH_IRON_SHARD_ARMOR) + " armor. A new one every " + fmt(AuraConfig.EARTH_IRON_REFILL_TICKS / 20f) + "s on natural ground ("
+						+ fmt(AuraConfig.EARTH_IRON_REFILL_OTHER_TICKS / 20f) + "s on any other floor), faster near ores. Your abilities use them up."),
+		MAGNETISM("Magnetism", false, () ->
+				"Your abilities hit " + Math.round(AuraConfig.EARTH_IRON_MAGNETISM_PER_PIECE * 100) + "% harder for every piece of iron, gold, chain or netherite armor your target wears. Leather and diamond don't pull."),
+		THOUSAND_BLADES("Thousand Blades", true, () ->
+				"Press your Ultimate key: " + AuraConfig.EARTH_IRON_BLADES_COUNT + " blades rise out of the ground behind you for " + fmt(AuraConfig.EARTH_IRON_BLADES_TICKS / 20f)
+						+ "s. Every swing throws " + AuraConfig.EARTH_IRON_BLADES_PER_SWING + " of them where you look (" + fmt(AuraConfig.EARTH_IRON_BLADES_DAMAGE)
+						+ " damage each); the rest rain down on the enemies you aim at. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
 
 		public final String displayName;
 		public final boolean active;
@@ -701,12 +724,15 @@ public final class AuraAbilities {
 				case VOID_PULL -> AuraConfig.VOID_PULL_COOLDOWN_TICKS;
 				case RIFT_STEP -> AuraConfig.VOID_RIFT_COOLDOWN_TICKS;
 				case NULL_ORB -> AuraConfig.VOID_ORB_COOLDOWN_TICKS;
+				case METAL_CABLE -> AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS;
+				case SHARD_VOLLEY -> AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS;
+				case IRON_GRIP -> AuraConfig.EARTH_IRON_GRIP_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME ->
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -740,7 +766,8 @@ public final class AuraAbilities {
 					Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.PURIFY, Ability.SPIRIT_TETHER, Ability.BLOOM_ORB,
 					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER,
 					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
-					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT);
+					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
+					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1126,6 +1153,9 @@ public final class AuraAbilities {
 			case VOID_PULL -> VoidAura.pull(player, now);
 			case RIFT_STEP -> VoidAura.riftStep(player, now);
 			case NULL_ORB -> VoidAura.nullOrb(player, now);
+			case METAL_CABLE -> Ironbound.cable(player, now, CastMode.TAP);
+			case SHARD_VOLLEY -> Ironbound.volley(player, now, CastMode.TAP);
+			case IRON_GRIP -> Ironbound.grip(player, now, CastMode.TAP);
 			default -> false;
 		};
 	}

@@ -132,6 +132,8 @@ public final class Waves {
 		boolean weekly;
 		/** The first wave played (1, or 11 / 21 / ... from a checkpoint). */
 		int firstWave = 1;
+		/** Begun by an owner past wave 1 (Match.adminWaves): nobody earns anything in it. */
+		boolean admin;
 		/** Bought at least one retry: no records. */
 		boolean retried;
 		/** Mobs still to come this wave (spawned as room frees up). */
@@ -408,14 +410,14 @@ public final class Waves {
 			int earned = WaveRunRules.pay(run, p.getUUID(), aura);
 			if (earned > 0) AuraCurrency.add(p, earned);
 			run.earned.merge(p.getUUID(), earned, Integer::sum);
-			if (xp > 0) Mastery.addXp(p, xp);
-			p.awardStat(AuraStats.WAVES_CLEARED);
+			if (xp > 0 && !run.admin) Mastery.addXp(p, xp);
+			if (!run.admin) p.awardStat(AuraStats.WAVES_CLEARED);
 			if (run.firstWave <= 1) { // a checkpoint run skipped waves: not a best wave for the stat, not a weekly challenge
 				var best = Stats.CUSTOM.get(AuraStats.BEST_WAVE);
 				if (p.getStats().getValue(best) < run.wave) p.getStats().setValue(p, best, run.wave);
 				com.toast.aurapoints.cosmetic.Weekly.onWaveCleared(p, run.wave);
 			}
-			WaveProgress.cleared(run, p);
+			if (!run.admin) WaveProgress.cleared(run, p);
 			ArenaFx.title(p, Component.literal("Wave " + run.wave + " cleared").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
 					Component.literal((earned > 0 ? "+" + earned + " Aura · " : "") + "next wave in " + breakSeconds(run) + "s").withStyle(ChatFormatting.GRAY));
 			AuraFx.sound(p.serverLevel(), p, AuraSounds.PLAYER_LEVELUP.value(), 0.7f, 1.2f);

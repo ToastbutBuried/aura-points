@@ -123,6 +123,12 @@ public final class Earth {
 	/** Players thrown up by their own pillar: no fall damage until they land. */
 	private static final Map<UUID, Integer> SAFE_FALL = new HashMap<>();
 
+	/** No fall damage until they land (their own pillar, an Ironbound's cable). */
+	static void safeFall(ServerPlayer p) {
+		p.fallDistance = 0;
+		SAFE_FALL.put(p.getUUID(), 0);
+	}
+
 	static boolean pillar(ServerPlayer p, long now) {
 		return pillar(p, now, CastMode.TAP);
 	}

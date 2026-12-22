@@ -119,6 +119,8 @@ public final class Match {
 		boolean twistPending;
 		/** WAVES: the wave the run starts at (a checkpoint), and whether it is the weekly run. Picked in the lobby. */
 		int startWave = 1;
+		/** WAVES: begun by an owner at any wave (/aura waves start N): no checkpoint needed, nothing earned. */
+		boolean admin;
 		boolean weekly;
 		/** WAVES, checkpoint start: twist votes to catch up on, and ticks until the next one opens. */
 		int votesOwed, voteGap;
@@ -200,6 +202,37 @@ public final class Match {
 				.append(button("[Cancel]", ChatFormatting.RED, "/aura arena match leave", "Close the match")));
 		offerStarts(host.getServer(), current);
 		return 1;
+	}
+
+	/**
+	 * /aura waves start N [twist], owners only: a run that begins at any wave right away, whether anyone has unlocked it or not.
+	 * Their own open lobby comes along, else they start alone (friends can join in a break). From wave 2 on nobody earns
+	 * anything in it: no Aura, Mastery XP, checkpoint, best wave or record.
+	 */
+	public static int adminWaves(ServerPlayer host, int wave, Waves.Modifier mod) {
+		if (!AuraConfig.ARENA_ENABLED || !AuraConfig.MATCH_ENABLED || !AuraConfig.WAVES_ENABLED) return fail(host, "Wave Survival is switched off right now.");
+		if (Duel.running()) return fail(host, "The ring is busy with a duel. Try again after.");
+		Game g = current;
+		if (g != null && (g.mode != Mode.WAVES || g.phase != Phase.LOBBY || !g.host.equals(host.getUUID()))) {
+			return fail(host, "The arena is busy (" + g.mode.displayName + (g.phase == Phase.LOBBY ? ", open lobby" : "") + "). /aura arena match stop ends it.");
+		}
+		boolean opened = g == null;
+		if (opened) g = current = new Game(Mode.WAVES, host, host.getServer().getTickCount());
+		if (mod != null) g.mod = mod;
+		g.weekly = false;
+		g.startWave = wave;
+		g.admin = wave > 1;
+		if (start(host) == 1) {
+			if (wave > 1) toPlayers(host.getServer(), g, Component.literal("⚑ Admin start at wave " + wave + ": nothing is earned in this run.").withStyle(ChatFormatting.GRAY));
+			return 1;
+		}
+		// it could not begin: a lobby that was there before stays as it was
+		if (opened) current = null;
+		else {
+			g.startWave = 1;
+			g.admin = false;
+		}
+		return 0;
 	}
 
 	// ---- checkpoint starts (5.88.0): the party may begin at any checkpoint one of them has
@@ -332,7 +365,7 @@ public final class Match {
 		g.players.keySet().removeIf(id -> player(server, id) == null);
 		if (g.players.size() < g.mode.minPlayers) return fail(player, (g.mode == Mode.CRYSTAL ? "" : "A ") + g.mode.displayName + " needs at least " + g.mode.minPlayers + " players (" + g.players.size() + " now).");
 		if (Duel.running()) return fail(player, "The ring is busy with a duel.");
-		if (g.startWave > 1 && !partyStarts(server, g).contains(g.startWave)) {
+		if (!g.admin && g.startWave > 1 && !partyStarts(server, g).contains(g.startWave)) {
 			int wanted = g.startWave;
 			g.startWave = 1;
 			offerStarts(server, g);
@@ -354,6 +387,7 @@ public final class Match {
 		if (g.mode == Mode.WAVES) {
 			g.run = g.weekly ? Waves.newRun(WaveWeekly.seed(), Waves.Modifier.NONE) : Waves.newRun(server, g.mod);
 			g.run.weekly = g.weekly;
+			g.run.admin = g.admin;
 			g.run.firstWave = Math.max(1, g.startWave);
 			g.run.wave = g.run.firstWave - 1;
 			for (UUID id : g.players.keySet()) g.run.joinedAt.put(id, g.run.firstWave);

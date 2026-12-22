@@ -27,9 +27,9 @@ Ten auras can be rolled (Resonance is retired). Every one has its own keys, pass
 | | [Earth](docs/auras/earth.md) | tank, terrain | Pillar Lift, Boulder Toss, Quake | Tectonic Rift |
 | | [Light](docs/auras/light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst |
 | | [Blood](docs/auras/blood.md) | duelist | Hemorrhage, Blood Tether, Crimson Sacrifice | Blood Moon |
-| | [Mage](docs/auras/mage.md) *(new, not rollable yet)* | spellcaster: mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism |
+| | [Arcane](docs/auras/arcane.md) *(new, not rollable yet)* | spellcaster: mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism |
 
-At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branches.md) that bend its kit (Fire: Blue Flame or Magma, Shadow: Phantom or Dark, and so on). The Mage has two branches with kits of their own, the [Healer](docs/auras/mage.md#healer-branch) and the [Chronomancer](docs/auras/mage.md#chronomancer-branch), and can go back to its own spells.
+At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branches.md) that bend its kit (Fire: Blue Flame or Magma, Shadow: Phantom or Dark, and so on). Arcane has two branches with kits of their own, the [Healer](docs/auras/arcane.md#healer-branch) and the [Chronomancer](docs/auras/arcane.md#chronomancer-branch), and can go back to its own spells.
 > *"Frost is patience made into a weapon."* Each aura page opens with the Keeper's story of its pillar.
 
 ## How it plays
@@ -70,7 +70,7 @@ Each release has two jars: `aura-points-neoforge-<version>.jar` and `aura-points
 | [Pufferfish's Attributes](https://modrinth.com/mod/puffish-attributes) | server + client |
 | [Player Animator](https://modrinth.com/mod/playeranimator) 2.0.4+ | client |
 
-**Shaders (Iris):** the Mage staff's light is drawn by the shader pack. Aura Points adds the staff to the pack's list of light-emitting items at runtime (Iris internals, by reflection, no dependency), so the light is smooth. This is experimental: some packs or Iris versions may flash or show no light. The light is customizable per staff with the in-game `/stafflight` menu (colour, brightness with shaders, level without shaders). Packs with coloured lights (Photon) only know a fixed list of light colours, so your colour snaps to the nearest one, and **your shader pack has to support this**; another pack may show a different colour or none. If it flashes or fails, turn off *Shader staff light* in the client settings; the staff then uses a normal light block. You get a one-time chat warning when shaders are detected.
+**Shaders (Iris):** the Arcane staff's light is drawn by the shader pack. Aura Points adds the staff to the pack's list of light-emitting items at runtime (Iris internals, by reflection, no dependency), so the light is smooth. This is experimental: some packs or Iris versions may flash or show no light. The light is customizable per staff with the in-game `/stafflight` menu (colour, brightness with shaders, level without shaders). Packs with coloured lights (Photon) only know a fixed list of light colours, so your colour snaps to the nearest one, and **your shader pack has to support this**; another pack may show a different colour or none. If it flashes or fails, turn off *Shader staff light* in the client settings; the staff then uses a normal light block. You get a one-time chat warning when shaders are detected.
 
 Optional: FTB Teams (team members count as allies), FTB Quests (the quest book, `/aura resetprogress quests`) and, on Fabric, [Mod Menu](https://modrinth.com/mod/modmenu) for a client config button.
 

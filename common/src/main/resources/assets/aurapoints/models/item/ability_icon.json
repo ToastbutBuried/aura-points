@@ -510,6 +510,30 @@
   },
   {
    "predicate": {
+    "custom_model_data": 85
+   },
+   "model": "aurapoints:item/ability_icon/metal_cable"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 86
+   },
+   "model": "aurapoints:item/ability_icon/shard_volley"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 87
+   },
+   "model": "aurapoints:item/ability_icon/iron_grip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 88
+   },
+   "model": "aurapoints:item/ability_icon/thousand_blades"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -1989,6 +2013,58 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/blood_lance"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2085
+   },
+   "model": "minecraft:item/chain"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2085,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/metal_cable"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2086
+   },
+   "model": "minecraft:item/iron_nugget"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2086,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/shard_volley"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2087
+   },
+   "model": "minecraft:item/iron_ingot"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2087,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/iron_grip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2088
+   },
+   "model": "minecraft:item/iron_sword"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2088,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/thousand_blades"
   }
  ]
 }

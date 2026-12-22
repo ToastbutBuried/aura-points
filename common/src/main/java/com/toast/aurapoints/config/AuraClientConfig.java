@@ -340,9 +340,9 @@ public final class AuraClientConfig {
 				.define("crosshairPips", true);
 		b.pop();
 
-		b.comment("The Mage mana bar and the charge bar (Fire Bending, Air Bending, Chidori...). Both can be dragged in /aurahud.")
+		b.comment("The Arcane mana bar and the charge bar (Fire Bending, Air Bending, Chidori...). Both can be dragged in /aurahud.")
 				.translation("aurapoints.configuration.bars").push("bars");
-		MANA_BAR = b.comment("Mage: where the mana bar goes: LEFT or RIGHT screen edge, HOTBAR (above the hearts), or OFF.")
+		MANA_BAR = b.comment("Arcane: where the mana bar goes: LEFT or RIGHT screen edge, HOTBAR (above the hearts), or OFF.")
 				.translation("aurapoints.configuration.manaBar")
 				.defineEnum("manaBar", ManaBarPlace.LEFT);
 		MANA_OFFSET_X = b.comment("Moves the mana bar right (negative: left), in GUI pixels.")
@@ -445,16 +445,16 @@ public final class AuraClientConfig {
 						"snaps to the nearest one; packs that read the held light colour (some others) use it exactly.")
 				.translation("aurapoints.configuration.shaderStaffRgb")
 				.define("shaderStaffRgb", DEFAULT_STAFF_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
-		SHADER_HEALER_RGB = b.comment("The same for the Healer Staff (the Mage's Healer branch). Needs a shader pack that supports it, see above.")
+		SHADER_HEALER_RGB = b.comment("The same for the Healer Staff (the Arcane Healer branch). Needs a shader pack that supports it, see above.")
 				.translation("aurapoints.configuration.shaderHealerRgb")
 				.define("shaderHealerRgb", DEFAULT_HEALER_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
-		SHADER_CHRONO_RGB = b.comment("The same for the Chronomancer's staff (the Mage's Chronomancer branch). Needs a shader pack that supports it, see above.")
+		SHADER_CHRONO_RGB = b.comment("The same for the Chronomancer's staff (the Arcane Chronomancer branch). Needs a shader pack that supports it, see above.")
 				.translation("aurapoints.configuration.shaderChronoRgb")
 				.define("shaderChronoRgb", DEFAULT_CHRONO_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
-		SHADER_WARDEN_RGB = b.comment("The same for the Warden's rune whip (the Mage's Warden branch). Needs a shader pack that supports it, see above.")
+		SHADER_WARDEN_RGB = b.comment("The same for the Warden's rune whip (the Arcane Warden branch). Needs a shader pack that supports it, see above.")
 				.translation("aurapoints.configuration.shaderWardenRgb")
 				.define("shaderWardenRgb", DEFAULT_WARDEN_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
-		SHADER_BLACK_RGB = b.comment("The same for the Black Mage's staff (the Mage's Black Mage branch). Needs a shader pack that supports it, see above.")
+		SHADER_BLACK_RGB = b.comment("The same for the Black Mage's staff (the Arcane Black Mage branch). Needs a shader pack that supports it, see above.")
 				.translation("aurapoints.configuration.shaderBlackRgb")
 				.define("shaderBlackRgb", DEFAULT_BLACK_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
 		STAFF_LIGHT_HISTORY = b.comment("The colours you picked last in /stafflight (newest first). Edited by the menu.")
@@ -514,7 +514,7 @@ public final class AuraClientConfig {
 		REWORKED_ICONS = b.comment("Aura Book and Balance Tome: show the mod's own drawn icons (a flame for Fire, a drop for Water, the abilities' HUD icons) instead of vanilla items.")
 				.translation("aurapoints.configuration.reworkedIcons")
 				.define("reworkedIcons", false);
-		HELD_SHAKE = b.comment("Arms tremble while holding a charge (Fire Bending, Ice Spike, the Mage orb...). Off: they hold still.")
+		HELD_SHAKE = b.comment("Arms tremble while holding a charge (Fire Bending, Ice Spike, the Arcane orb...). Off: they hold still.")
 				.translation("aurapoints.configuration.heldShake")
 				.define("heldShake", true);
 		EFFECT_LEVEL = b.comment("Visual effects for weaker computers: FULL, REDUCED (about half of the particles the server sends, half the shimmer)",
@@ -658,7 +658,7 @@ public final class AuraClientConfig {
 		STATUS_OVERLAYS = b.comment("Screen edges show it when you're frozen, entangled, stunned, in a bubble or healed by Lifesteal.")
 				.translation("aurapoints.configuration.statusOverlays")
 				.define("statusOverlays", true);
-		SPELL_MARKS = b.comment("When a Mage's spell hits you: the screen edges flash in its colour, and its name shows under the crosshair while it lasts (Hexed, Slowed, Shackled, ...).")
+		SPELL_MARKS = b.comment("When an Arcane spell hits you: the screen edges flash in its colour, and its name shows under the crosshair while it lasts (Hexed, Slowed, Shackled, ...).")
 				.translation("aurapoints.configuration.spellMarks")
 				.define("spellMarks", true);
 		OVERLAY_STRENGTH = b.comment("How strong those screen edges are.")

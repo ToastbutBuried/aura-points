@@ -179,6 +179,22 @@ public final class ArenaCommand {
 				.then(arena)
 				.then(Commands.literal("duel").redirect(arena.getChild("duel")))
 				.then(Commands.literal("match").redirect(arena.getChild("match")))
+				.then(Commands.literal("waves").requires(ArenaCommand::owner)
+						.then(Commands.literal("start").then(Commands.argument("wave", IntegerArgumentType.integer(1, 999))
+								.executes(ctx -> Match.adminWaves(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "wave"), Waves.Modifier.NONE))
+								.then(Commands.argument("twist", com.mojang.brigadier.arguments.StringArgumentType.word())
+										.suggests((c, b) -> {
+											for (Waves.Modifier m : Waves.Modifier.values()) b.suggest(m.id);
+											return b.buildFuture();
+										})
+										.executes(ctx -> {
+											Waves.Modifier mod = Waves.Modifier.byId(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "twist"));
+											if (mod == null) {
+												ctx.getSource().sendFailure(Component.literal("Twists: standard, swift, brutal, tough, flow."));
+												return 0;
+											}
+											return Match.adminWaves(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "wave"), mod);
+										})))))
 				.then(Commands.literal("leave").executes(ctx -> leaveAnything(ctx.getSource().getPlayerOrException()))));
 	}
 

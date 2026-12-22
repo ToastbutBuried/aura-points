@@ -291,6 +291,30 @@ public final class WaveMobsDevTest {
 			run.queue.add(ZOMBIE);
 			check("the next one goes first", WaveMobs.nextInQueue(run), 1);
 			run.queue.clear();
+			hurt.setHealth(4);
+			m1.invulnerableTime = 0;
+			m1.hurt(arena.damageSources().playerAttack(a), 1f);
+			WaveMobs.Info mi = WaveMobs.info(run, m1);
+			check("a hit stops the healing (wait " + mi.mendWait + ")", mi.mendWait > 0, true);
+			check("speed", m1.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getBaseValue(), AuraConfig.WAVES_MENDER_SPEED);
+			int most = 0, wave = run.wave;
+			StringBuilder caps = new StringBuilder();
+			java.util.List<Waves.Kind> queue = new java.util.ArrayList<>(run.queue);
+			for (int w = 9; w <= 40; w++) {
+				run.wave = w;
+				Waves.roll(run, 6);
+				int n = 0;
+				for (Waves.Kind k : run.queue) if (k == WaveMobs.Role.MENDER.kind) n++;
+				most = Math.max(most, n - WaveMobs.menderCap(w));
+				if (w == 9 || w == 15 || w == 25 || w == 40) caps.append(WaveMobs.menderCap(w)).append(' ');
+			}
+			run.wave = wave;
+			run.queue.clear();
+			run.queueAura.clear();
+			run.queue.addAll(queue);
+			check("menders over the cap in waves 9-40", Math.max(0, most), 0);
+			check("caps at waves 9, 15, 25, 40", caps.toString().trim(), "1 2 3 3");
+			m1.invulnerableTime = 0;
 			m1.hurt(arena.damageSources().playerAttack(a), 1000f);
 			run.queue.add(WaveMobs.Role.MENDER.kind);
 			check("one fell: the next may come", WaveMobs.nextInQueue(run), 0);

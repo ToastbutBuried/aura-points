@@ -169,6 +169,7 @@ final class CleanHud {
 		com.toast.aurapoints.client.ElementFx.decorate(g, ability, -11, -11, 22);
 		com.toast.aurapoints.client.WildMagicSpinner.slot(g, ability, -11, -11, 22);
 		com.toast.aurapoints.client.BlessingPicker.slot(g, ability, -11, -11, 22);
+		com.toast.aurapoints.client.IronHud.slot(g, ability, -11, -11, 22);
 		if (ability == Ability.ICE_SHELL) {
 			ClientAuraHud.drawIceShell(g, font, -11, -11, rgb, now);
 			if (popping) readyMoment(g, now - readyAt, 1, rgb, calm);

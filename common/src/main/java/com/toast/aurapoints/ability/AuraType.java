@@ -39,8 +39,9 @@ public enum AuraType {
 			Ability.RADIANT_PULSE, Ability.SOLAR_FLASH, Ability.PRISM_BEAM, Ability.HALO, Ability.LUMINOUS),
 	BLOOD("Blood", ChatFormatting.DARK_RED, 0xB0121B,
 			Ability.HEMORRHAGE, Ability.BLOOD_TETHER, Ability.CRIMSON_SACRIFICE, Ability.BLOODLUST, Ability.THIN_BLOOD),
+	// "Arcane" to players since 5.94.0; the id stays "mage" (saves, configs, datapacks, quests)
 	// 5.62.0: the mana aura (ability/Mage): no cooldowns, its spells spend mana; Focus = the mana passive, sneak to focus
-	MAGE("Mage", ChatFormatting.BLUE, 0x7A6CFF,
+	MAGE("Arcane", ChatFormatting.BLUE, 0x7A6CFF,
 			Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.FOCUS, Ability.ARCANE_BOLT);
 	// Void was an aura until 5.10.0: it is Shadow's Dark branch now (ability/Branch.DARK); old saves are migrated on load
 
@@ -185,10 +186,15 @@ public enum AuraType {
 
 
 	/** Null if there is no aura with that id. */
+	/** What commands suggest for it: the name players know. {@link #byId} takes this and the id. */
+	public String typed() {
+		return this == MAGE ? "arcane" : id();
+	}
+
 	public static AuraType byId(String id) {
 		for (AuraType type : values()) {
 			if (type.id().equals(id)) return type;
 		}
-		return null;
+		return "arcane".equals(id) ? MAGE : null; // its name since 5.94.0
 	}
 }

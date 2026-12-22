@@ -495,7 +495,7 @@ final class WaveEvents implements WaveModule {
 		List<ServerPlayer> party = Match.everyone(arena.getServer());
 		// whoever caught it comes first, for the odd Aura
 		if (source.getEntity() instanceof ServerPlayer k && party.remove(k)) party.add(0, k);
-		int[] share = shares(Math.max(0, AuraConfig.WAVES_BOUNTY_AURA), party.size());
+		int[] share = shares(run.admin ? 0 : Math.max(0, AuraConfig.WAVES_BOUNTY_AURA), party.size());
 		for (int i = 0; i < share.length; i++) {
 			ServerPlayer p = party.get(i);
 			if (share[i] > 0) AuraCurrency.add(p, share[i]);

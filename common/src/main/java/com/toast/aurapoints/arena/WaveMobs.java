@@ -59,7 +59,8 @@ import java.util.Set;
  * budget like the others.
  *  - Shieldbearer: a wall of shields in front, turns slowly; launched or stunned it drops them for a moment.
  *  - Bomber: TNT on its head that goes off a second after it dies, for mobs as well.
- *  - Mender: heals the hurt mob nearest to it along a green beam and backs away from players; at most two at once.
+ *  - Mender: heals the hurt mob nearest to it along a green beam and backs away from players; at most two at once and a few per
+ *    wave, one per hurt mob, and any hit stops its healing for a moment (ticket #32).
  *  - Hunter: marks the player farthest away, then leaps at the marked spot; a miss stuns it.
  *  - Splitter: a big slime that breaks into small ones. Those go to run.counted: they must die too.
  * "From the front" comes from HitOrigin, so a blast behind a Shieldbearer is behind it wherever its caster stands.
@@ -69,7 +70,7 @@ final class WaveMobs implements WaveModule {
 	enum Role {
 		SHIELDBEARER("Shieldbearer", 0x9FB6C8, EntityType.ZOMBIE, 4, 7, "Its shields stop hits from the front. Get behind it, launch it or stun it.", "Hit it from behind"),
 		BOMBER("Bomber", 0xFF5A2A, EntityType.ZOMBIE, 3, 8, "It blows up a second after it dies, and mobs get hurt too. Let it fall among them.", "Step back when it falls"),
-		MENDER("Mender", 0x4BE08A, EntityType.ILLUSIONER, 5, 9, "It heals the mob at the end of its green beam. Take it out first.", "Kill it first"),
+		MENDER("Mender", 0x4BE08A, EntityType.ILLUSIONER, 5, 9, "It heals the mob at the end of its green beam. Any hit stops it for a moment.", "Hit it: the beam stops"),
 		HUNTER("Hunter", 0xE0263C, EntityType.WITHER_SKELETON, 5, 11, "It marks the player farthest away and leaps at the red circle. A miss stuns it.", "Leave the red circle"),
 		SPLITTER("Splitter", 0x7BE04B, EntityType.SLIME, 5, 15, "It breaks into small ones when it dies. Area damage helps.", "It breaks apart");
 
@@ -116,6 +117,7 @@ final class WaveMobs implements WaveModule {
 		long lastClang = -100;
 		// Mender
 		Mob patient;
+		int mendWait;
 		// Hunter
 		Phase phase = Phase.IDLE;
 		int t, wait = 60;
@@ -195,6 +197,28 @@ final class WaveMobs implements WaveModule {
 			return i;
 		}
 		return -1;
+	}
+
+	/** How many Menders wave {@code wave} may bring in all: one, two from wave 15, three from wave 25. */
+	static int menderCap(int wave) {
+		int more = AuraConfig.WAVES_MENDER_WAVE_CAP_EVERY <= 0 ? 0 : Math.max(0, (wave - 5) / AuraConfig.WAVES_MENDER_WAVE_CAP_EVERY);
+		return Mth.clamp(AuraConfig.WAVES_MENDER_WAVE_CAP + more, 0, Math.max(0, AuraConfig.WAVES_MENDER_WAVE_CAP_MAX));
+	}
+
+	/** Menders over the wave's cap become something else of the same price or less. */
+	@Override
+	public void onRoll(Waves.Run run, int players, java.util.Random random) {
+		int left = menderCap(run.wave);
+		List<Waves.Kind> others = null;
+		for (int i = 0; i < run.queue.size(); i++) {
+			if (run.queue.get(i) != Role.MENDER.kind || left-- > 0) continue;
+			if (others == null) {
+				others = new ArrayList<>();
+				for (Waves.Kind k : Waves.KINDS) if (run.wave >= k.fromWave() && k.cost() > 1 && k.cost() <= Role.MENDER.kind.cost()) others.add(k);
+				for (Role r : Role.values()) if (r != Role.MENDER && r.on() && run.wave >= r.kind.fromWave() && r.kind.cost() <= Role.MENDER.kind.cost()) others.add(r.kind);
+			}
+			run.queue.set(i, others.get(random.nextInt(others.size())));
+		}
 	}
 
 	private static int children() {
@@ -451,6 +475,15 @@ final class WaveMobs implements WaveModule {
 	@Override
 	public float onHurt(Waves.Run run, Mob victim, DamageSource source, float damage) {
 		Info i = info(run, victim);
+		if (i != null && i.role == Role.MENDER) {
+			if (i.mendWait <= 0 && i.patient != null && victim.level() instanceof ServerLevel arena) {
+				Vec3 c = AuraFx.chest(victim);
+				AuraFx.burst(arena, c.x, c.y + 0.4, c.z, AuraFx.dust(Role.MENDER.rgb, 1.2f), 10, 0.35, 0.02);
+				AuraFx.sound(arena, victim, AuraSounds.AMETHYST_BLOCK_BREAK.value(), 0.9f, 0.8f);
+			}
+			i.mendWait = Math.max(0, AuraConfig.WAVES_MENDER_INTERRUPT_TICKS);
+			return damage;
+		}
 		if (i == null || i.role != Role.SHIELDBEARER || !blocks(i, source)) return damage;
 		state(run).blocked++;
 		if (victim.level() instanceof ServerLevel arena && i.age - i.lastClang >= 4) {
@@ -558,6 +591,9 @@ final class WaveMobs implements WaveModule {
 		if (dmg != null) dmg.setBaseValue(4);
 		var range = m.getAttribute(Attributes.FOLLOW_RANGE);
 		if (range != null) range.setBaseValue(48);
+		// an illusioner runs at 0.5, twice as fast as a zombie
+		var speed = m.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed != null) speed.setBaseValue(Math.max(0.05, AuraConfig.WAVES_MENDER_SPEED));
 		Info info = state(run).mobs.get(m);
 		clearGoals(m);
 		((MobAccessor) m).aurapoints$goals().addGoal(0, new FloatGoal(m));
@@ -576,6 +612,12 @@ final class WaveMobs implements WaveModule {
 		for (Mob m : run.alive) if (m != self && m.isAlive() && !(s.mobs.get(m) instanceof Info i && i.role == Role.MENDER)) out.add(m);
 		for (Mob m : run.counted) if (m.isAlive()) out.add(m);
 		return out;
+	}
+
+	/** True if another living Mender already looks after {@code patient}: beams never stack on one mob. */
+	private static boolean mendedByOther(Waves.Run run, Info self, Mob patient) {
+		for (Info o : state(run).mobs.values()) if (o != self && o.role == Role.MENDER && o.patient == patient && o.mob.isAlive()) return true;
+		return false;
 	}
 
 	private static final class MendGoal extends Goal {
@@ -605,6 +647,7 @@ final class WaveMobs implements WaveModule {
 			if (!(m.level() instanceof ServerLevel arena)) return;
 			t++;
 			if (swing > 0) swing--;
+			if (i.mendWait > 0) i.mendWait--;
 			List<Mob> all = t % 5 == 1 ? patients(run, m) : null;
 			if (all != null) {
 				// the hurt one nearest to it
@@ -612,7 +655,7 @@ final class WaveMobs implements WaveModule {
 				double bd = 18 * 18;
 				for (Mob o : all) {
 					double d = o.distanceToSqr(m);
-					if (o.getHealth() < o.getMaxHealth() - 0.01f && d < bd) {
+					if (o.getHealth() < o.getMaxHealth() - 0.01f && d < bd && !mendedByOther(run, i, o)) {
 						bd = d;
 						best = o;
 					}
@@ -626,7 +669,7 @@ final class WaveMobs implements WaveModule {
 			}
 			LivingEntity foe = m.getTarget();
 			Mob p = i.patient;
-			boolean mending = p != null && p.isAlive() && !p.isRemoved() && p.getHealth() < p.getMaxHealth();
+			boolean mending = i.mendWait <= 0 && p != null && p.isAlive() && !p.isRemoved() && p.getHealth() < p.getMaxHealth();
 			// 1 = the vex spell's raised arms, 0 = none
 			if (m instanceof SpellcasterIllager c) c.getEntityData().set(com.toast.aurapoints.mixin.SpellcasterIllagerAccessor.aurapoints$spell(), (byte) (mending ? 1 : 0));
 			if (!mending) {
@@ -644,7 +687,7 @@ final class WaveMobs implements WaveModule {
 			}
 			if (t % 10 == 0) {
 				float before = p.getHealth();
-				p.heal((float) (AuraConfig.WAVES_MENDER_HEAL * 0.5 * (1 + Waves.scaling(run.wave))));
+				p.heal((float) (AuraConfig.WAVES_MENDER_HEAL * 0.5));
 				state(run).healed += Math.round((p.getHealth() - before) * 10);
 				AuraFx.ring(arena, p.getX(), p.getY() + 0.2, p.getZ(), p.getBbWidth() * 0.5 + 0.35, AuraFx.dust(Role.MENDER.rgb, 1.0f), 8);
 			}

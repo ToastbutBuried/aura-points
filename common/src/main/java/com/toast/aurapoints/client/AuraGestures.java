@@ -33,6 +33,16 @@ final class AuraGestures {
 				// (the ground stops them dead at 7; the shock runs back up the arms, then he pushes himself up off them)
 				case 2 -> both(rest(0), k(1.5f, -0.7f, -0.2f, 0.15f), k(4.5f, -3.1f, 0, 0.1f), k(7, -0.5f, -0.2f, 0.1f).asHit(), k(8.5f, -0.78f, -0.14f, 0.18f), k(10.5f, -0.56f, -0.2f, 0.12f),
 						k(14, -0.6f, -0.18f, 0.14f), k(18, -0.25f, 0.05f, 0.28f), rest(25));
+				// Metal Cable (Ironbound): the right arm flung out at the aim, held while the cable runs, then hauled in past the hip
+				case 3 -> new Key[][]{
+						{rest(0), k(1.5f, 0.35f, 0.1f, 0.2f), aim(3, -0.05f, 0, 0), aim(8, 0, 0, 0), k(12, 0.1f, 0.15f, 0.15f), rest(18)},
+						{rest(0), k(3, 0.3f, 0, 0.35f), aim(8, 0.25f, 0.3f, 0), k(12, -0.3f, 0, 0.2f), rest(18)}};
+				// Shard Volley: both hands swept up from the sides, then thrown forward, palms out
+				case 4 -> both(rest(0), k(2, -1.0f, 0.3f, 1.1f), aim(4.5f, -0.05f, -0.12f, 0), aim(9, 0.05f, -0.1f, 0), rest(15));
+				// Recall: an open hand held out, then clenched and pulled to the chest
+				case 5 -> new Key[][]{
+						{rest(0), aim(3, -0.05f, 0, 0), aim(5, 0, 0, 0), k(9, -1.2f, -0.75f, 0.1f), k(13, -1.15f, -0.75f, 0.1f), rest(19)},
+						{rest(0), k(3, 0.25f, 0, 0.3f), rest(19)}};
 				default -> null;
 			};
 		}
@@ -151,6 +161,9 @@ final class AuraGestures {
 						b(8, 0.3f, 0, 0.05f, 0.35f, 0.2f), brest(14)};
 				case 2 -> new B[]{brest(0), b(1.2f, 0.12f, 0, 0.1f, 0, 0.2f), b(4.2f, -0.3f, 0, 0, 0, 0.26f), b(7, 0.64f, 0, 0.28f, 0, 0.44f).asHit(), b(8.8f, 0.5f, 0, 0.2f, 0, 0.44f),
 						b(11, 0.58f, 0, 0.26f, 0, 0.44f), b(14, 0.54f, 0, 0.24f, 0, 0.42f), b(19, 0.12f, 0, 0.08f, 0, 0.25f), brest(25)};
+				case 3 -> new B[]{brest(0), b(1.5f, -0.05f, -0.25f, 0, 0, 0.05f), b(3, 0.18f, 0.25f, 0.03f, 0.3f, 0), b(8, 0.15f, 0.2f, 0.03f, 0.3f, 0), b(12, -0.12f, -0.15f, 0, 0.2f, 0.05f), brest(18)};
+				case 4 -> new B[]{brest(0), b(2, -0.15f, 0, 0, 0, 0.2f), b(4.5f, 0.25f, 0, 0.04f, 0.3f, 0.1f), b(9, 0.2f, 0, 0.03f, 0.3f, 0.1f), brest(15)};
+				case 5 -> new B[]{brest(0), b(3, 0.15f, 0.15f, 0.02f, 0.3f, 0), b(9, -0.12f, -0.15f, 0, 0.1f, 0), b(13, -0.1f, -0.12f, 0, 0.1f, 0), brest(19)};
 				default -> null;
 			};
 		}

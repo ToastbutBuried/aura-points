@@ -1,0 +1,378 @@
+package com.toast.aurapoints;
+
+import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.CommandDispatcher;
+import com.toast.aurapoints.ability.AuraAbilities;
+import com.toast.aurapoints.ability.AuraAbilities.Ability;
+import com.toast.aurapoints.ability.AuraFx;
+import com.toast.aurapoints.ability.AuraType;
+import com.toast.aurapoints.ability.Branch;
+import com.toast.aurapoints.ability.CastMode;
+import com.toast.aurapoints.ability.Ironbound;
+import com.toast.aurapoints.ability.Reactions;
+import com.toast.aurapoints.ability.Ultimates;
+import com.toast.aurapoints.config.AuraConfig;
+import com.toast.aurapoints.data.AuraPlayerData;
+import com.toast.aurapoints.data.AuraState;
+import com.toast.aurapoints.shim.neoforge.common.util.FakePlayerFactory;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * DEV ONLY (aurapoints.devtest): /auradev ironbound - the Ironbound branch on a fake player: kit, refill, armor, every cast,
+ * both orders of the Shackle, the dome, Magnetism, Thousand Blades, and that nothing is left over. Logs [irontest] lines
+ * with "(must be X)", over about 30 s. /auradev ironset [n]: the branch and n shards for whoever runs it (for screenshots).
+ */
+final class IronboundDevTest {
+
+	private IronboundDevTest() {
+	}
+
+	private static final UUID ID = UUID.fromString("5d1e3c1a-0000-4000-8000-00000000b5f1");
+	private static final List<Entity> SPAWNED = new ArrayList<>();
+
+	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("auradev").requires(s -> s.hasPermission(4))
+				.then(Commands.literal("ironbound").executes(ctx -> {
+					run(ctx.getSource().getServer());
+					return 1;
+				}))
+				.then(Commands.literal("ironset").executes(ctx -> {
+					ServerPlayer p = ctx.getSource().getPlayerOrException();
+					AuraPlayerData d = kit(p);
+					com.toast.aurapoints.network.NetworkHandler.syncAura(p, d);
+					com.toast.aurapoints.network.NetworkHandler.syncOwned(p, d);
+					Ironbound.devShards(p, 6);
+					return 1;
+				}))
+				.then(Commands.literal("irontour").executes(ctx -> {
+					tour(ctx.getSource().getPlayerOrException());
+					return 1;
+				}))
+				.then(Commands.literal("ironcast").then(Commands.argument("ability", com.mojang.brigadier.arguments.StringArgumentType.word())
+						.then(Commands.argument("mode", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+							ServerPlayer p = ctx.getSource().getPlayerOrException();
+							String a = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "ability").toUpperCase(java.util.Locale.ROOT);
+							if (a.equals("ULT")) return Ironbound.devBlades(p) ? 1 : 0;
+							if (a.equals("SWING")) {
+								p.swing(InteractionHand.MAIN_HAND, true);
+								return 1;
+							}
+							return AuraAbilities.tryActivate(p, Ability.valueOf(a), p.getServer().getTickCount(),
+									CastMode.valueOf(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "mode").toUpperCase(java.util.Locale.ROOT))) ? 1 : 0;
+						})))));
+	}
+
+	/** Every cast once in front of a real player's eyes, for a recording (aura-playtest "record"): about 36 s, facing east. */
+	private static void tour(ServerPlayer p) {
+		MinecraftServer server = p.getServer();
+		ServerLevel level = p.serverLevel();
+		AuraPlayerData d = kit(p);
+		com.toast.aurapoints.network.NetworkHandler.syncAura(p, d);
+		com.toast.aurapoints.network.NetworkHandler.syncOwned(p, d);
+		BlockPos o = p.blockPosition();
+		double x = o.getX() + 0.5, y = o.getY(), z = o.getZ() + 0.5;
+		for (BlockPos b : BlockPos.betweenClosed(o.offset(13, 0, -5), o.offset(13, 6, 5))) level.setBlockAndUpdate(b, Blocks.STONE_BRICKS.defaultBlockState());
+		p.teleportTo(level, x, y, z, -90, 5);
+		Zombie mob = zombie(level, x + 6, y, z);
+		mob.setNoAi(true);
+		Vec3 chest = new Vec3(x + 6, y + 1.1, z), wall = new Vec3(o.getX() + 13, y + 1.5, z + 3.5);
+		AuraState.get(server).cooldownsDisabled = true;
+		record Step(int at, String what, Runnable run) {
+		}
+		Runnable home = () -> {
+			p.teleportTo(level, x, y, z, -90, 5);
+			mob.setPos(x + 6, y, z);
+			mob.setHealth(100);
+			Ironbound.devShards(p, 6);
+		};
+		for (Step s : List.of(
+				new Step(1, "orbit", () -> Ironbound.devShards(p, 6)),
+				new Step(60, "volley", () -> {
+					look(p, chest);
+					cast(p, Ability.SHARD_VOLLEY, CastMode.TAP);
+				}),
+				new Step(95, "recall", () -> cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK)),
+				new Step(130, "lance", () -> cast(p, Ability.SHARD_VOLLEY, CastMode.CHARGED)),
+				new Step(150, "recall the lance", () -> cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK)),
+				new Step(180, "grip and crush", () -> {
+					home.run();
+					cast(p, Ability.IRON_GRIP, CastMode.CHARGED);
+				}),
+				new Step(240, "shackle, the enemy", () -> {
+					home.run();
+					look(p, chest);
+					cast(p, Ability.METAL_CABLE, CastMode.SNEAK);
+				}),
+				new Step(265, "shackle, the block", () -> {
+					look(p, wall);
+					cast(p, Ability.METAL_CABLE, CastMode.SNEAK);
+				}),
+				new Step(370, "dome", () -> {
+					home.run();
+					cast(p, Ability.IRON_GRIP, CastMode.SNEAK);
+				}),
+				new Step(450, "cable", () -> {
+					home.run();
+					look(p, new Vec3(o.getX() + 13, y + 4.5, z + 2));
+					cast(p, Ability.METAL_CABLE, CastMode.TAP);
+				}),
+				new Step(520, "thousand blades", () -> {
+					home.run();
+					look(p, chest);
+					Ironbound.devBlades(p);
+				}),
+				new Step(570, "swing", () -> p.swing(InteractionHand.MAIN_HAND, true)),
+				new Step(585, "swing", () -> p.swing(InteractionHand.MAIN_HAND, true)),
+				new Step(600, "swing", () -> p.swing(InteractionHand.MAIN_HAND, true)),
+				new Step(740, "tour over", () -> {
+					mob.discard();
+					AuraState.get(server).cooldownsDisabled = false;
+				}))) AuraFx.later(server, s.at, () -> {
+			log("tour " + s.what);
+			s.run.run();
+		});
+	}
+
+	private static AuraPlayerData kit(ServerPlayer p) {
+		AuraPlayerData d = AuraState.get(p.getServer()).getOrCreate(p.getUUID());
+		d.aura = AuraType.EARTH;
+		d.mastery.put(AuraType.EARTH, Math.max(AuraConfig.BRANCH_MASTERY_REQUIRED, 5));
+		d.branches.put(AuraType.EARTH, Branch.IRONBOUND);
+		d.branchUsed.add(AuraType.EARTH);
+		d.owned.addAll(Branch.IRONBOUND.abilities());
+		d.awakened.add(AuraType.EARTH);
+		return d;
+	}
+
+	private static void log(String s) {
+		AuraPoints.LOGGER.info("[irontest] {}", s);
+	}
+
+	private static String fmt(double d) {
+		return String.format(java.util.Locale.ROOT, "%.2f", d);
+	}
+
+	private static Zombie zombie(ServerLevel level, double x, double y, double z) {
+		Zombie e = EntityType.ZOMBIE.create(level);
+		e.setPos(x, y, z);
+		e.setPersistenceRequired();
+		e.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+		e.getAttribute(Attributes.ARMOR).setBaseValue(0);
+		e.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+		e.setHealth(100);
+		e.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET)); // no burning, no metal
+		level.addFreshEntity(e);
+		SPAWNED.add(e);
+		return e;
+	}
+
+	private static float lost(Zombie z) {
+		float l = 100 - z.getHealth();
+		z.setHealth(100);
+		z.invulnerableTime = 0;
+		return l;
+	}
+
+	private static void look(ServerPlayer p, Vec3 at) {
+		p.lookAt(EntityAnchorArgument.Anchor.EYES, at);
+	}
+
+	private static boolean cast(ServerPlayer p, Ability a, CastMode mode) {
+		AuraState.get(p.getServer()).cooldownsDisabled = true;
+		return AuraAbilities.tryActivate(p, a, p.getServer().getTickCount(), mode);
+	}
+
+	private static void run(MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		ServerPlayer p = FakePlayerFactory.get(level, new GameProfile(ID, "Ironbound"));
+		AuraState state = AuraState.get(server);
+		boolean cooldownsBefore = state.cooldownsDisabled;
+		var spawn = level.getSharedSpawnPos();
+		int y = 180, x0 = spawn.getX(), z0 = spawn.getZ();
+		// a dirt floor with an iron wall 12 blocks away
+		for (BlockPos b : BlockPos.betweenClosed(x0 - 6, y - 1, z0 - 8, x0 + 16, y - 1, z0 + 8)) level.setBlockAndUpdate(b, Blocks.DIRT.defaultBlockState());
+		for (BlockPos b : BlockPos.betweenClosed(x0 + 14, y, z0 - 8, x0 + 14, y + 7, z0 + 8)) level.setBlockAndUpdate(b, Blocks.STONE.defaultBlockState());
+		double sx = x0 + 0.5, sz = z0 + 0.5;
+		p.moveTo(sx, y, sz, -90, 0);
+		p.setHealth(p.getMaxHealth());
+		AuraPlayerData data = kit(p);
+		int[] at = {0};
+		java.util.function.BiConsumer<Integer, Runnable> step = (wait, what) -> {
+			at[0] += wait;
+			AuraFx.later(server, at[0], () -> {
+				try {
+					what.run();
+				} catch (Exception ex) {
+					AuraPoints.LOGGER.error("[irontest] a step failed", ex);
+				}
+			});
+		};
+		log("kit " + Branch.current(data) + ", keys " + AuraType.EARTH.keySlots(Branch.IRONBOUND) + ", ult " + Ultimates.of(AuraType.EARTH, Branch.IRONBOUND) + ", stone skin "
+				+ AuraAbilities.hasAbility(data, Ability.STONE_SKIN) + ", grounded " + AuraAbilities.hasAbility(data, Ability.GROUNDED)
+				+ " (must be IRONBOUND, [METAL_CABLE, SHARD_VOLLEY, IRON_GRIP], THOUSAND_BLADES, false, true)");
+		Ironbound.forget(p);
+		// ---- the refill: the passive tick by hand (a fake player is not in the player list)
+		p.setOnGround(true);
+		long now = server.getTickCount();
+		for (int i = 0; i < AuraConfig.EARTH_IRON_REFILL_TICKS * 3; i++) Ironbound.tickPassives(p, data, now + i);
+		log("three refills on dirt: " + Ironbound.shards(p) + " shards, armor " + fmt(Ironbound.devArmor(p)) + " (must be 3, " + fmt(3 * AuraConfig.EARTH_IRON_SHARD_ARMOR) + ")");
+		for (int i = 0; i < AuraConfig.EARTH_IRON_REFILL_TICKS * 20; i++) Ironbound.tickPassives(p, data, now + i);
+		log("full: " + Ironbound.shards(p) + ", forms " + Ironbound.devForms(p) + " (must be " + AuraConfig.EARTH_IRON_SHARDS_MAX + ", 1)");
+		Ironbound.devShards(p, 0);
+		log("no shards: cable " + cast(p, Ability.METAL_CABLE, CastMode.TAP) + ", volley " + cast(p, Ability.SHARD_VOLLEY, CastMode.TAP) + ", grip " + cast(p, Ability.IRON_GRIP, CastMode.TAP) + " (must be false, false, false)");
+
+		// ---- volley: all six hit, then stick, then the recall cuts and brings them home
+		Zombie z = zombie(level, sx + 7, y, sz);
+		step.accept(5, () -> {
+			Ironbound.devShards(p, 6);
+			look(p, z.position().add(0, 1, 0));
+			log("volley: " + cast(p, Ability.SHARD_VOLLEY, CastMode.TAP) + ", left " + Ironbound.shards(p) + ", out " + Ironbound.out(p) + " (must be true, 0, 6)");
+		});
+		step.accept(14, () -> {
+			log("volley hit: " + fmt(lost(z)) + ", still out " + Ironbound.out(p) + " (must be " + fmt(6 * AuraConfig.EARTH_IRON_VOLLEY_DAMAGE) + " x the mob damage factor, 6)");
+			log("recall: " + cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK) + " (must be true)");
+		});
+		step.accept(20, () -> {
+			log("recall hit: " + fmt(lost(z)) + ", back " + Ironbound.shards(p) + ", out " + Ironbound.out(p) + " (must be about " + fmt(6 * AuraConfig.EARTH_IRON_RECALL_DAMAGE) + ", 6, 0)");
+			log("recall with none out: " + cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK) + " (must be false)");
+		});
+		// ---- the lance goes through both
+		Zombie[] second = new Zombie[1];
+		step.accept(1, () -> {
+			z.setPos(sx + 7, y, sz);
+			second[0] = zombie(level, sx + 10, y, sz);
+			look(p, z.position().add(0, 1, 0));
+			cast(p, Ability.SHARD_VOLLEY, CastMode.CHARGED);
+		});
+		step.accept(12, () -> {
+			String must = fmt(AuraConfig.EARTH_IRON_LANCE_DAMAGE + 6 * AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD);
+			log("lance: " + fmt(lost(z)) + " and " + fmt(lost(second[0])) + ", out " + Ironbound.out(p) + " (must be about " + must + " twice, 6)");
+			cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK);
+		});
+		// ---- grip and crush, with and without iron on
+		step.accept(20, () -> {
+			lost(z);
+			lost(second[0]);
+			second[0].discard();
+			z.setPos(sx + 7, y, sz);
+			look(p, z.position().add(0, 1, 0));
+			log("grip: " + cast(p, Ability.IRON_GRIP, CastMode.TAP) + ", rooted " + Reactions.isRooted(z) + ", hit " + fmt(lost(z)) + ", shards " + Ironbound.shards(p) + " (must be true, true, about "
+					+ fmt(AuraConfig.EARTH_IRON_GRIP_DAMAGE) + ", " + (6 - AuraConfig.EARTH_IRON_GRIP_SHARDS) + ")");
+		});
+		step.accept(AuraConfig.EARTH_IRON_GRIP_TICKS + 3, () -> {
+			log("grip over: rooted " + Reactions.isRooted(z) + " (must be false)");
+			Ironbound.devShards(p, 6);
+			look(p, z.position().add(0, 1, 0));
+			cast(p, Ability.IRON_GRIP, CastMode.CHARGED);
+		});
+		step.accept(18, () -> {
+			log("crush: " + fmt(lost(z)) + " (must be about " + fmt(AuraConfig.EARTH_IRON_GRIP_DAMAGE + AuraConfig.EARTH_IRON_CRUSH_DAMAGE) + ")");
+			z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+			z.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+			z.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+			log("metal worn: " + Ironbound.metalWorn(z) + ", 10 becomes " + fmt(Ironbound.magnetism(data, z, 10)) + " (must be 2, " + fmt(10 * (1 + 2 * AuraConfig.EARTH_IRON_MAGNETISM_PER_PIECE)) + ")");
+			for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.LEGS}) z.setItemSlot(s, ItemStack.EMPTY);
+			z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+		});
+		// ---- the Shackle: enemy first, then block
+		step.accept(25, () -> {
+			Ironbound.devShards(p, 6);
+			look(p, z.position().add(0, 1, 0));
+			boolean a = cast(p, Ability.METAL_CABLE, CastMode.SNEAK), waiting = Ironbound.chainWaiting(p);
+			boolean again = cast(p, Ability.METAL_CABLE, CastMode.SNEAK); // still at the enemy: needs a block (the wall behind is one)
+			log("shackle, enemy first: " + a + ", waiting " + waiting + ", shards " + Ironbound.shards(p) + ", second press " + again + ", chained " + Ironbound.chained(z) + " (must be true, true, 3, true, true)");
+			z.setPos(sx + 2, y, sz);
+		});
+		step.accept(12, () -> log("dragged to the block: " + fmt(z.getX() - sx) + " (must be over 8, the wall is at 13.5)"));
+		step.accept(AuraConfig.EARTH_IRON_CHAIN_TICKS, () -> log("after the hold: chained " + Ironbound.chained(z) + ", shards " + Ironbound.shards(p) + " (must be false, 6)"));
+		// block first, then enemy
+		step.accept(2, () -> {
+			z.setPos(sx + 7, y, sz);
+			look(p, new Vec3(x0 + 14, y + 1, sz + 4));
+			boolean a = cast(p, Ability.METAL_CABLE, CastMode.SNEAK);
+			boolean wrong = cast(p, Ability.METAL_CABLE, CastMode.SNEAK);
+			look(p, z.position().add(0, 1, 0));
+			boolean b = cast(p, Ability.METAL_CABLE, CastMode.SNEAK);
+			log("shackle, block first: " + a + ", a second block " + wrong + ", then the enemy " + b + ", chained " + Ironbound.chained(z) + " (must be true, false, true, true)");
+			Ironbound.forget(p);
+			Ironbound.devShards(p, 6);
+			look(p, new Vec3(x0 + 14, y + 1, sz + 4));
+			cast(p, Ability.METAL_CABLE, CastMode.SNEAK);
+		});
+		step.accept(AuraConfig.EARTH_IRON_CHAIN_WAIT_TICKS + 12, () -> log("first end left waiting: " + Ironbound.chainWaiting(p) + ", shards " + Ironbound.shards(p) + " (must be false, 6)"));
+		// ---- the dome eats an arrow
+		Arrow[] arrow = new Arrow[1];
+		step.accept(1, () -> {
+			z.setPos(sx + 7, y, sz);
+			cast(p, Ability.IRON_GRIP, CastMode.SNEAK);
+			arrow[0] = new Arrow(level, z, new ItemStack(Items.ARROW), null);
+			arrow[0].setPos(sx + 6, y + 1.2, sz);
+			arrow[0].shoot(-1, 0, 0, 2.5f, 0);
+			level.addFreshEntity(arrow[0]);
+		});
+		step.accept(8, () -> log("arrow at the dome: gone " + arrow[0].isRemoved() + " (must be true)"));
+		// ---- the cable: the fake player is moved by its own speed here
+		step.accept(AuraConfig.EARTH_IRON_DOME_TICKS + 14, () -> {
+			z.setPos(sx + 7, y, sz + 6);
+			Ironbound.devShards(p, 6);
+			p.moveTo(sx, y, sz, -90, 0);
+			look(p, new Vec3(x0 + 14, y + 5, sz));
+			log("cable: " + cast(p, Ability.METAL_CABLE, CastMode.TAP) + ", shards " + Ironbound.shards(p) + " (must be true, 0)");
+		});
+		for (int i = 0; i < 40; i++) step.accept(1, () -> {
+			if (Ironbound.shards(p) == 0) p.setPos(p.position().add(p.getDeltaMovement()));
+		});
+		step.accept(1, () -> {
+			log("pulled to: " + fmt(p.getX() - sx) + ", " + fmt(p.getY() - y) + ", shards " + Ironbound.shards(p) + " (must be 11-14, 2-7, 6)");
+			p.moveTo(sx, y, sz, -90, 0);
+			p.setDeltaMovement(Vec3.ZERO);
+		});
+		// ---- the Ultimate: swings throw, the rest rains
+		step.accept(2, () -> {
+			z.setPos(sx + 7, y, sz);
+			lost(z);
+			look(p, z.position().add(0, 1, 0));
+			log("ultimate: " + Ironbound.devBlades(p) + ", blades " + Ironbound.bladesLeft(p) + " (must be true, " + AuraConfig.EARTH_IRON_BLADES_COUNT + ")");
+		});
+		step.accept(20, () -> {
+			p.swinging = true;
+			p.swingTime = 0;
+		});
+		step.accept(1, () -> p.swinging = false);
+		step.accept(14, () -> log("one swing: left " + Ironbound.bladesLeft(p) + ", hit " + fmt(lost(z)) + " (must be " + (AuraConfig.EARTH_IRON_BLADES_COUNT - AuraConfig.EARTH_IRON_BLADES_PER_SWING) + ", about "
+				+ fmt(AuraConfig.EARTH_IRON_BLADES_PER_SWING * AuraConfig.EARTH_IRON_BLADES_DAMAGE) + ")"));
+		step.accept(AuraConfig.EARTH_IRON_BLADES_TICKS - 10, () -> log("rain: left " + Ironbound.bladesLeft(p) + ", hit " + fmt(lost(z)) + " (must be 0, over 10)"));
+		// ---- leaving the branch cleans up
+		step.accept(30, () -> {
+			data.branches.remove(AuraType.EARTH);
+			Ironbound.tickPassives(p, data, server.getTickCount());
+			log("left the branch: forms " + Ironbound.devForms(p) + ", armor " + fmt(Ironbound.devArmor(p)) + ", shards " + Ironbound.shards(p) + " (must be 0, 0.00, 0)");
+			for (Entity e : SPAWNED) e.discard();
+			SPAWNED.clear();
+			for (BlockPos b : BlockPos.betweenClosed(x0 - 6, y - 1, z0 - 8, x0 + 16, y + 7, z0 + 8)) level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+			state.cooldownsDisabled = cooldownsBefore;
+			log("done");
+		});
+	}
+}

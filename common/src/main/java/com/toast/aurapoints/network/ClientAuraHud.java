@@ -508,6 +508,7 @@ public final class ClientAuraHud {
 		com.toast.aurapoints.client.ElementFx.decorate(g, ability, x0, y0, SLOT);
 		com.toast.aurapoints.client.WildMagicSpinner.slot(g, ability, x0, y0, SLOT);
 		com.toast.aurapoints.client.BlessingPicker.slot(g, ability, x0, y0, SLOT);
+		com.toast.aurapoints.client.IronHud.slot(g, ability, x0, y0, SLOT);
 		if (ability == Ability.ICE_SHELL) {
 			drawIceShell(g, font, x0, y0, rgb, now);
 			g.pose().popPose();

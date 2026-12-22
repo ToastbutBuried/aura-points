@@ -885,7 +885,7 @@ public final class BlackMage {
 				// an Ultimate, or a Mage branch spell below full Mastery: the mark waits for the next one
 				boolean mastery = branchOf(ability) != null && branchOf(ability) != Branch.BLACK_MAGE && Ultimates.auraOf(ability) == null;
 				if (!m.toldBound) say(thief, p.getName().getString() + " cast " + ability.displayName + (mastery
-						? ": Mage magic, yours to take at Mastery " + Mastery.roman(AuraConfig.MAGE_BLACK_STEAL_MAGE_MASTERY) : ": bound to its owner") + ". Still marked", ChatFormatting.GRAY);
+						? ": Arcane magic, yours to take at Mastery " + Mastery.roman(AuraConfig.MAGE_BLACK_STEAL_MAGE_MASTERY) : ": bound to its owner") + ". Still marked", ChatFormatting.GRAY);
 				m.toldBound = true;
 				continue;
 			}

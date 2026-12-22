@@ -18,7 +18,7 @@ Spark > Rising > Fierce > Savage > Radiant > Mythic > **Aurakill**
 | Short flash on the icon | the ability really went off |
 | Gold pixels running to another slot | that ability is ready to chain ([chains](chains.md)) |
 | Gold frame, gold line along the bottom, own sound | your Ultimate is ready |
-| Blue frame on a Mage spell | enough mana again |
+| Blue frame on an Arcane spell | enough mana again |
 | White piece on the Mastery line | the Mastery you just gained |
 
 Reduced motion keeps all the information but nothing bounces, slides or flies.

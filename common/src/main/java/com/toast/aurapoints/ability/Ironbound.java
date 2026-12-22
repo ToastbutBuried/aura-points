@@ -1,0 +1,1133 @@
+package com.toast.aurapoints.ability;
+
+import com.toast.aurapoints.AuraPoints;
+import com.toast.aurapoints.ability.AuraAbilities.Ability;
+import com.toast.aurapoints.config.AuraConfig;
+import com.toast.aurapoints.data.AuraPlayerData;
+import com.toast.aurapoints.entity.IronForm;
+import com.toast.aurapoints.network.BendingAnimPacket;
+import com.toast.aurapoints.network.NetworkHandler;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Ironbound, Earth's third branch: metal pulled out of the ground. Up to EARTH_IRON_SHARDS_MAX shards orbit you, each one a
+ * bit of armor, and every ability spends or borrows them: Metal Cable (pulls you to a block; sneak chains an enemy to a
+ * block, either end first; charged slings you on), Shard Volley (sneak calls the stuck shards back, charged throws them as
+ * one lance), Iron Grip (roots a target; sneak = a dome that stops projectiles, charged = crushes). The Ultimate is
+ * Thousand Blades. Living Metal (the refill) and Magnetism (more damage against metal armor) are always on.
+ * Everything seen is an {@link IronForm}; nothing is placed or broken.
+ */
+public final class Ironbound {
+
+	private Ironbound() {
+	}
+
+	private static final BlockState IRON = Blocks.IRON_BLOCK.defaultBlockState(), SOIL = Blocks.DIRT.defaultBlockState();
+	private static final ResourceLocation ARMOR = ResourceLocation.fromNamespaceAndPath("aurapoints", "earth_iron_shards");
+
+	/** A player's metal: {@code shards} are theirs right now, {@code borrowed} of them are in a cable or a chain (they come back). */
+	private static final class Metal {
+		int shards, borrowed, refill, idle;
+		IronForm orbit;
+
+		int free() {
+			return Math.max(0, shards - borrowed);
+		}
+	}
+
+	private static final Map<UUID, Metal> METAL = new HashMap<>();
+
+	private static int max() {
+		return Mth.clamp(AuraConfig.EARTH_IRON_SHARDS_MAX, 1, 12);
+	}
+
+	/** Shards this player has ready (dev tests, the HUD). */
+	public static int shards(ServerPlayer p) {
+		Metal m = METAL.get(p.getUUID());
+		return m == null ? 0 : m.free();
+	}
+
+	private static Metal metal(ServerPlayer p) {
+		return METAL.computeIfAbsent(p.getUUID(), k -> new Metal());
+	}
+
+	/** DEV ONLY: hands the (fake) player {@code n} shards and lets the ticks find them (they are not in the player list). */
+	public static void devShards(ServerPlayer p, int n) {
+		Handhelds.devPlayer = p;
+		metal(p).shards = Mth.clamp(n, 0, max());
+	}
+
+	/** DEV ONLY: the armor the shards give, and how many forms this player has in the world. */
+	public static double devArmor(ServerPlayer p) {
+		AttributeInstance inst = p.getAttribute(Attributes.ARMOR);
+		AttributeModifier mod = inst == null ? null : inst.getModifier(ARMOR);
+		return mod == null ? 0 : mod.amount();
+	}
+
+	public static int devForms(ServerPlayer p) {
+		int n = 0;
+		for (Entity e : p.serverLevel().getAllEntities()) if (e instanceof IronForm f && !f.isRemoved() && f.ownerId() == p.getId()) n++;
+		return n;
+	}
+
+	/** DEV ONLY: the Ultimate for a player without the awakening. */
+	public static boolean devBlades(ServerPlayer p) {
+		Handhelds.devPlayer = p;
+		return thousandBlades(p, p.getServer().getTickCount());
+	}
+
+	// ---------------------------------------------------------------
+	// Shared
+	// ---------------------------------------------------------------
+
+	private static void sound(ServerLevel level, Vec3 at, Holder<SoundEvent> sound, float volume, float pitch) {
+		level.playSound(null, at.x, at.y, at.z, sound.value(), SoundSource.PLAYERS, volume, pitch);
+	}
+
+	private static void crumbs(ServerLevel level, Vec3 at, BlockState block, int count, double spread) {
+		AuraFx.particles(level, new BlockParticleOption(ParticleTypes.BLOCK, block), at.x, at.y, at.z, count, spread, spread, spread, 0.05);
+	}
+
+	private static void say(ServerPlayer p, String text) {
+		p.displayClientMessage(Component.literal(text).withStyle(ChatFormatting.GRAY), true);
+	}
+
+	private static IronForm form(ServerLevel level, ServerPlayer owner, int kind, Vec3 at) {
+		IronForm f = AuraPoints.IRON_FORM.get().create(level);
+		if (f == null) throw new IllegalStateException("iron_form could not be made");
+		f.setKind(kind);
+		f.setOwnerId(owner.getId());
+		f.setPos(at.x, at.y, at.z);
+		return f;
+	}
+
+	private static void drop(IronForm f) {
+		if (f != null) f.discard();
+	}
+
+	/** True with at least {@code n} free shards; else says so. */
+	private static boolean needs(ServerPlayer p, int n) {
+		if (metal(p).free() >= n) return true;
+		say(p, n == 1 ? "You have no shards left - stand on natural ground to pull up more." : "That takes " + n + " shards - stand on natural ground to pull up more.");
+		return false;
+	}
+
+	/** The mob or player under the crosshair within {@code range} (walls block it), or null. */
+	private static LivingEntity aimed(ServerPlayer p, double range) {
+		Vec3 eye = p.getEyePosition();
+		Vec3 to = p.level().clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+		var hit = ProjectileUtil.getEntityHitResult(p.level(), p, eye, to, new AABB(eye, to).inflate(1.0), e -> Handhelds.enemy(p, e), 0.5f);
+		return hit != null && hit.getEntity() instanceof LivingEntity l ? l : null;
+	}
+
+	/** The block face under the crosshair within {@code range}, or null. */
+	private static BlockHitResult block(ServerPlayer p, double range) {
+		Vec3 eye = p.getEyePosition();
+		BlockHitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+		return hit.getType() == HitResult.Type.BLOCK ? hit : null;
+	}
+
+	/** A hit of a volley: several can land on one target within its hit immunity. */
+	/** The point on the crosshair's line where it meets a block or an enemy. ({@link Handhelds#aim} gives an enemy's feet: half the shards dug into the floor.) */
+	private static Vec3 crosshair(ServerPlayer p, double range) {
+		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+		return eye.add(look.scale(Mth.clamp(Handhelds.aim(p, range).subtract(eye).dot(look), 1, range)));
+	}
+
+	private static void cut(ServerPlayer p, LivingEntity e, Vec3 from, float damage) {
+		e.invulnerableTime = 0;
+		HitOrigin.mark(e, from);
+		Vec3 before = e.getDeltaMovement();
+		if (!Handhelds.hurt(p, e, damage)) return;
+		// only a nudge: full knockback from the first shard would throw them out of the way of the rest
+		e.setDeltaMovement(before.add(e.getDeltaMovement().subtract(before).scale(0.15)));
+	}
+
+	private static boolean solid(ServerLevel level, BlockPos pos) {
+		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+	}
+
+	// ---------------------------------------------------------------
+	// Metal Cable: the pull
+	// ---------------------------------------------------------------
+
+	private static final class Cable {
+		final UUID owner;
+		final ServerLevel level;
+		final IronForm form;
+		final Vec3 to;
+		final BlockPos block;
+		final int borrowed;
+		final boolean sling;
+		final Set<Entity> rammed = new HashSet<>();
+		int t, stuck, ending;
+		double best = Double.MAX_VALUE;
+
+		Cable(UUID owner, ServerLevel level, IronForm form, Vec3 to, BlockPos block, int borrowed, boolean sling) {
+			this.owner = owner;
+			this.level = level;
+			this.form = form;
+			this.to = to;
+			this.block = block;
+			this.borrowed = borrowed;
+			this.sling = sling;
+		}
+	}
+
+	private static final Map<UUID, Cable> CABLES = new HashMap<>();
+
+	private static double reach(int shards) {
+		return Math.max(2, AuraConfig.EARTH_IRON_CABLE_RANGE_BASE + AuraConfig.EARTH_IRON_CABLE_RANGE_PER_SHARD * shards);
+	}
+
+	/** Metal Cable; CHARGED = Slingshot (further, faster, past the block, ramming whoever is in the way). */
+	static boolean cable(ServerPlayer p, long now, CastMode mode) {
+		if (!AuraAbilities.checkCooldown(p, Ability.METAL_CABLE, AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS, now)) return false;
+		if (CABLES.containsKey(p.getUUID()) || !needs(p, 1)) return false;
+		boolean sling = mode == CastMode.CHARGED;
+		Metal m = metal(p);
+		BlockHitResult hit = block(p, reach(m.free()) * (sling ? AuraConfig.EARTH_IRON_SLING_RANGE_FACTOR : 1));
+		if (hit == null) {
+			say(p, "No block in reach for the cable (" + Math.round(reach(m.free())) + " blocks with " + m.free() + " shards).");
+			return false;
+		}
+		// a chain still waiting for its other end is let go
+		Lock waiting = LOCKS.get(p.getUUID());
+		if (waiting != null && !waiting.done()) letGo(p, waiting);
+		ServerLevel level = p.serverLevel();
+		IronForm f = form(level, p, IronForm.LINK, p.position());
+		f.setEndA(p.getId(), p.position());
+		f.setEndB(-1, hit.getLocation());
+		f.setCount(0);
+		level.addFreshEntity(f);
+		int n = m.free();
+		m.borrowed += n;
+		CABLES.put(p.getUUID(), new Cable(p.getUUID(), level, f, hit.getLocation(), hit.getBlockPos(), n, sling));
+		sound(level, p.position(), AuraSounds.CHAIN_PLACE, 1.2f, sling ? 0.6f : 0.8f);
+		sound(level, p.position(), AuraSounds.TRIDENT_THROW, 0.8f, 0.7f);
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 3);
+		Casts.used(p, Ability.METAL_CABLE, now, mode);
+		return true;
+	}
+
+	private static void endCable(ServerPlayer p, Cable c) {
+		if (c.ending > 0) return;
+		c.ending = 1;
+		c.form.setState(IronForm.SECOND);
+		sound(c.level, c.to, AuraSounds.CHAIN_BREAK, 0.9f, 1.2f);
+	}
+
+	/** Returns false when it is over. */
+	private static boolean tickCable(MinecraftServer server, Cable c) {
+		ServerPlayer p = Handhelds.player(server, c.owner);
+		Metal m = METAL.get(c.owner);
+		if (p == null || m == null || !p.isAlive() || p.serverLevel() != c.level) {
+			if (m != null) m.borrowed = Math.max(0, m.borrowed - c.borrowed);
+			drop(c.form);
+			return false;
+		}
+		c.form.keepAlive();
+		c.form.setPos(p.getX(), p.getY(), p.getZ());
+		c.t++;
+		if (c.ending > 0) {
+			if (c.ending++ < 6) return true;
+			m.borrowed = Math.max(0, m.borrowed - c.borrowed);
+			drop(c.form);
+			return false;
+		}
+		if (c.t < 4) return true;
+		if (c.t == 4) {
+			// it bites
+			crumbs(c.level, c.to, c.level.getBlockState(c.block).isAir() ? IRON : c.level.getBlockState(c.block), 14, 0.15);
+			crumbs(c.level, p.position().add(p.getLookAngle().scale(0.8)).add(0, 1.2, 0), SOIL, 8, 0.15);
+			sound(c.level, c.to, AuraSounds.CHAIN_HIT, 1.4f, 0.7f);
+			sound(c.level, c.to, AuraSounds.ANVIL_LAND, 0.35f, 1.7f);
+			p.stopRiding();
+		}
+		if (Stun.isStunned(p) || IceSpike.isFrozen(p) || Reactions.isRooted(p) || !solid(c.level, c.block)) {
+			endCable(p, c);
+			return true;
+		}
+		Vec3 body = p.position().add(0, p.getBbHeight() * 0.6, 0), pull = c.to.subtract(body);
+		double d = pull.length();
+		double speed = Math.max(0.2, AuraConfig.EARTH_IRON_CABLE_SPEED) * (c.sling ? AuraConfig.EARTH_IRON_SLING_SPEED_FACTOR : 1);
+		Vec3 dir = pull.scale(1 / Math.max(0.01, d));
+		// no closer for a few ticks (a ledge, a wall in between): that is as far as it goes
+		c.stuck = d < c.best - 0.08 ? 0 : c.stuck + 1;
+		c.best = Math.min(c.best, d);
+		Earth.safeFall(p);
+		if (c.sling) ram(p, c);
+		if (d < (c.sling ? 2.4 : 1.5) || c.t > 60 || c.stuck > 5) {
+			// arriving: a hop up onto the ledge; the sling throws you on instead
+			Vec3 v = c.sling ? dir.scale(speed * 0.95).add(0, 0.55, 0) : new Vec3(dir.x * 0.25, 0.48, dir.z * 0.25);
+			p.setDeltaMovement(v);
+			p.hurtMarked = true;
+			endCable(p, c);
+			return true;
+		}
+		double ease = Math.min(1, (c.t - 3) / 4.0);
+		p.setDeltaMovement(p.getDeltaMovement().scale(1 - ease).add(dir.scale(speed * ease)).add(0, 0.04, 0));
+		p.hurtMarked = true;
+		if (c.t % 3 == 0) sound(c.level, p.position(), AuraSounds.CHAIN_PLACE, 0.5f, 1.3f + c.t * 0.02f);
+		return true;
+	}
+
+	private static void ram(ServerPlayer p, Cable c) {
+		for (LivingEntity e : c.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(0.7), e -> Handhelds.enemy(p, e))) {
+			if (!c.rammed.add(e)) continue;
+			cut(p, e, p.position(), AuraConfig.EARTH_IRON_SLING_DAMAGE);
+			Vec3 v = p.getDeltaMovement();
+			e.setDeltaMovement(v.x * 0.9, 0.45, v.z * 0.9);
+			e.hurtMarked = true;
+			crumbs(c.level, AuraFx.chest(e), IRON, 12, 0.25);
+			sound(c.level, e.position(), AuraSounds.IRON_GOLEM_DAMAGE, 1.0f, 0.8f);
+		}
+	}
+
+	// ---------------------------------------------------------------
+	// Metal Cable: the chain (sneak)
+	// ---------------------------------------------------------------
+
+	/** An enemy and a block, locked one after the other in either order; the chain runs to the owner's hand until both are. */
+	private static final class Lock {
+		final UUID owner;
+		final ServerLevel level;
+		final IronForm form;
+		final int borrowed;
+		LivingEntity target;
+		Vec3 anchor;
+		BlockPos block;
+		int waited, held, ending, hold;
+
+		Lock(UUID owner, ServerLevel level, IronForm form, int borrowed) {
+			this.owner = owner;
+			this.level = level;
+			this.form = form;
+			this.borrowed = borrowed;
+		}
+
+		boolean done() {
+			return target != null && anchor != null;
+		}
+	}
+
+	private static final Map<UUID, Lock> LOCKS = new HashMap<>();
+
+	/** Whether this player's chain has a first end waiting (dev tests). */
+	public static boolean chainWaiting(ServerPlayer p) {
+		Lock k = LOCKS.get(p.getUUID());
+		return k != null && !k.done() && k.ending == 0;
+	}
+
+	/** Whether this mob or player hangs on an Ironbound's chain (dev tests). */
+	public static boolean chained(LivingEntity e) {
+		for (Lock k : LOCKS.values()) if (k.done() && k.ending == 0 && k.target == e) return true;
+		return false;
+	}
+
+	static boolean chain(ServerPlayer p, long now) {
+		if (!AuraAbilities.checkCooldown(p, Ability.METAL_CABLE, AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS, now)) return false;
+		Lock k = LOCKS.get(p.getUUID());
+		if (k != null && (k.done() || k.ending > 0)) return false;
+		if (k == null && !needs(p, 1)) return false;
+		double range = reach(k == null ? metal(p).free() : metal(p).shards);
+		ServerLevel level = p.serverLevel();
+		LivingEntity enemy = k != null && k.target != null ? null : aimed(p, range);
+		BlockHitResult hit = enemy != null || k != null && k.anchor != null ? null : block(p, range);
+		if (enemy == null && hit == null) {
+			say(p, k == null ? "Aim at an enemy or a block to lock the chain onto." : k.target != null ? "Now aim at a block." : "Now aim at an enemy.");
+			return false;
+		}
+		Vec3 at = enemy != null ? AuraFx.chest(enemy) : hit.getLocation();
+		if (k == null) {
+			Metal m = metal(p);
+			int n = Math.min(m.free(), 3);
+			m.borrowed += n;
+			IronForm f = form(level, p, IronForm.LINK, p.position());
+			f.setCount(0);
+			f.setEndA(p.getId(), p.position());
+			f.setEndB(enemy == null ? -1 : enemy.getId(), at);
+			level.addFreshEntity(f);
+			k = new Lock(p.getUUID(), level, f, n);
+			LOCKS.put(p.getUUID(), k);
+		} else {
+			Vec3 other = k.target != null ? AuraFx.chest(k.target) : k.anchor;
+			if (other.distanceTo(at) > AuraConfig.EARTH_IRON_CHAIN_LENGTH) {
+				say(p, "The chain only reaches " + AuraAbilities.fmt((float) AuraConfig.EARTH_IRON_CHAIN_LENGTH) + " blocks from one end to the other.");
+				return false;
+			}
+			k.form.setEndA(enemy == null ? -1 : enemy.getId(), at);
+		}
+		if (enemy != null) k.target = enemy;
+		else {
+			k.anchor = at;
+			k.block = hit.getBlockPos();
+		}
+		sound(level, at, AuraSounds.CHAIN_HIT, 1.3f, 0.7f);
+		sound(level, p.position(), AuraSounds.CHAIN_PLACE, 1.0f, 0.8f);
+		crumbs(level, at, IRON, 10, 0.2);
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 3);
+		if (!k.done()) {
+			p.displayClientMessage(Component.literal(enemy != null ? "✦ " + enemy.getName().getString() + " hooked - now aim at a block ✦" : "✦ Block hooked - now aim at an enemy ✦").withStyle(ChatFormatting.GOLD), true);
+			AuraAbilities.markOnly = true;
+			return true;
+		}
+		k.hold = k.target instanceof ServerPlayer ? AuraConfig.EARTH_IRON_CHAIN_PLAYER_TICKS : AuraConfig.EARTH_IRON_CHAIN_TICKS;
+		k.form.setCount((int) Math.round(AuraConfig.EARTH_IRON_CHAIN_LEASH * 10));
+		k.target.stopRiding();
+		cut(p, k.target, k.anchor, AuraConfig.EARTH_IRON_CHAIN_DAMAGE);
+		sound(level, at, AuraSounds.ANVIL_LAND, 0.4f, 1.4f);
+		p.displayClientMessage(Component.literal("✦ " + k.target.getName().getString() + " chained ✦").withStyle(ChatFormatting.GOLD), true);
+		Casts.used(p, Ability.METAL_CABLE, now, AuraConfig.EARTH_IRON_CHAIN_COOLDOWN_FACTOR);
+		return true;
+	}
+
+	private static void letGo(ServerPlayer p, Lock k) {
+		if (k.ending > 0) return;
+		k.ending = 1;
+		k.form.setState(IronForm.SECOND);
+		Vec3 at = k.target != null ? AuraFx.chest(k.target) : k.anchor;
+		sound(k.level, at, AuraSounds.CHAIN_BREAK, 1.1f, 0.8f);
+		crumbs(k.level, at, IRON, 12, 0.25);
+	}
+
+	private static boolean tickLock(MinecraftServer server, Lock k) {
+		ServerPlayer p = Handhelds.player(server, k.owner);
+		Metal m = METAL.get(k.owner);
+		if (p == null || m == null || !p.isAlive() || p.serverLevel() != k.level || k.ending > 6) {
+			if (m != null) m.borrowed = Math.max(0, m.borrowed - k.borrowed);
+			drop(k.form);
+			return false;
+		}
+		k.form.keepAlive();
+		Vec3 middle = k.anchor != null ? k.anchor : k.target.position();
+		k.form.setPos(middle.x, middle.y, middle.z);
+		if (k.ending > 0) {
+			k.ending++;
+			return true;
+		}
+		boolean gone = k.target != null && (!k.target.isAlive() || k.target.level() != k.level || !Handhelds.enemy(p, k.target)) || k.block != null && !solid(k.level, k.block);
+		if (gone) {
+			letGo(p, k);
+			return true;
+		}
+		if (!k.done()) {
+			if (++k.waited > AuraConfig.EARTH_IRON_CHAIN_WAIT_TICKS || middle.distanceTo(p.position()) > reach(max()) * 1.4) {
+				say(p, "The chain let go - it needs an enemy and a block.");
+				letGo(p, k);
+			}
+			return true;
+		}
+		Vec3 back = k.anchor.subtract(AuraFx.chest(k.target));
+		double d = back.length(), leash = Math.max(1, AuraConfig.EARTH_IRON_CHAIN_LEASH);
+		if (++k.held > k.hold || d > AuraConfig.EARTH_IRON_CHAIN_LENGTH + 6) {
+			letGo(p, k);
+			return true;
+		}
+		if (d > leash) {
+			// the chain is tight: back towards the block, harder the further out; heavy things feel it less
+			AttributeInstance heavy = k.target.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+			double grip = k.target instanceof ServerPlayer || heavy == null ? 1 : 1 - Mth.clamp(heavy.getValue(), 0, 1);
+			Vec3 v = back.scale(1 / d).scale(Math.min(0.9, 0.18 + (d - leash) * 0.2) * grip), old = k.target.getDeltaMovement();
+			// what it runs outwards with is taken away, the rest stays
+			double out = Math.min(0, old.dot(back.scale(1 / d)));
+			k.target.setDeltaMovement(old.subtract(back.scale(out / d * grip)).scale(0.6).add(v));
+			k.target.hurtMarked = true;
+			if (k.held % 8 == 0) sound(k.level, k.target.position(), AuraSounds.CHAIN_HIT, 0.8f, 0.9f);
+		}
+		return true;
+	}
+
+	// ---------------------------------------------------------------
+	// Shard Volley, Recall and the lance
+	// ---------------------------------------------------------------
+
+	private static final int FLYING = 0, STUCK = 1, HOME = 2;
+
+	/** One thrown shard (or a lance of {@code worth} shards, or a blade of the Ultimate). */
+	private static final class Shard {
+		final UUID owner;
+		final ServerLevel level;
+		final IronForm form;
+		final float damage;
+		final int worth;
+		final boolean pierce, blade;
+		final Set<Entity> hit = new HashSet<>();
+		final float echo = WaveEcho.share();
+		Vec3 pos, vel;
+		int phase, t, wait;
+		double flown, range;
+		LivingEntity in;
+		Vec3 inOffset;
+
+		Shard(UUID owner, ServerLevel level, IronForm form, Vec3 pos, Vec3 vel, float damage, int worth, boolean pierce, boolean blade, double range) {
+			this.owner = owner;
+			this.level = level;
+			this.form = form;
+			this.pos = pos;
+			this.vel = vel;
+			this.damage = damage;
+			this.worth = worth;
+			this.pierce = pierce;
+			this.blade = blade;
+			this.range = range;
+		}
+	}
+
+	private static final List<Shard> SHARDS = new ArrayList<>();
+
+	private static Shard launch(ServerPlayer p, Vec3 from, Vec3 dir, double speed, float damage, int worth, boolean pierce, boolean blade, double range, float scale) {
+		ServerLevel level = p.serverLevel();
+		IronForm f = form(level, p, IronForm.SHARD, from);
+		f.setDir(dir);
+		f.setScale(scale);
+		level.addFreshEntity(f);
+		Shard s = new Shard(p.getUUID(), level, f, from, dir.scale(speed), damage, worth, pierce, blade, range);
+		SHARDS.add(s);
+		return s;
+	}
+
+	/** Shards of this player stuck somewhere (or in the air), the lance counted as what it is made of. */
+	public static int out(ServerPlayer p) {
+		int n = 0;
+		for (Shard s : SHARDS) if (!s.blade && s.owner.equals(p.getUUID())) n += s.worth;
+		return n;
+	}
+
+	static boolean volley(ServerPlayer p, long now, CastMode mode) {
+		if (!AuraAbilities.checkCooldown(p, Ability.SHARD_VOLLEY, AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS, now) || !needs(p, 1)) return false;
+		Metal m = metal(p);
+		int n = m.free();
+		m.shards -= n;
+		ServerLevel level = p.serverLevel();
+		Vec3 look = p.getLookAngle(), eye = p.getEyePosition(), aim = crosshair(p, AuraConfig.EARTH_IRON_VOLLEY_RANGE);
+		double speed = Math.max(0.3, AuraConfig.EARTH_IRON_VOLLEY_SPEED);
+		if (mode == CastMode.CHARGED) {
+			Vec3 from = eye.add(look.scale(0.9)).subtract(0, 0.25, 0);
+			float damage = AuraConfig.EARTH_IRON_LANCE_DAMAGE + AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD * n;
+			launch(p, from, aim.subtract(from).normalize(), speed * 1.3, damage, n, true, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE * 1.4, 1.6f + 0.2f * n);
+			crumbs(level, from, IRON, 20, 0.3);
+			crumbs(level, from, SOIL, 14, 0.3);
+			sound(level, from, AuraSounds.TRIDENT_RIPTIDE_3, 0.9f, 0.8f);
+			sound(level, from, AuraSounds.ANVIL_LAND, 0.4f, 1.2f);
+		} else {
+			Vec3 side = new Vec3(-look.z, 0, look.x);
+			side = side.lengthSqr() < 1.0e-6 ? new Vec3(1, 0, 0) : side.normalize();
+			Vec3 up = side.cross(look).normalize();
+			for (int i = 0; i < n; i++) {
+				// they leave from a ring round your view and close in on the crosshair
+				double a = i * Math.PI * 2 / n + 0.5;
+				Vec3 from = eye.add(look.scale(0.7)).add(side.scale(Math.cos(a) * 0.75)).add(up.scale(Math.sin(a) * 0.45 - 0.15));
+				Vec3 to = aim.add((p.getRandom().nextDouble() - 0.5) * 0.7, (p.getRandom().nextDouble() - 0.5) * 0.7, (p.getRandom().nextDouble() - 0.5) * 0.7);
+				Shard s = launch(p, from, to.subtract(from).normalize(), speed, AuraConfig.EARTH_IRON_VOLLEY_DAMAGE, 1, false, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE, 1f);
+				s.wait = i / 2;
+			}
+			sound(level, eye, AuraSounds.TRIDENT_THROW, 1.1f, 1.1f);
+			sound(level, eye, AuraSounds.CHAIN_BREAK, 1.0f, 1.3f);
+		}
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 4);
+		Casts.used(p, Ability.SHARD_VOLLEY, now, mode);
+		return true;
+	}
+
+	/** Recall: every stuck shard flies home and cuts what is in its way. No cooldown: it only works on shards that are out. */
+	static boolean recall(ServerPlayer p, long now) {
+		int n = 0;
+		for (Shard s : SHARDS) {
+			if (s.blade || s.phase == HOME || !s.owner.equals(p.getUUID())) continue;
+			s.phase = HOME;
+			s.t = 0;
+			s.hit.clear();
+			s.form.setState(IronForm.ENDING);
+			crumbs(s.level, s.pos, s.in != null ? IRON : s.level.getBlockState(BlockPos.containing(s.pos.add(s.form.dir().scale(0.3)))), 6, 0.1);
+			sound(s.level, s.pos, AuraSounds.CHAIN_BREAK, 0.6f, 1.1f + n * 0.06f);
+			n++;
+		}
+		if (n == 0) {
+			say(p, "No shards out to call back.");
+			return false;
+		}
+		sound(p.serverLevel(), p.position(), AuraSounds.TRIDENT_RETURN, 1.2f, 0.9f);
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 5);
+		return true;
+	}
+
+	private static boolean tickShard(MinecraftServer server, Shard s) {
+		ServerPlayer p = Handhelds.player(server, s.owner);
+		if (p == null || p.serverLevel() != s.level) {
+			drop(s.form);
+			return false;
+		}
+		s.form.keepAlive();
+		s.t++;
+		if (s.phase == STUCK) {
+			if (s.in != null) {
+				if (!s.in.isAlive() || s.in.level() != s.level) {
+					// its target is gone: it drops where that stood
+					s.in = null;
+					s.form.setDir(new Vec3(0, -1, 0));
+					BlockPos g = Earth.ground(s.level, s.pos, 6);
+					if (g != null) s.pos = new Vec3(s.pos.x, g.getY() + 1, s.pos.z);
+				} else {
+					s.pos = s.in.position().add(s.inOffset);
+				}
+				s.form.setPos(s.pos.x, s.pos.y, s.pos.z);
+			}
+			if (s.t <= (s.blade ? 25 : AuraConfig.EARTH_IRON_STUCK_TICKS)) return true;
+			crumbs(s.level, s.pos, IRON, 5, 0.1);
+			drop(s.form);
+			return false;
+		}
+		if (s.phase == HOME) {
+			Vec3 to = AuraFx.chest(p).subtract(s.pos);
+			double d = to.length(), step = Math.min(d, 0.5 + s.t * 0.16);
+			Vec3 dir = to.scale(1 / Math.max(0.01, d)), next = s.pos.add(dir.scale(step));
+			sweep(p, s, next, AuraConfig.EARTH_IRON_RECALL_DAMAGE * s.worth, true);
+			s.pos = next;
+			s.form.setDir(dir);
+			s.form.setPos(next.x, next.y, next.z);
+			if (d - step > 0.6 && s.t < 100) return true;
+			Metal m = metal(p);
+			m.shards = Math.min(max(), m.shards + s.worth);
+			sound(s.level, p.position(), AuraSounds.ARMOR_EQUIP_IRON, 0.6f, 1.3f);
+			drop(s.form);
+			return false;
+		}
+		if (s.wait-- > 0) return true;
+		Vec3 next = s.pos.add(s.vel);
+		BlockHitResult wall = s.level.clip(new ClipContext(s.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+		boolean blocked = wall.getType() == HitResult.Type.BLOCK;
+		if (blocked) next = wall.getLocation();
+		LivingEntity hit = sweep(p, s, next, s.damage, s.pierce);
+		if (hit != null && !s.pierce) {
+			// it stays in whoever it hit
+			Vec3 c = AuraFx.chest(hit);
+			s.pos = c.subtract(s.vel.normalize().scale(hit.getBbWidth() * 0.35)).add(0, (s.pos.y - c.y) * 0.3, 0);
+			s.in = hit;
+			s.inOffset = s.pos.subtract(hit.position());
+			stick(s);
+			return true;
+		}
+		s.flown += s.pos.distanceTo(next);
+		s.pos = next;
+		if (blocked) {
+			crumbs(s.level, next, s.level.getBlockState(wall.getBlockPos()), s.worth > 1 ? 24 : 8, 0.12);
+			sound(s.level, next, AuraSounds.CHAIN_HIT, s.worth > 1 ? 1.4f : 0.7f, s.worth > 1 ? 0.6f : 1.1f);
+			if (s.worth > 1) sound(s.level, next, AuraSounds.ANVIL_LAND, 0.4f, 0.9f);
+			stick(s);
+			return true;
+		}
+		s.form.setPos(next.x, next.y, next.z);
+		if (s.flown > s.range) {
+			// out of reach: it falls and sticks in the ground below, if there is one
+			s.vel = new Vec3(s.vel.x * 0.4, -1.2, s.vel.z * 0.4);
+			s.form.setDir(s.vel.normalize());
+			if (s.flown > s.range + 40) {
+				drop(s.form);
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static void stick(Shard s) {
+		s.phase = STUCK;
+		s.t = 0;
+		s.form.setPos(s.pos.x, s.pos.y, s.pos.z);
+		s.form.setState(IronForm.SECOND);
+	}
+
+	/** Hits what {@code s} flies through on its way to {@code to}: everything once ({@code all}), else only the first. Returns the last one hit. */
+	private static LivingEntity sweep(ServerPlayer p, Shard s, Vec3 to, float damage, boolean all) {
+		double fat = s.worth > 1 ? 0.55 : 0.3;
+		LivingEntity last = null;
+		double nearest = Double.MAX_VALUE;
+		List<LivingEntity> found = s.level.getEntitiesOfClass(LivingEntity.class, new AABB(s.pos, to).inflate(fat + 0.2),
+				e -> !s.hit.contains(e) && Handhelds.enemy(p, e) && (e.getBoundingBox().inflate(fat).contains(s.pos) || e.getBoundingBox().inflate(fat).clip(s.pos, to).isPresent()));
+		for (LivingEntity e : found) {
+			double d = e.distanceToSqr(s.pos);
+			if (all) {
+				strike(p, s, e, damage);
+				last = e;
+			} else if (d < nearest) {
+				nearest = d;
+				last = e;
+			}
+		}
+		if (!all && last != null) strike(p, s, last, damage);
+		return last;
+	}
+
+	private static void strike(ServerPlayer p, Shard s, LivingEntity e, float damage) {
+		s.hit.add(e);
+		cut(p, e, s.pos, damage * s.echo);
+		Vec3 c = AuraFx.chest(e);
+		crumbs(s.level, c, IRON, s.worth > 1 ? 18 : 6, 0.2);
+		AuraFx.particles(s.level, ParticleTypes.CRIT, c.x, c.y, c.z, 4, 0.2, 0.3, 0.2, 0.1);
+		sound(s.level, c, AuraSounds.CHAIN_HIT, 0.8f, 1.4f);
+	}
+
+	// ---------------------------------------------------------------
+	// Iron Grip, the crush and the dome
+	// ---------------------------------------------------------------
+
+	private static final class Grip {
+		final UUID owner;
+		final ServerLevel level;
+		final IronForm form;
+		final LivingEntity target;
+		final Vec3 at;
+		final boolean crush;
+		final int hold;
+		int t, ending;
+
+		Grip(UUID owner, ServerLevel level, IronForm form, LivingEntity target, Vec3 at, boolean crush, int hold) {
+			this.owner = owner;
+			this.level = level;
+			this.form = form;
+			this.target = target;
+			this.at = at;
+			this.crush = crush;
+			this.hold = hold;
+		}
+	}
+
+	private static final List<Grip> GRIPS = new ArrayList<>();
+	private static final int CRUSH_AT = 14;
+
+	/** Iron Grip; CHARGED = Iron Maiden (the plates crush what they hold). */
+	static boolean grip(ServerPlayer p, long now, CastMode mode) {
+		if (!AuraAbilities.checkCooldown(p, Ability.IRON_GRIP, AuraConfig.EARTH_IRON_GRIP_COOLDOWN_TICKS, now) || !needs(p, AuraConfig.EARTH_IRON_GRIP_SHARDS)) return false;
+		LivingEntity target = aimed(p, AuraConfig.EARTH_IRON_GRIP_RANGE);
+		if (target == null) {
+			say(p, "No enemy in your sights (" + Math.round(AuraConfig.EARTH_IRON_GRIP_RANGE) + " blocks).");
+			return false;
+		}
+		ServerLevel level = p.serverLevel();
+		BlockPos g = Earth.ground(level, target.position(), 4);
+		if (g == null) {
+			say(p, "They are too far off the ground.");
+			return false;
+		}
+		boolean crush = mode == CastMode.CHARGED;
+		metal(p).shards -= AuraConfig.EARTH_IRON_GRIP_SHARDS;
+		Vec3 at = new Vec3(target.getX(), g.getY() + 1, target.getZ());
+		IronForm f = form(level, p, IronForm.GRIP, at);
+		f.setCount(6);
+		f.setScale(Math.max(0.75f, target.getBbWidth() * 0.5f + 0.5f));
+		level.addFreshEntity(f);
+		int hold = target instanceof ServerPlayer ? AuraConfig.EARTH_IRON_GRIP_PLAYER_TICKS : AuraConfig.EARTH_IRON_GRIP_TICKS;
+		if (crush) hold = Math.max(hold, CRUSH_AT + 4);
+		GRIPS.add(new Grip(p.getUUID(), level, f, target, at, crush, hold));
+		target.stopRiding();
+		Reactions.root(target, now + hold);
+		if (target.getY() > at.y + 0.3) {
+			target.setDeltaMovement(0, -0.8, 0);
+			target.hurtMarked = true;
+		}
+		cut(p, target, at, AuraConfig.EARTH_IRON_GRIP_DAMAGE);
+		Earth.dust(level, at, Earth.rock(level.getBlockState(g)), 26, 0.7);
+		sound(level, at, AuraSounds.ANVIL_LAND, 0.6f, 0.7f);
+		sound(level, at, AuraSounds.ROOTED_DIRT_BREAK, 1.2f, 0.6f);
+		sound(level, at, AuraSounds.IRON_DOOR_OPEN, 1.0f, 0.6f);
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 0);
+		Casts.used(p, Ability.IRON_GRIP, now, mode);
+		return true;
+	}
+
+	private static boolean tickGrip(MinecraftServer server, Grip g) {
+		ServerPlayer p = Handhelds.player(server, g.owner);
+		if (p == null || p.serverLevel() != g.level || g.ending > 9) {
+			drop(g.form);
+			return false;
+		}
+		g.form.keepAlive();
+		g.t++;
+		if (g.ending > 0) {
+			g.ending++;
+			return true;
+		}
+		boolean there = g.target.isAlive() && g.target.level() == g.level && g.target.position().distanceTo(g.at) < 3;
+		if (g.crush && g.t == CRUSH_AT) {
+			g.form.setState(IronForm.SECOND);
+			if (there) {
+				cut(p, g.target, g.at, AuraConfig.EARTH_IRON_CRUSH_DAMAGE);
+				crumbs(g.level, AuraFx.chest(g.target), IRON, 26, 0.35);
+			}
+			sound(g.level, g.at, AuraSounds.ANVIL_LAND, 0.9f, 0.5f);
+			sound(g.level, g.at, AuraSounds.IRON_GOLEM_DAMAGE, 1.2f, 0.6f);
+		}
+		if (g.t > g.hold || !there) {
+			g.ending = 1;
+			g.form.setState(IronForm.ENDING);
+			sound(g.level, g.at, AuraSounds.GRAVEL_BREAK, 0.9f, 0.6f);
+		}
+		return true;
+	}
+
+	private static final class Dome {
+		final ServerLevel level;
+		final IronForm form;
+		int t, ending;
+
+		Dome(ServerLevel level, IronForm form) {
+			this.level = level;
+			this.form = form;
+		}
+	}
+
+	private static final Map<UUID, Dome> DOMES = new HashMap<>();
+
+	/** Iron Dome (sneak): shards circle you and stop every projectile coming in. */
+	static boolean dome(ServerPlayer p, long now) {
+		if (!AuraAbilities.checkCooldown(p, Ability.IRON_GRIP, AuraConfig.EARTH_IRON_GRIP_COOLDOWN_TICKS, now) || DOMES.containsKey(p.getUUID())
+				|| !needs(p, AuraConfig.EARTH_IRON_GRIP_SHARDS)) return false;
+		metal(p).shards -= AuraConfig.EARTH_IRON_GRIP_SHARDS;
+		ServerLevel level = p.serverLevel();
+		IronForm f = form(level, p, IronForm.DOME, p.position());
+		f.setScale((float) AuraConfig.EARTH_IRON_DOME_RADIUS);
+		level.addFreshEntity(f);
+		DOMES.put(p.getUUID(), new Dome(level, f));
+		AuraFx.ring(level, p.getX(), p.getY() + 0.1, p.getZ(), 1.2, new BlockParticleOption(ParticleTypes.DUST_PILLAR, SOIL), 18);
+		sound(level, p.position(), AuraSounds.IRON_DOOR_OPEN, 1.2f, 0.5f);
+		sound(level, p.position(), AuraSounds.ARMOR_EQUIP_NETHERITE, 1.2f, 0.7f);
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 0);
+		Casts.used(p, Ability.IRON_GRIP, now, AuraConfig.EARTH_IRON_DOME_COOLDOWN_FACTOR);
+		return true;
+	}
+
+	private static boolean tickDome(MinecraftServer server, UUID owner, Dome d) {
+		ServerPlayer p = Handhelds.player(server, owner);
+		if (p == null || p.serverLevel() != d.level || d.ending > 10) {
+			drop(d.form);
+			return false;
+		}
+		d.form.keepAlive();
+		d.form.setPos(p.getX(), p.getY(), p.getZ());
+		if (d.ending > 0) {
+			d.ending++;
+			return true;
+		}
+		if (++d.t > AuraConfig.EARTH_IRON_DOME_TICKS || !p.isAlive()) {
+			d.ending = 1;
+			d.form.setState(IronForm.ENDING);
+			sound(d.level, p.position(), AuraSounds.CHAIN_BREAK, 1.2f, 0.6f);
+			return true;
+		}
+		double r = AuraConfig.EARTH_IRON_DOME_RADIUS;
+		Vec3 c = p.position().add(0, 0.8, 0);
+		for (Projectile pr : d.level.getEntitiesOfClass(Projectile.class, new AABB(c, c).inflate(r + 3))) {
+			Entity from = pr.getOwner();
+			if (pr.isRemoved() || pr.onGround() || from == p || from != null && !Handhelds.enemy(p, from)) continue;
+			// where it will be by the next tick: a fast arrow must not slip through between two ticks
+			Vec3 at = pr.position(), next = at.add(pr.getDeltaMovement());
+			if (Math.min(at.distanceTo(c), next.distanceTo(c)) > r && !new AABB(c, c).inflate(r * 0.7).clip(at, next).isPresent()) continue;
+			crumbs(d.level, at, IRON, 12, 0.15);
+			AuraFx.particles(d.level, ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.2);
+			sound(d.level, at, AuraSounds.ANVIL_LAND, 0.4f, 1.8f);
+			pr.discard();
+		}
+		if (d.t % 12 == 0) sound(d.level, p.position(), AuraSounds.CHAIN_PLACE, 0.5f, 0.7f);
+		return true;
+	}
+
+	// ---------------------------------------------------------------
+	// Thousand Blades (the Ultimate)
+	// ---------------------------------------------------------------
+
+	private static final class Blades {
+		final ServerLevel level;
+		final IronForm form;
+		int t, left, lastSwing = -100, rain = -1;
+
+		Blades(ServerLevel level, IronForm form, int left) {
+			this.level = level;
+			this.form = form;
+			this.left = left;
+		}
+	}
+
+	private static final Map<UUID, Blades> BLADES = new HashMap<>();
+
+	/** Whether Thousand Blades is running; how many are left (dev tests). */
+	public static int bladesLeft(ServerPlayer p) {
+		Blades b = BLADES.get(p.getUUID());
+		return b == null ? 0 : b.left;
+	}
+
+	static boolean thousandBlades(ServerPlayer p, long now) {
+		if (BLADES.containsKey(p.getUUID())) return false;
+		ServerLevel level = p.serverLevel();
+		int n = Mth.clamp(AuraConfig.EARTH_IRON_BLADES_COUNT, 3, 24);
+		IronForm f = form(level, p, IronForm.BLADES, p.position());
+		f.setCount(n);
+		level.addFreshEntity(f);
+		BLADES.put(p.getUUID(), new Blades(level, f, n));
+		Vec3 back = p.position().subtract(new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z).normalize().scale(1.2));
+		Earth.dust(level, back, SOIL, 40, 1.4);
+		sound(level, p.position(), AuraSounds.MACE_SMASH_GROUND_HEAVY, 1.4f, 0.6f);
+		sound(level, p.position(), AuraSounds.ANVIL_LAND, 0.6f, 0.5f);
+		sound(level, p.position(), AuraSounds.TRIDENT_THUNDER, 0.7f, 1.3f);
+		AuraFx.title(p, Component.literal("Thousand Blades").withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD), Component.literal("Swing to throw them").withStyle(ChatFormatting.WHITE));
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, Ultimates.variant(Ability.THOUSAND_BLADES));
+		AuraAbilities.markUsed(p, Ability.THOUSAND_BLADES, now);
+		return true;
+	}
+
+	private static boolean tickBlades(MinecraftServer server, UUID owner, Blades b) {
+		ServerPlayer p = Handhelds.player(server, owner);
+		if (p == null || p.serverLevel() != b.level || !p.isAlive() || b.left <= 0) {
+			drop(b.form);
+			return false;
+		}
+		b.form.keepAlive();
+		b.form.setPos(p.getX(), p.getY(), p.getZ());
+		b.t++;
+		if (b.rain >= 0) {
+			rain(p, b);
+			return b.left > 0 || b.rain < 40;
+		}
+		if (b.t > AuraConfig.EARTH_IRON_BLADES_TICKS) {
+			b.rain = 0;
+			sound(b.level, p.position(), AuraSounds.TRIDENT_RIPTIDE_3, 1.4f, 0.7f);
+			return true;
+		}
+		// a swing just started (its counter is at the very beginning)
+		if (b.t > 12 && p.swinging && p.swingTime <= 0 && b.t - b.lastSwing >= AuraConfig.EARTH_IRON_BLADES_SWING_TICKS) {
+			b.lastSwing = b.t;
+			swing(p, b);
+		}
+		return true;
+	}
+
+	/** DEV ONLY and the swing itself: some blades fly from behind you to where you look. */
+	private static void swing(ServerPlayer p, Blades b) {
+		Vec3 aim = crosshair(p, 36);
+		int n = Math.min(b.left, Math.max(1, AuraConfig.EARTH_IRON_BLADES_PER_SWING));
+		for (int i = 0; i < n; i++) {
+			Vec3 from = IronForm.bladeSlot(p.position(), p.getYRot(), --b.left);
+			Vec3 to = aim.add((p.getRandom().nextDouble() - 0.5) * 0.8, (p.getRandom().nextDouble() - 0.5) * 0.8, (p.getRandom().nextDouble() - 0.5) * 0.8);
+			launch(p, from, to.subtract(from).normalize(), 2.4, AuraConfig.EARTH_IRON_BLADES_DAMAGE, 1, false, true, 40, 1.3f);
+		}
+		b.form.setCount(b.left);
+		sound(b.level, p.position(), AuraSounds.TRIDENT_THROW, 0.9f, 1.3f);
+		sound(b.level, p.position(), AuraSounds.CHAIN_BREAK, 0.7f, 1.6f);
+	}
+
+	/** The end: whatever is left comes down on the enemies near where you look, two a tick. */
+	private static void rain(ServerPlayer p, Blades b) {
+		if (b.rain++ % 2 != 0) return;
+		Vec3 aim = crosshair(p, AuraConfig.EARTH_IRON_BLADES_RAIN_RANGE);
+		List<LivingEntity> near = Handhelds.enemies(p, b.level, aim, AuraConfig.EARTH_IRON_BLADES_RAIN_RADIUS);
+		for (int i = 0; i < 3 && b.left > 0; i++) {
+			b.left--;
+			var random = p.getRandom();
+			Vec3 to = near.isEmpty() ? aim.add((random.nextDouble() - 0.5) * 6, 0, (random.nextDouble() - 0.5) * 6)
+					: near.get(random.nextInt(near.size())).position().add((random.nextDouble() - 0.5) * 0.6, 0, (random.nextDouble() - 0.5) * 0.6);
+			Vec3 top = to.add((random.nextDouble() - 0.5) * 3, 9, (random.nextDouble() - 0.5) * 3);
+			// under a roof they come from just below it
+			BlockHitResult roof = b.level.clip(new ClipContext(to.add(0, 1.2, 0), top, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+			Vec3 from = roof.getType() == HitResult.Type.BLOCK ? roof.getLocation().add(to.subtract(top).normalize().scale(0.4)) : top;
+			launch(p, from, to.subtract(from).normalize(), 1.6, AuraConfig.EARTH_IRON_BLADES_DAMAGE, 1, false, true, 24, 1.3f);
+		}
+		b.form.setCount(b.left);
+		if (b.rain % 4 == 1) sound(b.level, aim, AuraSounds.TRIDENT_THROW, 1.0f, 0.8f);
+	}
+
+	// ---------------------------------------------------------------
+	// Living Metal and Magnetism
+	// ---------------------------------------------------------------
+
+	private static boolean oreNear(ServerLevel level, BlockPos at) {
+		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -4, -4), at.offset(4, 2, 4))) {
+			BlockState s = level.getBlockState(pos);
+			if (s.is(net.minecraft.tags.BlockTags.IRON_ORES) || s.is(net.minecraft.tags.BlockTags.GOLD_ORES) || s.is(net.minecraft.tags.BlockTags.COPPER_ORES)
+					|| s.is(Blocks.RAW_IRON_BLOCK) || s.is(Blocks.IRON_BLOCK) || s.is(Blocks.ANCIENT_DEBRIS) || s.is(Blocks.NETHERITE_BLOCK)) return true;
+		}
+		return false;
+	}
+
+	/** Every server tick for every player: the refill, the shards' armor, the orbit (and all of it gone with the branch). */
+	public static void tickPassives(ServerPlayer p, AuraPlayerData data, long now) {
+		boolean on = AuraAbilities.hasAbility(data, Ability.LIVING_METAL) && p.isAlive() && !p.isSpectator();
+		Metal m = METAL.get(p.getUUID());
+		if (!on) {
+			if (m == null) return;
+			forget(p);
+			return;
+		}
+		if (m == null) m = metal(p);
+		if (m.shards + out(p) < max()) {
+			if (p.onGround()) {
+				BlockPos under = p.getOnPos();
+				int need = Earth.natural(p.level().getBlockState(under)) ? AuraConfig.EARTH_IRON_REFILL_TICKS : AuraConfig.EARTH_IRON_REFILL_OTHER_TICKS;
+				// ores only matter when a shard is about to be due
+				if (m.refill >= need * AuraConfig.EARTH_IRON_REFILL_ORE_FACTOR && m.refill < need && m.refill % 5 == 0 && oreNear(p.serverLevel(), under)) m.refill = need;
+				if (++m.refill >= need) {
+					m.refill = 0;
+					m.shards++;
+					Vec3 at = p.position();
+					Earth.dust(p.serverLevel(), at.add(0, 0.05, 0), Earth.rock(p.level().getBlockState(under)), 5, 0.35);
+					sound(p.serverLevel(), at, AuraSounds.CHAIN_PLACE, 0.35f, 1.1f + m.shards * 0.08f);
+				}
+			}
+		} else {
+			m.refill = 0;
+		}
+		armor(p, m.shards * AuraConfig.EARTH_IRON_SHARD_ARMOR);
+		if (m.orbit == null || m.orbit.isRemoved() || m.orbit.level() != p.level()) {
+			drop(m.orbit);
+			m.orbit = form(p.serverLevel(), p, IronForm.ORBIT, p.position());
+			m.orbit.setScale(max());
+			m.orbit.setCount(m.free());
+			p.serverLevel().addFreshEntity(m.orbit);
+		}
+		m.orbit.keepAlive();
+		m.orbit.setPos(p.getX(), p.getY(), p.getZ());
+		// a new entity id after a respawn or a dimension change
+		if (m.orbit.ownerId() != p.getId()) m.orbit.setOwnerId(p.getId());
+		if (m.orbit.count() != m.free()) m.orbit.setCount(m.free());
+	}
+
+	private static void armor(ServerPlayer p, double amount) {
+		AttributeInstance inst = p.getAttribute((Holder<Attribute>) Attributes.ARMOR);
+		if (inst == null) return;
+		AttributeModifier old = inst.getModifier(ARMOR);
+		if (amount <= 0) {
+			if (old != null) inst.removeModifier(ARMOR);
+		} else if (old == null || old.amount() != amount) {
+			inst.addOrUpdateTransientModifier(new AttributeModifier(ARMOR, amount, AttributeModifier.Operation.ADD_VALUE));
+		}
+	}
+
+	/** Pieces of metal on them (iron, gold, chain, netherite); an iron golem is all metal. */
+	public static int metalWorn(LivingEntity e) {
+		if (e instanceof IronGolem) return 4;
+		int n = 0;
+		for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+			if (e.getItemBySlot(slot).getItem() instanceof ArmorItem a && (a.getMaterial().is(ArmorMaterials.IRON) || a.getMaterial().is(ArmorMaterials.GOLD)
+					|| a.getMaterial().is(ArmorMaterials.CHAIN) || a.getMaterial().is(ArmorMaterials.NETHERITE))) n++;
+		}
+		return n;
+	}
+
+	/** Magnetism: an ability hit on someone in metal (the damage event). */
+	public static float magnetism(AuraPlayerData data, LivingEntity victim, float amount) {
+		if (AuraConfig.EARTH_IRON_MAGNETISM_PER_PIECE <= 0 || !AuraAbilities.hasAbility(data, Ability.MAGNETISM)) return amount;
+		int n = metalWorn(victim);
+		if (n == 0) return amount;
+		Vec3 c = AuraFx.chest(victim);
+		if (victim.level() instanceof ServerLevel level) AuraFx.particles(level, ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 2 + n, 0.25, 0.4, 0.25, 0.1);
+		return (float) (amount * (1 + AuraConfig.EARTH_IRON_MAGNETISM_PER_PIECE * n));
+	}
+
+	// ---------------------------------------------------------------
+	// Lifecycle
+	// ---------------------------------------------------------------
+
+	private static boolean safe(String what, java.util.function.BooleanSupplier tick, IronForm form) {
+		try {
+			return tick.getAsBoolean();
+		} catch (Exception ex) {
+			AuraPoints.LOGGER.error("{} failed", what, ex);
+			drop(form);
+			return false;
+		}
+	}
+
+	public static void tickAll(MinecraftServer server) {
+		if (!CABLES.isEmpty()) CABLES.values().removeIf(c -> !safe("Metal Cable", () -> tickCable(server, c), c.form));
+		if (!LOCKS.isEmpty()) LOCKS.values().removeIf(k -> !safe("Metal Cable's chain", () -> tickLock(server, k), k.form));
+		if (!GRIPS.isEmpty()) GRIPS.removeIf(g -> !safe("Iron Grip", () -> tickGrip(server, g), g.form));
+		if (!DOMES.isEmpty()) DOMES.entrySet().removeIf(d -> !safe("Iron Dome", () -> tickDome(server, d.getKey(), d.getValue()), d.getValue().form));
+		// the blades launch shards: before those are walked through
+		if (!BLADES.isEmpty()) BLADES.entrySet().removeIf(b -> !safe("Thousand Blades", () -> tickBlades(server, b.getKey(), b.getValue()), b.getValue().form));
+		if (!SHARDS.isEmpty()) {
+			// a hit can kill, and a death can end more of them: walk a copy
+			for (Shard s : new ArrayList<>(SHARDS)) if (!safe("Shard Volley", () -> tickShard(server, s), s.form)) SHARDS.remove(s);
+		}
+	}
+
+	/** Stunned or frozen: the cable and a chain still in the hand are let go. */
+	static void breakHolds(ServerPlayer p) {
+		Cable c = CABLES.get(p.getUUID());
+		if (c != null) endCable(p, c);
+		Lock k = LOCKS.get(p.getUUID());
+		if (k != null && !k.done()) letGo(p, k);
+	}
+
+	/** The branch was left, the player died or logged out: all their metal is gone. */
+	public static void forget(ServerPlayer p) {
+		UUID id = p.getUUID();
+		Metal m = METAL.remove(id);
+		if (m != null) drop(m.orbit);
+		Cable c = CABLES.remove(id);
+		if (c != null) drop(c.form);
+		Lock k = LOCKS.remove(id);
+		if (k != null) drop(k.form);
+		Dome d = DOMES.remove(id);
+		if (d != null) drop(d.form);
+		Blades b = BLADES.remove(id);
+		if (b != null) drop(b.form);
+		GRIPS.removeIf(g -> {
+			if (!g.owner.equals(id)) return false;
+			drop(g.form);
+			return true;
+		});
+		SHARDS.removeIf(s -> {
+			if (!s.owner.equals(id)) return false;
+			drop(s.form);
+			return true;
+		});
+		armor(p, 0);
+	}
+
+	public static void clearAll() {
+		METAL.clear();
+		CABLES.clear();
+		LOCKS.clear();
+		SHARDS.clear();
+		GRIPS.clear();
+		DOMES.clear();
+		BLADES.clear();
+	}
+}

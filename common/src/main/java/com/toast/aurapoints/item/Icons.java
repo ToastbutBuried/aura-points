@@ -111,7 +111,12 @@ public final class Icons {
 			Ability.BLOOD_WARD,
 			Ability.BLOOD_PACT,
 			Ability.BORROWED_TIME,
-			Ability.BLOOD_LANCE);
+			Ability.BLOOD_LANCE,
+			// 5.94.0 Ironbound (Earth branch): custom_model_data 85-88
+			Ability.METAL_CABLE,
+			Ability.SHARD_VOLLEY,
+			Ability.IRON_GRIP,
+			Ability.THOUSAND_BLADES);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

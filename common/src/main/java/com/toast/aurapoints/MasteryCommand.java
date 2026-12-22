@@ -27,7 +27,7 @@ final class MasteryCommand {
 	}
 
 	private static final SuggestionProvider<CommandSourceStack> AURAS = (context, builder) -> {
-		for (AuraType type : AuraType.values()) builder.suggest(type.id());
+		for (AuraType type : AuraType.values()) builder.suggest(type.typed());
 		return builder.buildFuture();
 	};
 
