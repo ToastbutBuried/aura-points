@@ -26,11 +26,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ArmorItem;
@@ -67,14 +69,62 @@ public final class Ironbound {
 	private static final BlockState IRON = Blocks.IRON_BLOCK.defaultBlockState(), SOIL = Blocks.DIRT.defaultBlockState();
 	private static final ResourceLocation ARMOR = ResourceLocation.fromNamespaceAndPath("aurapoints", "earth_iron_shards");
 
-	/** A player's metal: {@code shards} are theirs right now, {@code borrowed} of them are in a cable or a chain (they come back). */
+	/** A player's metal: {@code shards()} are theirs right now, {@code borrowed} of them are in a cable or a chain (they come back). */
 	private static final class Metal {
-		int shards, borrowed, refill, idle;
+		/** One entry per shard: how often it was thrown, the freshest first. */
+		final List<Integer> thrown = new ArrayList<>();
+		int borrowed, refill, idle;
 		IronForm orbit;
 
-		int free() {
-			return Math.max(0, shards - borrowed);
+		int shards() {
+			return thrown.size();
 		}
+
+		int free() {
+			return Math.max(0, shards() - borrowed);
+		}
+
+		void add(int times) {
+			if (shards() >= max()) return;
+			int i = 0;
+			while (i < thrown.size() && thrown.get(i) <= times) i++;
+			thrown.add(i, times);
+		}
+
+		/** Takes {@code n} shards away, the most worn first, and says how worn they are. */
+		List<Integer> take(int n) {
+			List<Integer> last = thrown.subList(Math.max(0, shards() - n), shards()), out = new ArrayList<>(last);
+			last.clear();
+			return out;
+		}
+	}
+
+	/** Thrown as often as a shard can be: it shatters. */
+	private static boolean spent(int thrown) {
+		return AuraConfig.EARTH_IRON_SHARD_THROWS > 0 && thrown >= AuraConfig.EARTH_IRON_SHARD_THROWS;
+	}
+
+	/** How a shard looks: 0 fresh, 1 worn, 2 the next throw is its last. */
+	private static int wear(int thrown) {
+		return AuraConfig.EARTH_IRON_SHARD_THROWS <= 0 || thrown <= 0 ? 0 : spent(thrown + 1) ? 2 : 1;
+	}
+
+	private static void shatter(ServerLevel level, Vec3 at, int n) {
+		crumbs(level, at, IRON, 6 + 6 * n, 0.15);
+		crumbs(level, at, Blocks.RAW_IRON_BLOCK.defaultBlockState(), 6 + 6 * n, 0.15);
+		sound(level, at, AuraSounds.CHAIN_BREAK, 0.9f, 0.6f);
+		sound(level, at, AuraSounds.IRON_GOLEM_DAMAGE, 0.5f, 1.7f);
+	}
+
+	/** DEV ONLY: shards that were thrown this often. */
+	public static void devWorn(ServerPlayer p, int... thrown) {
+		devShards(p, 0);
+		for (int t : thrown) metal(p).add(t);
+	}
+
+	/** DEV ONLY: how often each of the player's shards was thrown. */
+	public static List<Integer> devThrown(ServerPlayer p) {
+		return List.copyOf(metal(p).thrown);
 	}
 
 	private static final Map<UUID, Metal> METAL = new HashMap<>();
@@ -96,7 +146,9 @@ public final class Ironbound {
 	/** DEV ONLY: hands the (fake) player {@code n} shards and lets the ticks find them (they are not in the player list). */
 	public static void devShards(ServerPlayer p, int n) {
 		Handhelds.devPlayer = p;
-		metal(p).shards = Mth.clamp(n, 0, max());
+		Metal m = metal(p);
+		m.thrown.clear();
+		for (int i = Mth.clamp(n, 0, max()); i > 0; i--) m.add(0);
 	}
 
 	/** DEV ONLY: the armor the shards give, and how many forms this player has in the world. */
@@ -549,7 +601,7 @@ public final class Ironbound {
 		Lock k = LOCKS.get(p.getUUID());
 		if (k != null && (k.done() || k.ending > 0)) return false;
 		if (k == null && !needs(p, 1)) return false;
-		double range = endless(p) ? sight(p) : reach(k == null ? metal(p).free() : metal(p).shards);
+		double range = endless(p) ? sight(p) : reach(k == null ? metal(p).free() : metal(p).shards());
 		ServerLevel level = p.serverLevel();
 		LivingEntity enemy = k != null && k.target != null ? null : aimed(p, range);
 		BlockHitResult hit = enemy != null || k != null && k.anchor != null ? null : block(p, range);
@@ -672,14 +724,17 @@ public final class Ironbound {
 		final ServerLevel level;
 		final IronForm form;
 		final float damage;
-		final int worth;
+		/** How often each shard in it was thrown, this throw included (a blade: none). */
+		List<Integer> thrown = List.of();
+		int worth;
 		final boolean pierce, blade;
 		final Set<Entity> hit = new HashSet<>();
 		final float echo = WaveEcho.share();
 		Vec3 pos, vel;
 		int phase, t;
 		double flown, range;
-		LivingEntity in;
+		/** {@code seek}: whom it steers towards while it flies. */
+		LivingEntity in, seek;
 		Vec3 inOffset;
 
 		Shard(UUID owner, ServerLevel level, IronForm form, Vec3 pos, Vec3 vel, float damage, int worth, boolean pierce, boolean blade, double range) {
@@ -716,20 +771,69 @@ public final class Ironbound {
 		return n;
 	}
 
-	/** Shard Volley: one shard, again a moment later; CHARGED = Iron Lance (all of them as one, the full cooldown). */
+	/** The nearest one in sight that is really against them: monsters, players, and whatever is after them (no cows). */
+	private static LivingEntity nearestFoe(ServerPlayer p, double range) {
+		LivingEntity best = null;
+		for (LivingEntity e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range),
+				e -> (e instanceof Enemy || e instanceof ServerPlayer || e instanceof Mob m && m.getTarget() == p) && Handhelds.enemy(p, e))) {
+			double d = e.distanceToSqr(p);
+			if (d <= range * range && (best == null || d < best.distanceToSqr(p)) && p.hasLineOfSight(e)) best = e;
+		}
+		return best;
+	}
+
+	/** Shard Burst: every shard flies its own way, evenly round the player; the ring is turned so that one points at the nearest enemy, and that one steers. */
+	private static void burst(ServerPlayer p, List<Integer> used, double speed) {
+		ServerLevel level = p.serverLevel();
+		LivingEntity foe = nearestFoe(p, AuraConfig.EARTH_IRON_BURST_RANGE);
+		Vec3 mid = p.position().add(0, p.getBbHeight() * 0.6, 0), to = foe == null ? p.getLookAngle() : AuraFx.chest(foe).subtract(mid);
+		// nobody near, or straight above: the first one goes where the body faces
+		double first = to.horizontalDistanceSqr() < 0.01 || foe == null ? Math.toRadians(p.getYRot() + 90) : Math.atan2(to.z, to.x);
+		int n = used.size();
+		for (int i = 0; i < n; i++) {
+			double a = first + Mth.TWO_PI * i / n;
+			Vec3 dir = new Vec3(Math.cos(a), 0, Math.sin(a)), from = mid.add(dir.scale(0.6));
+			if (i == 0 && foe != null) dir = AuraFx.chest(foe).subtract(from).normalize();
+			Shard s = launch(p, from, dir, speed, AuraConfig.EARTH_IRON_BURST_DAMAGE, 1, false, false, AuraConfig.EARTH_IRON_BURST_RANGE, 1.15f);
+			if (i == 0) s.seek = foe;
+			int t = used.get(i);
+			s.form.setEndA(wear(t - 1), Vec3.ZERO);
+			s.thrown = List.of(t);
+			crumbs(level, from, IRON, 5, 0.1);
+		}
+		Earth.dust(level, p.position().add(0, 0.05, 0), Earth.rock(level.getBlockState(p.getOnPos())), 16, 0.9);
+		sound(level, mid, AuraSounds.TRIDENT_RIPTIDE_3, 0.7f, 1.3f);
+		sound(level, mid, AuraSounds.CHAIN_BREAK, 1.0f, 0.8f);
+		sound(level, mid, AuraSounds.TRIDENT_THROW, 1.0f, 0.8f);
+	}
+
+	/** DEV ONLY: the headings of this player's shards in the air, in degrees. */
+	public static List<Integer> devHeadings(ServerPlayer p) {
+		List<Integer> out = new ArrayList<>();
+		for (Shard s : SHARDS) if (!s.blade && s.phase == FLYING && s.owner.equals(p.getUUID())) out.add(Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(s.vel.z, s.vel.x))), 360));
+		return out;
+	}
+
+	/** Shard Volley: one shard, again a moment later; CHARGED = Iron Lance (all of them as one, the full cooldown), or Shard Burst when looking down. */
 	static boolean volley(ServerPlayer p, long now, CastMode mode) {
 		if (!AuraAbilities.checkCooldown(p, Ability.SHARD_VOLLEY, AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS, now) || !needs(p, 1)) return false;
 		Metal m = metal(p);
-		boolean lance = mode == CastMode.CHARGED;
+		boolean lance = mode == CastMode.CHARGED, burst = lance && p.getXRot() >= AuraConfig.EARTH_IRON_BURST_PITCH;
 		int n = lance ? m.free() : 1;
-		m.shards -= n;
+		List<Integer> used = m.take(n);
+		int look0 = wear(used.get(used.size() - 1));
+		used.replaceAll(t -> t + 1);
 		ServerLevel level = p.serverLevel();
 		Vec3 look = p.getLookAngle(), eye = p.getEyePosition(), aim = crosshair(p, AuraConfig.EARTH_IRON_VOLLEY_RANGE);
 		double speed = Math.max(0.3, AuraConfig.EARTH_IRON_VOLLEY_SPEED);
-		if (lance) {
+		if (burst) {
+			burst(p, used, speed);
+		} else if (lance) {
 			Vec3 from = eye.add(look.scale(0.9)).subtract(0, 0.25, 0);
 			float damage = AuraConfig.EARTH_IRON_LANCE_DAMAGE + AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD * n;
-			launch(p, from, aim.subtract(from).normalize(), speed * 1.3, damage, n, true, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE * 1.4, 1.6f + 0.2f * n);
+			Shard s = launch(p, from, aim.subtract(from).normalize(), speed * 1.3, damage, n, true, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE * 1.4, 1.6f + 0.2f * n);
+			s.thrown = used;
+			s.form.setEndA(look0, Vec3.ZERO);
 			crumbs(level, from, IRON, 20, 0.3);
 			crumbs(level, from, SOIL, 14, 0.3);
 			sound(level, from, AuraSounds.TRIDENT_RIPTIDE_3, 0.9f, 0.8f);
@@ -739,12 +843,14 @@ public final class Ironbound {
 			Vec3 side = new Vec3(-look.z, 0, look.x);
 			side = side.lengthSqr() < 1.0e-6 ? Vec3.ZERO : side.normalize().scale(p.getMainArm() == HumanoidArm.RIGHT ? 0.35 : -0.35);
 			Vec3 from = eye.add(look.scale(0.7)).add(side).subtract(0, 0.2, 0);
-			launch(p, from, aim.subtract(from).normalize(), speed, AuraConfig.EARTH_IRON_VOLLEY_DAMAGE, 1, false, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE, 1f);
+			Shard s = launch(p, from, aim.subtract(from).normalize(), speed, AuraConfig.EARTH_IRON_VOLLEY_DAMAGE, 1, false, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE, 1f);
+			s.thrown = used;
+			s.form.setEndA(look0, Vec3.ZERO);
 			float pitch = 1.15f + p.getRandom().nextFloat() * 0.15f;
 			sound(level, eye, AuraSounds.TRIDENT_THROW, 0.8f, pitch);
 			sound(level, eye, AuraSounds.CHAIN_BREAK, 0.6f, pitch + 0.2f);
 		}
-		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, lance ? 4 : 6);
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, burst ? 7 : lance ? 4 : 6);
 		if (lance) Casts.used(p, Ability.SHARD_VOLLEY, now, mode);
 		else AuraAbilities.startCooldown(p, Ability.SHARD_VOLLEY, Math.max(1, AuraConfig.EARTH_IRON_SHOT_COOLDOWN_TICKS), now);
 		return true;
@@ -812,10 +918,25 @@ public final class Ironbound {
 			s.form.setPos(next.x, next.y, next.z);
 			if (d - step > 0.6 && s.t < 100) return true;
 			Metal m = metal(p);
-			m.shards = Math.min(max(), m.shards + s.worth);
+			int broken = 0;
+			for (int t : s.thrown) {
+				// called back in the middle of its last throw
+				if (spent(t)) broken++;
+				else m.add(t);
+			}
+			if (broken > 0) shatter(s.level, s.pos, broken);
 			sound(s.level, p.position(), AuraSounds.ARMOR_EQUIP_IRON, 0.6f, 1.3f);
 			drop(s.form);
 			return false;
+		}
+		if (s.seek != null) {
+			if (!s.seek.isAlive() || s.seek.level() != s.level || s.flown > s.range) {
+				s.seek = null;
+			} else {
+				Vec3 to = AuraFx.chest(s.seek).subtract(s.pos);
+				if (to.lengthSqr() > 0.01) s.vel = to.normalize().scale(s.vel.length());
+				s.form.setDir(s.vel.normalize());
+			}
 		}
 		Vec3 next = s.pos.add(s.vel);
 		BlockHitResult wall = s.level.clip(new ClipContext(s.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -828,8 +949,7 @@ public final class Ironbound {
 			s.pos = c.subtract(s.vel.normalize().scale(hit.getBbWidth() * 0.35)).add(0, (s.pos.y - c.y) * 0.3, 0);
 			s.in = hit;
 			s.inOffset = s.pos.subtract(hit.position());
-			stick(s);
-			return true;
+			return stick(s);
 		}
 		s.flown += s.pos.distanceTo(next);
 		s.pos = next;
@@ -837,8 +957,7 @@ public final class Ironbound {
 			crumbs(s.level, next, s.level.getBlockState(wall.getBlockPos()), s.worth > 1 ? 24 : 8, 0.12);
 			sound(s.level, next, AuraSounds.CHAIN_HIT, s.worth > 1 ? 1.4f : 0.7f, s.worth > 1 ? 0.6f : 1.1f);
 			if (s.worth > 1) sound(s.level, next, AuraSounds.ANVIL_LAND, 0.4f, 0.9f);
-			stick(s);
-			return true;
+			return stick(s);
 		}
 		s.form.setPos(next.x, next.y, next.z);
 		if (s.flown > s.range) {
@@ -853,11 +972,27 @@ public final class Ironbound {
 		return true;
 	}
 
-	private static void stick(Shard s) {
+	/** It bites into what it hit; the shards in it that had their last throw shatter. False when nothing is left of it. */
+	private static boolean stick(Shard s) {
+		if (!s.blade) {
+			List<Integer> left = new ArrayList<>(s.thrown);
+			left.removeIf(Ironbound::spent);
+			int broken = s.thrown.size() - left.size();
+			if (broken > 0) shatter(s.level, s.pos, broken);
+			if (left.isEmpty()) {
+				drop(s.form);
+				return false;
+			}
+			if (broken > 0 && s.pierce) s.form.setScale(1.6f + 0.2f * left.size());
+			s.thrown = left;
+			s.worth = left.size();
+			s.form.setEndA(wear(left.get(left.size() - 1)), Vec3.ZERO);
+		}
 		s.phase = STUCK;
 		s.t = 0;
 		s.form.setPos(s.pos.x, s.pos.y, s.pos.z);
 		s.form.setState(IronForm.SECOND);
+		return true;
 	}
 
 	/** Hits what {@code s} flies through on its way to {@code to}: everything once ({@code all}), else only the first. Returns the last one hit. */
@@ -933,7 +1068,7 @@ public final class Ironbound {
 			return false;
 		}
 		boolean crush = mode == CastMode.CHARGED;
-		metal(p).shards -= AuraConfig.EARTH_IRON_GRIP_SHARDS;
+		metal(p).take(AuraConfig.EARTH_IRON_GRIP_SHARDS);
 		Vec3 at = new Vec3(target.getX(), g.getY() + 1, target.getZ());
 		IronForm f = form(level, p, IronForm.GRIP, at);
 		f.setCount(6);
@@ -1005,7 +1140,7 @@ public final class Ironbound {
 	static boolean dome(ServerPlayer p, long now) {
 		if (!AuraAbilities.checkCooldown(p, Ability.IRON_GRIP, AuraConfig.EARTH_IRON_GRIP_COOLDOWN_TICKS, now) || DOMES.containsKey(p.getUUID())
 				|| !needs(p, AuraConfig.EARTH_IRON_GRIP_SHARDS)) return false;
-		metal(p).shards -= AuraConfig.EARTH_IRON_GRIP_SHARDS;
+		metal(p).take(AuraConfig.EARTH_IRON_GRIP_SHARDS);
 		ServerLevel level = p.serverLevel();
 		IronForm f = form(level, p, IronForm.DOME, p.position());
 		f.setScale((float) AuraConfig.EARTH_IRON_DOME_RADIUS);
@@ -1180,7 +1315,7 @@ public final class Ironbound {
 			return;
 		}
 		if (m == null) m = metal(p);
-		if (m.shards + out(p) < max()) {
+		if (m.shards() + out(p) < max()) {
 			if (p.onGround()) {
 				BlockPos under = p.getOnPos();
 				int need = Earth.natural(p.level().getBlockState(under)) ? AuraConfig.EARTH_IRON_REFILL_TICKS : AuraConfig.EARTH_IRON_REFILL_OTHER_TICKS;
@@ -1188,16 +1323,16 @@ public final class Ironbound {
 				if (m.refill >= need * AuraConfig.EARTH_IRON_REFILL_ORE_FACTOR && m.refill < need && m.refill % 5 == 0 && oreNear(p.serverLevel(), under)) m.refill = need;
 				if (++m.refill >= need) {
 					m.refill = 0;
-					m.shards++;
+					m.add(0);
 					Vec3 at = p.position();
 					Earth.dust(p.serverLevel(), at.add(0, 0.05, 0), Earth.rock(p.level().getBlockState(under)), 5, 0.35);
-					sound(p.serverLevel(), at, AuraSounds.CHAIN_PLACE, 0.35f, 1.1f + m.shards * 0.08f);
+					sound(p.serverLevel(), at, AuraSounds.CHAIN_PLACE, 0.35f, 1.1f + m.shards() * 0.08f);
 				}
 			}
 		} else {
 			m.refill = 0;
 		}
-		armor(p, m.shards * AuraConfig.EARTH_IRON_SHARD_ARMOR);
+		armor(p, m.shards() * AuraConfig.EARTH_IRON_SHARD_ARMOR);
 		if (m.orbit == null || m.orbit.isRemoved() || m.orbit.level() != p.level()) {
 			drop(m.orbit);
 			m.orbit = form(p.serverLevel(), p, IronForm.ORBIT, p.position());
@@ -1210,6 +1345,10 @@ public final class Ironbound {
 		// a new entity id after a respawn or a dimension change
 		if (m.orbit.ownerId() != p.getId()) m.orbit.setOwnerId(p.getId());
 		if (m.orbit.count() != m.free()) m.orbit.setCount(m.free());
+		// their wear, 2 bits each
+		int worn = 0;
+		for (int i = 0; i < m.free(); i++) worn |= wear(m.thrown.get(i)) << (2 * i);
+		if (m.orbit.endA() != worn) m.orbit.setEndA(worn, Vec3.ZERO);
 	}
 
 	private static void armor(ServerPlayer p, double amount) {

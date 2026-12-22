@@ -43,7 +43,7 @@ public class HudEditorScreen extends Screen {
 	}
 
 	private enum Part {
-		NONE, PANEL, BAR, MANA, ARMY, STYLE
+		NONE, PANEL, BAR, MANA, ARMY, STYLE, SHARDS
 	}
 
 	private Part dragging = Part.NONE;
@@ -92,8 +92,17 @@ public class HudEditorScreen extends Screen {
 	// ---- the menu card (5.85.2 restyle, Toast): one compact card in the middle of the screen (no HUD part sits
 	// there), folded away with Tab or its "-" button, hidden while you drag something
 	private static boolean folded = false;
-	private static final int PAD = 6, ROW = 18, BH = 16, CARD_H = 172;
+	private static final int PAD = 6, ROW = 18, BH = 16;
 	private int cardX, cardY, cardW;
+
+	/** An Ironbound gets their shards' buttons instead of the mana bar's, with one row more. */
+	private static boolean iron() {
+		return ClientAuraState.aura == AuraType.EARTH && ClientAuraState.branch == com.toast.aurapoints.ability.Branch.IRONBOUND;
+	}
+
+	private static int cardH() {
+		return iron() ? 172 + ROW : 172;
+	}
 
 	private int cardW() {
 		return Math.min(width - 16, 252);
@@ -103,7 +112,7 @@ public class HudEditorScreen extends Screen {
 	protected void init() {
 		cardW = cardW();
 		cardX = width / 2 - cardW / 2;
-		cardY = Math.max(4, (height - CARD_H) / 2 - 10); // a little high: the hearts row stays free
+		cardY = Math.max(4, (height - cardH()) / 2 - 10); // a little high: the hearts row stays free
 		if (folded) {
 			addRenderableWidget(tip(Button.builder(Component.literal("Show menu (Tab)"), b -> toggleFold()).bounds(width / 2 - 50, 4, 100, BH).build(),
 					"The HUD editor's buttons. Tab folds and unfolds them."));
@@ -150,7 +159,23 @@ public class HudEditorScreen extends Screen {
 			AuraClientConfig.CHARGE_OFFSET_Y.set(0);
 			rebuildWidgets();
 		}).bounds(x0, y, half, BH).build(), "The charge bar of Fire Bending, Air Bending, Chidori... (the Clean HUD also rings the crosshair)."));
-		addRenderableWidget(tip(Button.builder(Component.literal("Mana: " + pretty(AuraClientConfig.MANA_BAR.get().name())), b -> {
+		if (iron()) {
+			addRenderableWidget(tip(Button.builder(Component.literal("Shards: " + pretty(AuraClientConfig.SHARD_BAR.get().name())), b -> {
+				next(AuraClientConfig.SHARD_BAR, AuraClientConfig.ManaBarPlace.values());
+				AuraClientConfig.SHARD_OFFSET_X.set(0);
+				AuraClientConfig.SHARD_OFFSET_Y.set(0);
+				rebuildWidgets();
+			}).bounds(x1, y, half, BH).build(), "Your iron shards: a screen edge, above the hearts, or off."));
+			y += ROW;
+			addRenderableWidget(tip(Button.builder(Component.literal("Tips: " + pretty(AuraClientConfig.SHARD_TIP.get().name())), b -> {
+				next(AuraClientConfig.SHARD_TIP, AuraClientConfig.ShardTip.values());
+				rebuildWidgets();
+			}).bounds(x0, y, half, BH).build(), "Which way the shards point."));
+			addRenderableWidget(tip(Button.builder(Component.literal("Shards in a " + AuraClientConfig.SHARD_LINE.get().name().toLowerCase(java.util.Locale.ROOT)), b -> {
+				next(AuraClientConfig.SHARD_LINE, AuraClientConfig.ShardLine.values());
+				rebuildWidgets();
+			}).bounds(x1, y, half, BH).build(), "Row: side by side. Column: one above the other."));
+		} else addRenderableWidget(tip(Button.builder(Component.literal("Mana: " + pretty(AuraClientConfig.MANA_BAR.get().name())), b -> {
 			AuraClientConfig.ManaBarPlace[] all = AuraClientConfig.ManaBarPlace.values();
 			AuraClientConfig.MANA_BAR.set(all[(AuraClientConfig.MANA_BAR.get().ordinal() + 1) % all.length]);
 			AuraClientConfig.MANA_OFFSET_X.set(0);
@@ -175,11 +200,17 @@ public class HudEditorScreen extends Screen {
 			AuraClientConfig.MANA_OFFSET_X.set(0);
 			AuraClientConfig.MANA_OFFSET_Y.set(0);
 			AuraClientConfig.MANA_SCALE.set(1.0);
+			AuraClientConfig.SHARD_BAR.set(AuraClientConfig.ManaBarPlace.LEFT);
+			AuraClientConfig.SHARD_TIP.set(AuraClientConfig.ShardTip.UP);
+			AuraClientConfig.SHARD_LINE.set(AuraClientConfig.ShardLine.ROW);
+			AuraClientConfig.SHARD_OFFSET_X.set(0);
+			AuraClientConfig.SHARD_OFFSET_Y.set(0);
+			AuraClientConfig.SHARD_SCALE.set(1.0);
 			AuraClientConfig.STYLE_OFFSET_X.set(0);
 			AuraClientConfig.STYLE_OFFSET_Y.set(0);
 			AuraClientConfig.STYLE_SCALE.set(1.0);
 			rebuildWidgets();
-		}).bounds(x1, y, half, BH).build(), "Panel, charge bar, mana bar and style meter back to where and how big they start. Other options stay."));
+		}).bounds(x1, y, half, BH).build(), "Panel, charge bar, mana bar, shards and style meter back to where and how big they start. Other options stay."));
 		y += ROW + 6;
 
 		// footer
@@ -210,7 +241,7 @@ public class HudEditorScreen extends Screen {
 	/** The card behind the buttons: dark glass, an aura-coloured edge and title, section labels, the sizes. */
 	private void drawCard(GuiGraphics g) {
 		if (folded) return;
-		int rgb = HudColors.of(aura()), x = cardX, y = cardY, w = cardW, h = CARD_H;
+		int rgb = HudColors.of(aura()), x = cardX, y = cardY, w = cardW, h = cardH();
 		// rounded by one pixel at the corners
 		g.fill(x + 1, y, x + w - 1, y + h, 0xD8101016);
 		g.fill(x, y + 1, x + 1, y + h - 1, 0xD8101016);
@@ -231,13 +262,17 @@ public class HudEditorScreen extends Screen {
 		g.drawString(font, "Layout", x + PAD, layoutY, label, false);
 		// sizes, under the footer
 		String sizes = "Panel " + Math.round(HudLayout.scale() * 100) + "%  ·  Charge " + Math.round(AuraClientConfig.CHARGE_SCALE.get() * 100)
-				+ "%  ·  Mana " + Math.round(HudLayout.manaScale() * 100) + "%";
+				+ "%  ·  " + (iron() ? "Shards " + Math.round(HudLayout.shardScale() * 100) : "Mana " + Math.round(HudLayout.manaScale() * 100)) + "%";
 		g.drawCenteredString(font, sizes, x + w / 2, y + h - 12, 0xFF8A8A96);
 	}
 
 	private static Button tip(Button b, String text) {
 		b.setTooltip(Tooltip.create(Component.literal(text)));
 		return b;
+	}
+
+	private static <E extends Enum<E>> void next(com.toast.aurapoints.shim.neoforge.common.ModConfigSpec.EnumValue<E> option, E[] all) {
+		option.set(all[(option.get().ordinal() + 1) % all.length]);
 	}
 
 	private static String pretty(String name) {
@@ -334,25 +369,34 @@ public class HudEditorScreen extends Screen {
 		if (!live) drawSample(g, p, rgb);
 		outline(g, p, inside(p, mouseX, mouseY) || dragging == Part.PANEL);
 
-		// the charge bar, half full (it only shows in a fight)
-		int[] b = barRect();
-		int[] at = HudLayout.bar(width, height);
-		float bs = HudLayout.chargeScale();
-		g.pose().pushPose();
-		g.pose().translate(at[0], at[1], 0);
-		g.pose().scale(bs, bs, 1);
-		g.fillGradient(-3, -3, HudLayout.BAR_W + 3, HudLayout.BAR_H + 3, HudColors.panelTop(), HudColors.panelBottom());
-		g.renderOutline(-3, -3, HudLayout.BAR_W + 6, HudLayout.BAR_H + 6, 0xB0000000 | rgb);
-		g.fill(0, 0, HudLayout.BAR_W, HudLayout.BAR_H, 0xFF101016);
-		g.fillGradient(0, HudLayout.BAR_H / 2, HudLayout.BAR_W, HudLayout.BAR_H, 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.4f), 0xFF000000 | rgb);
-		g.pose().popPose();
-		outline(g, b, inside(b, mouseX, mouseY) || dragging == Part.BAR);
+		// the charge bar, half full (it only shows in a fight; never for an Ironbound, whose shards sit there)
+		if (!iron()) {
+			int[] b = barRect();
+			int[] at = HudLayout.bar(width, height);
+			float bs = HudLayout.chargeScale();
+			g.pose().pushPose();
+			g.pose().translate(at[0], at[1], 0);
+			g.pose().scale(bs, bs, 1);
+			g.fillGradient(-3, -3, HudLayout.BAR_W + 3, HudLayout.BAR_H + 3, HudColors.panelTop(), HudColors.panelBottom());
+			g.renderOutline(-3, -3, HudLayout.BAR_W + 6, HudLayout.BAR_H + 6, 0xB0000000 | rgb);
+			g.fill(0, 0, HudLayout.BAR_W, HudLayout.BAR_H, 0xFF101016);
+			g.fillGradient(0, HudLayout.BAR_H / 2, HudLayout.BAR_W, HudLayout.BAR_H, 0xFF000000 | HudColors.mix(rgb, 0xFFFFFF, 0.4f), 0xFF000000 | rgb);
+			g.pose().popPose();
+			outline(g, b, inside(b, mouseX, mouseY) || dragging == Part.BAR);
+		}
 
 		// the mana bar (Mage): the live one draws under this screen
 		if (manaShown()) {
 			int[] m = manaRect();
 			outline(g, m, inside(m, mouseX, mouseY) || dragging == Part.MANA);
 			if (inside(m, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Mana bar (Arcane)"), mouseX, mouseY);
+		}
+
+		// the shards (Ironbound): the live ones draw under this screen, a sample when there are none
+		if (IronHud.on()) {
+			int[] sh = shardRect();
+			outline(g, sh, inside(sh, mouseX, mouseY) || dragging == Part.SHARDS);
+			if (inside(sh, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Iron shards"), mouseX, mouseY);
 		}
 
 		// the style meter, in a made-up fight
@@ -370,6 +414,14 @@ public class HudEditorScreen extends Screen {
 			outline(g, a, inside(a, mouseX, mouseY) || dragging == Part.ARMY);
 			if (inside(a, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Army badge (Summoner)"), mouseX, mouseY);
 		}
+	}
+
+	/** {x, y, w, h} of the room for a full set of shards. */
+	private int[] shardRect() {
+		float[] at = HudLayout.shards(width, height, IronHud.room());
+		int[] size = HudLayout.shardSize(IronHud.room());
+		float s = HudLayout.shardScale();
+		return new int[]{Math.round(at[0]), Math.round(at[1]), Math.round(size[0] * s), Math.round(size[1] * s)};
 	}
 
 	private int[] styleRect() {
@@ -423,10 +475,10 @@ public class HudEditorScreen extends Screen {
 		if (super.mouseClicked(x, y, button)) return true;
 		if (button != 0) return false;
 		int[] p = panelRect(), b = barRect(), m = manaRect();
-		int[] am = armyRect(), st = styleRect();
-		Part part = StyleMeter.on() && inside(st, x, y) ? Part.STYLE : armyShown() && inside(am, x, y) ? Part.ARMY : manaShown() && inside(m, x, y) ? Part.MANA : inside(b, x, y) ? Part.BAR : inside(p, x, y) ? Part.PANEL : Part.NONE;
+		int[] am = armyRect(), st = styleRect(), sh = shardRect();
+		Part part = IronHud.on() && inside(sh, x, y) ? Part.SHARDS : StyleMeter.on() && inside(st, x, y) ? Part.STYLE : armyShown() && inside(am, x, y) ? Part.ARMY : manaShown() && inside(m, x, y) ? Part.MANA : !iron() && inside(b, x, y) ? Part.BAR : inside(p, x, y) ? Part.PANEL : Part.NONE;
 		if (part == Part.NONE) return false;
-		int[] r = part == Part.STYLE ? st : part == Part.ARMY ? am : part == Part.MANA ? m : part == Part.BAR ? b : p;
+		int[] r = part == Part.SHARDS ? sh : part == Part.STYLE ? st : part == Part.ARMY ? am : part == Part.MANA ? m : part == Part.BAR ? b : p;
 		dragging = part;
 		grabX = x - r[0];
 		grabY = y - r[1];
@@ -459,6 +511,12 @@ public class HudEditorScreen extends Screen {
 			int[] base = HudLayout.armyBase(width, height);
 			AuraClientConfig.ARMY_OFFSET_X.set((int) Math.round(x - grabX) - base[0]);
 			AuraClientConfig.ARMY_OFFSET_Y.set((int) Math.round(y - grabY) - base[1]);
+			return true;
+		}
+		if (dragging == Part.SHARDS) {
+			float[] base = HudLayout.shardBase(width, height, IronHud.room());
+			AuraClientConfig.SHARD_OFFSET_X.set((int) Math.round(x - grabX - base[0]));
+			AuraClientConfig.SHARD_OFFSET_Y.set((int) Math.round(y - grabY - base[1]));
 			return true;
 		}
 		if (dragging == Part.MANA) {
@@ -494,6 +552,11 @@ public class HudEditorScreen extends Screen {
 		float[] mana = HudLayout.mana(width, height), manaBase = HudLayout.manaBase(width, height);
 		AuraClientConfig.MANA_OFFSET_X.set(Math.round(mana[0] - manaBase[0]));
 		AuraClientConfig.MANA_OFFSET_Y.set(Math.round(mana[1] - manaBase[1]));
+		if (IronHud.on()) {
+			float[] shard = HudLayout.shards(width, height, IronHud.room()), shardBase = HudLayout.shardBase(width, height, IronHud.room());
+			AuraClientConfig.SHARD_OFFSET_X.set(Math.round(shard[0] - shardBase[0]));
+			AuraClientConfig.SHARD_OFFSET_Y.set(Math.round(shard[1] - shardBase[1]));
+		}
 		int[] army = HudLayout.army(width, height), armyBase = HudLayout.armyBase(width, height);
 		AuraClientConfig.ARMY_OFFSET_X.set(army[0] - armyBase[0]);
 		AuraClientConfig.ARMY_OFFSET_Y.set(army[1] - armyBase[1]);
@@ -510,12 +573,17 @@ public class HudEditorScreen extends Screen {
 			snapStored();
 			return true;
 		}
+		if (IronHud.on() && inside(shardRect(), x, y)) {
+			AuraClientConfig.SHARD_SCALE.set(clamp(AuraClientConfig.SHARD_SCALE.get() + step));
+			snapStored();
+			return true;
+		}
 		if (StyleMeter.on() && inside(styleRect(), x, y)) {
 			AuraClientConfig.STYLE_SCALE.set(clamp(AuraClientConfig.STYLE_SCALE.get() + step));
 			snapStored();
 			return true;
 		}
-		if (inside(barRect(), x, y)) {
+		if (!iron() && inside(barRect(), x, y)) {
 			AuraClientConfig.CHARGE_SCALE.set(clamp(AuraClientConfig.CHARGE_SCALE.get() + step));
 			return true;
 		}

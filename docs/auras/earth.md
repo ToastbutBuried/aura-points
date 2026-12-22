@@ -54,10 +54,12 @@ You pull metal out of the ground. Up to six shards orbit you, each one is worth 
 | Key | Tap | Sneak + key (Mastery II) | Hold the key (Mastery III) |
 |---|---|---|---|
 | 1 | **Metal Cable**: your shards line up, turn into a chain and pull you to the block you look at. Jump during the pull to leap off higher up, or press again at the open sky to let go | **Shackle**: chain an enemy to a block. Two presses, one for each end, in either order | **Slingshot**: a longer pull that flings you on and rams who is in the way |
-| 2 | **Shard Volley**: throws one shard, as fast as you can tap; they stick in walls and enemies | **Recall**: the shards that are out fly back and cut everything on the way, then a cooldown | **Iron Lance**: all shards as one lance that goes through everyone |
+| 2 | **Shard Volley**: throws one shard, as fast as you can tap; they stick in walls and enemies | **Recall**: the shards that are out fly back and cut everything on the way, then a cooldown | **Iron Lance**: all shards as one lance that goes through everyone. Look down as you let go and they fly out all round you instead (**Shard Burst**), one of them at the nearest enemy |
 | 3 | **Iron Grip**: plates burst out of the ground and hold an enemy | **Iron Dome**: plates close around you and stop projectiles | **Iron Maiden**: the grip closes and crushes |
 
 - **Living Metal** *(passive)*: shards grow back while you stand on natural ground, twice as fast near ore.
+- **Wear**: throwing wears a shard. It rusts, and after its third throw it shatters where it lands.
+- **On screen**: one small blade for every shard you have, filled as far as it is unworn. `/aurahud` moves and resizes them, turns the tips and lines them up in a row or a column.
 - **Magnetism** *(passive)*: more damage for every piece of iron, gold, chain or netherite armor your enemy wears. Diamond and leather are safe.
 - **Grounded** stays.
 - **Ultimate: Thousand Blades**: 24 blades circle you for 8 seconds. Every swing throws some; what is left rains down where you look.

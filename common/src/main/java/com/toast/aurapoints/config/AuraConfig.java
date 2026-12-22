@@ -658,6 +658,8 @@ public final class AuraConfig {
 	 */
 	public static int EARTH_IRON_SHARDS_MAX = 6;
 	public static double EARTH_IRON_SHARD_ARMOR = 1.0;
+	/** Wear: a shard can be thrown this often (Shard Volley, Iron Lance); after its last throw it shatters where it lands (0 = never). */
+	public static int EARTH_IRON_SHARD_THROWS = 3;
 	public static int EARTH_IRON_REFILL_TICKS = 40;
 	public static int EARTH_IRON_REFILL_OTHER_TICKS = 70;
 	public static double EARTH_IRON_REFILL_ORE_FACTOR = 0.5;
@@ -696,6 +698,10 @@ public final class AuraConfig {
 	public static float EARTH_IRON_RECALL_DAMAGE = 0.75f;
 	public static float EARTH_IRON_LANCE_DAMAGE = 3.0f;
 	public static float EARTH_IRON_LANCE_DAMAGE_PER_SHARD = 1.0f;
+	/** Shard Burst (the charged cast let go while looking at least this many degrees down, 91 = never): damage per shard, how far they fly. */
+	public static double EARTH_IRON_BURST_PITCH = 60;
+	public static float EARTH_IRON_BURST_DAMAGE = 3.0f;
+	public static double EARTH_IRON_BURST_RANGE = 16.0;
 	/** Iron Grip: the shards it takes, the hold on mobs and players. Iron Maiden (charged) crushes for CRUSH_DAMAGE. Iron Dome (sneak) stops projectiles. */
 	public static double EARTH_IRON_GRIP_RANGE = 12.0;
 	public static int EARTH_IRON_GRIP_SHARDS = 2;

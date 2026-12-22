@@ -453,6 +453,9 @@ public final class CleanExtras {
 		}
 		if (charging == null) return null;
 		String name = com.toast.aurapoints.ability.Casts.variantName(charging, aura, CastMode.CHARGED);
+		// Ironbound: looking down turns the lance into the burst
+		var me = Minecraft.getInstance().player;
+		if (charging == Ability.SHARD_VOLLEY && me != null && me.getXRot() >= com.toast.aurapoints.config.AuraConfig.EARTH_IRON_BURST_PITCH) name = "Shard Burst";
 		return name == null ? null : "release: " + name;
 	}
 

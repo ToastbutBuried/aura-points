@@ -138,6 +138,42 @@ public final class HudLayout {
 				Math.max(2, Math.min(guiH - 2 - h, base[1] + AuraClientConfig.STYLE_OFFSET_Y.get()))};
 	}
 
+	// ---- the Ironbound's shards (5.95.0) ----
+
+	/** One blade (unscaled, without its outline), and the step to the next across and along the blade. */
+	public static final int SHARD_W = 7, SHARD_H = 14, SHARD_STEP = 7, SHARD_STEP_LONG = 15;
+
+	public static float shardScale() {
+		return (float) (double) AuraClientConfig.SHARD_SCALE.get();
+	}
+
+	/** {width, height} (unscaled) of {@code n} shards the way they are lined up. */
+	public static int[] shardSize(int n) {
+		boolean upright = AuraClientConfig.SHARD_TIP.get().upright(), row = AuraClientConfig.SHARD_LINE.get() == AuraClientConfig.ShardLine.ROW;
+		int w = upright ? SHARD_W : SHARD_H, h = upright ? SHARD_H : SHARD_W, more = Math.max(0, n - 1) * (upright == row ? SHARD_STEP : SHARD_STEP_LONG);
+		return new int[]{row ? w + more : w, row ? h : h + more};
+	}
+
+	/** Top-left of the room for a full set without the offset: low at a screen edge, or above the hearts and the action bar's text. */
+	public static float[] shardBase(int guiW, int guiH, int n) {
+		int[] size = shardSize(n);
+		float s = shardScale(), w = size[0] * s, h = size[1] * s;
+		return switch (AuraClientConfig.SHARD_BAR.get()) {
+			case LEFT -> new float[]{9, guiH / 2f + 47 - h};
+			case RIGHT -> new float[]{guiW - 9 - w, guiH / 2f + 47 - h};
+			default -> new float[]{guiW / 2f - w / 2, guiH - 72 - h};
+		};
+	}
+
+	/** The same with the offset, kept on screen. */
+	public static float[] shards(int guiW, int guiH, int n) {
+		int[] size = shardSize(n);
+		float s = shardScale();
+		float[] base = shardBase(guiW, guiH, n);
+		return new float[]{Math.max(2, Math.min(guiW - 2 - size[0] * s, base[0] + AuraClientConfig.SHARD_OFFSET_X.get())),
+				Math.max(2, Math.min(guiH - 2 - size[1] * s, base[1] + AuraClientConfig.SHARD_OFFSET_Y.get()))};
+	}
+
 	// ---- the Summoner's army badge (5.84.0) ----
 
 	/** The badge's size (unscaled): the 22 px slot plus the mode's name below it. */

@@ -30,7 +30,7 @@ public class IronForm extends Entity {
 	private static final EntityDataAccessor<Integer> COUNT = SynchedEntityData.defineId(IronForm.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(IronForm.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(IronForm.class, EntityDataSerializers.INT);
-	/** LINK ends: an entity id (the owner's = their hand), or -1 for the fixed point. */
+	/** LINK ends: an entity id (the owner's = their hand), or -1 for the fixed point. ORBIT, SHARD: A = the wear ({@link #wear}). */
 	private static final EntityDataAccessor<Integer> END_A = SynchedEntityData.defineId(IronForm.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> END_B = SynchedEntityData.defineId(IronForm.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Vector3f> A = SynchedEntityData.defineId(IronForm.class, EntityDataSerializers.VECTOR3);
@@ -133,6 +133,11 @@ public class IronForm extends Entity {
 	public void setEndB(int entity, Vec3 at) {
 		entityData.set(B, at.toVector3f());
 		entityData.set(END_B, entity);
+	}
+
+	/** ORBIT: how worn shard {@code i} is; SHARD: {@code i} = 0. 0 fresh, 1 worn, 2 one throw left. */
+	public int wear(int i) {
+		return endA() < 0 ? 0 : endA() >> (2 * i) & 3;
 	}
 
 	/** SHARD: the way its tip points. */

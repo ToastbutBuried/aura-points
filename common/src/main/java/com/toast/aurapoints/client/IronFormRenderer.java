@@ -151,7 +151,9 @@ public class IronFormRenderer extends EntityRenderer<IronForm> {
 			float s = (own ? 0.52f : 0.72f) * Math.min(1f, 0.6f + k * 0.4f);
 			ps.scale(s, s, s);
 			ps.translate(0, -0.5, 0);
+			tint = RUST[e.wear(i)];
 			model(ps, vc, light, 0f, 0f, 0, true, true, -1);
+			tint = RUST[0];
 			ps.popPose();
 		}
 	}
@@ -173,7 +175,9 @@ public class IronFormRenderer extends EntityRenderer<IronForm> {
 		ps.scale(s, s, s);
 		// the entity is at the tip; a stuck one sits a quarter deep
 		ps.translate(0, stuck ? -0.75 : -1.0, 0);
+		tint = RUST[e.wear(0)];
 		model(ps, vc, light, 0f, 0f, 0, e.scale() <= 1.2f, true, -1);
+		tint = RUST[0];
 		ps.popPose();
 	}
 
@@ -201,6 +205,9 @@ public class IronFormRenderer extends EntityRenderer<IronForm> {
 	/** Ticks the head of a link needs from the hand to the far end; the shards turn into chain behind it, from the tip back. */
 	private static final float SHOOT = 4f, TURN = 9f;
 	private static final double LINK_FAR = 40;
+	/** Worn metal: fresh, thrown before, one throw left (the last entry is never sent). What {@link #model} draws with now. */
+	private static final int[] RUST = {0xFFFFFFFF, 0xFFDDAA80, 0xFFB8663C, 0xFFB8663C};
+	private static int tint = RUST[0];
 
 	/**
 	 * A cable or chain: shards shot out of the hand in one line, tip to tail, each turning into five links as the line
@@ -410,6 +417,6 @@ public class IronFormRenderer extends EntityRenderer<IronForm> {
 	}
 
 	private static void vertex(PoseStack.Pose pose, VertexConsumer vc, int light, float x, float y, float z, float u, float v, float nx, float ny, float nz) {
-		vc.addVertex(pose, x, y, z).setColor(255, 255, 255, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+		vc.addVertex(pose, x, y, z).setColor(tint).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
 	}
 }

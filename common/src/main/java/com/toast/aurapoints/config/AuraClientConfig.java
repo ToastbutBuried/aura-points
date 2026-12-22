@@ -37,6 +37,12 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<ManaBarPlace> MANA_BAR;
 	public static final ModConfigSpec.IntValue MANA_OFFSET_X, MANA_OFFSET_Y;
 	public static final ModConfigSpec.DoubleValue MANA_SCALE;
+	/** The Ironbound's shards (5.95.0): where, which way the tips point, side by side or stacked. */
+	public static final ModConfigSpec.EnumValue<ManaBarPlace> SHARD_BAR;
+	public static final ModConfigSpec.EnumValue<ShardTip> SHARD_TIP;
+	public static final ModConfigSpec.EnumValue<ShardLine> SHARD_LINE;
+	public static final ModConfigSpec.IntValue SHARD_OFFSET_X, SHARD_OFFSET_Y;
+	public static final ModConfigSpec.DoubleValue SHARD_SCALE;
 	public static final ModConfigSpec.BooleanValue ARMY_BADGE;
 	public static final ModConfigSpec.IntValue ARMY_OFFSET_X, ARMY_OFFSET_Y;
 	/** The style meter (5.93.0). */
@@ -222,6 +228,20 @@ public final class AuraClientConfig {
 		OFF
 	}
 
+	/** Which way the tips of the Ironbound's shards point on the HUD. */
+	public enum ShardTip {
+		UP, RIGHT, DOWN, LEFT;
+
+		public boolean upright() {
+			return this == UP || this == DOWN;
+		}
+	}
+
+	/** How they line up: side by side, or one above the other. */
+	public enum ShardLine {
+		ROW, COLUMN
+	}
+
 	public enum BarPlace {
 		/** middle of the left screen edge, as always */
 		LEFT,
@@ -354,6 +374,24 @@ public final class AuraClientConfig {
 		MANA_SCALE = b.comment("Size of the mana bar (1.0 = normal).")
 				.translation("aurapoints.configuration.manaScale")
 				.defineInRange("manaScale", 1.0, 0.5, 2.0);
+		SHARD_BAR = b.comment("Ironbound: where your shards show: LEFT or RIGHT screen edge, HOTBAR (above the hearts), or OFF.")
+				.translation("aurapoints.configuration.shardBar")
+				.defineEnum("shardBar", ManaBarPlace.LEFT);
+		SHARD_TIP = b.comment("Ironbound: which way the shards point: UP, RIGHT, DOWN or LEFT.")
+				.translation("aurapoints.configuration.shardTip")
+				.defineEnum("shardTip", ShardTip.UP);
+		SHARD_LINE = b.comment("Ironbound: the shards side by side (ROW) or one above the other (COLUMN).")
+				.translation("aurapoints.configuration.shardLine")
+				.defineEnum("shardLine", ShardLine.ROW);
+		SHARD_OFFSET_X = b.comment("Moves the shards right (negative: left), in GUI pixels.")
+				.translation("aurapoints.configuration.shardOffsetX")
+				.defineInRange("shardOffsetX", 0, -4000, 4000);
+		SHARD_OFFSET_Y = b.comment("Moves the shards down (negative: up), in GUI pixels.")
+				.translation("aurapoints.configuration.shardOffsetY")
+				.defineInRange("shardOffsetY", 0, -4000, 4000);
+		SHARD_SCALE = b.comment("Size of the shards (1.0 = normal).")
+				.translation("aurapoints.configuration.shardScale")
+				.defineInRange("shardScale", 1.0, 0.5, 2.0);
 		ARMY_BADGE = b.comment("Summoner: the army badge (your orders and how many minions are out), top right below the effect icons.")
 				.translation("aurapoints.configuration.armyBadge")
 				.define("armyBadge", true);

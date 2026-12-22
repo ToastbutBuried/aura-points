@@ -80,6 +80,8 @@ public final class ClientAuraHud {
 				ResourceLocation.fromNamespaceAndPath("aurapoints", "fire_bending_charge"), ClientAuraHud::renderFireCharge);
 		event.registerAbove(VanillaGuiLayers.HOTBAR,
 				ResourceLocation.fromNamespaceAndPath("aurapoints", "mana_bar"), ClientAuraHud::renderManaBar);
+		event.registerAbove(VanillaGuiLayers.HOTBAR,
+				ResourceLocation.fromNamespaceAndPath("aurapoints", "iron_shards"), com.toast.aurapoints.client.IronHud::render);
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR,
 				ResourceLocation.fromNamespaceAndPath("aurapoints", "bubble_stability"), ClientAuraHud::renderBubbleStability);
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR,

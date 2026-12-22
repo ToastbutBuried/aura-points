@@ -1,14 +1,22 @@
 package com.toast.aurapoints.client;
 
 import com.toast.aurapoints.ability.AuraAbilities.Ability;
+import com.toast.aurapoints.ability.AuraType;
+import com.toast.aurapoints.ability.Branch;
+import com.toast.aurapoints.config.AuraClientConfig;
 import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.entity.IronForm;
+import com.toast.aurapoints.network.ClientAuraState;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Axis;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 
 /**
- * CLIENT ONLY. The Ironbound's shards on the HUD: a row of pips on the Shard Volley slot, and a dark slot for whatever there
- * are too few shards for. Counted from the player's own orbiting form (entity/IronForm), so it needs no packet.
+ * CLIENT ONLY. The Ironbound's shards on the HUD: one little blade for each you have (place, direction and line-up are
+ * client options, dragged in /aurahud), and a dark slot for whatever there are too few shards for. Counted from the player's own orbiting form (entity/IronForm), so it needs no packet.
  */
 public final class IronHud {
 
@@ -59,20 +67,102 @@ public final class IronHud {
 		};
 		if (need == 0) return;
 		IronForm f = orbit = own(IronForm.ORBIT, orbit);
-		if (f == null) return;
-		int have = f.count(), max = Math.max(1, Math.min(12, (int) f.scale()));
+		if (f == null || f.count() >= need) return;
 		g.pose().pushPose();
 		g.pose().translate(0, 0, 210);
-		if (have < need) g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x90000008);
-		if (ability == Ability.SHARD_VOLLEY) {
-			// 2 px pips, 1 px apart, centred along the bottom edge
-			int w = max * 3 - 1, x0 = x + (size - w) / 2, y0 = y + size - 5;
-			g.fill(x0 - 1, y0 - 1, x0 + w + 1, y0 + 4, 0xC0101016);
-			for (int i = 0; i < max; i++) {
-				g.fill(x0 + i * 3, y0, x0 + i * 3 + 2, y0 + 3, i < have ? 0xFFE8EEF5 : 0xFF3A414C);
-				if (i < have) g.fill(x0 + i * 3, y0 + 2, x0 + i * 3 + 2, y0 + 3, 0xFFA9B6C6);
-			}
-		}
+		g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x90000008);
 		g.pose().popPose();
+	}
+
+	// ---- your shards, one little blade each (5.95.0) ----
+
+	/** Frames of 9 x 16 (a blade and its outline): fresh, two throws left, the last throw, all white. */
+	private static final ResourceLocation SHEET = ResourceLocation.fromNamespaceAndPath("aurapoints", "textures/gui/iron_shards.png");
+	private static final int[] SAMPLE = {0, 0, 0, 1, 1, 2};
+	/** What is shown, freshest first, and since when each blade is there. */
+	private static int[] shown = {};
+	private static long[] since = {};
+	private static int room = SAMPLE.length;
+
+	/** An Ironbound with the shards switched on (the editor shows a sample when they have none). */
+	public static boolean on() {
+		return ClientAuraState.aura == AuraType.EARTH && ClientAuraState.branch == Branch.IRONBOUND
+				&& AuraClientConfig.SHARD_BAR.get() != AuraClientConfig.ManaBarPlace.OFF;
+	}
+
+	/** How many shards there must be room for. */
+	public static int room() {
+		return room;
+	}
+
+	/** The HUD layer: only the shards you have, filled as far as they are unworn. */
+	public static void render(GuiGraphics g, DeltaTracker delta) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!on() || mc.player == null || mc.options.hideGui || mc.player.isSpectator()) {
+			shown = new int[0];
+			since = new long[0];
+			return;
+		}
+		IronForm f = orbit = own(IronForm.ORBIT, orbit);
+		if (f != null) room = Math.max(1, Math.min(12, (int) f.scale()));
+		int[] now = new int[f == null ? 0 : Math.min(room, f.count())];
+		for (int i = 0; i < now.length; i++) now[i] = Math.min(2, f.wear(i));
+		long time = System.currentTimeMillis();
+		boolean calm = AuraClientConfig.calm();
+		if (mc.screen instanceof HudEditorScreen && now.length == 0) {
+			now = SAMPLE;
+			room = Math.max(room, SAMPLE.length);
+			calm = true;
+		}
+		track(now, time);
+		if (now.length == 0) return;
+
+		boolean upright = AuraClientConfig.SHARD_TIP.get().upright(), row = AuraClientConfig.SHARD_LINE.get() == AuraClientConfig.ShardLine.ROW;
+		var place = AuraClientConfig.SHARD_BAR.get();
+		int step = upright == row ? HudLayout.SHARD_STEP : HudLayout.SHARD_STEP_LONG;
+		int[] full = HudLayout.shardSize(room), used = HudLayout.shardSize(now.length);
+		float[] at = HudLayout.shards(g.guiWidth(), g.guiHeight(), room);
+		float s = HudLayout.shardScale();
+		int w = upright ? HudLayout.SHARD_W : HudLayout.SHARD_H, h = upright ? HudLayout.SHARD_H : HudLayout.SHARD_W;
+		g.pose().pushPose();
+		g.pose().translate(at[0], at[1], 0);
+		g.pose().scale(s, s, 1);
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		for (int i = 0; i < now.length; i++) {
+			// the freshest at the screen edge (or the bottom), so the ones thrown next leave from the open end
+			int x = !row ? 0 : place == AuraClientConfig.ManaBarPlace.RIGHT ? full[0] - w - i * step
+					: (place == AuraClientConfig.ManaBarPlace.HOTBAR ? (full[0] - used[0]) / 2 : 0) + i * step;
+			int y = row ? 0 : full[1] - h - i * step;
+			float age = calm ? 1000 : time - since[i];
+			g.pose().pushPose();
+			g.pose().translate(x + w / 2f, y + h / 2f, 0);
+			g.pose().mulPose(Axis.ZP.rotationDegrees(90 * AuraClientConfig.SHARD_TIP.get().ordinal()));
+			g.pose().translate(-HudLayout.SHARD_W / 2f - 1, -HudLayout.SHARD_H / 2f - 1, 0);
+			blade(g, now[i], Math.min(1f, age / 180f));
+			// a new one flashes white
+			if (age < 500) blade(g, 3, 1f - age / 500f);
+			g.pose().popPose();
+		}
+		g.setColor(1, 1, 1, 1);
+		RenderSystem.disableBlend();
+		g.pose().popPose();
+	}
+
+	private static void blade(GuiGraphics g, int frame, float alpha) {
+		g.setColor(1, 1, 1, alpha);
+		g.blit(SHEET, 0, 0, frame * 9f, 0f, 9, 16, 36, 16);
+	}
+
+	/** Both lists run from fresh to worn: whatever has no partner in the old one has just come. */
+	private static void track(int[] now, long time) {
+		if (java.util.Arrays.equals(now, shown)) return;
+		long[] times = new long[now.length];
+		for (int i = 0, old = 0; i < now.length; i++) {
+			while (old < shown.length && shown[old] < now[i]) old++;
+			times[i] = old < shown.length && shown[old] == now[i] ? since[old++] : time;
+		}
+		shown = now;
+		since = times;
 	}
 }

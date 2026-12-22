@@ -107,6 +107,13 @@ public final class PartyFrames {
 			// its number sits above and below the well, a little wider than it
 			x = clear(x, at[0] - 6, at[1] - 10 * s, at[0] + size[0] * s + 6, at[1] + (size[1] + 10) * s, top, bottom);
 		}
+		if (com.toast.aurapoints.client.IronHud.on()) {
+			int room = com.toast.aurapoints.client.IronHud.room();
+			float[] at = HudLayout.shards(guiW, guiH, room);
+			int[] size = HudLayout.shardSize(room);
+			float s = HudLayout.shardScale();
+			x = clear(x, at[0] - 2, at[1] - 2, at[0] + size[0] * s + 2, at[1] + size[1] * s + 2, top, bottom);
+		}
 		if (AuraClientConfig.CHARGE_BAR.get() != AuraClientConfig.BarPlace.CROSSHAIR) {
 			int[] at = HudLayout.bar(guiW, guiH);
 			float s = HudLayout.chargeScale();

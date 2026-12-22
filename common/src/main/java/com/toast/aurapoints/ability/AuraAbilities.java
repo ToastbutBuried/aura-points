@@ -651,7 +651,9 @@ public final class AuraAbilities {
 						+ " more for every shard; the shards come back, and you take no fall damage. Jump during the pull to leap off the chain, higher up. Press again with no block in reach under your crosshair to let go. " + (AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS / 20) + "s cooldown."),
 		SHARD_VOLLEY("Shard Volley", true, () ->
 				"Throws one shard at your crosshair for " + fmt(AuraConfig.EARTH_IRON_VOLLEY_DAMAGE) + " damage. Tap again for the next one. They stick where they land for "
-						+ (AuraConfig.EARTH_IRON_STUCK_TICKS / 20) + "s, so you can call them back. " + fmt(AuraConfig.EARTH_IRON_SHOT_COOLDOWN_TICKS / 20f) + "s cooldown."),
+						+ (AuraConfig.EARTH_IRON_STUCK_TICKS / 20) + "s, so you can call them back. "
+						+ (AuraConfig.EARTH_IRON_SHARD_THROWS > 0 ? "Throwing wears them: after " + AuraConfig.EARTH_IRON_SHARD_THROWS + " throws a shard shatters. " : "")
+						+ fmt(AuraConfig.EARTH_IRON_SHOT_COOLDOWN_TICKS / 20f) + "s cooldown."),
 		IRON_GRIP("Iron Grip", true, () ->
 				"Metal plates burst out of the ground round the enemy in your sights (up to " + fmt((float) AuraConfig.EARTH_IRON_GRIP_RANGE) + " blocks): "
 						+ fmt(AuraConfig.EARTH_IRON_GRIP_DAMAGE) + " damage, and they can't move for " + fmt(AuraConfig.EARTH_IRON_GRIP_TICKS / 20f) + "s (players "

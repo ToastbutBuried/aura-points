@@ -65,6 +65,14 @@ final class IronboundDevTest {
 					Ironbound.devShards(p, 6);
 					return 1;
 				}))
+				.then(Commands.literal("ironworn").executes(ctx -> {
+					ServerPlayer p = ctx.getSource().getPlayerOrException();
+					AuraPlayerData d = kit(p);
+					com.toast.aurapoints.network.NetworkHandler.syncAura(p, d);
+					com.toast.aurapoints.network.NetworkHandler.syncOwned(p, d);
+					Ironbound.devWorn(p, 0, 0, 1, 1, 2, 2);
+					return 1;
+				}))
 				.then(Commands.literal("irontour").executes(ctx -> {
 					tour(ctx.getSource().getPlayerOrException());
 					return 1;
@@ -525,6 +533,91 @@ final class IronboundDevTest {
 			p.setDeltaMovement(Vec3.ZERO);
 			for (BlockPos b : List.of(far, behind)) level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
 			for (int cx = (x0 - 16) >> 4; cx <= (x0 + 96) >> 4; cx++) for (int cz = (z0 - 16) >> 4; cz <= (z0 + 16) >> 4; cz++) level.setChunkForced(cx, cz, false);
+		});
+		// ---- wear: the most worn go first, the third throw of a shard is its last (written for EARTH_IRON_SHARD_THROWS 3)
+		step.accept(2, () -> {
+			z.setPos(sx + 7, y, sz);
+			z.setDeltaMovement(Vec3.ZERO);
+			Ironbound.forget(p);
+			Ironbound.devShards(p, 6);
+			p.moveTo(sx, y, sz, -90, 0);
+		});
+		for (int i = 1; i <= 2; i++) {
+			int times = i;
+			step.accept(1, () -> {
+				z.setPos(sx + 7, y, sz);
+				look(p, z.position().add(0, 1, 0));
+				for (int k = 0; k < 2; k++) cast(p, Ability.SHARD_VOLLEY, CastMode.TAP);
+			});
+			step.accept(12, () -> cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK));
+			step.accept(18, () -> log("wear, two thrown " + times + " times: " + Ironbound.devThrown(p) + " (must be [0, 0, 0, 0, " + times + ", " + times + "])"));
+		}
+		step.accept(1, () -> {
+			z.setPos(sx + 7, y, sz);
+			look(p, z.position().add(0, 1, 0));
+			lost(z);
+			cast(p, Ability.SHARD_VOLLEY, CastMode.CHARGED);
+		});
+		step.accept(12, () -> {
+			log("wear, the lance: hit " + fmt(lost(z)) + ", out " + Ironbound.out(p) + " (must be over 10, 4: two shattered)");
+			cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK);
+		});
+		step.accept(20, () -> {
+			log("wear, the lance back: " + Ironbound.devThrown(p) + " (must be [1, 1, 1, 1])");
+			Ironbound.devWorn(p, 0, 2);
+			z.setPos(sx + 7, y, sz);
+			look(p, z.position().add(0, 1, 0));
+			lost(z);
+			cast(p, Ability.SHARD_VOLLEY, CastMode.TAP);
+		});
+		step.accept(12, () -> {
+			log("wear, a last throw: hit " + fmt(lost(z)) + ", out " + Ironbound.out(p) + ", left " + Ironbound.devThrown(p) + ", recall " + cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK)
+					+ " (must be over 1, 0, [0], false)");
+			Ironbound.devWorn(p, 2);
+			look(p, new Vec3(sx, y + 40, sz + 1));
+			cast(p, Ability.SHARD_VOLLEY, CastMode.TAP);
+		});
+		step.accept(4, () -> log("wear, called back in the air: " + cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK) + " (must be true)"));
+		step.accept(20, () -> {
+			log("wear, it broke on the way home: shards " + Ironbound.shards(p) + ", out " + Ironbound.out(p) + " (must be 0, 0)");
+			Ironbound.forget(p);
+			Ironbound.devShards(p, 6);
+			lost(z);
+		});
+		// ---- Shard Burst: evenly round, one at the nearest enemy (behind them here), not at the cow that is nearer
+		net.minecraft.world.entity.animal.Cow cow = net.minecraft.world.entity.EntityType.COW.create(level);
+		for (int count : new int[]{1, 3, 4, 6}) {
+			step.accept(2, () -> {
+				Ironbound.forget(p);
+				Ironbound.devShards(p, count);
+				p.moveTo(sx, y, sz, -90, 80);
+				z.setPos(sx - 3, y, sz + 5);
+				z.setDeltaMovement(Vec3.ZERO);
+				cow.setNoAi(true);
+				cow.setPos(sx + 2, y, sz - 2);
+				if (!SPAWNED.contains(cow)) {
+					SPAWNED.add(cow);
+					level.addFreshEntity(cow);
+				}
+				lost(z);
+				boolean ok = cast(p, Ability.SHARD_VOLLEY, CastMode.CHARGED);
+				int to = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(5, -3))), 360);
+				log("burst of " + count + ": " + ok + ", headings " + Ironbound.devHeadings(p) + " (must be true, from about " + to + " in steps of " + 360 / count + ")");
+			});
+			// it runs: the one shard steers after it
+			step.accept(1, () -> z.setPos(sx - 4, y, sz + 4));
+			step.accept(12, () -> log("burst of " + count + ": hit " + fmt(lost(z)) + ", out " + Ironbound.out(p) + " (must be about " + fmt(AuraConfig.EARTH_IRON_BURST_DAMAGE) + " x the mob damage factor, " + count + ")"));
+		}
+		step.accept(1, () -> {
+			cow.discard();
+			cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK);
+		});
+		step.accept(30, () -> {
+			log("burst, called back: " + Ironbound.devThrown(p) + " (must be [1, 1, 1, 1, 1, 1])");
+			Ironbound.forget(p);
+			Ironbound.devShards(p, 6);
+			p.moveTo(sx, y, sz, -90, 0);
+			lost(z);
 		});
 		// ---- the Ultimate: swings throw, the rest rains
 		step.accept(2, () -> {

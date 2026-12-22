@@ -47,6 +47,8 @@ final class AuraGestures {
 				case 6 -> new Key[][]{
 						{rest(0), k(1, -2.1f, 0.25f, 0.3f), aim(2.5f, 0.05f, 0, 0), aim(4, 0.2f, -0.1f, 0), rest(8)},
 						{rest(0), k(2.5f, 0.3f, 0, 0.2f), rest(8)}};
+				// Shard Burst: arms crossed low over the chest, then flung out flat to both sides
+				case 7 -> both(rest(0), k(1.5f, -1.0f, -0.8f, 0), k(3.5f, -0.15f, 0.1f, 1.6f), k(8, -0.1f, 0.1f, 1.45f), rest(14));
 				default -> null;
 			};
 		}
@@ -169,6 +171,7 @@ final class AuraGestures {
 				case 4 -> new B[]{brest(0), b(2, -0.15f, 0, 0, 0, 0.2f), b(4.5f, 0.25f, 0, 0.04f, 0.3f, 0.1f), b(9, 0.2f, 0, 0.03f, 0.3f, 0.1f), brest(15)};
 				case 5 -> new B[]{brest(0), b(3, 0.15f, 0.15f, 0.02f, 0.3f, 0), b(9, -0.12f, -0.15f, 0, 0.1f, 0), b(13, -0.1f, -0.12f, 0, 0.1f, 0), brest(19)};
 				case 6 -> new B[]{brest(0), b(1, -0.04f, -0.18f, 0, 0, 0.05f), b(2.5f, 0.1f, 0.2f, 0.02f, 0.2f, 0), b(4, 0.08f, 0.15f, 0.02f, 0.2f, 0), brest(8)};
+				case 7 -> new B[]{brest(0), b(1.5f, 0.3f, 0, 0.1f, 0, 0.15f), b(3.5f, -0.12f, 0, 0.03f, 0, 0.3f), b(8, -0.08f, 0, 0.02f, 0, 0.3f), brest(14)};
 				default -> null;
 			};
 		}

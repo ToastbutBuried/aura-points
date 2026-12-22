@@ -1183,7 +1183,8 @@ public final class Casts {
 			case METAL_CABLE -> "Slingshot - " + pct(AuraConfig.EARTH_IRON_SLING_RANGE_FACTOR) + "% range, flings you on past the block and rams whoever you hit for "
 					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_SLING_DAMAGE) + ".";
 			case SHARD_VOLLEY -> "Iron Lance - your shards fuse into one lance that goes through everyone: " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_LANCE_DAMAGE) + " damage and "
-					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD) + " more per shard. Cooldown "
+					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD) + " more per shard. Look down as you let go for a Shard Burst: they fly out all round you instead, "
+					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_BURST_DAMAGE) + " damage each, one of them at the nearest enemy. Cooldown "
 					+ secs((int) Math.round(AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS * AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR)) + ".";
 			case IRON_GRIP -> "Iron Maiden - the plates snap shut on them for " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_CRUSH_DAMAGE) + " more damage.";
 			case RADIANT_PULSE -> "Radiant Burst - " + pct(AuraConfig.LIGHT_PULSE_CHARGED_FACTOR) + "% range, heal and undead damage.";
