@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 5.94.1
+- Fixed: sneak casts did nothing if you sneak with Alt or Ctrl and another mod uses that combo, like Alt + X in Sophisticated Backpacks. Calling Ironbound's shards back was one of them.
+
 == 5.94.0
 - Announcement: the Mage aura is now called Arcane. Only the name changed: your mastery, mana, branch and staff are all still there, and Black Mage and Blood Mage keep their names.
 - New Earth branch: Ironbound. Metal shards from the ground orbit you as armor. Line them up into a chain that pulls you or ties an enemy to a block, fire them and call them back, or trap someone in an iron grip. Its Ultimate is Thousand Blades.
