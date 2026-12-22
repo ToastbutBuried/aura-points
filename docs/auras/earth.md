@@ -54,7 +54,7 @@ You pull metal out of the ground. Up to six shards orbit you, each one is worth 
 | Key | Tap | Sneak + key (Mastery II) | Hold the key (Mastery III) |
 |---|---|---|---|
 | 1 | **Metal Cable**: your shards line up, turn into a chain and pull you to the block you look at | **Shackle**: chain an enemy to a block. Two presses, one for each end, in either order | **Slingshot**: a longer pull that flings you on and rams who is in the way |
-| 2 | **Shard Volley**: fires every shard; they stick in walls and enemies | **Recall**: the shards that are out fly back and cut everything on the way | **Iron Lance**: all shards as one lance that goes through everyone |
+| 2 | **Shard Volley**: throws one shard, as fast as you can tap; they stick in walls and enemies | **Recall**: the shards that are out fly back and cut everything on the way, then a cooldown | **Iron Lance**: all shards as one lance that goes through everyone |
 | 3 | **Iron Grip**: plates burst out of the ground and hold an enemy | **Iron Dome**: plates close around you and stop projectiles | **Iron Maiden**: the grip closes and crushes |
 
 - **Living Metal** *(passive)*: shards grow back while you stand on natural ground, twice as fast near ore.

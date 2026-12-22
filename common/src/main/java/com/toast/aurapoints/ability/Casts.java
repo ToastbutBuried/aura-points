@@ -1068,7 +1068,7 @@ public final class Casts {
 		}
 		if (charged != null) {
 			out.add("Hold the key (Mastery " + Mastery.roman(AuraConfig.CAST_CHARGED_MASTERY) + "): " + charged
-					+ (AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR != 1.0 ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
+					+ (AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR != 1.0 && ability != Ability.SHARD_VOLLEY ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
 		return out;
 	}
@@ -1133,7 +1133,8 @@ public final class Casts {
 			case METAL_CABLE -> "Shackle - chains an enemy to a block for " + secs(AuraConfig.EARTH_IRON_CHAIN_TICKS) + " (players " + secs(AuraConfig.EARTH_IRON_CHAIN_PLAYER_TICKS)
 					+ "): press once at the enemy and once at the block, in any order, at most " + AuraAbilities.fmt((float) AuraConfig.EARTH_IRON_CHAIN_LENGTH) + " blocks apart. "
 					+ pct(AuraConfig.EARTH_IRON_CHAIN_COOLDOWN_FACTOR) + "% cooldown.";
-			case SHARD_VOLLEY -> "Recall - every shard you threw flies back to you and cuts whoever is in its way for " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_RECALL_DAMAGE) + ". No cooldown.";
+			case SHARD_VOLLEY -> "Recall - every shard you threw flies back to you and cuts whoever is in its way for " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_RECALL_DAMAGE) + ". Then "
+					+ secs(AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS) + " cooldown.";
 			case IRON_GRIP -> "Iron Dome - shards circle you for " + secs(AuraConfig.EARTH_IRON_DOME_TICKS) + " and stop every projectile, "
 					+ pct(AuraConfig.EARTH_IRON_DOME_COOLDOWN_FACTOR) + "% cooldown.";
 			case BLOOD_TETHER -> "Lifeline - the ally " + (AuraConfig.BLOOD_LIFELINE_PETS ? "or pet of yours " : "") + "in your sights gets Regeneration " + Mastery.roman(AuraConfig.BLOOD_LIFELINE_REGEN_AMPLIFIER + 1) + " and Resistance I for "
@@ -1182,7 +1183,8 @@ public final class Casts {
 			case METAL_CABLE -> "Slingshot - " + pct(AuraConfig.EARTH_IRON_SLING_RANGE_FACTOR) + "% range, flings you on past the block and rams whoever you hit for "
 					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_SLING_DAMAGE) + ".";
 			case SHARD_VOLLEY -> "Iron Lance - your shards fuse into one lance that goes through everyone: " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_LANCE_DAMAGE) + " damage and "
-					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD) + " more per shard.";
+					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD) + " more per shard. Cooldown "
+					+ secs((int) Math.round(AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS * AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR)) + ".";
 			case IRON_GRIP -> "Iron Maiden - the plates snap shut on them for " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_CRUSH_DAMAGE) + " more damage.";
 			case RADIANT_PULSE -> "Radiant Burst - " + pct(AuraConfig.LIGHT_PULSE_CHARGED_FACTOR) + "% range, heal and undead damage.";
 			case SOLAR_FLASH -> "Nova - " + pct(AuraConfig.LIGHT_FLASH_CHARGED_ANGLE_FACTOR) + "% cone, blinds " + pct(AuraConfig.LIGHT_FLASH_CHARGED_BLIND_FACTOR) + "% as long, "

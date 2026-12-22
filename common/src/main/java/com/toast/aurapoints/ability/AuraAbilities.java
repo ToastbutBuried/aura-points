@@ -650,8 +650,8 @@ public final class AuraAbilities {
 						+ fmt((float) AuraConfig.EARTH_IRON_CABLE_RANGE_BASE) + " blocks and " + fmt((float) AuraConfig.EARTH_IRON_CABLE_RANGE_PER_SHARD)
 						+ " more for every shard; the shards come back, and you take no fall damage. " + (AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS / 20) + "s cooldown."),
 		SHARD_VOLLEY("Shard Volley", true, () ->
-				"Throws every shard you have at your crosshair: " + fmt(AuraConfig.EARTH_IRON_VOLLEY_DAMAGE) + " damage each. They stick where they land for "
-						+ (AuraConfig.EARTH_IRON_STUCK_TICKS / 20) + "s, so you can call them back. " + (AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS / 20) + "s cooldown."),
+				"Throws one shard at your crosshair for " + fmt(AuraConfig.EARTH_IRON_VOLLEY_DAMAGE) + " damage. Tap again for the next one. They stick where they land for "
+						+ (AuraConfig.EARTH_IRON_STUCK_TICKS / 20) + "s, so you can call them back. " + fmt(AuraConfig.EARTH_IRON_SHOT_COOLDOWN_TICKS / 20f) + "s cooldown."),
 		IRON_GRIP("Iron Grip", true, () ->
 				"Metal plates burst out of the ground round the enemy in your sights (up to " + fmt((float) AuraConfig.EARTH_IRON_GRIP_RANGE) + " blocks): "
 						+ fmt(AuraConfig.EARTH_IRON_GRIP_DAMAGE) + " damage, and they can't move for " + fmt(AuraConfig.EARTH_IRON_GRIP_TICKS / 20f) + "s (players "
@@ -800,6 +800,11 @@ public final class AuraAbilities {
 	private static final Map<UUID, EnumMap<Ability, Long>> LAST_USE = new HashMap<>();
 	/** A longer (or shorter) cooldown for the current use only, e.g. Dash after a Shadow Dive. */
 	private static final Map<UUID, EnumMap<Ability, Integer>> LENGTH_OVERRIDE = new HashMap<>();
+
+	/** Ticks left of the ability's running cooldown (0 = ready), also while cooldowns are switched off. */
+	public static int cooldownLeft(ServerPlayer player, Ability ability, long now) {
+		return (int) cooldownLeft(player, ability, ability.cooldownTicks(), now);
+	}
 
 	private static long cooldownLeft(ServerPlayer player, Ability ability, int cooldownTicks, long now) {
 		EnumMap<Ability, Long> map = LAST_USE.get(player.getUUID());

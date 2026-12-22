@@ -110,9 +110,9 @@ final class IronboundDevTest {
 				new Step(1, "orbit", () -> Ironbound.devShards(p, 6)),
 				new Step(60, "volley", () -> {
 					look(p, chest);
-					cast(p, Ability.SHARD_VOLLEY, CastMode.TAP);
+					for (int i = 0; i < 6; i++) AuraFx.later(server, 1 + i * AuraConfig.EARTH_IRON_SHOT_COOLDOWN_TICKS, () -> cast(p, Ability.SHARD_VOLLEY, CastMode.TAP));
 				}),
-				new Step(95, "recall", () -> cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK)),
+				new Step(110, "recall", () -> cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK)),
 				new Step(130, "lance", () -> cast(p, Ability.SHARD_VOLLEY, CastMode.CHARGED)),
 				new Step(150, "recall the lance", () -> cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK)),
 				new Step(180, "grip and crush", () -> {
@@ -203,6 +203,34 @@ final class IronboundDevTest {
 		return AuraAbilities.tryActivate(p, a, p.getServer().getTickCount(), mode);
 	}
 
+	/** The three cooldowns of Shard Volley with cooldowns on: a tap's, the Recall's, and the lance's that a Recall must not shorten. */
+	private static void cooldowns(ServerPlayer p) {
+		AuraState state = AuraState.get(p.getServer());
+		Ability a = Ability.SHARD_VOLLEY;
+		// long after the casts before: those left their cooldowns behind
+		long now = p.getServer().getTickCount() + 1000;
+		state.cooldownsDisabled = false;
+		boolean tap = AuraAbilities.tryActivate(p, a, now, CastMode.TAP);
+		int shot = AuraAbilities.cooldownLeft(p, a, now);
+		boolean early = AuraAbilities.tryActivate(p, a, now + shot - 1, CastMode.TAP), second = AuraAbilities.tryActivate(p, a, now + shot, CastMode.TAP);
+		boolean back = AuraAbilities.tryActivate(p, a, now + shot, CastMode.SNEAK);
+		int recall = AuraAbilities.cooldownLeft(p, a, now + shot);
+		boolean blocked = AuraAbilities.tryActivate(p, a, now + shot + 20, CastMode.TAP);
+		log("cooldowns: tap " + tap + " " + shot + ", a tick too early " + early + ", then " + second + "; recall " + back + " " + recall + ", tap after it " + blocked
+				+ " (must be true 1-" + AuraConfig.EARTH_IRON_SHOT_COOLDOWN_TICKS + ", false, true; true, over " + AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS / 2 + ", false)");
+		Ironbound.forget(p);
+		Ironbound.devShards(p, 6);
+		long later = now + 1000;
+		boolean lance = AuraAbilities.tryActivate(p, a, later, CastMode.CHARGED);
+		int full = AuraAbilities.cooldownLeft(p, a, later);
+		boolean home = AuraAbilities.tryActivate(p, a, later + 5, CastMode.SNEAK);
+		int kept = AuraAbilities.cooldownLeft(p, a, later + 5);
+		log("lance " + lance + " " + full + ", recall " + home + " leaves " + kept + " (must be true, more than " + recall + ", true, " + (full - 5) + ")");
+		state.cooldownsDisabled = true;
+		Ironbound.forget(p);
+		Ironbound.devShards(p, 6);
+	}
+
 	private static void run(MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		ServerPlayer p = FakePlayerFactory.get(level, new GameProfile(ID, "Ironbound"));
@@ -242,12 +270,14 @@ final class IronboundDevTest {
 		Ironbound.devShards(p, 0);
 		log("no shards: cable " + cast(p, Ability.METAL_CABLE, CastMode.TAP) + ", volley " + cast(p, Ability.SHARD_VOLLEY, CastMode.TAP) + ", grip " + cast(p, Ability.IRON_GRIP, CastMode.TAP) + " (must be false, false, false)");
 
-		// ---- volley: all six hit, then stick, then the recall cuts and brings them home
+		// ---- volley: a tap throws one, six taps hit and stick, then the recall cuts and brings them home
 		Zombie z = zombie(level, sx + 7, y, sz);
 		step.accept(5, () -> {
 			Ironbound.devShards(p, 6);
 			look(p, z.position().add(0, 1, 0));
-			log("volley: " + cast(p, Ability.SHARD_VOLLEY, CastMode.TAP) + ", left " + Ironbound.shards(p) + ", out " + Ironbound.out(p) + " (must be true, 0, 6)");
+			log("one tap: " + cast(p, Ability.SHARD_VOLLEY, CastMode.TAP) + ", left " + Ironbound.shards(p) + ", out " + Ironbound.out(p) + " (must be true, 5, 1)");
+			for (int i = 0; i < 5; i++) cast(p, Ability.SHARD_VOLLEY, CastMode.TAP);
+			log("six taps: left " + Ironbound.shards(p) + ", out " + Ironbound.out(p) + ", a seventh " + cast(p, Ability.SHARD_VOLLEY, CastMode.TAP) + " (must be 0, 6, false)");
 		});
 		step.accept(14, () -> {
 			log("volley hit: " + fmt(lost(z)) + ", still out " + Ironbound.out(p) + " (must be " + fmt(6 * AuraConfig.EARTH_IRON_VOLLEY_DAMAGE) + " x the mob damage factor, 6)");
@@ -256,6 +286,7 @@ final class IronboundDevTest {
 		step.accept(20, () -> {
 			log("recall hit: " + fmt(lost(z)) + ", back " + Ironbound.shards(p) + ", out " + Ironbound.out(p) + " (must be about " + fmt(6 * AuraConfig.EARTH_IRON_RECALL_DAMAGE) + ", 6, 0)");
 			log("recall with none out: " + cast(p, Ability.SHARD_VOLLEY, CastMode.SNEAK) + " (must be false)");
+			cooldowns(p);
 		});
 		// ---- the lance goes through both
 		Zombie[] second = new Zombie[1];

@@ -37,12 +37,16 @@ final class AuraGestures {
 				case 3 -> new Key[][]{
 						{rest(0), k(1.5f, 0.35f, 0.1f, 0.2f), aim(3, -0.05f, 0, 0), aim(8, 0, 0, 0), k(12, 0.1f, 0.15f, 0.15f), rest(18)},
 						{rest(0), k(3, 0.3f, 0, 0.35f), aim(8, 0.25f, 0.3f, 0), k(12, -0.3f, 0, 0.2f), rest(18)}};
-				// Shard Volley: both hands swept up from the sides, then thrown forward, palms out
+				// Iron Lance: both hands swept up from the sides, then thrown forward, palms out
 				case 4 -> both(rest(0), k(2, -1.0f, 0.3f, 1.1f), aim(4.5f, -0.05f, -0.12f, 0), aim(9, 0.05f, -0.1f, 0), rest(15));
 				// Recall: an open hand held out, then clenched and pulled to the chest
 				case 5 -> new Key[][]{
 						{rest(0), aim(3, -0.05f, 0, 0), aim(5, 0, 0, 0), k(9, -1.2f, -0.75f, 0.1f), k(13, -1.15f, -0.75f, 0.1f), rest(19)},
 						{rest(0), k(3, 0.25f, 0, 0.3f), rest(19)}};
+				// Shard Volley: a quick flick of the right hand from the shoulder, short enough to repeat with every tap
+				case 6 -> new Key[][]{
+						{rest(0), k(1, -2.1f, 0.25f, 0.3f), aim(2.5f, 0.05f, 0, 0), aim(4, 0.2f, -0.1f, 0), rest(8)},
+						{rest(0), k(2.5f, 0.3f, 0, 0.2f), rest(8)}};
 				default -> null;
 			};
 		}
@@ -164,6 +168,7 @@ final class AuraGestures {
 				case 3 -> new B[]{brest(0), b(1.5f, -0.05f, -0.25f, 0, 0, 0.05f), b(3, 0.18f, 0.25f, 0.03f, 0.3f, 0), b(8, 0.15f, 0.2f, 0.03f, 0.3f, 0), b(12, -0.12f, -0.15f, 0, 0.2f, 0.05f), brest(18)};
 				case 4 -> new B[]{brest(0), b(2, -0.15f, 0, 0, 0, 0.2f), b(4.5f, 0.25f, 0, 0.04f, 0.3f, 0.1f), b(9, 0.2f, 0, 0.03f, 0.3f, 0.1f), brest(15)};
 				case 5 -> new B[]{brest(0), b(3, 0.15f, 0.15f, 0.02f, 0.3f, 0), b(9, -0.12f, -0.15f, 0, 0.1f, 0), b(13, -0.1f, -0.12f, 0, 0.1f, 0), brest(19)};
+				case 6 -> new B[]{brest(0), b(1, -0.04f, -0.18f, 0, 0, 0.05f), b(2.5f, 0.1f, 0.2f, 0.02f, 0.2f, 0), b(4, 0.08f, 0.15f, 0.02f, 0.2f, 0), brest(8)};
 				default -> null;
 			};
 		}

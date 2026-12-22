@@ -160,6 +160,8 @@ public final class ClientCooldowns {
 			if (slot == null) TICKED.remove(a);
 			// only for abilities this aura shows; leftovers from an old aura stay quiet
 			if (aura == null) continue;
+			// ready again at once (a single shard): a chime after every throw would only rattle
+			if (span(a) < 1000) continue;
 			if (com.toast.aurapoints.ability.Ultimates.auraOf(a) != null) {
 				if (ClientAuraState.isOwned(a)) ClientSounds.ultReady();
 			} else if (aura.has(a, ClientAuraState.branch) && now - lastChime >= 150) {

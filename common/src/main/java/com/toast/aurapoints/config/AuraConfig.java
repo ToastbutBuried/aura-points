@@ -679,11 +679,15 @@ public final class AuraConfig {
 	public static int EARTH_IRON_CHAIN_WAIT_TICKS = 100;
 	public static float EARTH_IRON_CHAIN_DAMAGE = 2.0f;
 	public static double EARTH_IRON_CHAIN_COOLDOWN_FACTOR = 2.0;
-	/** Shard Volley: damage per shard; stuck shards wait STUCK_TICKS for the Recall (sneak). Iron Lance (charged): base + per shard, piercing. */
+	/**
+	 * Shard Volley: one shard a tap, SHOT_COOLDOWN_TICKS apart; stuck shards wait STUCK_TICKS for the Recall (sneak). VOLLEY_COOLDOWN_TICKS
+	 * is the cooldown a Recall starts, and (times CAST_CHARGED_COOLDOWN_FACTOR) the Iron Lance (charged): base + per shard, piercing.
+	 */
 	public static float EARTH_IRON_VOLLEY_DAMAGE = 1.0f;
 	public static double EARTH_IRON_VOLLEY_SPEED = 2.0;
 	public static double EARTH_IRON_VOLLEY_RANGE = 28.0;
 	public static int EARTH_IRON_VOLLEY_COOLDOWN_TICKS = 8 * 20;
+	public static int EARTH_IRON_SHOT_COOLDOWN_TICKS = 6;
 	public static int EARTH_IRON_STUCK_TICKS = 8 * 20;
 	public static float EARTH_IRON_RECALL_DAMAGE = 0.75f;
 	public static float EARTH_IRON_LANCE_DAMAGE = 3.0f;

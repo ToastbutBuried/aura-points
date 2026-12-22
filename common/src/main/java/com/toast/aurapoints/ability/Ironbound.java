@@ -22,6 +22,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -51,7 +52,7 @@ import java.util.UUID;
 /**
  * Ironbound, Earth's third branch: metal pulled out of the ground. Up to EARTH_IRON_SHARDS_MAX shards orbit you, each one a
  * bit of armor, and every ability spends or borrows them: Metal Cable (pulls you to a block; sneak chains an enemy to a
- * block, either end first; charged slings you on), Shard Volley (sneak calls the stuck shards back, charged throws them as
+ * block, either end first; charged slings you on), Shard Volley (a shard a tap; sneak calls the stuck ones back, charged throws all as
  * one lance), Iron Grip (roots a target; sneak = a dome that stops projectiles, charged = crushes). The Ultimate is
  * Thousand Blades. Living Metal (the refill) and Magnetism (more damage against metal armor) are always on.
  * Everything seen is an {@link IronForm}; nothing is placed or broken.
@@ -494,7 +495,7 @@ public final class Ironbound {
 		final Set<Entity> hit = new HashSet<>();
 		final float echo = WaveEcho.share();
 		Vec3 pos, vel;
-		int phase, t, wait;
+		int phase, t;
 		double flown, range;
 		LivingEntity in;
 		Vec3 inOffset;
@@ -533,15 +534,17 @@ public final class Ironbound {
 		return n;
 	}
 
+	/** Shard Volley: one shard, again a moment later; CHARGED = Iron Lance (all of them as one, the full cooldown). */
 	static boolean volley(ServerPlayer p, long now, CastMode mode) {
 		if (!AuraAbilities.checkCooldown(p, Ability.SHARD_VOLLEY, AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS, now) || !needs(p, 1)) return false;
 		Metal m = metal(p);
-		int n = m.free();
+		boolean lance = mode == CastMode.CHARGED;
+		int n = lance ? m.free() : 1;
 		m.shards -= n;
 		ServerLevel level = p.serverLevel();
 		Vec3 look = p.getLookAngle(), eye = p.getEyePosition(), aim = crosshair(p, AuraConfig.EARTH_IRON_VOLLEY_RANGE);
 		double speed = Math.max(0.3, AuraConfig.EARTH_IRON_VOLLEY_SPEED);
-		if (mode == CastMode.CHARGED) {
+		if (lance) {
 			Vec3 from = eye.add(look.scale(0.9)).subtract(0, 0.25, 0);
 			float damage = AuraConfig.EARTH_IRON_LANCE_DAMAGE + AuraConfig.EARTH_IRON_LANCE_DAMAGE_PER_SHARD * n;
 			launch(p, from, aim.subtract(from).normalize(), speed * 1.3, damage, n, true, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE * 1.4, 1.6f + 0.2f * n);
@@ -550,26 +553,22 @@ public final class Ironbound {
 			sound(level, from, AuraSounds.TRIDENT_RIPTIDE_3, 0.9f, 0.8f);
 			sound(level, from, AuraSounds.ANVIL_LAND, 0.4f, 1.2f);
 		} else {
+			// out of the throwing hand
 			Vec3 side = new Vec3(-look.z, 0, look.x);
-			side = side.lengthSqr() < 1.0e-6 ? new Vec3(1, 0, 0) : side.normalize();
-			Vec3 up = side.cross(look).normalize();
-			for (int i = 0; i < n; i++) {
-				// they leave from a ring round your view and close in on the crosshair
-				double a = i * Math.PI * 2 / n + 0.5;
-				Vec3 from = eye.add(look.scale(0.7)).add(side.scale(Math.cos(a) * 0.75)).add(up.scale(Math.sin(a) * 0.45 - 0.15));
-				Vec3 to = aim.add((p.getRandom().nextDouble() - 0.5) * 0.7, (p.getRandom().nextDouble() - 0.5) * 0.7, (p.getRandom().nextDouble() - 0.5) * 0.7);
-				Shard s = launch(p, from, to.subtract(from).normalize(), speed, AuraConfig.EARTH_IRON_VOLLEY_DAMAGE, 1, false, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE, 1f);
-				s.wait = i / 2;
-			}
-			sound(level, eye, AuraSounds.TRIDENT_THROW, 1.1f, 1.1f);
-			sound(level, eye, AuraSounds.CHAIN_BREAK, 1.0f, 1.3f);
+			side = side.lengthSqr() < 1.0e-6 ? Vec3.ZERO : side.normalize().scale(p.getMainArm() == HumanoidArm.RIGHT ? 0.35 : -0.35);
+			Vec3 from = eye.add(look.scale(0.7)).add(side).subtract(0, 0.2, 0);
+			launch(p, from, aim.subtract(from).normalize(), speed, AuraConfig.EARTH_IRON_VOLLEY_DAMAGE, 1, false, false, AuraConfig.EARTH_IRON_VOLLEY_RANGE, 1f);
+			float pitch = 1.15f + p.getRandom().nextFloat() * 0.15f;
+			sound(level, eye, AuraSounds.TRIDENT_THROW, 0.8f, pitch);
+			sound(level, eye, AuraSounds.CHAIN_BREAK, 0.6f, pitch + 0.2f);
 		}
-		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 4);
-		Casts.used(p, Ability.SHARD_VOLLEY, now, mode);
+		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, lance ? 4 : 6);
+		if (lance) Casts.used(p, Ability.SHARD_VOLLEY, now, mode);
+		else AuraAbilities.startCooldown(p, Ability.SHARD_VOLLEY, Math.max(1, AuraConfig.EARTH_IRON_SHOT_COOLDOWN_TICKS), now);
 		return true;
 	}
 
-	/** Recall: every stuck shard flies home and cuts what is in its way. No cooldown: it only works on shards that are out. */
+	/** Recall: every shard that is out flies home and cuts what is in its way. Works during a cooldown, and starts the full one. */
 	static boolean recall(ServerPlayer p, long now) {
 		int n = 0;
 		for (Shard s : SHARDS) {
@@ -588,6 +587,10 @@ public final class Ironbound {
 		}
 		sound(p.serverLevel(), p.position(), AuraSounds.TRIDENT_RETURN, 1.2f, 0.9f);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_EARTH, 5);
+		// a longer cooldown already running (the lance's) is kept
+		int left = AuraAbilities.cooldownLeft(p, Ability.SHARD_VOLLEY, now);
+		Casts.used(p, Ability.SHARD_VOLLEY, now, CastMode.SNEAK);
+		AuraAbilities.atLeastCooldown(p, Ability.SHARD_VOLLEY, left, now);
 		return true;
 	}
 
@@ -632,7 +635,6 @@ public final class Ironbound {
 			drop(s.form);
 			return false;
 		}
-		if (s.wait-- > 0) return true;
 		Vec3 next = s.pos.add(s.vel);
 		BlockHitResult wall = s.level.clip(new ClipContext(s.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
 		boolean blocked = wall.getType() == HitResult.Type.BLOCK;

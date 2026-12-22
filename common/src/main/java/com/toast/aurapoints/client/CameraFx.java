@@ -121,6 +121,7 @@ public final class CameraFx {
 			case BendingAnimPacket.GESTURE_VOID -> cast(variant == 1 ? 2 : 6, 0.2f, 0.02f);
 			case BendingAnimPacket.GESTURE_EARTH -> {
 				if (variant == 2) cast(7, 0.65f, 0.03f);
+				else if (variant == 6) cast(2, 0.06f, 0.005f);
 				else cast(variant == 0 ? 5 : 4, variant == 0 ? 0.35f : 0.2f, 0.02f);
 			}
 			// the Ultimates: a punch as each goes off, and the big moment
