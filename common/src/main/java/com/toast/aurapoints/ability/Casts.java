@@ -205,6 +205,9 @@ public final class Casts {
 			case METAL_CABLE -> sneak ? Ironbound.chain(player, now) : Ironbound.cable(player, now, mode);
 			case SHARD_VOLLEY -> sneak ? Ironbound.recall(player, now) : Ironbound.volley(player, now, mode);
 			case IRON_GRIP -> sneak ? Ironbound.dome(player, now) : Ironbound.grip(player, now, mode);
+			case GLIDE -> sneak ? SkateMoves.hardStop(player, now) : SkateMoves.ramp(player, now);
+			case SKATE_SLASH -> sneak ? SkateMoves.whirl(player, now) : SkateMoves.lance(player, now);
+			case SLICK -> sneak ? SkateMoves.trailBurst(player, now) : SkateMoves.wall(player, now);
 			case PRISM_BEAM -> mendingBeam(player, now);
 			case HEMORRHAGE -> sneak ? transfusion(player, now) : Blood.hemorrhage(player, now, mode);
 			case BLOOD_TETHER -> sneak ? lifeline(player, now) : Blood.tether(player, now, mode);
@@ -1062,13 +1065,13 @@ public final class Casts {
 					|| ability == Ability.THUNDERBOLT || ability == Ability.CHIDORI || ability == Ability.VINE_HOOK || ability == Ability.ENTANGLEMENT || ability == Ability.VERDANT_VIPER
 					|| ability == Ability.PILLAR_LIFT || ability == Ability.BOULDER_TOSS || ability == Ability.QUAKE || ability == Ability.RADIANT_PULSE || ability == Ability.SOLAR_FLASH || ability == Ability.PRISM_BEAM
 					|| ability == Ability.HEMORRHAGE || ability == Ability.BLOOD_TETHER || ability == Ability.CRIMSON_SACRIFICE || ability == Ability.RIFT_STEP
-					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP;
+					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP || ability == Ability.GLIDE;
 			out.add("Sneak + key (Mastery " + Mastery.roman(AuraConfig.CAST_SNEAK_MASTERY) + "): " + sneak
 					+ (AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR != 1.0 && !ownShare ? " " + pct(AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
 		if (charged != null) {
 			out.add("Hold the key (Mastery " + Mastery.roman(AuraConfig.CAST_CHARGED_MASTERY) + "): " + charged
-					+ (AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR != 1.0 && ability != Ability.SHARD_VOLLEY ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
+					+ (AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR != 1.0 && ability != Ability.SHARD_VOLLEY && ability != Ability.GLIDE ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
 		return out;
 	}
@@ -1137,6 +1140,11 @@ public final class Casts {
 					+ secs(AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS) + " cooldown.";
 			case IRON_GRIP -> "Iron Dome - shards circle you for " + secs(AuraConfig.EARTH_IRON_DOME_TICKS) + " and stop every projectile, "
 					+ pct(AuraConfig.EARTH_IRON_DOME_COOLDOWN_FACTOR) + "% cooldown.";
+			case GLIDE -> "Hard Stop - you stop dead and the ice you shave off flies at everyone up to " + AuraAbilities.fmt((float) AuraConfig.FROST_SKATER_STOP_RANGE) + " blocks in front: up to "
+					+ AuraAbilities.fmt(AuraConfig.FROST_SKATER_STOP_DAMAGE) + " damage and slowed for " + secs(AuraConfig.FROST_SKATER_STOP_CHILL_TICKS) + ". " + secs(AuraConfig.FROST_SKATER_STOP_COOLDOWN_TICKS) + " cooldown.";
+			case SKATE_SLASH -> "Spin - once round on one blade: everyone within " + AuraAbilities.fmt((float) AuraConfig.FROST_SKATER_WHIRL_RADIUS) + " blocks is kicked away for up to "
+					+ AuraAbilities.fmt(AuraConfig.FROST_SKATER_WHIRL_DAMAGE) + " damage.";
+			case SLICK -> "Trail Burst - the ice you left behind you breaks up: " + AuraAbilities.fmt(AuraConfig.FROST_SKATER_BURST_DAMAGE) + " damage to everyone standing on it.";
 			case BLOOD_TETHER -> "Lifeline - the ally " + (AuraConfig.BLOOD_LIFELINE_PETS ? "or pet of yours " : "") + "in your sights gets Regeneration " + Mastery.roman(AuraConfig.BLOOD_LIFELINE_REGEN_AMPLIFIER + 1) + " and Resistance I for "
 					+ secs(AuraConfig.BLOOD_LIFELINE_TICKS) + ", " + pct(AuraConfig.BLOOD_LIFELINE_COOLDOWN_FACTOR) + "% cooldown.";
 			case CRIMSON_SACRIFICE -> "Pinprick - " + pct(AuraConfig.BLOOD_PINPRICK_COST_FACTOR) + "% of the cost for " + pct(AuraConfig.BLOOD_PINPRICK_HITS_FACTOR)
@@ -1187,6 +1195,11 @@ public final class Casts {
 					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_BURST_DAMAGE) + " damage each, one of them at the nearest enemy. Cooldown "
 					+ secs((int) Math.round(AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS * AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR)) + ".";
 			case IRON_GRIP -> "Iron Maiden - the plates snap shut on them for " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_CRUSH_DAMAGE) + " more damage.";
+			case GLIDE -> "Ramp - a ramp of ice throws you into the air, higher the faster you are. " + secs(AuraConfig.FROST_SKATER_RAMP_COOLDOWN_TICKS) + " cooldown.";
+			case SKATE_SLASH -> "Ice Lance - you charge with a lance of ice. The first enemy it hits takes " + AuraAbilities.fmt(AuraConfig.FROST_SKATER_LANCE_DAMAGE_MIN) + " to "
+					+ AuraAbilities.fmt(AuraConfig.FROST_SKATER_LANCE_DAMAGE) + " damage, more the faster you are, and all your speed is gone. Mobs take " + pct(AuraConfig.FROST_SKATER_LANCE_MOB_DAMAGE)
+					+ "%; kill one and you skate on, and at top speed you go right through them.";
+			case SLICK -> "Ice Wall - a wall rises in front of you for " + secs(AuraConfig.FROST_SKATER_WALL_TICKS) + ". It stops enemies and what they shoot; you ride along it without losing speed.";
 			case RADIANT_PULSE -> "Radiant Burst - " + pct(AuraConfig.LIGHT_PULSE_CHARGED_FACTOR) + "% range, heal and undead damage.";
 			case SOLAR_FLASH -> "Nova - " + pct(AuraConfig.LIGHT_FLASH_CHARGED_ANGLE_FACTOR) + "% cone, blinds " + pct(AuraConfig.LIGHT_FLASH_CHARGED_BLIND_FACTOR) + "% as long, "
 					+ pct(AuraConfig.LIGHT_FLASH_CHARGED_DAMAGE_FACTOR) + "% damage.";

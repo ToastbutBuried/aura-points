@@ -622,6 +622,117 @@ public final class AuraConfig {
 	public static double BRITTLE_BONUS = 0.15;
 	public static int FROST_BITE_SHELL_LAYERS = 2;
 	public static int FROST_BITE_FREEZE_TICKS = 40;
+	/**
+	 * Frost - Skater (ability/Skater), its own kit. Glide in blocks a second: the pace it starts at, the top speed on flat ground (reached
+	 * after BUILD_TICKS) and downhill; how many degrees a tick you turn at the slow and the fast end; how high a step it rolls up on top
+	 * of the normal 0.6; how long the ice behind you stays (only drawn, no blocks); its cooldown once you stop.
+	 */
+	public static double FROST_SKATER_START_SPEED = 6.0;
+	public static double FROST_SKATER_TOP_SPEED = 18.0;
+	public static double FROST_SKATER_DOWNHILL_SPEED = 24.0;
+	public static int FROST_SKATER_BUILD_TICKS = 6 * 20;
+	public static double FROST_SKATER_TURN_SLOW = 14.0;
+	public static double FROST_SKATER_TURN_FAST = 8.0;
+	public static double FROST_SKATER_STEP = 0.5;
+	public static int FROST_SKATER_TRAIL_TICKS = 140;
+	public static int FROST_SKATER_GLIDE_COOLDOWN_TICKS = 40;
+	/**
+	 * Sneaking while skating = the tuck: quickly this much more top speed (1.12 = +12%), then slowly on up to TUCK_MAX for as long as
+	 * they stay down; but turning only this well (0.55 = 55%).
+	 */
+	public static double FROST_SKATER_TUCK_SPEED = 1.12;
+	public static double FROST_SKATER_TUCK_MAX = 1.35;
+	public static double FROST_SKATER_TUCK_TURN = 0.55;
+	/** Up a steep hill (a block every two) only this share of the top speed is left; ducking does not help there. */
+	public static double FROST_SKATER_UPHILL = 0.35;
+	/** A jump at this share of full speed or more is the spin jump. */
+	public static double FROST_SKATER_SPIN_AT = 0.7;
+	/**
+	 * The timed hop: jumping again within WINDOW ticks of landing gives GAIN blocks a second, x PERFECT on the dot and up to x DROP
+	 * from 6 blocks up, until MAX x the top speed, if you look within ANGLE degrees of where you fly. GAIN 0 = no timed hops.
+	 */
+	public static double FROST_SKATER_HOP_GAIN = 1.6;
+	public static double FROST_SKATER_HOP_PERFECT = 1.5;
+	public static double FROST_SKATER_HOP_DROP = 2.0;
+	public static double FROST_SKATER_HOP_MAX = 1.8;
+	public static int FROST_SKATER_HOP_WINDOW = 2;
+	public static double FROST_SKATER_HOP_ANGLE = 30.0;
+	/** Momentum: this much more damage at full speed (0.4 = +40%). */
+	public static double FROST_SKATER_MOMENTUM_DAMAGE = 0.4;
+	/** Hard Stop (sneak + Glide). *_MIN = standing still, the other = at full speed; Momentum comes on top of all of these. */
+	public static float FROST_SKATER_STOP_DAMAGE_MIN = 1.0f;
+	public static float FROST_SKATER_STOP_DAMAGE = 3.0f;
+	public static double FROST_SKATER_STOP_RANGE = 6.0;
+	public static int FROST_SKATER_STOP_CHILL_TICKS = 60;
+	public static int FROST_SKATER_STOP_COOLDOWN_TICKS = 6 * 20;
+	/** Ramp (hold Glide): the push upwards in blocks a tick, standing and at full speed (0.9 = about 4.5 blocks high). */
+	public static double FROST_SKATER_RAMP_LAUNCH_MIN = 0.55;
+	public static double FROST_SKATER_RAMP_LAUNCH = 0.9;
+	public static int FROST_SKATER_RAMP_COOLDOWN_TICKS = 5 * 20;
+	/** Skate Slash; BOOST and THRUST = blocks a second you gain. The cooldown is Spin's and Ice Lance's too. */
+	public static float FROST_SKATER_SLASH_DAMAGE_MIN = 2.0f;
+	public static float FROST_SKATER_SLASH_DAMAGE = 5.0f;
+	public static double FROST_SKATER_SLASH_REACH = 2.2;
+	public static double FROST_SKATER_SLASH_BOOST = 3.0;
+	public static int FROST_SKATER_SLASH_CHILL_TICKS = 30;
+	public static int FROST_SKATER_SLASH_COOLDOWN_TICKS = 6 * 20;
+	/**
+	 * Drop In (Ramp, then Skate Slash while still in the air): you dive, SPEED in blocks a second, and everyone round the landing is hit.
+	 * The damage is the chain's "power" in aurapoints-chains.json.
+	 */
+	public static double FROST_SKATER_DROP_SPEED = 28.0;
+	public static double FROST_SKATER_DROP_RADIUS = 3.5;
+	public static double FROST_SKATER_DROP_LIFT = 0.42;
+	public static int FROST_SKATER_DROP_CHILL_TICKS = 40;
+	/** Spin (sneak + Skate Slash). */
+	public static float FROST_SKATER_WHIRL_DAMAGE_MIN = 2.0f;
+	public static float FROST_SKATER_WHIRL_DAMAGE = 3.5f;
+	public static double FROST_SKATER_WHIRL_RADIUS = 3.0;
+	public static double FROST_SKATER_WHIRL_KNOCKBACK = 0.95;
+	/**
+	 * Ice Lance (hold Skate Slash). A player it hits always costs all your speed. A mob takes MOB_DAMAGE times as much and only stops
+	 * you if it survives: a kill leaves you KILL_KEEP of your speed, and from PIERCE_AT (share of the top speed) on nothing slows you.
+	 */
+	public static float FROST_SKATER_LANCE_DAMAGE_MIN = 3.0f;
+	public static float FROST_SKATER_LANCE_DAMAGE = 7.5f;
+	public static double FROST_SKATER_LANCE_MOB_DAMAGE = 1.75;
+	public static double FROST_SKATER_LANCE_KILL_KEEP = 0.8;
+	public static double FROST_SKATER_LANCE_PIERCE_AT = 0.93;
+	public static double FROST_SKATER_LANCE_REACH = 2.6;
+	public static double FROST_SKATER_LANCE_THRUST = 5.0;
+	public static int FROST_SKATER_LANCE_CHILL_TICKS = 50;
+	/** Slick: a patch of ice at your crosshair. The cooldown is Trail Burst's and Ice Wall's too. */
+	public static double FROST_SKATER_SLICK_RADIUS = 3.0;
+	public static double FROST_SKATER_SLICK_RANGE = 14.0;
+	public static int FROST_SKATER_SLICK_TICKS = 8 * 20;
+	public static int FROST_SKATER_SLICK_SLOW_AMPLIFIER = 1;
+	public static double FROST_SKATER_SLICK_SLIDE = 0.38;
+	public static int FROST_SKATER_SLICK_COOLDOWN_TICKS = 12 * 20;
+	/** Trail Burst (sneak + Slick). */
+	public static float FROST_SKATER_BURST_DAMAGE = 5.0f;
+	public static double FROST_SKATER_BURST_REACH = 1.1;
+	public static int FROST_SKATER_BURST_CHILL_TICKS = 50;
+	/** Ice Wall (hold Slick), in blocks. */
+	public static int FROST_SKATER_WALL_WIDTH = 7;
+	public static int FROST_SKATER_WALL_HEIGHT = 3;
+	public static int FROST_SKATER_WALL_TICKS = 6 * 20;
+	public static int FROST_SKATER_WALL_CHILL_TICKS = 40;
+	/** Avalanche, the Skater's Ultimate. SPEED in blocks a second, TURN in degrees a tick, CLIMB = how much higher than normal it steps. */
+	public static int FROST_SKATER_ULT_TICKS = 6 * 20 + 10;
+	public static int FROST_SKATER_ULT_LOOSE_TICKS = 45;
+	public static double FROST_SKATER_ULT_SPEED = 17.0;
+	public static double FROST_SKATER_ULT_TURN = 2.6;
+	public static double FROST_SKATER_ULT_WIDTH = 12.0;
+	public static double FROST_SKATER_ULT_HEIGHT = 4.8;
+	public static double FROST_SKATER_ULT_CLIMB = 2.0;
+	/** The first touch, every second in it, and coming to rest on them. */
+	public static float FROST_SKATER_ULT_HIT_DAMAGE = 5.0f;
+	public static float FROST_SKATER_ULT_DRAG_DAMAGE = 1.0f;
+	public static float FROST_SKATER_ULT_BURY_DAMAGE = 4.0f;
+	/** Buried: this long at most, or until this many key presses (players), or until they are hit. */
+	public static int FROST_SKATER_ULT_BURY_TICKS = 100;
+	public static int FROST_SKATER_ULT_BURY_PLAYER_TICKS = 60;
+	public static int FROST_SKATER_ULT_STRUGGLE = 10;
 
 	/** Verdant - Venomweaver: stronger Virulence, poison that stacks up to this amplifier, a slower Viper. */
 	public static double VERDANT_VENOM_VIRULENCE_BONUS = 0.40;

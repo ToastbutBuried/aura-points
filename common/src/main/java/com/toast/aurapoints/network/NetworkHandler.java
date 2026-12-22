@@ -28,7 +28,7 @@ public final class NetworkHandler {
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar("57");
+		PayloadRegistrar registrar = event.registrar("58");
 		registrar.playToServer(
 				AbilityKeyPacket.TYPE,
 				AbilityKeyPacket.STREAM_CODEC,
@@ -166,8 +166,14 @@ public final class NetworkHandler {
 						com.toast.aurapoints.menu.AuraBook.onClientOptions(player, packet.value());
 						return;
 					}
+					if (packet.kind() == RiftInputPacket.SKATE_SPIN) {
+						if (packet.value() == 2) com.toast.aurapoints.ability.Avalanche.leave(player);
+						else com.toast.aurapoints.ability.Skater.spin(player);
+						return;
+					}
 					if (packet.kind() == RiftInputPacket.KEYS) {
 						com.toast.aurapoints.ability.MoveKeys.set(player, packet.value());
+						com.toast.aurapoints.ability.Avalanche.keys(player, packet.value());
 						return;
 					}
 					if (!com.toast.aurapoints.rift.Rifts.in(player)) return;

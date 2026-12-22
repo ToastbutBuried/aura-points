@@ -116,7 +116,13 @@ public final class Icons {
 			Ability.METAL_CABLE,
 			Ability.SHARD_VOLLEY,
 			Ability.IRON_GRIP,
-			Ability.THOUSAND_BLADES);
+			Ability.THOUSAND_BLADES,
+			// 5.97.0 Skater (Frost branch): custom_model_data 89-91
+			Ability.GLIDE,
+			Ability.SKATE_SLASH,
+			Ability.SLICK,
+			// its Ultimate: 92
+			Ability.AVALANCHE);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

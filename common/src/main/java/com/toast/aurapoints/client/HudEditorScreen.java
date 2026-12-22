@@ -43,7 +43,7 @@ public class HudEditorScreen extends Screen {
 	}
 
 	private enum Part {
-		NONE, PANEL, BAR, MANA, ARMY, STYLE, SHARDS
+		NONE, PANEL, BAR, MANA, ARMY, STYLE, SHARDS, SPEED
 	}
 
 	private Part dragging = Part.NONE;
@@ -98,6 +98,11 @@ public class HudEditorScreen extends Screen {
 	/** An Ironbound gets their shards' buttons instead of the mana bar's, with one row more. */
 	private static boolean iron() {
 		return ClientAuraState.aura == AuraType.EARTH && ClientAuraState.branch == com.toast.aurapoints.ability.Branch.IRONBOUND;
+	}
+
+	/** A Skater gets the speed bar's button in the mana bar's place. */
+	private static boolean skater() {
+		return ClientAuraState.aura == AuraType.FROST && ClientAuraState.branch == com.toast.aurapoints.ability.Branch.SKATER;
 	}
 
 	private static int cardH() {
@@ -175,6 +180,13 @@ public class HudEditorScreen extends Screen {
 				next(AuraClientConfig.SHARD_LINE, AuraClientConfig.ShardLine.values());
 				rebuildWidgets();
 			}).bounds(x1, y, half, BH).build(), "Row: side by side. Column: one above the other."));
+		} else if (skater()) {
+			addRenderableWidget(tip(Button.builder(Component.literal("Speed bar: " + (AuraClientConfig.SPEED_BAR.get() ? "On" : "Off")), b -> {
+				AuraClientConfig.SPEED_BAR.set(!AuraClientConfig.SPEED_BAR.get());
+				AuraClientConfig.SPEED_OFFSET_X.set(0);
+				AuraClientConfig.SPEED_OFFSET_Y.set(0);
+				rebuildWidgets();
+			}).bounds(x1, y, half, BH).build(), "The arc under the crosshair that shows how fast you skate. Press Tab to fold this menu, then drag the arc."));
 		} else addRenderableWidget(tip(Button.builder(Component.literal("Mana: " + pretty(AuraClientConfig.MANA_BAR.get().name())), b -> {
 			AuraClientConfig.ManaBarPlace[] all = AuraClientConfig.ManaBarPlace.values();
 			AuraClientConfig.MANA_BAR.set(all[(AuraClientConfig.MANA_BAR.get().ordinal() + 1) % all.length]);
@@ -206,11 +218,15 @@ public class HudEditorScreen extends Screen {
 			AuraClientConfig.SHARD_OFFSET_X.set(0);
 			AuraClientConfig.SHARD_OFFSET_Y.set(0);
 			AuraClientConfig.SHARD_SCALE.set(1.0);
+			AuraClientConfig.SPEED_BAR.set(true);
+			AuraClientConfig.SPEED_OFFSET_X.set(0);
+			AuraClientConfig.SPEED_OFFSET_Y.set(0);
+			AuraClientConfig.SPEED_SCALE.set(1.0);
 			AuraClientConfig.STYLE_OFFSET_X.set(0);
 			AuraClientConfig.STYLE_OFFSET_Y.set(0);
 			AuraClientConfig.STYLE_SCALE.set(1.0);
 			rebuildWidgets();
-		}).bounds(x1, y, half, BH).build(), "Panel, charge bar, mana bar, shards and style meter back to where and how big they start. Other options stay."));
+		}).bounds(x1, y, half, BH).build(), "Panel, charge bar, mana bar, shards, speed bar and style meter back to where and how big they start. Other options stay."));
 		y += ROW + 6;
 
 		// footer
@@ -262,7 +278,7 @@ public class HudEditorScreen extends Screen {
 		g.drawString(font, "Layout", x + PAD, layoutY, label, false);
 		// sizes, under the footer
 		String sizes = "Panel " + Math.round(HudLayout.scale() * 100) + "%  ·  Charge " + Math.round(AuraClientConfig.CHARGE_SCALE.get() * 100)
-				+ "%  ·  " + (iron() ? "Shards " + Math.round(HudLayout.shardScale() * 100) : "Mana " + Math.round(HudLayout.manaScale() * 100)) + "%";
+				+ "%  ·  " + (iron() ? "Shards " + Math.round(HudLayout.shardScale() * 100) : skater() ? "Speed bar " + Math.round(HudLayout.speedScale() * 100) : "Mana " + Math.round(HudLayout.manaScale() * 100)) + "%";
 		g.drawCenteredString(font, sizes, x + w / 2, y + h - 12, 0xFF8A8A96);
 	}
 
@@ -399,6 +415,13 @@ public class HudEditorScreen extends Screen {
 			if (inside(sh, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Iron shards"), mouseX, mouseY);
 		}
 
+		// the speed bar (Skater): drawn under this screen, as a sample when you don't skate
+		if (speedShown()) {
+			int[] sp = speedRect();
+			outline(g, sp, inside(sp, mouseX, mouseY) || dragging == Part.SPEED);
+			if (inside(sp, mouseX, mouseY) && dragging == Part.NONE) g.renderTooltip(font, Component.literal("Speed bar"), mouseX, mouseY);
+		}
+
 		// the style meter, in a made-up fight
 		if (StyleMeter.on()) {
 			int[] st = styleRect();
@@ -422,6 +445,17 @@ public class HudEditorScreen extends Screen {
 		int[] size = HudLayout.shardSize(IronHud.room());
 		float s = HudLayout.shardScale();
 		return new int[]{Math.round(at[0]), Math.round(at[1]), Math.round(size[0] * s), Math.round(size[1] * s)};
+	}
+
+	/** The menu card lies over the middle of the screen, so the bar there can only be taken while it is folded away. */
+	private static boolean speedShown() {
+		return SpeedHud.on() && folded;
+	}
+
+	private int[] speedRect() {
+		float[] at = HudLayout.speed(width, height);
+		float s = HudLayout.speedScale();
+		return new int[]{Math.round(at[0]), Math.round(at[1]), Math.round(SpeedHud.W * s), Math.round(SpeedHud.H * s)};
 	}
 
 	private int[] styleRect() {
@@ -475,10 +509,10 @@ public class HudEditorScreen extends Screen {
 		if (super.mouseClicked(x, y, button)) return true;
 		if (button != 0) return false;
 		int[] p = panelRect(), b = barRect(), m = manaRect();
-		int[] am = armyRect(), st = styleRect(), sh = shardRect();
-		Part part = IronHud.on() && inside(sh, x, y) ? Part.SHARDS : StyleMeter.on() && inside(st, x, y) ? Part.STYLE : armyShown() && inside(am, x, y) ? Part.ARMY : manaShown() && inside(m, x, y) ? Part.MANA : !iron() && inside(b, x, y) ? Part.BAR : inside(p, x, y) ? Part.PANEL : Part.NONE;
+		int[] am = armyRect(), st = styleRect(), sh = shardRect(), sp = speedRect();
+		Part part = speedShown() && inside(sp, x, y) ? Part.SPEED : IronHud.on() && inside(sh, x, y) ? Part.SHARDS : StyleMeter.on() && inside(st, x, y) ? Part.STYLE : armyShown() && inside(am, x, y) ? Part.ARMY : manaShown() && inside(m, x, y) ? Part.MANA : !iron() && inside(b, x, y) ? Part.BAR : inside(p, x, y) ? Part.PANEL : Part.NONE;
 		if (part == Part.NONE) return false;
-		int[] r = part == Part.SHARDS ? sh : part == Part.STYLE ? st : part == Part.ARMY ? am : part == Part.MANA ? m : part == Part.BAR ? b : p;
+		int[] r = part == Part.SPEED ? sp : part == Part.SHARDS ? sh : part == Part.STYLE ? st : part == Part.ARMY ? am : part == Part.MANA ? m : part == Part.BAR ? b : p;
 		dragging = part;
 		grabX = x - r[0];
 		grabY = y - r[1];
@@ -519,6 +553,12 @@ public class HudEditorScreen extends Screen {
 			AuraClientConfig.SHARD_OFFSET_Y.set((int) Math.round(y - grabY - base[1]));
 			return true;
 		}
+		if (dragging == Part.SPEED) {
+			float[] base = HudLayout.speedBase(width, height);
+			AuraClientConfig.SPEED_OFFSET_X.set((int) Math.round(x - grabX - base[0]));
+			AuraClientConfig.SPEED_OFFSET_Y.set((int) Math.round(y - grabY - base[1]));
+			return true;
+		}
 		if (dragging == Part.MANA) {
 			float[] base = HudLayout.manaBase(width, height);
 			float s = HudLayout.manaScale();
@@ -557,6 +597,11 @@ public class HudEditorScreen extends Screen {
 			AuraClientConfig.SHARD_OFFSET_X.set(Math.round(shard[0] - shardBase[0]));
 			AuraClientConfig.SHARD_OFFSET_Y.set(Math.round(shard[1] - shardBase[1]));
 		}
+		if (SpeedHud.on()) {
+			float[] speed = HudLayout.speed(width, height), speedBase = HudLayout.speedBase(width, height);
+			AuraClientConfig.SPEED_OFFSET_X.set(Math.round(speed[0] - speedBase[0]));
+			AuraClientConfig.SPEED_OFFSET_Y.set(Math.round(speed[1] - speedBase[1]));
+		}
 		int[] army = HudLayout.army(width, height), armyBase = HudLayout.armyBase(width, height);
 		AuraClientConfig.ARMY_OFFSET_X.set(army[0] - armyBase[0]);
 		AuraClientConfig.ARMY_OFFSET_Y.set(army[1] - armyBase[1]);
@@ -575,6 +620,11 @@ public class HudEditorScreen extends Screen {
 		}
 		if (IronHud.on() && inside(shardRect(), x, y)) {
 			AuraClientConfig.SHARD_SCALE.set(clamp(AuraClientConfig.SHARD_SCALE.get() + step));
+			snapStored();
+			return true;
+		}
+		if (speedShown() && inside(speedRect(), x, y)) {
+			AuraClientConfig.SPEED_SCALE.set(clamp(AuraClientConfig.SPEED_SCALE.get() + step));
 			snapStored();
 			return true;
 		}

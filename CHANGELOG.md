@@ -1,10 +1,19 @@
-# Aura Points – Changelog (4.10 → 5.96.0)
+# Aura Points – Changelog (4.10 → 5.97.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.97.0
+- New Frost branch: Skater. Ice skates on your feet, ice under them wherever you go, even on water. The faster you skate, the harder you hit. A new bar under your crosshair shows your speed.
+- Get faster: skate downhill, duck, or jump again right as you land while looking where you fly. The marks on the speed bar meet at the right moment. At high speed your jumps become spins.
+- Nine moves on three keys: Glide, Hard Stop, Ramp, Skate Slash, Spin, Ice Lance, Slick, Trail Burst and Ice Wall.
+- Two chains: Drop In (Ramp, then Skate Slash in the air: slam down on everyone below) and Clean Sweep (Slick, then Skate Slash: enemies on the ice take 40% more). All of it with its own sounds.
+- Its Ultimate is Avalanche: ride a wall of snow that carries your enemies along and buries them. Mash your movement keys to dig yourself out.
+- Everyone has to update for this version. NeoForge only.
+- In the works: Flash (new Thunder branch), Spore (new Verdant branch) and Gravity (new aura). WIP, not playable yet.
 
 ## 5.96.0
 - Ironbound: take a shard into your hand. Sneak and scroll to choose one of the shards round you, let go of sneak to take it. It hits like a weak blade and soon breaks; right-click throws it. Your inventory needs a free slot.

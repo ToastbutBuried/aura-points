@@ -534,6 +534,30 @@
   },
   {
    "predicate": {
+    "custom_model_data": 89
+   },
+   "model": "aurapoints:item/ability_icon/glide"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 90
+   },
+   "model": "aurapoints:item/ability_icon/skate_slash"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 91
+   },
+   "model": "aurapoints:item/ability_icon/slick"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 92
+   },
+   "model": "aurapoints:item/ability_icon/avalanche"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -2065,6 +2089,58 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/thousand_blades"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2089
+   },
+   "model": "minecraft:item/iron_boots"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2089,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/glide"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2090
+   },
+   "model": "minecraft:item/iron_sword"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2090,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/skate_slash"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2091
+   },
+   "model": "minecraft:item/snowball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2091,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/slick"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2092
+   },
+   "model": "minecraft:item/snowball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2092,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/avalanche"
   }
  ]
 }

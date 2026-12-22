@@ -269,6 +269,18 @@ public enum Branch {
 					"Magnetism: your abilities hit harder on enemies in metal armor. Thousand Blades replaces Tectonic Rift as your Ultimate; Grounded stays.",
 					"Price: without shards you have no armor bonus and no abilities until new ones rise.",
 					"The three metal actives are yours free when you pick it.")) {
+	},
+	// 5.97.0: Frost's third branch, ice skating (ability/Skater)
+	SKATER(AuraType.FROST, "Skater", ChatFormatting.WHITE, "Speed", Items.IRON_BOOTS,
+			() -> List.of(
+					"Glide: ice skates on your feet and ice under them. You get faster and faster, over water and up hills too. Ice Spike, Ice Shell and Shatter are given up.",
+					"Skate Slash: cut everyone you pass; or spin and kick them away, or spend all your speed on one hit with an ice lance.",
+					"Slick: ice they slip on; or break the trail you left under their feet, or raise a wall you can ride along.",
+					"Momentum: the faster you skate, the harder you hit, up to +" + Math.round(AuraConfig.FROST_SKATER_MOMENTUM_DAMAGE * 100) + "%.",
+					"Clean Edges: turns cost no speed and landings never hurt. Sure-Footed stays.",
+					"Avalanche replaces Permafrost as your Ultimate: ride a wall of snow that sweeps everyone along and buries them.",
+					"Price: standing still you are weak, and a stun knocks you off your skates.",
+					"The skating actives are yours free when you pick it.")) {
 	};
 
 	public final AuraType aura;
@@ -322,6 +334,7 @@ public enum Branch {
 			case BULWARK -> List.of("EARTH_BULWARK_");
 			case TECTONIC -> List.of("EARTH_TECTONIC_");
 			case IRONBOUND -> List.of("EARTH_IRON_");
+			case SKATER -> List.of("FROST_SKATER_");
 			case RADIANT -> List.of("LIGHT_RADIANT_");
 			case PRISMATIC -> List.of("LIGHT_PRISM_");
 			case SANGUINE -> List.of("BLOOD_SANGUINE_");
@@ -399,6 +412,11 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.METAL_CABLE, AuraAbilities.Ability.SHARD_VOLLEY, AuraAbilities.Ability.IRON_GRIP),
 			AuraAbilities.Ability.THOUSAND_BLADES, null);
 
+	private static final Kit SKATER_KIT = new Kit(
+			List.of(AuraAbilities.Ability.GLIDE, AuraAbilities.Ability.SKATE_SLASH, AuraAbilities.Ability.SLICK, AuraAbilities.Ability.MOMENTUM, AuraAbilities.Ability.CLEAN_EDGES, AuraAbilities.Ability.SURE_FOOTED),
+			List.of(AuraAbilities.Ability.GLIDE, AuraAbilities.Ability.SKATE_SLASH, AuraAbilities.Ability.SLICK),
+			AuraAbilities.Ability.AVALANCHE, null);
+
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
 		return switch (this) {
@@ -411,6 +429,7 @@ public enum Branch {
 			case SUMMONER -> SUMMON_KIT;
 			case BLOOD_MAGE -> BLOOD_MAGE_KIT;
 			case IRONBOUND -> IRON_KIT;
+			case SKATER -> SKATER_KIT;
 			default -> null;
 		};
 	}
@@ -519,7 +538,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, IRONBOUND, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
+			case DARK, IRONBOUND, SKATER, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
 		};
 	}
 

@@ -16,6 +16,8 @@ Use one ability, then a second one soon after, and the second **hits harder and 
 | Wind | Tailspin | Super Wind Charge > Dash | cooldown refund |
 | Frost | Black Ice | Frost Path > Ice Spike | chill |
 | Frost | Cold Snap | Ice Spike > Frost Path | cooldown refund |
+| Frost (Skater) | Clean Sweep | Slick > Skate Slash | extra damage to enemies on your Slick |
+| Frost (Skater) | Drop In | Ramp > Skate Slash | in the air: slam down on everyone below |
 | Verdant | Snare | Vine Hook > Entanglement | slow |
 | Verdant | Ambush Bite | Entanglement > Verdant Viper | poison |
 | Thunder | Overcharge | Thunderbolt > Chidori | charged |

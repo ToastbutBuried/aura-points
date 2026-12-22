@@ -163,6 +163,7 @@ public final class ScreenFx {
 			case FxPacket.AIM -> AimAssist.onPacket(p.text());
 			case FxPacket.BLESSING -> BlessingPicker.onPacket(p.text());
 			case FxPacket.SPELLED -> SpellMarks.onPacket(p.value(), p.text());
+			case FxPacket.SKATE -> Skating.onPacket(p.value(), p.text());
 			case FxPacket.CHOICE -> ChoiceScreen.onPacket(p.text());
 			case FxPacket.WILD_MAGIC -> WildMagicSpinner.onPacket(p.text());
 			case FxPacket.WAVE_RUN -> com.toast.aurapoints.network.WaveRunHud.onPacket(p.value(), p.text());

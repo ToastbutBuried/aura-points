@@ -23,13 +23,22 @@ public abstract class CameraMixin {
 	protected abstract void setPosition(double x, double y, double z);
 
 	@Shadow
+	public abstract net.minecraft.world.phys.Vec3 getPosition();
+
+	@Shadow
 	protected abstract void setRotation(float yaw, float pitch);
 
 	@Inject(method = "setup", at = @At("TAIL"))
 	private void aurapoints$ritualCamera(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTick, CallbackInfo ci) {
 		double[] pose = com.toast.aurapoints.client.RiftCamera.pose(partialTick);
 		if (pose == null) pose = com.toast.aurapoints.client.RitualCutscene.pose(partialTick);
-		if (pose == null) return;
+		if (pose == null) pose = com.toast.aurapoints.client.DevSkateClient.pose(partialTick);
+		if (pose == null) {
+			// on ice skates, steps of the ground come in softly (5.97.0)
+			float step = com.toast.aurapoints.client.Skating.cameraStep(entity, partialTick);
+			if (step != 0) setPosition(getPosition().x, getPosition().y + step, getPosition().z);
+			return;
+		}
 		setPosition(pose[0], pose[1], pose[2]);
 		setRotation((float) pose[3], (float) pose[4]);
 		// your own body is drawn only while the camera is away from your eyes (or it fills the screen on the way home)

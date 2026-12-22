@@ -19,6 +19,25 @@ public abstract class PlayerMixin {
 		if (access != null) cir.setReturnValue(access);
 	}
 
+	/** Sneaking on skates is the tuck (client/SkateDrive): it must not stop you at every edge. */
+	@Inject(method = "isStayingOnGroundSurface", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$tuckOverEdges(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+		if (com.toast.aurapoints.ability.SkateState.skating((Player) (Object) this)) cir.setReturnValue(false);
+	}
+
+	/** Ice skates (ability/SkateState) make no footsteps: the scrape of their blades is client/Skating's. */
+	@Inject(method = "playStepSound", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$skatesDontStep(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state, CallbackInfo ci) {
+		if (com.toast.aurapoints.ability.SkateState.skating((Player) (Object) this)) ci.cancel();
+	}
+
+	/** Nor vanilla's thud on landing (client/Skating has its own). Only the client, where a fall is nothing but its sound; the server decides the damage. */
+	@Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$skatesDontThud(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+		Player self = (Player) (Object) this;
+		if (self.level().isClientSide && com.toast.aurapoints.ability.SkateState.skating(self)) cir.setReturnValue(false);
+	}
+
 	/**
 	 * 5.81.0, the Black Mage's Ghost (ability/GhostState): Player.tick sets {@code noPhysics = isSpectator()} every tick;
 	 * right after it a ghost gets no collision back (both sides, so the client doesn't push itself out of walls and the

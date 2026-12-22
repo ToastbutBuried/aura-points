@@ -54,11 +54,11 @@ public final class Chains {
 	}
 
 	public enum Effect {
-		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL;
+		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM;
 
 		/** Fires when the chain is made, not on a hit. */
 		boolean onCast() {
-			return this == REFUND || this == SPEED || this == HEAL;
+			return this == REFUND || this == SPEED || this == HEAL || this == SLAM;
 		}
 
 		String text(double power) {
@@ -76,6 +76,8 @@ public final class Chains {
 				case REFUND -> "gives back " + pct(power) + "% of its cooldown";
 				case SPEED -> "speed for " + secs(power);
 				case HEAL -> "heals you " + fmt(power) + " HP";
+				case SWEEP -> "+" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage to enemies slipping on your Slick";
+				case SLAM -> "slams you down out of the air for " + fmt(power) + " damage all round";
 			};
 		}
 	}
@@ -234,6 +236,7 @@ public final class Chains {
 		switch (link.effect) {
 			case SPEED -> player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks(link.power), 1, false, true));
 			case HEAL -> player.heal((float) link.power);
+			case SLAM -> SkateMoves.dropIn(player, link.power);
 			case REFUND -> {
 				// the cooldown runs already (most abilities), or starts when the ability ends: then the refund waits for it
 				if (AuraAbilities.cooldownTicksLeft(player, ability, now) > 0) refund(player, ability, link.power);
@@ -292,6 +295,9 @@ public final class Chains {
 			case KNOCKUP -> {
 				victim.setDeltaMovement(victim.getDeltaMovement().x, Math.max(victim.getDeltaMovement().y, 0.55), victim.getDeltaMovement().z);
 				victim.hurtMarked = true;
+			}
+			case SWEEP -> {
+				if (SkateMoves.sweep(attacker, victim)) out *= (float) (1 + Math.max(0, Math.min(link.power, AuraConfig.CHAINS_MAX_BONUS)));
 			}
 			case LIFESTEAL -> attacker.heal((float) (out * Math.max(0.0, link.power)));
 			default -> {
@@ -454,7 +460,8 @@ public final class Chains {
 		json.addProperty("_info", "Aura Points ability chains: use 'from', then 'to' within CHAINS_WINDOW_TICKS (aurapoints-general.json). "
 				+ "A link may name a cast: ability:sneak / :charged / :tap. bonus = extra damage of your ability hits for CHAINS_EMPOWER_TICKS "
 				+ "(capped by CHAINS_MAX_BONUS). effect: none, ignite, chill, wet, charged, poison, slow, weaken, knockup (on hit), "
-				+ "lifesteal (power = share of the damage), refund (power = share of the cooldown given back), speed, heal (power = HP). "
+				+ "lifesteal (power = share of the damage), refund (power = share of the cooldown given back), speed, heal (power = HP), "
+				+ "sweep (Skater: power = extra damage to enemies on your Slick), slam (Skater: from the air, power = damage). "
 				+ "power is seconds for the timed effects. Optional per link: window (seconds you have for the second ability) and lasts (seconds the bonus stays). "
 				+ "A use is the key press.  Keys are aura ids, 'shadow:dark' for the Dark branch's kit. Edit, then /aura reload.");
 		add(json, "shadow", "vanish", "dash", "Shade Step", 0.30, "speed", 3);
@@ -472,6 +479,9 @@ public final class Chains {
 		// the way back: after a spike, Frost Path comes sooner. Both casts share the spike's cooldown (15 s), so the
 		// window must outlast it: Frost Path can only fire once that cooldown is over
 		add(json, "frost", "ice_spike:tap", "ice_spike:sneak", "Cold Snap", 0.0, "refund", 0.30).addProperty("window", 18);
+		// the slick lies for 8 s: time to come round for it
+		add(json, "frost:skater", "slick:tap", "skate_slash:tap", "Clean Sweep", 0.0, "sweep", 0.40).addProperty("window", 6);
+		add(json, "frost:skater", "glide:charged", "skate_slash:tap", "Drop In", 0.20, "slam", 6);
 		add(json, "verdant", "vine_hook", "entanglement", "Snare", 0.25, "slow", 3);
 		add(json, "verdant", "entanglement", "verdant_viper", "Ambush Bite", 0.35, "poison", 4).addProperty("lasts", 8);
 		// Chidori waits for the Thunderbolt combo to end

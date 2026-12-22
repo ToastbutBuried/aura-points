@@ -366,6 +366,40 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_BUILD = register("wild.build");
 	public static final DeferredHolder<SoundEvent, SoundEvent> WILD_SET = register("wild.set");
 
+	// Skater (5.97.0), made by minecraft-sound-design/assets/skate_sounds.py; the skater's own travel with them (Skater.say)
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_ON = register("skate.on");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_OFF = register("skate.off");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_STRIDE = register("skate.stride");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_LAND = register("skate.land");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_SPIN = register("skate.spin");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_HOP = register("skate.hop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_HOP_PERFECT = register("skate.hop_perfect");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_STOP = register("skate.stop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_RAMP = register("skate.ramp");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_SLASH = register("skate.slash");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_CUT = register("skate.cut");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_WHIRL = register("skate.whirl");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_LANCE = register("skate.lance");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_LANCE_BREAK = register("skate.lance_break");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_PIERCE = register("skate.pierce");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_SLICK = register("skate.slick");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_SLIP = register("skate.slip");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_BURST = register("skate.burst");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_WALL = register("skate.wall");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_WALL_BREAK = register("skate.wall_break");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_WALL_HIT = register("skate.wall_hit");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_DIVE = register("skate.dive");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_SLAM = register("skate.slam");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_SWEEP = register("skate.sweep");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_AVALANCHE_BREAK = register("skate.avalanche_break");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_AVALANCHE_HIT = register("skate.avalanche_hit");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_AVALANCHE_REST = register("skate.avalanche_rest");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_DIG = register("skate.dig");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_DIG_OUT = register("skate.dig_out");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_GLIDE = register("skate.glide");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_RUSH = register("skate.rush");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SKATE_AVALANCHE_LOOP = register("skate.avalanche_loop");
+
 	// music (own oggs, streamed)
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY1 = register("music.hurry1");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY2 = register("music.hurry2");

@@ -427,6 +427,8 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Ultimates.tickAll(server);
 			com.toast.aurapoints.ability.Earth.tickAll(server);
 			com.toast.aurapoints.ability.Ironbound.tickAll(server);
+			com.toast.aurapoints.ability.SkateMoves.tickAll(server);
+			com.toast.aurapoints.ability.Avalanche.tickAll(server);
 			com.toast.aurapoints.ability.Gardening.tickAll(server);
 			com.toast.aurapoints.ability.Light.tickAll(server);
 			com.toast.aurapoints.ability.Blood.tickAll(server);
@@ -451,6 +453,7 @@ public class AuraPoints {
 				AuraAbilities.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Earth.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Ironbound.tickPassives(player, data, server.getTickCount());
+				com.toast.aurapoints.ability.Skater.tickPassives(player, data);
 				com.toast.aurapoints.ability.Relics.tick(player, server.getTickCount());
 				com.toast.aurapoints.ability.Light.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Blood.tickPassives(player, data, server.getTickCount());
@@ -635,6 +638,9 @@ public class AuraPoints {
 
 			// Magnetism (Ironbound branch): metal armor pulls the hit in
 			if (abilityHit) event.setAmount(com.toast.aurapoints.ability.Ironbound.magnetism(attackerData, victim, event.getAmount()));
+
+			// Momentum (Skater branch): the faster they skate, the harder the hit
+			event.setAmount(com.toast.aurapoints.ability.Skater.hit(attacker, attackerData, event.getAmount()));
 
 			// Scorch (Blue Flame branch): burning targets take more
 			if (AuraConfig.SCORCH_BONUS > 0 && victim.isOnFire() && AuraAbilities.hasAbility(attackerData, AuraAbilities.Ability.SCORCH)) {
@@ -933,6 +939,9 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.VoidAura.clearAll();
 			com.toast.aurapoints.ability.Earth.clearAll();
 			com.toast.aurapoints.ability.Ironbound.clearAll();
+			com.toast.aurapoints.ability.Skater.clearAll();
+			com.toast.aurapoints.ability.SkateMoves.clearAll();
+			com.toast.aurapoints.ability.Avalanche.clearAll();
 			com.toast.aurapoints.ability.Gardening.clearAll();
 			com.toast.aurapoints.ability.Reactions.clearAll();
 			com.toast.aurapoints.ability.Combos.clearAll();
@@ -1040,6 +1049,9 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Ultimates.onLogout(player);
 				com.toast.aurapoints.ability.Earth.onLogout(player);
 				com.toast.aurapoints.ability.Ironbound.forget(player);
+				com.toast.aurapoints.ability.Skater.forget(player);
+				com.toast.aurapoints.ability.SkateMoves.forget(player);
+				com.toast.aurapoints.ability.Avalanche.forget(player);
 				com.toast.aurapoints.ability.Gardening.onLogout(player);
 				com.toast.aurapoints.ability.Light.onLogout(player);
 				com.toast.aurapoints.ability.Blood.onLogout(player);
@@ -1287,6 +1299,11 @@ public class AuraPoints {
 			}
 
 			AuraPlayerData data = AuraState.get(server).getOrCreate(player.getUUID());
+			// Clean Edges (Skater branch): the ice catches them
+			if (com.toast.aurapoints.ability.Skater.softLanding(player, data)) {
+				event.setDamageMultiplier(0.0f);
+				return;
+			}
 			if (AuraAbilities.hasAbility(data, AuraAbilities.Ability.PHANTOM_STEP)
 					&& AuraAbilities.tryPhantomStep(player, event.getDistance())) {
 				event.setDamageMultiplier(0.0f);

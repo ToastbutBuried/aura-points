@@ -21,6 +21,7 @@ The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/
 | Fire | Phoenix | fly in flame, then dive in a blast |
 | Wind | Tempest | a tornado that follows you and flings everyone |
 | Frost | Permafrost | freeze every enemy nearby, then shatter them |
+| Frost (Skater) | Avalanche | ride a wall of snow that carries enemies along and buries them |
 | Verdant | Overgrowth | a great tree roots enemies and heals you |
 | Thunder | Judgement | a rain of bolts, then one giant bolt |
 | Earth | Tectonic Rift | split the ground ahead, pillars launch everyone on it |

@@ -82,6 +82,10 @@ public final class ClientAuraHud {
 				ResourceLocation.fromNamespaceAndPath("aurapoints", "mana_bar"), ClientAuraHud::renderManaBar);
 		event.registerAbove(VanillaGuiLayers.HOTBAR,
 				ResourceLocation.fromNamespaceAndPath("aurapoints", "iron_shards"), com.toast.aurapoints.client.IronHud::render);
+		event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
+				ResourceLocation.fromNamespaceAndPath("aurapoints", "skater_wind"), com.toast.aurapoints.client.SkateView::renderWind);
+		event.registerAbove(VanillaGuiLayers.CROSSHAIR,
+				ResourceLocation.fromNamespaceAndPath("aurapoints", "skater_speed"), com.toast.aurapoints.client.SpeedHud::render);
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR,
 				ResourceLocation.fromNamespaceAndPath("aurapoints", "bubble_stability"), ClientAuraHud::renderBubbleStability);
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR,

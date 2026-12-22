@@ -55,6 +55,10 @@ public enum CastMode {
 		put(Ability.METAL_CABLE, SNEAK, CHARGED);
 		put(Ability.SHARD_VOLLEY, SNEAK, CHARGED);
 		put(Ability.IRON_GRIP, SNEAK, CHARGED);
+		// Skater (Frost's kit branch)
+		put(Ability.GLIDE, SNEAK, CHARGED);
+		put(Ability.SKATE_SLASH, SNEAK, CHARGED);
+		put(Ability.SLICK, SNEAK, CHARGED);
 		// Light (the Prism Beam holds)
 		put(Ability.RADIANT_PULSE, SNEAK, CHARGED);
 		put(Ability.SOLAR_FLASH, SNEAK, CHARGED);

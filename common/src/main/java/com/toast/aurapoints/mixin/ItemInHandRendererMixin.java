@@ -25,6 +25,12 @@ public abstract class ItemInHandRendererMixin {
 		ImpactFx.applyHand(pose);
 	}
 
+	/** On ice skates your real arms swing in the view (client/SkateView): the empty hand steps aside. */
+	@Inject(method = "renderPlayerArm", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$skatingArms(PoseStack pose, MultiBufferSource buffers, int light, float equip, float swing, net.minecraft.world.entity.HumanoidArm arm, CallbackInfo ci) {
+		if (com.toast.aurapoints.client.SkateView.ownArms()) ci.cancel();
+	}
+
 	@WrapOperation(method = "renderHandsWithItems",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getAttackAnim(F)F"))
 	private float aurapoints$hitStop(LocalPlayer player, float partialTick, Operation<Float> original) {

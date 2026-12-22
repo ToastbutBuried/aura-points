@@ -86,7 +86,30 @@ public final class EffectModels {
 		fx(Blocks.COBBLED_DEEPSLATE, "earth_boulder_deep", false, false, false);
 	}
 
+	/** The Skater's ice skates (client/SkateLayer): models/item, drawn on their own. */
+	static final ModelResourceLocation SKATE_RIGHT = item("skater_skate_r"), SKATE_LEFT = item("skater_skate_l");
+	/** Ice Lance and Ramp (client/SkateForms). */
+	static final ModelResourceLocation ICE_LANCE = item("ice_lance"), ICE_RAMP = item("ice_ramp");
+
+	private static ModelResourceLocation item(String name) {
+		return com.toast.aurapoints.shim.ClientPlatform.get().standaloneModel(ResourceLocation.fromNamespaceAndPath("aurapoints", "item/" + name));
+	}
+
+	/** Draws one of the models above, its 16 x 16 x 16 box from (0, 0, 0) to (1, 1, 1). */
+	static void render(ModelResourceLocation id, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+		var models = Minecraft.getInstance().getModelManager();
+		BakedModel model = models.getModel(id);
+		if (model == models.getMissingModel()) return;
+		RenderType type = Sheets.cutoutBlockSheet();
+		com.toast.aurapoints.shim.ClientPlatform.get().renderModel(Minecraft.getInstance().getBlockRenderer().getModelRenderer(), pose.last(), buffers.getBuffer(type),
+				Blocks.PACKED_ICE.defaultBlockState(), model, 1f, 1f, 1f, light, overlay, type);
+	}
+
 	public static void registerModels(ModelEvent.RegisterAdditional event) {
+		event.register(SKATE_RIGHT);
+		event.register(SKATE_LEFT);
+		event.register(ICE_LANCE);
+		event.register(ICE_RAMP);
 		for (Fx fx : FX.values()) {
 			event.register(fx.model);
 			if (fx.glow != null) event.register(fx.glow);

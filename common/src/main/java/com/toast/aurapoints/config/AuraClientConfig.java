@@ -43,6 +43,9 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<ShardLine> SHARD_LINE;
 	public static final ModConfigSpec.IntValue SHARD_OFFSET_X, SHARD_OFFSET_Y;
 	public static final ModConfigSpec.DoubleValue SHARD_SCALE;
+	public static final ModConfigSpec.BooleanValue SPEED_BAR, SKATE_VIEW;
+	public static final ModConfigSpec.IntValue SPEED_OFFSET_X, SPEED_OFFSET_Y;
+	public static final ModConfigSpec.DoubleValue SPEED_SCALE;
 	public static final ModConfigSpec.BooleanValue ARMY_BADGE;
 	public static final ModConfigSpec.IntValue ARMY_OFFSET_X, ARMY_OFFSET_Y;
 	/** The style meter (5.93.0). */
@@ -392,6 +395,21 @@ public final class AuraClientConfig {
 		SHARD_SCALE = b.comment("Size of the shards (1.0 = normal).")
 				.translation("aurapoints.configuration.shardScale")
 				.defineInRange("shardScale", 1.0, 0.5, 2.0);
+		SPEED_BAR = b.comment("Skater: the arc under the crosshair that shows how fast you skate.")
+				.translation("aurapoints.configuration.speedBar")
+				.define("speedBar", true);
+		SKATE_VIEW = b.comment("Skater, first person: see your own arms, legs and skates while you skate.")
+				.translation("aurapoints.configuration.skateView")
+				.define("skateView", true);
+		SPEED_OFFSET_X = b.comment("Moves the speed bar right (negative: left), in GUI pixels.")
+				.translation("aurapoints.configuration.speedOffsetX")
+				.defineInRange("speedOffsetX", 0, -4000, 4000);
+		SPEED_OFFSET_Y = b.comment("Moves the speed bar down (negative: up), in GUI pixels.")
+				.translation("aurapoints.configuration.speedOffsetY")
+				.defineInRange("speedOffsetY", 0, -4000, 4000);
+		SPEED_SCALE = b.comment("Size of the speed bar (1.0 = normal).")
+				.translation("aurapoints.configuration.speedScale")
+				.defineInRange("speedScale", 1.0, 0.5, 2.0);
 		ARMY_BADGE = b.comment("Summoner: the army badge (your orders and how many minions are out), top right below the effect icons.")
 				.translation("aurapoints.configuration.armyBadge")
 				.define("armyBadge", true);

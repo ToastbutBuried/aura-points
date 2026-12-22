@@ -33,6 +33,7 @@
     "InventoryScrollMixin",
     "GuiTitleMixin",
     "PlayerRendererMixin",
+    "HumanoidArmorLayerMixin",
     "ClientLevelMixin",
     "CameraMixin",
     "ClientPacketListenerMixin",

@@ -5123,5 +5123,353 @@
     "name": "aurapoints:wild/set"
    }
   ]
+ },
+ "skate.on": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/on"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.on"
+ },
+ "skate.off": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/off"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.off"
+ },
+ "skate.stride": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/stride1"
+   },
+   {
+    "name": "aurapoints:skate/stride2"
+   },
+   {
+    "name": "aurapoints:skate/stride3"
+   },
+   {
+    "name": "aurapoints:skate/stride4"
+   },
+   {
+    "name": "aurapoints:skate/stride5"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.stride"
+ },
+ "skate.land": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/land1"
+   },
+   {
+    "name": "aurapoints:skate/land2"
+   },
+   {
+    "name": "aurapoints:skate/land3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.land"
+ },
+ "skate.spin": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/spin1"
+   },
+   {
+    "name": "aurapoints:skate/spin2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.spin"
+ },
+ "skate.hop": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/hop1"
+   },
+   {
+    "name": "aurapoints:skate/hop2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.hop"
+ },
+ "skate.hop_perfect": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/hop_perfect1"
+   },
+   {
+    "name": "aurapoints:skate/hop_perfect2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.hop_perfect"
+ },
+ "skate.stop": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/stop1"
+   },
+   {
+    "name": "aurapoints:skate/stop2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.stop"
+ },
+ "skate.ramp": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/ramp1"
+   },
+   {
+    "name": "aurapoints:skate/ramp2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.ramp"
+ },
+ "skate.slash": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/slash1"
+   },
+   {
+    "name": "aurapoints:skate/slash2"
+   },
+   {
+    "name": "aurapoints:skate/slash3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.slash"
+ },
+ "skate.cut": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/cut1"
+   },
+   {
+    "name": "aurapoints:skate/cut2"
+   },
+   {
+    "name": "aurapoints:skate/cut3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.cut"
+ },
+ "skate.whirl": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/whirl1"
+   },
+   {
+    "name": "aurapoints:skate/whirl2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.whirl"
+ },
+ "skate.lance": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/lance1"
+   },
+   {
+    "name": "aurapoints:skate/lance2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.lance"
+ },
+ "skate.lance_break": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/lance_break1"
+   },
+   {
+    "name": "aurapoints:skate/lance_break2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.lance_break"
+ },
+ "skate.pierce": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/pierce1"
+   },
+   {
+    "name": "aurapoints:skate/pierce2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.pierce"
+ },
+ "skate.slick": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/slick1"
+   },
+   {
+    "name": "aurapoints:skate/slick2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.slick"
+ },
+ "skate.slip": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/slip1"
+   },
+   {
+    "name": "aurapoints:skate/slip2"
+   },
+   {
+    "name": "aurapoints:skate/slip3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.slip"
+ },
+ "skate.burst": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/burst1"
+   },
+   {
+    "name": "aurapoints:skate/burst2"
+   },
+   {
+    "name": "aurapoints:skate/burst3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.burst"
+ },
+ "skate.wall": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/wall"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.wall"
+ },
+ "skate.wall_break": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/wall_break"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.wall_break"
+ },
+ "skate.wall_hit": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/wall_hit1"
+   },
+   {
+    "name": "aurapoints:skate/wall_hit2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.wall_hit"
+ },
+ "skate.dive": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/dive"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.dive"
+ },
+ "skate.slam": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/slam1"
+   },
+   {
+    "name": "aurapoints:skate/slam2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.slam"
+ },
+ "skate.sweep": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/sweep1"
+   },
+   {
+    "name": "aurapoints:skate/sweep2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.sweep"
+ },
+ "skate.avalanche_break": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/avalanche_break"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.avalanche_break"
+ },
+ "skate.avalanche_hit": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/avalanche_hit1"
+   },
+   {
+    "name": "aurapoints:skate/avalanche_hit2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.avalanche_hit"
+ },
+ "skate.avalanche_rest": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/avalanche_rest"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.avalanche_rest"
+ },
+ "skate.dig": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/dig1"
+   },
+   {
+    "name": "aurapoints:skate/dig2"
+   },
+   {
+    "name": "aurapoints:skate/dig3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.dig"
+ },
+ "skate.dig_out": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/dig_out1"
+   },
+   {
+    "name": "aurapoints:skate/dig_out2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.dig_out"
+ },
+ "skate.glide": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/glide"
+   }
+  ]
+ },
+ "skate.rush": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/rush"
+   }
+  ]
+ },
+ "skate.avalanche_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:skate/avalanche_loop",
+    "attenuation_distance": 40
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.skate.avalanche_loop"
  }
 }

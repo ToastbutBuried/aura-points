@@ -670,7 +670,28 @@ public final class AuraAbilities {
 		THOUSAND_BLADES("Thousand Blades", true, () ->
 				"Press your Ultimate key: " + AuraConfig.EARTH_IRON_BLADES_COUNT + " blades rise out of the ground behind you for " + fmt(AuraConfig.EARTH_IRON_BLADES_TICKS / 20f)
 						+ "s. Every swing throws " + AuraConfig.EARTH_IRON_BLADES_PER_SWING + " of them where you look (" + fmt(AuraConfig.EARTH_IRON_BLADES_DAMAGE)
-						+ " damage each); the rest rain down on the enemies you aim at. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
+						+ " damage each); the rest rain down on the enemies you aim at. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		// ---- Skater (Frost's kit branch, 5.97.0, ability/Skater): speed is the weapon ----
+		GLIDE("Glide", true, () ->
+				"Ice skates grow on your feet and ice forms under them wherever you go, on water too. You get faster the longer you skate, up to "
+						+ fmt((float) AuraConfig.FROST_SKATER_TOP_SPEED) + " blocks a second (" + fmt((float) AuraConfig.FROST_SKATER_DOWNHILL_SPEED)
+						+ " downhill). Look to steer, hold back to brake, jump at high speed to spin. Jump again right as you land, looking where you fly, to gain speed: the marks below the speed bar meet at the moment. Press again to stop. "
+						+ fmt(AuraConfig.FROST_SKATER_GLIDE_COOLDOWN_TICKS / 20f) + "s cooldown after that."),
+		SKATE_SLASH("Skate Slash", true, () ->
+				"You cut everyone you pass with your blades: " + fmt(AuraConfig.FROST_SKATER_SLASH_DAMAGE_MIN) + " damage standing still, " + fmt(AuraConfig.FROST_SKATER_SLASH_DAMAGE)
+						+ " at full speed, and they are chilled. Gives you a short push forward. " + (AuraConfig.FROST_SKATER_SLASH_COOLDOWN_TICKS / 20) + "s cooldown."),
+		SLICK("Slick", true, () ->
+				"The ground at your crosshair (up to " + fmt((float) AuraConfig.FROST_SKATER_SLICK_RANGE) + " blocks) freezes over for " + fmt(AuraConfig.FROST_SKATER_SLICK_TICKS / 20f)
+						+ "s. Enemies on it are slow and keep slipping. " + (AuraConfig.FROST_SKATER_SLICK_COOLDOWN_TICKS / 20) + "s cooldown."),
+		AVALANCHE("Avalanche", true, () ->
+				"Press your Ultimate key: a wall of snow breaks loose behind you and you ride its front for " + fmt((AuraConfig.FROST_SKATER_ULT_TICKS - 10) / 20f)
+						+ "s, steering by looking. It rolls up hills and over small walls. Enemies take " + fmt(AuraConfig.FROST_SKATER_ULT_HIT_DAMAGE) + " damage, are carried along and end up buried ("
+						+ fmt(AuraConfig.FROST_SKATER_ULT_BURY_DAMAGE) + " more) until they dig themselves out or someone hits them. Jump to get off early: it rolls on without you. "
+						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		MOMENTUM("Momentum", false, () ->
+				"The faster you skate, the harder you hit: up to +" + Math.round(AuraConfig.FROST_SKATER_MOMENTUM_DAMAGE * 100) + "% damage at full speed. The bar under your crosshair shows it."),
+		CLEAN_EDGES("Clean Edges", false, () ->
+				"Turning costs you no speed on your skates, and landing on them never hurts.");
 
 		public final String displayName;
 		public final boolean active;
@@ -731,12 +752,15 @@ public final class AuraAbilities {
 				case METAL_CABLE -> AuraConfig.EARTH_IRON_CABLE_COOLDOWN_TICKS;
 				case SHARD_VOLLEY -> AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS;
 				case IRON_GRIP -> AuraConfig.EARTH_IRON_GRIP_COOLDOWN_TICKS;
+				case GLIDE -> AuraConfig.FROST_SKATER_GLIDE_COOLDOWN_TICKS;
+				case SKATE_SLASH -> AuraConfig.FROST_SKATER_SLASH_COOLDOWN_TICKS;
+				case SLICK -> AuraConfig.FROST_SKATER_SLICK_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES ->
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -771,7 +795,7 @@ public final class AuraAbilities {
 					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER,
 					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
 					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
-					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP);
+					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1165,6 +1189,9 @@ public final class AuraAbilities {
 			case METAL_CABLE -> Ironbound.cable(player, now, CastMode.TAP);
 			case SHARD_VOLLEY -> Ironbound.volley(player, now, CastMode.TAP);
 			case IRON_GRIP -> Ironbound.grip(player, now, CastMode.TAP);
+			case GLIDE -> Skater.glide(player, now);
+			case SKATE_SLASH -> SkateMoves.slash(player, now);
+			case SLICK -> SkateMoves.slick(player, now);
 			default -> false;
 		};
 	}

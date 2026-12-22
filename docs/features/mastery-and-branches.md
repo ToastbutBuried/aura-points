@@ -18,7 +18,7 @@ At Mastery V you pick one of two branches of the aura you hold (`/aura branch`, 
 | Water | Tidecaller (support) | Leviathan (tank) |
 | Fire | Blue Flame (precision) | Magma (zone control) |
 | Wind | Skyrunner (mobility) | Cyclone (crowd control) |
-| Frost | Glacial (lockdown) | Frostbite (burst around the combo) |
+| Frost | Glacial (lockdown) | Frostbite (burst around the combo), or [Skater](../auras/frost.md#skater-branch) (speed, its own kit) |
 | Verdant | Venomweaver (damage over time) | Grove Warden (support, trapper) |
 | Thunder | Surge (tempo) | Conductor (area) |
 | Earth | Bulwark (tank) | Tectonic (offense and terrain), or [Ironbound](../auras/earth.md#ironbound-branch) (metal control, its own kit) |

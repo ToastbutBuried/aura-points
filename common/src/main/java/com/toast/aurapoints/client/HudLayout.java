@@ -174,6 +174,26 @@ public final class HudLayout {
 				Math.max(2, Math.min(guiH - 2 - size[1] * s, base[1] + AuraClientConfig.SHARD_OFFSET_Y.get()))};
 	}
 
+	// ---- the Skater's speed bar (5.97.0) ----
+
+	public static float speedScale() {
+		return (float) (double) AuraClientConfig.SPEED_SCALE.get();
+	}
+
+	/** Top-left of the arc's box without the offset: the arc runs round the crosshair, below it. */
+	public static float[] speedBase(int guiW, int guiH) {
+		float s = speedScale();
+		return new float[]{guiW / 2f - SpeedHud.CX * s, guiH / 2f - SpeedHud.CY * s};
+	}
+
+	/** The same with the offset, kept on screen. */
+	public static float[] speed(int guiW, int guiH) {
+		float s = speedScale();
+		float[] base = speedBase(guiW, guiH);
+		return new float[]{Math.max(2, Math.min(guiW - 2 - SpeedHud.W * s, base[0] + AuraClientConfig.SPEED_OFFSET_X.get())),
+				Math.max(2, Math.min(guiH - 2 - SpeedHud.H * s, base[1] + AuraClientConfig.SPEED_OFFSET_Y.get()))};
+	}
+
 	// ---- the Summoner's army badge (5.84.0) ----
 
 	/** The badge's size (unscaled): the 22 px slot plus the mode's name below it. */

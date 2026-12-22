@@ -193,6 +193,11 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 * "rgb hex,ID,label"; ID "HIT" = a spell just hit you (only the flash).
 	 */
 	public static final byte SPELLED = 39;
+	/**
+	 * A Skater (5.97.0, ability/Skater -> client/Skating): value = their entity id, text = "on," and the numbers they move by
+	 * (Skater.send, repeated every second), "spin" (this jump is the spin jump) or "off".
+	 */
+	public static final byte SKATE = 40;
 
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
