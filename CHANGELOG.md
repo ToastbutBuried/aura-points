@@ -1,10 +1,20 @@
-# Aura Points – Changelog (4.10 → 5.98.0)
+# Aura Points – Changelog (4.10 → 5.99.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.99.0
+- New aura: Sand, and you can roll it. Slip through hits as sand, dive under the ground, blind them, sink them, bury them. Nine moves on three keys: Sand Slip, Burrow, Dust Devil, Sand Blast, Quicksand, Glass Spear, Sand Wall, Tomb and Dune Wave.
+- Quicksand never holds you fast: struggle and you sink, walk calmly and you get out. A Tomb holds one enemy but protects them too, until a Glass Spear breaks it (chain: Shatterglass). Quicksand, then Dune Wave is Landslide.
+- Its Ultimate is Sandstorm: a storm that goes where you go and hides you. Two branches: Dune (control) and Glass (damage). Its quests are in Aura Mastery and Aura Trials II.
+- New Light branch: Incandescent. A white flame for close combat. Every cast makes you hotter, and the hotter you are, the harder you hit. When the bar on the left is full, every cast costs you a heart. It heals nobody.
+- Nine moves on three keys: Kindle, Sear, Long Blade, Call Fire, Hand Over, Comet, Streak, Glare and Lodestar. Two chains: Forged (Call Fire, then Kindle) and Shooting Star (Streak, then Long Blade).
+- Its Ultimate is Nothing But Light: for 8 seconds you are light itself. You float, arrows burn up before they reach you, and it eats your health.
+- Fixed: opening the Balance Editor could crash the server.
+- Everyone has to update for this version. NeoForge only.
 
 ## 5.98.0
 - Something new is hiding in here. No roll will ever give it to you, and we are not saying what it is.
