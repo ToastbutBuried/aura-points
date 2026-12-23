@@ -3340,8 +3340,8 @@ public final class AuraConfig {
 	// Sand: aurapoints-sand.json (ability/Sand).
 	// ---------------------------------------------------------------
 
-	/** Whether /aura roll can land on Sand. Off: nothing random shows it either (AuraType.open), only an owner gives it (/aura setaura). Turning it on can change the running weekly challenges, so do it on a Monday. */
-	public static boolean SAND_ROLLABLE = false;
+	/** Whether /aura roll can land on Sand. Off: nothing random shows it either (AuraType.open), only an owner gives it (/aura setaura). */
+	public static boolean SAND_ROLLABLE = true;
 	/** Sand Slip: how long you are nothing but sand (no damage meanwhile), and blocks a tick. */
 	public static int SAND_SLIP_TICKS = 9;
 	public static double SAND_SLIP_SPEED = 1.0;

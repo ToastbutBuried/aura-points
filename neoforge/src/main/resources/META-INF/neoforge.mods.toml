@@ -12,8 +12,8 @@ displayURL = "https://github.com/ToastbutBuried/aura-points"
 logoFile = "assets/aurapoints/icon.png"
 logoBlur = false
 description = '''
-Roll one of ten auras (Shadow, Water, Fire, Wind, Frost, Verdant, Thunder, Earth, Light,
-Blood) with /aura roll and buy its abilities in the Aura Book or /shop, triggered with
+Roll one of twelve auras (Shadow, Water, Fire, Wind, Frost, Verdant, Thunder, Earth, Light,
+Blood, Arcane, Sand) with /aura roll and buy its abilities in the Aura Book or /shop, triggered with
 rebindable keys. Level an aura's Mastery, awaken its Ultimate, combine auras in Team
 Combos, and test yourself in the arena (duels, matches, Wave Survival, Training Hall).
 Aura - a scoreboard currency paid by quests, bosses and Trials - also buys points for the

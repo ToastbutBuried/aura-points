@@ -328,7 +328,8 @@ public final class AltarRitual {
 	private static void show(ServerLevel level, ServerPlayer p, Run r, int t) {
 		AuraType aura = r.aura;
 		List<AuraType> auras = auras();
-		int n = auras.size(), own = Math.max(0, auras.indexOf(aura));
+		// Sand has no pillar yet: Earth's stands in for it
+		int n = auras.size(), own = Math.max(0, auras.indexOf(aura == AuraType.SAND ? AuraType.EARTH : aura));
 		Vec3 c = Arena.ALTAR;
 		ParticleOptions dust = AuraFx.dust(aura.rgb, 1.5f), gold = AuraFx.dust(0xFFC83D, 1.2f), mote = mote(aura);
 		Vec3 chest = p.position().add(0, 1.1, 0);

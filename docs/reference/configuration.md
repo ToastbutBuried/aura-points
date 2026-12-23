@@ -5,7 +5,7 @@ Everything is in the server's `config/` folder. Apply changes with `/aura reload
 | File | Holds |
 |---|---|
 | `aurapoints-general.json` | rolling and switching costs, casts, chains, mastery XP, matchup multiplier, worthy, storms, relics, rifts, shrines ... |
-| `aurapoints-<aura>.json` | that aura's balance numbers, branches included (`shadow`, `water`, `fire`, `wind`, `frost`, `verdant`, `thunder`, `earth`, `light`, `blood`, `resonance`; the Dark branch's numbers are in `aurapoints-void.json`) |
+| `aurapoints-<aura>.json` | that aura's balance numbers, branches included (`shadow`, `water`, `fire`, `wind`, `frost`, `verdant`, `thunder`, `earth`, `light`, `blood`, `sand`, `resonance`; the Dark branch's numbers are in `aurapoints-void.json`) |
 | `aurapoints-ultimates.json` | the Ultimates and awakening |
 | `aurapoints-chains.json` | the chain table ([below](#chains)) |
 | `aurapoints-reactions.json` | each reaction on or off, numbers |
@@ -41,7 +41,7 @@ Everything is in the server's `config/` folder. Apply changes with `/aura reload
 
 - `from` / `to`: an ability id, optionally with a cast: `ability:sneak`, `:charged`, `:tap`.
 - `bonus`: extra damage of your ability hits for `CHAINS_EMPOWER_TICKS`, capped by `CHAINS_MAX_BONUS`.
-- `effect`: `none ignite chill wet charged poison slow weaken knockup lifesteal refund speed heal`, and for the Skater `sweep` (extra damage on your Slick) and `slam` (dive from the air), for the Incandescent `forge` (the caught fire goes into the blade). `power` is seconds for timed effects, a share for `lifesteal` / `refund`, HP for `heal`, extra damage for `sweep`, damage for `slam`, damage per fire for `forge`.
+- `effect`: `none ignite chill wet charged poison slow weaken knockup lifesteal refund speed heal`, and for the Skater `sweep` (extra damage on your Slick) and `slam` (dive from the air), for the Incandescent `forge` (the caught fire goes into the blade), for Sand `shatter` (a Glass Spear that breaks a Tomb). `power` is seconds for timed effects, a share for `lifesteal` / `refund`, HP for `heal`, extra damage for `sweep`, damage for `slam`, damage per fire for `forge`, extra damage for `shatter`.
 - optional `window` (seconds you have for the second ability) and `lasts` (seconds the bonus stays).
 - The window between the two abilities is `CHAINS_WINDOW_TICKS` in the general file.
 

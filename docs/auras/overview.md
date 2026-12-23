@@ -1,6 +1,6 @@
 # The auras
 
-Ten auras can be rolled. Each has a Keeper's story told at the [Awakening Altar](../features/awakening-altar.md) (`/aura altar lore <aura>`), three keys, passives, [casts](../features/casts.md), [chains](../features/chains.md), an Ultimate and two [branches](../features/mastery-and-branches.md).
+Twelve auras can be rolled. Each has a Keeper's story told at the [Awakening Altar](../features/awakening-altar.md) (`/aura altar lore <aura>`), three keys, passives, [casts](../features/casts.md), [chains](../features/chains.md), an Ultimate and two [branches](../features/mastery-and-branches.md).
 
 | Aura | Role | Keys | Ultimate | Branches |
 |---|---|---|---|---|
@@ -14,7 +14,8 @@ Ten auras can be rolled. Each has a Keeper's story told at the [Awakening Altar]
 | [Earth](earth.md) | tank, terrain | Pillar Lift, Boulder Toss, Quake | Tectonic Rift | Bulwark / Tectonic / [Ironbound](earth.md#ironbound-branch) |
 | [Light](light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst | Radiant / Prismatic / [Incandescent](light.md#incandescent-branch) |
 | [Blood](blood.md) | duelist | Hemorrhage, Blood Tether, Crimson Sacrifice | Blood Moon | Sanguine / Sacrificial |
-| [Arcane](arcane.md) *(not rollable yet)* | spellcaster, mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism | [Healer](arcane.md#healer-branch), [Chronomancer](arcane.md#chronomancer-branch) (more coming) |
+| [Arcane](arcane.md) | spellcaster, mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism | [Healer](arcane.md#healer-branch), [Chronomancer](arcane.md#chronomancer-branch) (more coming) |
+| [Sand](sand.md) *(new)* | trickster, control | Sand Slip, Sand Blast, Sand Wall | Sandstorm | Dune / Glass |
 | [Resonance](resonance.md) *(retired)* | sound hunter | Abyssal Grasp, Listening Tree, Sonic Blossom | none | Dirge / Chorus |
 
 Every aura also has **Vein of Aura**: you heal a share of the damage you deal to mobs (not players).
@@ -31,7 +32,7 @@ In player-versus-player fights, an attacker whose aura is *strong against* the v
 | Earth | Thunder | none |
 | Light | Shadow | none |
 | Blood | Verdant | none |
-| Shadow, Wind, Frost | none | Shadow: Light, Frost: Fire |
+| Shadow, Wind, Frost, Sand | none | Shadow: Light, Frost: Fire |
 | Shadow **Dark** branch | Light, Wind | none (it is a full kit swap, so Light's edge does not reach it) |
 
 The multiplier is `AURA_EFFECTIVE_MULTIPLIER` in `aurapoints-general.json`.
@@ -40,6 +41,6 @@ The multiplier is `AURA_EFFECTIVE_MULTIPLIER` in `aurapoints-general.json`.
 Water, Fire, Frost, Verdant and Thunder leave a *mark* on what they hit (Wet, Burning, Chilled, Poisoned, Charged); the next hit of the right element sets off a [reaction](../features/reactions.md). Wind leaves no mark but sets off reactions.
 
 ## Aura IDs
-For commands and scoreboards: `shadow water fire wind frost verdant thunder resonance earth light blood mage`. The scoreboard `aura_type` is 1 + the place in that list, except Arcane = 13 (12 was Void's). See [datapack reference](../reference/datapacks.md).
+For commands and scoreboards: `shadow water fire wind frost verdant thunder resonance earth light blood mage sand`. The scoreboard `aura_type` is 1 + the place in that list, except Arcane = 13 and Sand = 15 (12 was Void's). See [datapack reference](../reference/datapacks.md).
 
 [← back to the docs index](../README.md)

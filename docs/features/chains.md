@@ -32,6 +32,8 @@ Use one ability, then a second one soon after, and the second **hits harder and 
 | Light (Incandescent) | Shooting Star | Streak > Long Blade | the sweep out of the dash hits harder |
 | Blood | Blood Price | Crimson Sacrifice > Hemorrhage | lifesteal |
 | Blood | Open Vein | Hemorrhage > Blood Tether | weaken |
+| Sand | Shatterglass | Tomb > Glass Spear | the spear breaks the Tomb and hits much harder |
+| Sand | Landslide | Quicksand > Dune Wave | slow |
 | Resonance | Echo Crush | Sonic Blossom > Abyssal Grasp | weaken |
 | Resonance | Attuned | Listening Tree > Sonic Blossom | cooldown refund |
 

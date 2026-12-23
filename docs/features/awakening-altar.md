@@ -29,6 +29,7 @@ The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/
 | Light | Sunburst | a small sun lances enemies and heals friends, then bursts |
 | Light (Incandescent) | Nothing But Light | a figure of white light that floats, burns arrows to ash and eats your health |
 | Blood | Blood Moon | red sky, lifesteal and bleeding for all nearby (needs the blood bar) |
+| Sand | Sandstorm | a storm that moves with you, hides you and wears down every enemy inside |
 | Arcane | Last Prism | six rainbow beams merge into one |
 | Arcane (Healer) | Sanctum | a dome that heals and shields friends |
 | Arcane (Chronomancer) | Stopped Clock | enemies around you freeze; hits on them land all at once |

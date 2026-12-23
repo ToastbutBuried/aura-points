@@ -209,6 +209,11 @@ public enum AuraType {
 		return SAND.rollable() ? OPEN : WITHOUT_SAND;
 	}
 
+	/** {@link #open} as it was before Sand (cosmetic/Weekly keeps the rolls of the weeks before it). */
+	public static AuraType[] withoutSand() {
+		return WITHOUT_SAND;
+	}
+
 	/** What commands suggest for it: the name players know. {@link #byId} takes this and the id. */
 	public String typed() {
 		return this == MAGE ? "arcane" : id();
