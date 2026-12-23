@@ -200,7 +200,13 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	public static final byte SKATE = 40;
 	/** Fate's cards (ability/Fate, FateCards -> client/FateFx): value = the entity id it is about, text = "draw,CARD", "hold,CARD|none", "throw,...", "drop,..." and so on, see FateFx.onPacket. */
 	public static final byte FATE = 41;
-	/** Sandstorm (ability/Sand -> client/SandstormSky): value = ticks it stays round you, text = "own" (yours or a friend's: thin) or "caught". 42 is Incandescent's. */
+	/**
+	 * Incandescent (ability/Incandescent -> client/WhiteFire): value = their entity id, text = "heat,PERMILLE" and "burnt,TICKS" (their own client only),
+	 * "blade,TICKS", "sweep,RANGE,ANGLE", "fire,COUNT", "streak,TICKS", "comet,ID,x,y,z,dx,dy,dz,SPEED,SIZE", "boom,ID,x,y,z,RADIUS",
+	 * "star,x,y,z,TICKS" or "light,TICKS" (0 ticks = over). What lasts is repeated every second.
+	 */
+	public static final byte WHITE = 42;
+	/** Sandstorm (ability/Sand -> client/SandstormSky): value = ticks it stays round you, text = "own" (yours or a friend's: thin) or "caught". */
 	public static final byte SANDSTORM = 43;
 
 	public static final Type<FxPacket> TYPE =

@@ -433,6 +433,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Sand.tickAll(server);
 			com.toast.aurapoints.ability.Gardening.tickAll(server);
 			com.toast.aurapoints.ability.Light.tickAll(server);
+			com.toast.aurapoints.ability.Incandescent.tickAll(server);
 			com.toast.aurapoints.ability.Blood.tickAll(server);
 			com.toast.aurapoints.ability.Mage.tickAll(server);
 			com.toast.aurapoints.ability.VoidAura.tickAll(server);
@@ -456,6 +457,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Earth.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Ironbound.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Skater.tickPassives(player, data);
+				com.toast.aurapoints.ability.Incandescent.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Sand.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Relics.tick(player, server.getTickCount());
 				com.toast.aurapoints.ability.Light.tickPassives(player, data, server.getTickCount());
@@ -550,6 +552,11 @@ public class AuraPoints {
 			if (abilityHit) ScreenFxHooks.abilityHit(event.getEntity());
 			if (abilityHit && AuraConfig.ABILITY_IGNORES_PROTECTION) {
 				event.addReductionModifier(com.toast.aurapoints.shim.neoforge.common.damagesource.DamageContainer.Reduction.ENCHANTMENTS, (container, reduction) -> 0f);
+			}
+			// Nothing But Light (Incandescent): shots burn up
+			if (com.toast.aurapoints.ability.Incandescent.burnsShot(event.getEntity(), event.getSource())) {
+				event.setCanceled(true);
+				return;
 			}
 			// a frozen mob's (or player's) own hits do nothing
 			if (event.getSource().getDirectEntity() != null && com.toast.aurapoints.ability.IceSpike.isFrozen(event.getSource().getDirectEntity())) {
@@ -667,6 +674,9 @@ public class AuraPoints {
 
 			// Momentum (Skater branch): the faster they skate, the harder the hit
 			event.setAmount(com.toast.aurapoints.ability.Skater.hit(attacker, attackerData, event.getAmount()));
+
+			// Incandescent (Light branch): white fire on the weapon, White Heat, the fists of the Ultimate
+			event.setAmount(com.toast.aurapoints.ability.Incandescent.onHit(attacker, attackerData, victim, event.getAmount(), melee, abilityHit));
 
 			// Scorch (Blue Flame branch): burning targets take more
 			if (AuraConfig.SCORCH_BONUS > 0 && victim.isOnFire() && AuraAbilities.hasAbility(attackerData, AuraAbilities.Ability.SCORCH)) {
@@ -970,6 +980,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Earth.clearAll();
 			com.toast.aurapoints.ability.Ironbound.clearAll();
 			com.toast.aurapoints.ability.Skater.clearAll();
+			com.toast.aurapoints.ability.Incandescent.clearAll();
 			com.toast.aurapoints.ability.SkateMoves.clearAll();
 			com.toast.aurapoints.ability.Avalanche.clearAll();
 			com.toast.aurapoints.ability.Fate.clearAll();
@@ -1082,6 +1093,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Earth.onLogout(player);
 				com.toast.aurapoints.ability.Ironbound.forget(player);
 				com.toast.aurapoints.ability.Skater.forget(player);
+				com.toast.aurapoints.ability.Incandescent.forget(player);
 				com.toast.aurapoints.ability.SkateMoves.forget(player);
 				com.toast.aurapoints.ability.Avalanche.forget(player);
 				com.toast.aurapoints.ability.Fate.forget(player);

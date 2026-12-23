@@ -852,6 +852,73 @@ public final class AuraConfig {
 	public static float LIGHT_PRISM_PULSE_HEAL = 3.0f;
 	public static float LIGHT_PRISM_HALO_HEAL = 0.5f;
 
+	/**
+	 * Light - Incandescent (a branch with its own kit, ability/Incandescent). White Heat: every cast adds HEAT_CAST (1 = full), HOLD_TICKS after
+	 * the last one it starts to cool, COOL_TICKS from full to empty. Full = up to HEAT_DAMAGE more damage, but each cast costs HEAT_COST health
+	 * (never the last bit). UNBOWED_FACTOR = how much is left of Blindness, Darkness, Wither and a Black Mage's hex.
+	 */
+	public static double LIGHT_INCANDESCENT_HEAT_DAMAGE = 0.3;
+	public static double LIGHT_INCANDESCENT_HEAT_CAST = 0.16;
+	public static int LIGHT_INCANDESCENT_HEAT_HOLD_TICKS = 60;
+	public static int LIGHT_INCANDESCENT_HEAT_COOL_TICKS = 160;
+	public static float LIGHT_INCANDESCENT_HEAT_COST = 2.0f;
+	public static double LIGHT_INCANDESCENT_UNBOWED_FACTOR = 0.5;
+	/** Kindle: your next HITS hits within TICKS do DAMAGE more and burn for BURN_TICKS. */
+	public static int LIGHT_INCANDESCENT_KINDLE_HITS = 5;
+	public static int LIGHT_INCANDESCENT_KINDLE_TICKS = 160;
+	public static float LIGHT_INCANDESCENT_KINDLE_DAMAGE = 2.0f;
+	public static int LIGHT_INCANDESCENT_KINDLE_BURN_TICKS = 60;
+	public static int LIGHT_INCANDESCENT_KINDLE_COOLDOWN_TICKS = 8 * 20;
+	/** Sear (sneak + Kindle): a stab, the target loses ARMOR of its armor (0.25 = a quarter) for TICKS. */
+	public static float LIGHT_INCANDESCENT_SEAR_DAMAGE = 4.0f;
+	public static double LIGHT_INCANDESCENT_SEAR_RANGE = 4.0;
+	public static double LIGHT_INCANDESCENT_SEAR_ARMOR = 0.25;
+	public static int LIGHT_INCANDESCENT_SEAR_TICKS = 100;
+	/** Long Blade (hold Kindle): one sweep, RANGE blocks long and ANGLE degrees wide. */
+	public static float LIGHT_INCANDESCENT_BLADE_DAMAGE = 7.0f;
+	public static double LIGHT_INCANDESCENT_BLADE_RANGE = 8.0;
+	public static double LIGHT_INCANDESCENT_BLADE_ANGLE = 150.0;
+	/** Call Fire: everything burning within RADIUS gives its fire (MAX at most, kept for KEEP_TICKS), enemies take DAMAGE. No fire near = your own, for OWN_COST health. */
+	public static double LIGHT_INCANDESCENT_CALL_RADIUS = 8.0;
+	public static float LIGHT_INCANDESCENT_CALL_DAMAGE = 4.0f;
+	public static int LIGHT_INCANDESCENT_CALL_MAX = 6;
+	public static int LIGHT_INCANDESCENT_CALL_KEEP_TICKS = 200;
+	public static float LIGHT_INCANDESCENT_CALL_OWN_COST = 1.0f;
+	public static int LIGHT_INCANDESCENT_CALL_COOLDOWN_TICKS = 10 * 20;
+	/** Hand Over (sneak + Call Fire): a friend within RANGE gets Kindle's fire on their weapon. */
+	public static double LIGHT_INCANDESCENT_HAND_RANGE = 14.0;
+	/** Comet (hold Call Fire): DAMAGE plus DAMAGE_PER_FIRE for every fire you caught, within RADIUS (+ RADIUS_PER_FIRE each) of where it lands; SPEED in blocks a tick. */
+	public static float LIGHT_INCANDESCENT_COMET_DAMAGE = 4.0f;
+	public static float LIGHT_INCANDESCENT_COMET_DAMAGE_PER_FIRE = 1.0f;
+	public static double LIGHT_INCANDESCENT_COMET_RADIUS = 2.0;
+	public static double LIGHT_INCANDESCENT_COMET_RADIUS_PER_FIRE = 0.25;
+	public static double LIGHT_INCANDESCENT_COMET_SPEED = 1.2;
+	public static double LIGHT_INCANDESCENT_COMET_RANGE = 36.0;
+	/** Streak: a dash of DISTANCE blocks. */
+	public static double LIGHT_INCANDESCENT_STREAK_DISTANCE = 7.0;
+	public static float LIGHT_INCANDESCENT_STREAK_DAMAGE = 4.0f;
+	public static int LIGHT_INCANDESCENT_STREAK_BURN_TICKS = 60;
+	public static int LIGHT_INCANDESCENT_STREAK_COOLDOWN_TICKS = 9 * 20;
+	/** Glare (sneak + Streak): enemies within RANGE who look at you (within ANGLE degrees) are blind for TICKS. */
+	public static double LIGHT_INCANDESCENT_GLARE_RANGE = 12.0;
+	public static double LIGHT_INCANDESCENT_GLARE_ANGLE = 45.0;
+	public static int LIGHT_INCANDESCENT_GLARE_TICKS = 50;
+	/** Lodestar (hold Streak): a star up to RANGE away for TICKS; mobs within RADIUS of it go after it instead of you (not bosses). */
+	public static double LIGHT_INCANDESCENT_STAR_RANGE = 16.0;
+	public static double LIGHT_INCANDESCENT_STAR_RADIUS = 14.0;
+	public static int LIGHT_INCANDESCENT_STAR_TICKS = 160;
+	/**
+	 * Nothing But Light (the Ultimate): TICKS long you fly (FLY_SPEED, 0.05 = creative) and hit for FIST_DAMAGE; shots within SHOT_RADIUS burn up;
+	 * DRAIN health every second, down to FLOOR. Then no abilities for BURNT_TICKS.
+	 */
+	public static int LIGHT_INCANDESCENT_ULT_TICKS = 160;
+	public static float LIGHT_INCANDESCENT_ULT_FIST_DAMAGE = 7.0f;
+	public static double LIGHT_INCANDESCENT_ULT_SHOT_RADIUS = 3.0;
+	public static float LIGHT_INCANDESCENT_ULT_DRAIN = 1.0f;
+	public static float LIGHT_INCANDESCENT_ULT_FLOOR = 4.0f;
+	public static float LIGHT_INCANDESCENT_ULT_FLY_SPEED = 0.045f;
+	public static int LIGHT_INCANDESCENT_ULT_BURNT_TICKS = 80;
+
 	/** Blood - Sanguine: Hemorrhage and bleeding heal you (share of the damage), a bigger Bloodlust heal, a faster Blood bar, a weaker Crimson Sacrifice and a dearer Blood Moon. */
 	public static double BLOOD_SANGUINE_HEMO_LIFESTEAL = 0.5;
 	public static double BLOOD_SANGUINE_BLEED_LIFESTEAL = 0.25;

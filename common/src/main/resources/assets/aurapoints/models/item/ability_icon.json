@@ -584,23 +584,47 @@
    "predicate": {
     "custom_model_data": 97
    },
-   "model": "aurapoints:item/ability_icon/sand_slip"
+   "model": "aurapoints:item/ability_icon/kindle"
   },
   {
    "predicate": {
     "custom_model_data": 98
    },
-   "model": "aurapoints:item/ability_icon/sand_blast"
+   "model": "aurapoints:item/ability_icon/call_fire"
   },
   {
    "predicate": {
     "custom_model_data": 99
    },
-   "model": "aurapoints:item/ability_icon/sand_wall"
+   "model": "aurapoints:item/ability_icon/streak"
   },
   {
    "predicate": {
     "custom_model_data": 100
+   },
+   "model": "aurapoints:item/ability_icon/nothing_but_light"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 101
+   },
+   "model": "aurapoints:item/ability_icon/sand_slip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 102
+   },
+   "model": "aurapoints:item/ability_icon/sand_blast"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 103
+   },
+   "model": "aurapoints:item/ability_icon/sand_wall"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 104
    },
    "model": "aurapoints:item/ability_icon/sandstorm"
   },
@@ -2216,21 +2240,56 @@
     "custom_model_data": 2097,
     "aurapoints:reworked": 1
    },
-   "model": "aurapoints:item/ability_icon/sand_slip"
+   "model": "aurapoints:item/ability_icon/kindle"
   },
   {
    "predicate": {
     "custom_model_data": 2098,
     "aurapoints:reworked": 1
    },
-   "model": "aurapoints:item/ability_icon/sand_blast"
+   "model": "aurapoints:item/ability_icon/call_fire"
   },
   {
    "predicate": {
     "custom_model_data": 2099,
     "aurapoints:reworked": 1
    },
+   "model": "aurapoints:item/ability_icon/streak"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2100,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/nothing_but_light"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2101,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/sand_slip"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2102,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/sand_blast"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2103,
+    "aurapoints:reworked": 1
+   },
    "model": "aurapoints:item/ability_icon/sand_wall"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2104,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/sandstorm"
   }
  ]
 }

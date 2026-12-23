@@ -27,6 +27,7 @@ The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/
 | Earth | Tectonic Rift | split the ground ahead, pillars launch everyone on it |
 | Earth (Ironbound) | Thousand Blades | a storm of 24 blades: every swing throws some, the rest rain down |
 | Light | Sunburst | a small sun lances enemies and heals friends, then bursts |
+| Light (Incandescent) | Nothing But Light | a figure of white light that floats, burns arrows to ash and eats your health |
 | Blood | Blood Moon | red sky, lifesteal and bleeding for all nearby (needs the blood bar) |
 | Arcane | Last Prism | six rainbow beams merge into one |
 | Arcane (Healer) | Sanctum | a dome that heals and shields friends |

@@ -265,7 +265,7 @@ public final class BlackMage {
 	}
 
 	static void hex(LivingEntity e, long now) {
-		int t = e instanceof Player ? AuraConfig.MAGE_BLACK_HEX_PLAYER_TICKS : AuraConfig.MAGE_BLACK_HEX_MOB_TICKS;
+		int t = e instanceof Player ? Incandescent.unbowed((net.minecraft.world.entity.LivingEntity) e, AuraConfig.MAGE_BLACK_HEX_PLAYER_TICKS) : AuraConfig.MAGE_BLACK_HEX_MOB_TICKS;
 		if (t <= 0 || !e.isAlive()) return;
 		HEXED.merge(e.getUUID(), now + t, Math::max);
 		SpellMark.put(e, SpellMark.Kind.HEX, t);
@@ -919,8 +919,8 @@ public final class BlackMage {
 	 * {@code thief} null = no Mastery (a mob's aura).
 	 */
 	static boolean stealable(Ability a, ServerPlayer thief) {
-		// a card game takes more than one press
-		if (a == Ability.DRAW || a == Ability.SLEEVE || a == Ability.PICK_A_CARD) return false;
+		// a card game takes more than one press, so does fire you catch first and throw later
+		if (a == Ability.CALL_FIRE || a == Ability.DRAW || a == Ability.SLEEVE || a == Ability.PICK_A_CARD) return false;
 		if (a == null || !a.active || !AuraAbilities.KEY_ORDER.contains(a) || Ultimates.auraOf(a) != null) return false;
 		Branch b = branchOf(a);
 		if (b == null) return true;

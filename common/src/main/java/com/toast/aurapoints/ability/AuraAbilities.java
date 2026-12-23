@@ -692,6 +692,28 @@ public final class AuraAbilities {
 				"The faster you skate, the harder you hit: up to +" + Math.round(AuraConfig.FROST_SKATER_MOMENTUM_DAMAGE * 100) + "% damage at full speed. The bar under your crosshair shows it."),
 		CLEAN_EDGES("Clean Edges", false, () ->
 				"Turning costs you no speed on your skates, and landing on them never hurts."),
+		// ---- Light · Incandescent branch (ability/Incandescent): a white flame, stronger and more dangerous the hotter it runs ----
+		KINDLE("Kindle", true, () ->
+				"White fire runs up the weapon in your hand: your next " + AuraConfig.LIGHT_INCANDESCENT_KINDLE_HITS + " hits within " + fmt(AuraConfig.LIGHT_INCANDESCENT_KINDLE_TICKS / 20f)
+						+ "s do " + fmt(AuraConfig.LIGHT_INCANDESCENT_KINDLE_DAMAGE) + " more damage and set the target alight. " + (AuraConfig.LIGHT_INCANDESCENT_KINDLE_COOLDOWN_TICKS / 20) + "s cooldown."),
+		CALL_FIRE("Call Fire", true, () ->
+				"Pull in all the fire within " + fmt((float) AuraConfig.LIGHT_INCANDESCENT_CALL_RADIUS) + " blocks: burning enemies take " + fmt(AuraConfig.LIGHT_INCANDESCENT_CALL_DAMAGE)
+						+ " damage as it tears out of them, burning friends are put out, fireballs are caught. You hold up to " + AuraConfig.LIGHT_INCANDESCENT_CALL_MAX + " for "
+						+ fmt(AuraConfig.LIGHT_INCANDESCENT_CALL_KEEP_TICKS / 20f) + "s. No fire near: you light your own, which costs " + fmt(AuraConfig.LIGHT_INCANDESCENT_CALL_OWN_COST)
+						+ " health. " + (AuraConfig.LIGHT_INCANDESCENT_CALL_COOLDOWN_TICKS / 20) + "s cooldown once the fire is used."),
+		STREAK("Streak", true, () ->
+				"You shoot " + fmt((float) AuraConfig.LIGHT_INCANDESCENT_STREAK_DISTANCE) + " blocks forward as a line of light: " + fmt(AuraConfig.LIGHT_INCANDESCENT_STREAK_DAMAGE)
+						+ " damage to everyone you cross, and they burn. " + (AuraConfig.LIGHT_INCANDESCENT_STREAK_COOLDOWN_TICKS / 20) + "s cooldown."),
+		NOTHING_BUT_LIGHT("Nothing But Light", true, () ->
+				"Press your Ultimate key: for " + fmt(AuraConfig.LIGHT_INCANDESCENT_ULT_TICKS / 20f) + "s you are a figure of white light. You float, your bare hands hit for "
+						+ fmt(AuraConfig.LIGHT_INCANDESCENT_ULT_FIST_DAMAGE) + " and arrows burn to ash before they reach you. It eats your health the whole time (never below "
+						+ fmt(AuraConfig.LIGHT_INCANDESCENT_ULT_FLOOR / 2) + " hearts); sneak to end it early. Then you are burnt out: no abilities for "
+						+ fmt(AuraConfig.LIGHT_INCANDESCENT_ULT_BURNT_TICKS / 20f) + "s. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		WHITE_HEAT("White Heat", false, () ->
+				"Every cast makes you hotter, and you cool down when you stop. The hotter, the harder you hit: up to +" + Math.round(AuraConfig.LIGHT_INCANDESCENT_HEAT_DAMAGE * 100)
+						+ "% damage. When the bar at the side of your screen is full, every further cast costs you " + fmt(AuraConfig.LIGHT_INCANDESCENT_HEAT_COST) + " health."),
+		UNBOWED("Unbowed", false, () ->
+				"Blindness, Darkness, Wither and a Black Mage's hex last only " + Math.round(AuraConfig.LIGHT_INCANDESCENT_UNBOWED_FACTOR * 100) + "% as long on you."),
 		// ---- Fate (the card aura, ability/Fate + FateCards) ----
 		DRAW("Draw", true, () ->
 				"Draw a card out of thin air. Press again to throw it: it hits the first enemy in its way (up to " + fmt((float) AuraConfig.FATE_DRAW_RANGE)
@@ -795,6 +817,9 @@ public final class AuraAbilities {
 				case GLIDE -> AuraConfig.FROST_SKATER_GLIDE_COOLDOWN_TICKS;
 				case SKATE_SLASH -> AuraConfig.FROST_SKATER_SLASH_COOLDOWN_TICKS;
 				case SLICK -> AuraConfig.FROST_SKATER_SLICK_COOLDOWN_TICKS;
+				case KINDLE -> AuraConfig.LIGHT_INCANDESCENT_KINDLE_COOLDOWN_TICKS;
+				case CALL_FIRE -> AuraConfig.LIGHT_INCANDESCENT_CALL_COOLDOWN_TICKS;
+				case STREAK -> AuraConfig.LIGHT_INCANDESCENT_STREAK_COOLDOWN_TICKS;
 				case DRAW -> AuraConfig.FATE_DRAW_COOLDOWN_TICKS;
 				case SLEEVE -> AuraConfig.FATE_SLEEVE_COOLDOWN_TICKS;
 				case PICK_A_CARD -> AuraConfig.FATE_PICK_COOLDOWN_TICKS;
@@ -806,7 +831,7 @@ public final class AuraAbilities {
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM ->
+				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -841,7 +866,7 @@ public final class AuraAbilities {
 					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER,
 					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
 					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
-					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
+					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.KINDLE, Ability.CALL_FIRE, Ability.STREAK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
 					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
@@ -1085,6 +1110,8 @@ public final class AuraAbilities {
 		// steering a viper: the only key that works is the viper's own (to call it back); entangled: none
 		if (VerdantViper.isSteering(player) && ability != Ability.VERDANT_VIPER) return false;
 		if (Entanglement.isEntangled(player)) return false;
+		// Incandescent: burnt out, or too hot to pay for another cast
+		if (Incandescent.refuses(player, ability)) return false;
 		// a mastered aura's abilities go off with more particles
 		float boost = AuraFx.boost;
 		AuraFx.boost = Mastery.particleBoost(player);
@@ -1098,6 +1125,7 @@ public final class AuraAbilities {
 			markOnly = false;
 			if (cast && !BlackMage.borrowing(player, ability)) {
 				Chains.onPressed(player, ability, Chains.castMode);
+				Incandescent.casted(player, ability);
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ability, Chains.castMode);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ability, Chains.castMode);
 				if (Chains.castMode == CastMode.TAP) WaveEcho.pressed(player, ability);
@@ -1239,6 +1267,9 @@ public final class AuraAbilities {
 			case GLIDE -> Skater.glide(player, now);
 			case SKATE_SLASH -> SkateMoves.slash(player, now);
 			case SLICK -> SkateMoves.slick(player, now);
+			case KINDLE -> Incandescent.kindle(player, now);
+			case CALL_FIRE -> Incandescent.callFire(player, now);
+			case STREAK -> Incandescent.streak(player, now);
 			case DRAW -> Fate.press(player, now, CastMode.TAP);
 			case SLEEVE -> Fate.sleeve(player, now, CastMode.TAP);
 			case PICK_A_CARD -> Fate.third(player, now, CastMode.TAP);

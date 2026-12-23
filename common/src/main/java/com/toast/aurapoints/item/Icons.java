@@ -127,9 +127,11 @@ public final class Icons {
 			Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
 			// its Ultimate: 96
 			Ability.HOUSE_RULES,
-			// Sand: 97-99
+			// Incandescent (Light branch): 97-99, its Ultimate 100
+			Ability.KINDLE, Ability.CALL_FIRE, Ability.STREAK, Ability.NOTHING_BUT_LIGHT,
+			// Sand: 101-103
 			Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL,
-			// its Ultimate: 100
+			// its Ultimate: 104
 			Ability.SANDSTORM);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */

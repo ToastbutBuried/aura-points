@@ -46,6 +46,9 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.BooleanValue SPEED_BAR, SKATE_VIEW;
 	public static final ModConfigSpec.IntValue SPEED_OFFSET_X, SPEED_OFFSET_Y;
 	public static final ModConfigSpec.DoubleValue SPEED_SCALE;
+	public static final ModConfigSpec.BooleanValue HEAT_BAR;
+	public static final ModConfigSpec.IntValue HEAT_OFFSET_X, HEAT_OFFSET_Y;
+	public static final ModConfigSpec.DoubleValue HEAT_SCALE;
 	public static final ModConfigSpec.BooleanValue ARMY_BADGE;
 	public static final ModConfigSpec.IntValue ARMY_OFFSET_X, ARMY_OFFSET_Y;
 	/** The style meter (5.93.0). */
@@ -410,6 +413,18 @@ public final class AuraClientConfig {
 		SPEED_SCALE = b.comment("Size of the speed bar (1.0 = normal).")
 				.translation("aurapoints.configuration.speedScale")
 				.defineInRange("speedScale", 1.0, 0.5, 2.0);
+		HEAT_BAR = b.comment("Incandescent: the upright bar at the left edge that shows how hot you run.")
+				.translation("aurapoints.configuration.heatBar")
+				.define("heatBar", true);
+		HEAT_OFFSET_X = b.comment("Moves the heat bar right (negative: left), in GUI pixels.")
+				.translation("aurapoints.configuration.heatOffsetX")
+				.defineInRange("heatOffsetX", 0, -4000, 4000);
+		HEAT_OFFSET_Y = b.comment("Moves the heat bar down (negative: up), in GUI pixels.")
+				.translation("aurapoints.configuration.heatOffsetY")
+				.defineInRange("heatOffsetY", 0, -4000, 4000);
+		HEAT_SCALE = b.comment("Size of the heat bar (1.0 = normal).")
+				.translation("aurapoints.configuration.heatScale")
+				.defineInRange("heatScale", 1.0, 0.5, 2.0);
 		ARMY_BADGE = b.comment("Summoner: the army badge (your orders and how many minions are out), top right below the effect icons.")
 				.translation("aurapoints.configuration.armyBadge")
 				.define("armyBadge", true);

@@ -282,6 +282,17 @@ public enum Branch {
 					"Price: standing still you are weak, and a stun knocks you off your skates.",
 					"The skating actives are yours free when you pick it.")) {
 	},
+	INCANDESCENT(AuraType.LIGHT, "Incandescent", ChatFormatting.WHITE, "White flame", Items.FIRE_CHARGE,
+			() -> List.of(
+					"Kindle: white fire on your weapon; or a stab that softens armor, or one wide sweep with a blade of light.",
+					"Call Fire: tear the fire out of everything that burns around you; then throw it as a comet, or hand a burning weapon to a friend.",
+					"Streak: shoot forward as a line of light; or blind whoever looks at you, or hang up a star that monsters chase and you can shoot to.",
+					"White Heat: every cast makes you hotter, up to +" + Math.round(AuraConfig.LIGHT_INCANDESCENT_HEAT_DAMAGE * 100) + "% damage. Too hot, and each cast burns you.",
+					"Unbowed: Blindness, Darkness, Wither and hexes wear off faster. Luminous stays.",
+					"Nothing But Light replaces Sunburst as your Ultimate: a figure of white light that floats, burns arrows to ash and eats your health.",
+					"Price: no healing at all, not for friends either. Radiant Pulse, Solar Flash, Prism Beam and Halo are given up.",
+					"Its actives are yours free when you pick it.")) {
+	},
 
 	DUNE(AuraType.SAND, "Dune", ChatFormatting.GOLD, "Control", Items.SAND,
 			() -> List.of(
@@ -354,6 +365,7 @@ public enum Branch {
 			case GLASS -> List.of("SAND_BRANCH_GLASS_");
 			case RADIANT -> List.of("LIGHT_RADIANT_");
 			case PRISMATIC -> List.of("LIGHT_PRISM_");
+			case INCANDESCENT -> List.of("LIGHT_INCANDESCENT_");
 			case SANGUINE -> List.of("BLOOD_SANGUINE_");
 			case SACRIFICIAL -> List.of("BLOOD_SACRIFICIAL_");
 			case TIDECALLER -> List.of("WATER_TIDECALLER_");
@@ -434,6 +446,11 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.GLIDE, AuraAbilities.Ability.SKATE_SLASH, AuraAbilities.Ability.SLICK),
 			AuraAbilities.Ability.AVALANCHE, null);
 
+	private static final Kit INCANDESCENT_KIT = new Kit(
+			List.of(AuraAbilities.Ability.KINDLE, AuraAbilities.Ability.CALL_FIRE, AuraAbilities.Ability.STREAK, AuraAbilities.Ability.WHITE_HEAT, AuraAbilities.Ability.UNBOWED, AuraAbilities.Ability.LUMINOUS),
+			List.of(AuraAbilities.Ability.KINDLE, AuraAbilities.Ability.CALL_FIRE, AuraAbilities.Ability.STREAK),
+			AuraAbilities.Ability.NOTHING_BUT_LIGHT, null);
+
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
 		return switch (this) {
@@ -447,6 +464,7 @@ public enum Branch {
 			case BLOOD_MAGE -> BLOOD_MAGE_KIT;
 			case IRONBOUND -> IRON_KIT;
 			case SKATER -> SKATER_KIT;
+			case INCANDESCENT -> INCANDESCENT_KIT;
 			default -> null;
 		};
 	}
@@ -555,7 +573,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, IRONBOUND, SKATER, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN, DUNE, GLASS -> ticks;
+			case DARK, IRONBOUND, SKATER, INCANDESCENT, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN, DUNE, GLASS -> ticks;
 		};
 	}
 

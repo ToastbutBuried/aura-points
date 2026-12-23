@@ -1,0 +1,215 @@
+{
+ "textures": {
+  "0": "aurapoints:item/white_glow",
+  "particle": "aurapoints:item/white_glow",
+  "1": "aurapoints:item/white_blade_edge"
+ },
+ "elements": [
+  {
+   "from": [
+    7.3,
+    7.3,
+    0
+   ],
+   "to": [
+    8.7,
+    8.7,
+    11
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    7.55,
+    7.55,
+    11
+   ],
+   "to": [
+    8.45,
+    8.45,
+    14.5
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    8,
+    0
+   ],
+   "to": [
+    13,
+    8,
+    16
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      6,
+      16,
+      10
+     ],
+     "texture": "#1",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      0,
+      6,
+      16,
+      10
+     ],
+     "texture": "#1",
+     "rotation": 90
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    3,
+    0
+   ],
+   "to": [
+    8,
+    13,
+    16
+   ],
+   "shade": false,
+   "faces": {
+    "west": {
+     "uv": [
+      0,
+      6,
+      16,
+      10
+     ],
+     "texture": "#1"
+    },
+    "east": {
+     "uv": [
+      16,
+      6,
+      0,
+      10
+     ],
+     "texture": "#1"
+    }
+   }
+  }
+ ]
+}

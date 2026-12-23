@@ -54,11 +54,11 @@ public final class Chains {
 	}
 
 	public enum Effect {
-		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM, ACE, FALLS, SHATTER;
+		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM, ACE, FALLS, FORGE, SHATTER;
 
 		/** Fires when the chain is made, not on a hit. */
 		boolean onCast() {
-			return this == REFUND || this == SPEED || this == HEAL || this == SLAM || this == ACE || this == FALLS;
+			return this == REFUND || this == SPEED || this == HEAL || this == SLAM || this == ACE || this == FALLS || this == FORGE;
 		}
 
 		String text(double power) {
@@ -79,6 +79,7 @@ public final class Chains {
 				case SWEEP -> "+" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage to enemies slipping on your Slick";
 				case SLAM -> "slams you down out of the air for " + fmt(power) + " damage all round";
 				case ACE -> "a second card at " + pct(power) + "% strength";
+				case FORGE -> "the fire you caught goes into the blade: +" + fmt(power) + " damage a hit for each";
 				case FALLS -> "every card left in your House hits for " + fmt(power);
 				case SHATTER -> "+" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage when your Glass Spear breaks a Tomb";
 			};
@@ -242,6 +243,7 @@ public final class Chains {
 			case SLAM -> SkateMoves.dropIn(player, link.power);
 			case ACE -> Fate.ace(player, link.power);
 			case FALLS -> FateHouse.falls(player, link.power);
+			case FORGE -> Incandescent.forge(player, link.power);
 			case REFUND -> {
 				// the cooldown runs already (most abilities), or starts when the ability ends: then the refund waits for it
 				if (AuraAbilities.cooldownTicksLeft(player, ability, now) > 0) refund(player, ability, link.power);
@@ -471,6 +473,7 @@ public final class Chains {
 				+ "lifesteal (power = share of the damage), refund (power = share of the cooldown given back), speed, heal (power = HP), "
 				+ "sweep (Skater: power = extra damage to enemies on your Slick), slam (Skater: from the air, power = damage), "
 				+ "ace (Fate: a second card behind the thrown one, power = its strength), falls (Fate: the House of Cards comes down, power = damage per card), "
+				+ "forge (Incandescent: the caught fire goes into Kindle, power = damage per fire), "
 				+ "shatter (Sand: power = extra damage when a Glass Spear breaks a Tomb). "
 				+ "power is seconds for the timed effects. Optional per link: window (seconds you have for the second ability) and lasts (seconds the bonus stays). "
 				+ "A use is the key press.  Keys are aura ids, 'shadow:dark' for the Dark branch's kit. Edit, then /aura reload.");
@@ -513,6 +516,10 @@ public final class Chains {
 		add(json, "earth:ironbound", "metal_cable:sneak", "shard_volley:charged", "Skewer", 0.25, "slow", 3);
 		add(json, "light", "solar_flash", "prism_beam", "Focused Light", 0.35, "weaken", 3);
 		add(json, "light", "radiant_pulse", "solar_flash", "Afterglow", 0.25, "heal", 2);
+		// the caught fire keeps for 10 s
+		add(json, "light:incandescent", "call_fire:tap", "kindle:tap", "Forged", 0.0, "forge", 0.5).addProperty("window", 8);
+		// the sweep itself lands after the press, so it is the first hit to get the bonus
+		add(json, "light:incandescent", "streak:tap", "kindle:charged", "Shooting Star", 0.35, "none", 0);
 		add(json, "blood", "crimson_sacrifice", "hemorrhage", "Blood Price", 0.40, "lifesteal", 0.20);
 		add(json, "blood", "hemorrhage", "blood_tether", "Open Vein", 0.25, "weaken", 3);
 		add(json, "mage", "arcane_ray", "arcane_orb", "Overload", 0.30, "slow", 2);

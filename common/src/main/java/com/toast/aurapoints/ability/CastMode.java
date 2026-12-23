@@ -63,6 +63,10 @@ public enum CastMode {
 		put(Ability.RADIANT_PULSE, SNEAK, CHARGED);
 		put(Ability.SOLAR_FLASH, SNEAK, CHARGED);
 		put(Ability.PRISM_BEAM, SNEAK);
+		// Incandescent (Light's kit branch)
+		put(Ability.KINDLE, SNEAK, CHARGED);
+		put(Ability.CALL_FIRE, SNEAK, CHARGED);
+		put(Ability.STREAK, SNEAK, CHARGED);
 		// Blood
 		put(Ability.HEMORRHAGE, SNEAK, CHARGED);
 		put(Ability.BLOOD_TETHER, SNEAK, CHARGED);

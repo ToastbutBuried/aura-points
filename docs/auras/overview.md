@@ -12,7 +12,7 @@ Ten auras can be rolled. Each has a Keeper's story told at the [Awakening Altar]
 | [Verdant](verdant.md) | trapper, poisoner | Vine Hook, Entanglement, Verdant Viper | Overgrowth | Venomweaver / Grove Warden |
 | [Thunder](thunder.md) | burst | Thunderbolt, Chidori | Judgement | Surge / Conductor |
 | [Earth](earth.md) | tank, terrain | Pillar Lift, Boulder Toss, Quake | Tectonic Rift | Bulwark / Tectonic / [Ironbound](earth.md#ironbound-branch) |
-| [Light](light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst | Radiant / Prismatic |
+| [Light](light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst | Radiant / Prismatic / [Incandescent](light.md#incandescent-branch) |
 | [Blood](blood.md) | duelist | Hemorrhage, Blood Tether, Crimson Sacrifice | Blood Moon | Sanguine / Sacrificial |
 | [Arcane](arcane.md) *(not rollable yet)* | spellcaster, mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism | [Healer](arcane.md#healer-branch), [Chronomancer](arcane.md#chronomancer-branch) (more coming) |
 | [Resonance](resonance.md) *(retired)* | sound hunter | Abyssal Grasp, Listening Tree, Sonic Blossom | none | Dirge / Chorus |

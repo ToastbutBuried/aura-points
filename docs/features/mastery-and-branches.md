@@ -22,7 +22,7 @@ At Mastery V you pick one of two branches of the aura you hold (`/aura branch`, 
 | Verdant | Venomweaver (damage over time) | Grove Warden (support, trapper) |
 | Thunder | Surge (tempo) | Conductor (area) |
 | Earth | Bulwark (tank) | Tectonic (offense and terrain), or [Ironbound](../auras/earth.md#ironbound-branch) (metal control, its own kit) |
-| Light | Radiant (support) | Prismatic (damage) |
+| Light | Radiant (support) | Prismatic (damage), or [Incandescent](../auras/light.md#incandescent-branch) (close combat, its own kit) |
 | Blood | Sanguine (aggressive sustain) | Sacrificial (high risk, high reward) |
 | Arcane *(not rollable yet)* | [Healer](../auras/arcane.md#healer-branch) (support, its own kit) | [Chronomancer](../auras/arcane.md#chronomancer-branch) (control, its own kit) |
 

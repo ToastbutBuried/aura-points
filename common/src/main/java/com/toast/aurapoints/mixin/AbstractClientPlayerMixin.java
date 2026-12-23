@@ -21,6 +21,13 @@ public abstract class AbstractClientPlayerMixin {
 
 	private static final double FOV_SHARE = 0.3;
 
+	/** The Incandescent's Ultimate: a body of white light instead of their skin, cape and elytra (client/WhiteFire). */
+	@org.spongepowered.asm.mixin.injection.Inject(method = "getSkin", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$light(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.client.resources.PlayerSkin> ci) {
+		var skin = com.toast.aurapoints.client.WhiteFire.skin((AbstractClientPlayer) (Object) this);
+		if (skin != null) ci.setReturnValue(skin);
+	}
+
 	@WrapOperation(method = "getFieldOfViewModifier",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
 	private double aurapoints$softTimeFov(AbstractClientPlayer self, Holder<Attribute> attribute, Operation<Double> original) {
