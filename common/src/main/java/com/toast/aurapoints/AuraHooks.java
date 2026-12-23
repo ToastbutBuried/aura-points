@@ -114,10 +114,10 @@ public final class AuraHooks {
 		WRITTEN_COOLDOWNS.remove(player.getUUID());
 	}
 
-	/** 0 for none, else 1 + the aura's place in the list (Shadow 1 ... Blood 11); 12 stays Void's (legacy), so Mage is 13. */
+	/** 0 for none, else 1 + the aura's place in the list (Shadow 1 ... Blood 11); 12 stays Void's (legacy), so everything from Mage (13) on is one further. */
 	public static int auraNumber(AuraType aura) {
-		if (aura == AuraType.MAGE) return 13;
-		return aura == null ? 0 : aura.ordinal() + 1;
+		if (aura == null) return 0;
+		return aura.ordinal() + (aura.ordinal() >= AuraType.MAGE.ordinal() ? 2 : 1);
 	}
 
 	/** Writes the player's aura into aura_type; runs #aurapoints:aura_changed if it is a change. */
