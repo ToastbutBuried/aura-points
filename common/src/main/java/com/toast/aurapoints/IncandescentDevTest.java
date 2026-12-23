@@ -28,6 +28,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -139,7 +140,27 @@ final class IncandescentDevTest {
 	private static void run(MinecraftServer server) {
 		if (running) return;
 		running = true;
+		// an empty server stops moving entities (the arrow, the comet's targets): keep the chunks here awake for the test
 		ServerLevel level = server.overworld();
+		var spawn = level.getSharedSpawnPos();
+		List<ChunkPos> all = new ArrayList<>(), forced = new ArrayList<>();
+		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) all.add(new ChunkPos((spawn.getX() >> 4) + x, (spawn.getZ() >> 4) + z));
+		for (ChunkPos c : all) if (level.setChunkForced(c.x, c.z, true)) forced.add(c);
+		whenAwake(server, level, all, forced, 0);
+	}
+
+	/** On a fresh world the chunks take a moment: until then nothing in them can be found or moves. */
+	private static void whenAwake(MinecraftServer server, ServerLevel level, List<ChunkPos> all, List<ChunkPos> forced, int waited) {
+		boolean awake = all.stream().allMatch(c -> level.isPositionEntityTicking(c.getMiddleBlockPosition(200)));
+		if (!awake && waited < 400) {
+			AuraFx.later(server, 1, () -> whenAwake(server, level, all, forced, waited + 1));
+			return;
+		}
+		log("chunks awake " + awake + " after " + waited + " ticks (must be true)");
+		start(server, level, forced);
+	}
+
+	private static void start(MinecraftServer server, ServerLevel level, List<ChunkPos> forced) {
 		ServerPlayer p = FakePlayerFactory.get(level, new GameProfile(ID, "White"));
 		AuraState state = AuraState.get(server);
 		boolean before = state.cooldownsDisabled;
@@ -337,6 +358,7 @@ final class IncandescentDevTest {
 			state.cooldownsDisabled = before;
 			Incandescent.forget(p);
 			state.setDirty();
+			forced.forEach(c -> level.setChunkForced(c.x, c.z, false));
 			running = false;
 			log("done at tick " + t[0] + " (must be under " + end + ")");
 		});
