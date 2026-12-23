@@ -20,7 +20,7 @@ final class UltimateGestures {
 	private UltimateGestures() {
 	}
 
-	private static final int[] LENGTH = {40, 45, 120, 125, 76, 60, 56, 50, 150, 50, 100, 0, 0, 54, 0, 0, 72, 0, 0, 34, 0, 48, 34, 34};
+	private static final int[] LENGTH = {40, 45, 120, 125, 76, 60, 56, 50, 150, 50, 100, 0, 0, 54, 0, 0, 72, 0, 0, 34, 0, 48, 34, 34, 26};
 
 	static Key[][] arms(int variant) {
 		if (variant < 0 || variant >= LENGTH.length) return null;
@@ -96,6 +96,8 @@ final class UltimateGestures {
 			case 19 -> Gestures.both(track().rest(0).at(4, -0.35f, -0.2f, 0.1f).at(12, -2.7f, 0.1f, 0.1f).at(16, -1.5f, 0.3f, 1.3f).at(26, -1.45f, 0.3f, 1.25f).rest(end).done());
 			// Sandstorm: both arms swept round low, then thrown up as the storm rises
 			case 23 -> Gestures.both(track().rest(0).at(5, -0.3f, 0.5f, 0.3f).at(11, -0.5f, -0.4f, 1.2f).at(17, -2.6f, 0.2f, -0.5f).at(26, -2.5f, 0.2f, -0.6f).rest(end).done());
+			// Everywhere at Once: both arms crossed tight, then torn wide open
+			case 24 -> Gestures.both(track().rest(0).at(5, -1.35f, -0.85f, 0.1f).at(9, -1.45f, -0.95f, 0.1f).at(12, -1.25f, 0.5f, 0.9f).at(20, -1.15f, 0.5f, 1.0f).rest(end).done());
 			// House Rules: he is called up with both hands, and the card comes down with them (FateRules.LAID = 30)
 			case 21 -> Gestures.both(track().rest(0).at(6, -0.3f, 0.2f, 0.6f).at(18, -1.0f, 0.3f, 1.35f).at(26, -1.1f, 0.3f, 1.5f).at(30, -0.45f, 0.1f, 0.3f).at(38, -0.45f, 0.1f, 0.3f).rest(end).done());
 			// Nothing But Light: the arms drift out and open as you lift off the ground
@@ -142,6 +144,7 @@ final class UltimateGestures {
 			}
 			case 19 -> bodyTrack().rest(0).at(4, 0.35f, 0, 0, 0.05f, 0, 0.3f).at(12, -0.15f, 0, 0, 0, 0, 0.1f).at(16, -0.2f, 0, 0, 0, 0, 0.15f).at(26, -0.15f, 0, 0, 0, 0, 0.12f).rest(end).done();
 			case 23 -> bodyTrack().rest(0).at(5, 0.3f, 0, 0, 0.1f, 0, 0.3f).at(11, 0.2f, 0, 0, 0.05f, 0, 0.2f).at(17, -0.18f, 0, 0, 0, 0, 0.1f).at(26, -0.15f, 0, 0, 0, 0, 0.1f).rest(end).done();
+			case 24 -> bodyTrack().rest(0).at(5, 0.35f, 0, 0, 0.08f, 0, 0.25f).at(9, 0.4f, 0, 0, 0.08f, 0, 0.25f).at(12, -0.2f, 0, 0, 0, 0, 0.1f).at(20, -0.15f, 0, 0, 0, 0, 0.1f).rest(end).done();
 			case 21 -> bodyTrack().rest(0).at(18, -0.15f, 0, 0, 0, 0, 0.08f).at(26, -0.18f, 0, 0, 0, 0, 0.08f).at(30, 0.35f, 0, 0, 0.1f, 0, 0.3f).at(38, 0.33f, 0, 0, 0.1f, 0, 0.3f).rest(end).done();
 			case 22 -> bodyTrack().rest(0).at(5, 0.25f, 0, 0, 0.03f, 0, 0.1f).at(13, -0.25f, 0, 0, 0, 0, 0.1f).at(26, -0.22f, 0, 0, 0, 0, 0.1f).rest(end).done();
 			default -> null;

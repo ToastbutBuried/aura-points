@@ -968,6 +968,59 @@ public final class AuraConfig {
 	public static double THUNDER_CONDUCTOR_SPREAD_RADIUS = 4.0;
 	public static int THUNDER_CONDUCTOR_CHIDORI_CHARGES = 1;
 	public static int THUNDER_CONDUCTOR_THUNDERBOLT_COOLDOWN_TICKS = 20 * 24;
+	/**
+	 * Thunder - Flash (a branch with its own kit, ability/Flash). Marked Knife: up to MAX out at once (the oldest goes for a new one), SPEED blocks
+	 * a tick; one that nobody used for IDLE_TICKS fades. CLEAR_TICKS after the Summon key all of them do. Fan (hold): all at once, DEGREES apart.
+	 */
+	public static int THUNDER_FLASH_KNIFE_MAX = 3;
+	public static float THUNDER_FLASH_KNIFE_DAMAGE = 5.0f;
+	public static double THUNDER_FLASH_KNIFE_SPEED = 2.4;
+	public static int THUNDER_FLASH_KNIFE_IDLE_TICKS = 5 * 60 * 20;
+	public static int THUNDER_FLASH_KNIFE_COOLDOWN_TICKS = 50;
+	public static int THUNDER_FLASH_CLEAR_TICKS = 20 * 20;
+	public static float THUNDER_FLASH_FAN_DAMAGE = 3.5f;
+	public static double THUNDER_FLASH_FAN_DEGREES = 14.0;
+	public static int THUNDER_FLASH_FAN_COOLDOWN_TICKS = 8 * 20;
+	/** Tag (sneak + Marked Knife): marks who you look at within RANGE for TICKS, an ally before an enemy. */
+	public static double THUNDER_FLASH_TAG_RANGE = 20.0;
+	public static int THUNDER_FLASH_TAG_TICKS = 60 * 20;
+	public static int THUNDER_FLASH_TAG_COOLDOWN_TICKS = 40;
+	/** Flash: to a knife within RANGE. */
+	public static double THUNDER_FLASH_RANGE = 128.0;
+	public static int THUNDER_FLASH_COOLDOWN_TICKS = 3 * 20;
+	/** Switch (sneak + Flash): trade places with whoever is marked within RANGE. */
+	public static double THUNDER_FLASH_SWITCH_RANGE = 48.0;
+	public static int THUNDER_FLASH_SWITCH_COOLDOWN_TICKS = 10 * 20;
+	/** Circuit (hold Flash): at every knife a cut for everyone within RADIUS. */
+	public static float THUNDER_FLASH_CIRCUIT_DAMAGE = 5.0f;
+	public static double THUNDER_FLASH_CIRCUIT_RADIUS = 3.0;
+	public static int THUNDER_FLASH_CIRCUIT_COOLDOWN_TICKS = 14 * 20;
+	/** Divert: for TICKS the next hit on you (up to MAX of it) lands on an enemy within RADIUS of a knife instead. */
+	public static int THUNDER_FLASH_DIVERT_TICKS = 60;
+	public static float THUNDER_FLASH_DIVERT_MAX = 16.0f;
+	public static double THUNDER_FLASH_DIVERT_RADIUS = 2.5;
+	public static int THUNDER_FLASH_DIVERT_COOLDOWN_TICKS = 12 * 20;
+	/** Recall (sneak + Divert): the knives fly back, SPEED blocks a tick. */
+	public static float THUNDER_FLASH_RECALL_DAMAGE = 4.0f;
+	public static double THUNDER_FLASH_RECALL_SPEED = 1.8;
+	public static int THUNDER_FLASH_RECALL_COOLDOWN_TICKS = 8 * 20;
+	/** Live Wire (hold Divert): lightning between knives up to LENGTH apart for TICKS; whoever touches it is hurt every EVERY_TICKS and slowed for SLOW_TICKS. */
+	public static int THUNDER_FLASH_WIRE_TICKS = 120;
+	public static float THUNDER_FLASH_WIRE_DAMAGE = 2.5f;
+	public static int THUNDER_FLASH_WIRE_EVERY_TICKS = 20;
+	public static int THUNDER_FLASH_WIRE_SLOW_TICKS = 25;
+	public static double THUNDER_FLASH_WIRE_LENGTH = 24.0;
+	public static int THUNDER_FLASH_WIRE_COOLDOWN_TICKS = 16 * 20;
+	/** Arrival (passive): the first hit within TICKS after a teleport does DAMAGE more. Knife Catch (passive): a knife picked up takes CATCH_TICKS off every key, at most once every CATCH_EVERY_TICKS (0 = every knife: thrown at your own feet they would pay for everything). */
+	public static double THUNDER_FLASH_ARRIVAL_DAMAGE = 0.35;
+	public static int THUNDER_FLASH_ARRIVAL_TICKS = 40;
+	public static int THUNDER_FLASH_CATCH_TICKS = 40;
+	public static int THUNDER_FLASH_CATCH_EVERY_TICKS = 100;
+	/** Everywhere at Once (the Ultimate): TICKS long an afterimage at every knife hits for DAMAGE within REACH when you swing (once in SWING_TICKS), and throws along. */
+	public static int THUNDER_FLASH_ULT_TICKS = 200;
+	public static float THUNDER_FLASH_ULT_DAMAGE = 4.0f;
+	public static double THUNDER_FLASH_ULT_REACH = 3.5;
+	public static int THUNDER_FLASH_ULT_SWING_TICKS = 10;
 
 	/** Wind - Skyrunner: Gale Rider lingers after gliding, two-use Dash and Double Jump charges; a slower Super Wind Charge and a smaller Air Bending blast. */
 	public static int WIND_SKYRUNNER_GALE_LINGER_TICKS = 80;

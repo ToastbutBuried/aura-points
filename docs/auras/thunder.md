@@ -13,7 +13,7 @@
 | Keys | Ability 1: **Thunderbolt of Zeus**, 2: **Chidori** |
 | Passives | Static Charge, Stormborn |
 | Ultimate | **Judgement** |
-| Branches (Mastery V) | **Surge** or **Conductor** |
+| Branches (Mastery V) | **Surge**, **Conductor** or [**Flash**](#flash-branch) |
 | Handheld | Zeus Gauntlets (Chain Strike), plus the **Mjölnir** hammer |
 | Strong against | Water |
 | Weak against | Verdant, Earth |
@@ -44,6 +44,31 @@ You rise into the air and call down a rain of lightning bolts on enemies nearby,
 ## Branches
 - **Surge** *(high tempo)*: a shorter Thunderbolt cooldown, faster Chidori charge, Static Charge fires sooner. Price: a weaker Wrath and a longer Chidori cooldown.
 - **Conductor** *(area)*: arcs and chains reach more targets and further; a Charged target you hurt spreads part of the damage to enemies near it. Price: Chidori has one charge and Thunderbolt recharges slower.
+- **Flash** *(marked knives)*: its own kit, below. Price: no Thunderbolt, Chidori or Static Charge, and without a knife out there is very little you can do.
+
+## Flash branch
+Up to three marked knives, and you are wherever one of them is.
+
+| Key | Tap | Sneak + key (Mastery II) | Hold the key (Mastery III) |
+|---|---|---|---|
+| 1 | **Marked Knife**: throw a knife that sticks in a wall or an enemy | **Tag**: secretly mark who you look at, friend or enemy. A friend goes first | **Fan**: throw all three at once |
+| 2 | **Flash**: be at the knife nearest your crosshair, through walls too. Is it in an enemy, you come out behind them | **Switch**: trade places with whoever you tagged or who has a knife of yours in them (not bosses) | **Circuit**: through all your knives in one go, cutting everyone at each |
+| 3 | **Divert**: the next hit on you comes out at one of your knives, and whoever stands there takes it | **Recall**: the knives fly back to you and cut whoever is in the way | **Live Wire**: lightning between your knives hurts and slows whoever touches it |
+
+### The knives
+- A fourth knife takes the place of the oldest. You take a knife back when you flash to it.
+- A knife you don't use for five minutes fades. The Summon key makes all of them fade within 20 seconds.
+- **On screen**: a small mark at each of your knives, through walls too. The bright one with the distance is where Flash takes you. The mod's client settings switch the marks off (Knife markers).
+
+### Chains
+- **Full Circle**: Fan, then Circuit: the cuts hit harder.
+- **Bait**: Switch, then Recall: the knives hit whoever is now in between harder.
+
+### Passives and Ultimate
+- **Arrival** *(passive)*: the first hit right after you teleport does more damage.
+- **Knife Catch** *(passive)*: walk up to a knife that sticks in a block and you pick it up, and all three cooldowns get shorter (at most once every 5 seconds). Sneak to leave it there.
+- **Stormborn** stays.
+- **Ultimate: Everywhere at Once**: for 10 seconds an afterimage of you stands at every knife. When you swing, they strike whoever is next to them; when you throw, they throw too. Your knives stay where they are when you flash to them. You need a knife out to start it.
 
 ## Mjölnir
 A heavy hammer: hold the Swing key to whirl it, a full spin draws lightning into it, throw it and steer it in flight. Worthy players only: see [handhelds](../features/handhelds.md).

@@ -58,7 +58,7 @@ public final class Ultimates {
 
 	/** In gesture-variant order (BendingAnimPacket.GESTURE_ULTIMATE). */
 	public static final Ability[] ORDER = {Ability.ECLIPSE, Ability.TIDAL_ASCENSION, Ability.PHOENIX, Ability.TEMPEST,
-			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM};
+			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM, Ability.EVERYWHERE_AT_ONCE};
 
 	public static Ability of(AuraType aura) {
 		if (aura == null) return null;
@@ -229,6 +229,15 @@ public final class Ultimates {
 		// the Incandescent's Nothing But Light: Incandescent keeps the form itself, no timed Run (they fight on in it)
 		if (ult == Ability.NOTHING_BUT_LIGHT) {
 			if (Incandescent.nothingButLight(player, now)) {
+				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
+				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
+				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
+			}
+			return;
+		}
+		// Flash's Everywhere at Once: Flash keeps the afterimages itself, no timed Run (they fight on among them)
+		if (ult == Ability.EVERYWHERE_AT_ONCE) {
+			if (Flash.everywhereAtOnce(player, now)) {
 				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);

@@ -22,6 +22,8 @@ Use one ability, then a second one soon after, and the second **hits harder and 
 | Verdant | Ambush Bite | Entanglement > Verdant Viper | poison |
 | Thunder | Overcharge | Thunderbolt > Chidori | charged |
 | Thunder | Arc Return | Chidori > Thunderbolt | cooldown refund |
+| Thunder (Flash) | Full Circle | Fan > Circuit | the cuts hit harder |
+| Thunder (Flash) | Bait | Switch > Recall | the knives hit harder on their way back |
 | Earth | Skyfall | Pillar Lift > Boulder Toss | slow |
 | Earth | Aftershock | Boulder Toss > Quake | knock up |
 | Earth (Ironbound) | Iron Rain | Iron Grip > Shard Volley | weaken |

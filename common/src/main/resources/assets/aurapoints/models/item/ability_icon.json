@@ -630,6 +630,30 @@
   },
   {
    "predicate": {
+    "custom_model_data": 105
+   },
+   "model": "aurapoints:item/ability_icon/marked_knife"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 106
+   },
+   "model": "aurapoints:item/ability_icon/flash"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 107
+   },
+   "model": "aurapoints:item/ability_icon/divert"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 108
+   },
+   "model": "aurapoints:item/ability_icon/everywhere_at_once"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -2290,6 +2314,34 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/sandstorm"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2105,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/marked_knife"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2106,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/flash"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2107,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/divert"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2108,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/everywhere_at_once"
   }
  ]
 }

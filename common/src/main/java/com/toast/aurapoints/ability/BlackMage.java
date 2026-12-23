@@ -920,6 +920,8 @@ public final class BlackMage {
 	 */
 	static boolean stealable(Ability a, ServerPlayer thief) {
 		// a card game takes more than one press, so does fire you catch first and throw later
+		// (and Flash's three need the knives of the same hand)
+		if (a == Ability.MARKED_KNIFE || a == Ability.FLASH || a == Ability.DIVERT) return false;
 		if (a == Ability.CALL_FIRE || a == Ability.DRAW || a == Ability.SLEEVE || a == Ability.PICK_A_CARD) return false;
 		if (a == null || !a.active || !AuraAbilities.KEY_ORDER.contains(a) || Ultimates.auraOf(a) != null) return false;
 		Branch b = branchOf(a);

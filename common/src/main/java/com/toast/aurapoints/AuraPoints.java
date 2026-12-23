@@ -434,6 +434,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Gardening.tickAll(server);
 			com.toast.aurapoints.ability.Light.tickAll(server);
 			com.toast.aurapoints.ability.Incandescent.tickAll(server);
+			com.toast.aurapoints.ability.Flash.tickAll(server);
 			com.toast.aurapoints.ability.Blood.tickAll(server);
 			com.toast.aurapoints.ability.Mage.tickAll(server);
 			com.toast.aurapoints.ability.VoidAura.tickAll(server);
@@ -581,6 +582,11 @@ public class AuraPoints {
 					if (!victim.isInLava()) victim.clearFire();
 					return;
 				}
+				// Divert (Flash): the hit comes out at one of their knives
+				if (com.toast.aurapoints.ability.Flash.diverts(victim, event.getSource(), event.getAmount())) {
+					event.setCanceled(true);
+					return;
+				}
 				// Grounded (Earth): softer landings
 				if (event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
 					event.setAmount(com.toast.aurapoints.ability.Earth.fallDamage(data, event.getAmount()));
@@ -677,6 +683,9 @@ public class AuraPoints {
 
 			// Incandescent (Light branch): white fire on the weapon, White Heat, the fists of the Ultimate
 			event.setAmount(com.toast.aurapoints.ability.Incandescent.onHit(attacker, attackerData, victim, event.getAmount(), melee, abilityHit));
+
+			// Flash (Thunder branch): the first hit after a teleport
+			event.setAmount(com.toast.aurapoints.ability.Flash.onHit(attacker, victim, event.getAmount()));
 
 			// Scorch (Blue Flame branch): burning targets take more
 			if (AuraConfig.SCORCH_BONUS > 0 && victim.isOnFire() && AuraAbilities.hasAbility(attackerData, AuraAbilities.Ability.SCORCH)) {
@@ -801,6 +810,7 @@ public class AuraPoints {
 			}
 			if (player.getServer() != null) com.toast.aurapoints.ability.Shatter.onAttack(player, event.getTarget(), player.getServer().getTickCount());
 			com.toast.aurapoints.ability.Thunderbolt.onAttack(player, event.getTarget());
+			com.toast.aurapoints.ability.Flash.onAttack(player);
 			if (player.getServer() != null) com.toast.aurapoints.ability.Mjolnir.onAttack(player, event.getTarget(), player.getServer().getTickCount());
 		}
 
@@ -981,6 +991,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Ironbound.clearAll();
 			com.toast.aurapoints.ability.Skater.clearAll();
 			com.toast.aurapoints.ability.Incandescent.clearAll();
+			com.toast.aurapoints.ability.Flash.clearAll();
 			com.toast.aurapoints.ability.SkateMoves.clearAll();
 			com.toast.aurapoints.ability.Avalanche.clearAll();
 			com.toast.aurapoints.ability.Fate.clearAll();
@@ -1094,6 +1105,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Ironbound.forget(player);
 				com.toast.aurapoints.ability.Skater.forget(player);
 				com.toast.aurapoints.ability.Incandescent.forget(player);
+				com.toast.aurapoints.ability.Flash.forget(player);
 				com.toast.aurapoints.ability.SkateMoves.forget(player);
 				com.toast.aurapoints.ability.Avalanche.forget(player);
 				com.toast.aurapoints.ability.Fate.forget(player);

@@ -208,6 +208,13 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	public static final byte WHITE = 42;
 	/** Sandstorm (ability/Sand -> client/SandstormSky): value = ticks it stays round you, text = "own" (yours or a friend's: thin) or "caught". */
 	public static final byte SANDSTORM = 43;
+	/**
+	 * Flash (ability/Flash -> client/FlashKnives): value = the owner's entity id, text = "knife,ID,x,y,z,dx,dy,dz,IN,AGE,PHANTOM,GONE" (IN = the entity it
+	 * sits in or -1, then both are in that body's own frame; AGE 0 = it sticks, else it flies and d is its speed; GONE = ticks until it fades, 0 = stays),
+	 * "back,ID,x,y,z,SPEED", "gone,ID", "arc,x,y,z,x,y,z", "wire,TICKS,LENGTH", "divert,TICKS", "all,TICKS" (the Ultimate), "over";
+	 * "range,BLOCKS" and "tag,ENTITY,TICKS" to the owner only. What lasts is repeated every second.
+	 */
+	public static final byte FLASH = 44;
 
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));

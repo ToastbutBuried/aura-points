@@ -24,6 +24,7 @@ The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/
 | Frost (Skater) | Avalanche | ride a wall of snow that carries enemies along and buries them |
 | Verdant | Overgrowth | a great tree roots enemies and heals you |
 | Thunder | Judgement | a rain of bolts, then one giant bolt |
+| Thunder (Flash) | Everywhere at Once | an afterimage at every knife copies your hits and throws |
 | Earth | Tectonic Rift | split the ground ahead, pillars launch everyone on it |
 | Earth (Ironbound) | Thousand Blades | a storm of 24 blades: every swing throws some, the rest rain down |
 | Light | Sunburst | a small sun lances enemies and heals friends, then bursts |

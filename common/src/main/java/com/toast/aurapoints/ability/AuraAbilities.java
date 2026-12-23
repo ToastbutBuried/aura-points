@@ -714,6 +714,26 @@ public final class AuraAbilities {
 						+ "% damage. When the bar at the side of your screen is full, every further cast costs you " + fmt(AuraConfig.LIGHT_INCANDESCENT_HEAT_COST) + " health."),
 		UNBOWED("Unbowed", false, () ->
 				"Blindness, Darkness, Wither and a Black Mage's hex last only " + Math.round(AuraConfig.LIGHT_INCANDESCENT_UNBOWED_FACTOR * 100) + "% as long on you."),
+		// ---- Flash (Thunder's kit branch, ability/Flash) ----
+		MARKED_KNIFE("Marked Knife", true, () ->
+				"Throw a knife. It hits for " + fmt(AuraConfig.THUNDER_FLASH_KNIFE_DAMAGE) + " and sticks in whatever it meets, a wall or an enemy. Up to " + AuraConfig.THUNDER_FLASH_KNIFE_MAX
+						+ " out at once, a new one takes the place of the oldest. One you don't use for " + fmt(AuraConfig.THUNDER_FLASH_KNIFE_IDLE_TICKS / 1200f)
+						+ " minutes fades, and your Summon key makes them all fade in " + fmt(AuraConfig.THUNDER_FLASH_CLEAR_TICKS / 20f) + "s. " + fmt(AuraConfig.THUNDER_FLASH_KNIFE_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		FLASH("Flash", true, () ->
+				"Be at the knife nearest your crosshair, up to " + fmt((float) AuraConfig.THUNDER_FLASH_RANGE) + " blocks away and through walls. Is it in an enemy, you come out behind them. You take the knife back. "
+						+ fmt(AuraConfig.THUNDER_FLASH_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		DIVERT("Divert", true, () ->
+				"For " + fmt(AuraConfig.THUNDER_FLASH_DIVERT_TICKS / 20f) + "s the next hit on you comes out at one of your knives instead: whoever stands there takes it (up to "
+						+ fmt(AuraConfig.THUNDER_FLASH_DIVERT_MAX) + " damage). " + fmt(AuraConfig.THUNDER_FLASH_DIVERT_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		EVERYWHERE_AT_ONCE("Everywhere at Once", true, () ->
+				"Press your Ultimate key: for " + fmt(AuraConfig.THUNDER_FLASH_ULT_TICKS / 20f) + "s an afterimage of you stands at every knife. When you swing, they all strike whoever is next to them ("
+						+ fmt(AuraConfig.THUNDER_FLASH_ULT_DAMAGE) + " damage). When you throw, they all throw. Your knives stay where they are when you flash to them. Needs a knife out. "
+						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		ARRIVAL("Arrival", false, () ->
+				"The first hit within " + fmt(AuraConfig.THUNDER_FLASH_ARRIVAL_TICKS / 20f) + "s after you teleport does " + Math.round(AuraConfig.THUNDER_FLASH_ARRIVAL_DAMAGE * 100) + "% more damage."),
+		KNIFE_CATCH("Knife Catch", false, () ->
+				"Walk up to a knife of yours that sticks in a block and you pick it up: " + fmt(AuraConfig.THUNDER_FLASH_CATCH_TICKS / 20f) + "s off all three cooldowns"
+						+ (AuraConfig.THUNDER_FLASH_CATCH_EVERY_TICKS > 0 ? " (once every " + fmt(AuraConfig.THUNDER_FLASH_CATCH_EVERY_TICKS / 20f) + "s)" : "") + ". Sneak to leave it there."),
 		// ---- Fate (the card aura, ability/Fate + FateCards) ----
 		DRAW("Draw", true, () ->
 				"Draw a card out of thin air. Press again to throw it: it hits the first enemy in its way (up to " + fmt((float) AuraConfig.FATE_DRAW_RANGE)
@@ -820,6 +840,9 @@ public final class AuraAbilities {
 				case KINDLE -> AuraConfig.LIGHT_INCANDESCENT_KINDLE_COOLDOWN_TICKS;
 				case CALL_FIRE -> AuraConfig.LIGHT_INCANDESCENT_CALL_COOLDOWN_TICKS;
 				case STREAK -> AuraConfig.LIGHT_INCANDESCENT_STREAK_COOLDOWN_TICKS;
+				case MARKED_KNIFE -> AuraConfig.THUNDER_FLASH_KNIFE_COOLDOWN_TICKS;
+				case FLASH -> AuraConfig.THUNDER_FLASH_COOLDOWN_TICKS;
+				case DIVERT -> AuraConfig.THUNDER_FLASH_DIVERT_COOLDOWN_TICKS;
 				case DRAW -> AuraConfig.FATE_DRAW_COOLDOWN_TICKS;
 				case SLEEVE -> AuraConfig.FATE_SLEEVE_COOLDOWN_TICKS;
 				case PICK_A_CARD -> AuraConfig.FATE_PICK_COOLDOWN_TICKS;
@@ -831,7 +854,7 @@ public final class AuraAbilities {
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM ->
+				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM, EVERYWHERE_AT_ONCE ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -867,7 +890,7 @@ public final class AuraAbilities {
 					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
 					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
 					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.KINDLE, Ability.CALL_FIRE, Ability.STREAK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
-					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL);
+					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL, Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1270,6 +1293,9 @@ public final class AuraAbilities {
 			case KINDLE -> Incandescent.kindle(player, now);
 			case CALL_FIRE -> Incandescent.callFire(player, now);
 			case STREAK -> Incandescent.streak(player, now);
+			case MARKED_KNIFE -> Flash.knife(player, now);
+			case FLASH -> Flash.flash(player, now);
+			case DIVERT -> Flash.divert(player, now);
 			case DRAW -> Fate.press(player, now, CastMode.TAP);
 			case SLEEVE -> Fate.sleeve(player, now, CastMode.TAP);
 			case PICK_A_CARD -> Fate.third(player, now, CastMode.TAP);

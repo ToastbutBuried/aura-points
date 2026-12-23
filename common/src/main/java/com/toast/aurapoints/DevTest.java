@@ -48,6 +48,7 @@ final class DevTest {
 		IncandescentDevTest.register(dispatcher);
 		FateDevTest.register(dispatcher);
 		SandDevTest.register(dispatcher);
+		FlashDevTest.register(dispatcher);
 		CastDevTest.register(dispatcher);
 		ChainDevTest.register(dispatcher);
 		ChainStackDevTest.register(dispatcher);

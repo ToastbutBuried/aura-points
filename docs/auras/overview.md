@@ -10,7 +10,7 @@ Twelve auras can be rolled. Each has a Keeper's story told at the [Awakening Alt
 | [Wind](wind.md) | air mobility | Dash, Super Wind Charge | Tempest | Skyrunner / Cyclone |
 | [Frost](frost.md) | control | Ice Spike | Permafrost | Glacial / Frostbite / [Skater](frost.md#skater-branch) |
 | [Verdant](verdant.md) | trapper, poisoner | Vine Hook, Entanglement, Verdant Viper | Overgrowth | Venomweaver / Grove Warden |
-| [Thunder](thunder.md) | burst | Thunderbolt, Chidori | Judgement | Surge / Conductor |
+| [Thunder](thunder.md) | burst | Thunderbolt, Chidori | Judgement | Surge / Conductor / [Flash](thunder.md#flash-branch) *(new)* |
 | [Earth](earth.md) | tank, terrain | Pillar Lift, Boulder Toss, Quake | Tectonic Rift | Bulwark / Tectonic / [Ironbound](earth.md#ironbound-branch) |
 | [Light](light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst | Radiant / Prismatic / [Incandescent](light.md#incandescent-branch) |
 | [Blood](blood.md) | duelist | Hemorrhage, Blood Tether, Crimson Sacrifice | Blood Moon | Sanguine / Sacrificial |

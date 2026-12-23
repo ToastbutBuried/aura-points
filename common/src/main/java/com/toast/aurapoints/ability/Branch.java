@@ -294,6 +294,18 @@ public enum Branch {
 					"Its actives are yours free when you pick it.")) {
 	},
 
+	FLASH(AuraType.THUNDER, "Flash", ChatFormatting.YELLOW, "Marked knives", Items.IRON_SWORD,
+			() -> List.of(
+					"Marked Knife: throw up to " + AuraConfig.THUNDER_FLASH_KNIFE_MAX + " knives that stick in walls and enemies; or secretly tag who you look at, or throw all of them at once.",
+					"Flash: be at the knife nearest your crosshair; or switch places with whoever is marked, or cut your way through every knife in one go.",
+					"Divert: the next hit on you comes out at one of your knives; or call them back through your enemies, or stretch lightning between them.",
+					"Arrival: the first hit after a teleport does +" + Math.round(AuraConfig.THUNDER_FLASH_ARRIVAL_DAMAGE * 100) + "% damage.",
+					"Knife Catch: pick a knife up by hand and your cooldowns get shorter. Stormborn stays.",
+					"Everywhere at Once replaces Judgement as your Ultimate: an afterimage at every knife copies your hits and throws.",
+					"Price: no Thunderbolt, Chidori or Static Charge, and without a knife out there is very little you can do.",
+					"Its actives are yours free when you pick it.")) {
+	},
+
 	DUNE(AuraType.SAND, "Dune", ChatFormatting.GOLD, "Control", Items.SAND,
 			() -> List.of(
 					"Quicksand is " + AuraAbilities.fmt((float) AuraConfig.SAND_BRANCH_DUNE_QUICK_RADIUS) + " blocks wide each way (was " + AuraAbilities.fmt((float) AuraConfig.SAND_QUICK_RADIUS)
@@ -361,6 +373,7 @@ public enum Branch {
 			case TECTONIC -> List.of("EARTH_TECTONIC_");
 			case IRONBOUND -> List.of("EARTH_IRON_");
 			case SKATER -> List.of("FROST_SKATER_");
+			case FLASH -> List.of("THUNDER_FLASH_");
 			case DUNE -> List.of("SAND_BRANCH_DUNE_");
 			case GLASS -> List.of("SAND_BRANCH_GLASS_");
 			case RADIANT -> List.of("LIGHT_RADIANT_");
@@ -451,6 +464,11 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.KINDLE, AuraAbilities.Ability.CALL_FIRE, AuraAbilities.Ability.STREAK),
 			AuraAbilities.Ability.NOTHING_BUT_LIGHT, null);
 
+	private static final Kit FLASH_KIT = new Kit(
+			List.of(AuraAbilities.Ability.MARKED_KNIFE, AuraAbilities.Ability.FLASH, AuraAbilities.Ability.DIVERT, AuraAbilities.Ability.ARRIVAL, AuraAbilities.Ability.KNIFE_CATCH, AuraAbilities.Ability.STORMBORN),
+			List.of(AuraAbilities.Ability.MARKED_KNIFE, AuraAbilities.Ability.FLASH, AuraAbilities.Ability.DIVERT),
+			AuraAbilities.Ability.EVERYWHERE_AT_ONCE, null);
+
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
 		return switch (this) {
@@ -465,6 +483,7 @@ public enum Branch {
 			case IRONBOUND -> IRON_KIT;
 			case SKATER -> SKATER_KIT;
 			case INCANDESCENT -> INCANDESCENT_KIT;
+			case FLASH -> FLASH_KIT;
 			default -> null;
 		};
 	}
@@ -573,7 +592,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, IRONBOUND, SKATER, INCANDESCENT, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN, DUNE, GLASS -> ticks;
+			case DARK, IRONBOUND, SKATER, INCANDESCENT, FLASH, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN, DUNE, GLASS -> ticks;
 		};
 	}
 

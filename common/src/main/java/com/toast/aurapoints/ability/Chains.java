@@ -508,6 +508,9 @@ public final class Chains {
 		// Chidori waits for the Thunderbolt combo to end
 		add(json, "thunder", "thunderbolt", "chidori", "Overcharge", 0.35, "charged", 0).addProperty("window", 5);
 		add(json, "thunder", "chidori", "thunderbolt", "Arc Return", 0.25, "refund", 0.25);
+		// the knives have to land first
+		add(json, "thunder:flash", "marked_knife:charged", "flash:charged", "Full Circle", 0.35, "none", 0).addProperty("window", 5);
+		add(json, "thunder:flash", "flash:sneak", "divert:sneak", "Bait", 0.35, "none", 0);
 		add(json, "resonance", "sonic_blossom", "abyssal_grasp", "Echo Crush", 0.30, "weaken", 3);
 		add(json, "resonance", "listening_tree", "sonic_blossom", "Attuned", 0.0, "refund", 0.30);
 		add(json, "earth", "pillar_lift", "boulder_toss", "Skyfall", 0.35, "slow", 3);

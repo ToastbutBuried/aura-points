@@ -292,6 +292,8 @@ public final class Arena {
 		AuraAbilities.clearCooldowns(player);
 		// a fresh round: no Blood Ward, Pact or Borrowed Time debt from the last one
 		com.toast.aurapoints.ability.BloodMage.forget(player);
+		// and no knives waiting from before it
+		com.toast.aurapoints.ability.Flash.forget(player);
 		NetworkHandler.syncAura(player, AuraState.get(player.getServer()).getOrCreate(player.getUUID()));
 	}
 

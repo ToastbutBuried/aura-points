@@ -132,7 +132,9 @@ public final class Icons {
 			// Sand: 101-103
 			Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL,
 			// its Ultimate: 104
-			Ability.SANDSTORM);
+			Ability.SANDSTORM,
+			// Flash (Thunder branch): 105-107, its Ultimate 108
+			Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT, Ability.EVERYWHERE_AT_ONCE);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

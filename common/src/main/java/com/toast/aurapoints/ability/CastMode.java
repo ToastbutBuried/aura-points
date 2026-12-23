@@ -67,6 +67,10 @@ public enum CastMode {
 		put(Ability.KINDLE, SNEAK, CHARGED);
 		put(Ability.CALL_FIRE, SNEAK, CHARGED);
 		put(Ability.STREAK, SNEAK, CHARGED);
+		// Flash (Thunder's kit branch)
+		put(Ability.MARKED_KNIFE, SNEAK, CHARGED);
+		put(Ability.FLASH, SNEAK, CHARGED);
+		put(Ability.DIVERT, SNEAK, CHARGED);
 		// Blood
 		put(Ability.HEMORRHAGE, SNEAK, CHARGED);
 		put(Ability.BLOOD_TETHER, SNEAK, CHARGED);

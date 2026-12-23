@@ -421,6 +421,8 @@
   "aurapoints.configuration.shardScale.tooltip": "1.0 = normal. Also: mouse wheel over them in /aurahud.",
   "aurapoints.configuration.skateView": "Own body while skating (Skater)",
   "aurapoints.configuration.skateView.tooltip": "First person: see your own arms, legs and skates while you skate.",
+  "aurapoints.configuration.knifeMarkers": "Knife markers (Flash)",
+  "aurapoints.configuration.knifeMarkers.tooltip": "A mark at each of your knives, through walls too. The bright one is where Flash takes you.",
   "aurapoints.configuration.heatBar": "Heat bar (Incandescent)",
   "aurapoints.configuration.heatBar.tooltip": "The upright bar at the left edge that shows how hot you run. Drag it in /aurahud.",
   "aurapoints.configuration.heatOffsetX": "Heat bar offset X",

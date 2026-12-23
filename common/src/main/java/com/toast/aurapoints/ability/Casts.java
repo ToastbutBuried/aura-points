@@ -211,6 +211,9 @@ public final class Casts {
 			case KINDLE -> sneak ? Incandescent.sear(player, now) : Incandescent.longBlade(player, now);
 			case CALL_FIRE -> sneak ? Incandescent.handOver(player, now) : Incandescent.comet(player, now);
 			case STREAK -> sneak ? Incandescent.glare(player, now) : Incandescent.lodestar(player, now);
+			case MARKED_KNIFE -> sneak ? Flash.tag(player, now) : Flash.fan(player, now);
+			case FLASH -> sneak ? Flash.swap(player, now) : Flash.circuit(player, now);
+			case DIVERT -> sneak ? Flash.recall(player, now) : Flash.wire(player, now);
 			case PRISM_BEAM -> mendingBeam(player, now);
 			case DRAW -> Fate.press(player, now, mode);
 			case SLEEVE -> Fate.sleeve(player, now, mode);
@@ -1074,13 +1077,15 @@ public final class Casts {
 					|| ability == Ability.THUNDERBOLT || ability == Ability.CHIDORI || ability == Ability.VINE_HOOK || ability == Ability.ENTANGLEMENT || ability == Ability.VERDANT_VIPER
 					|| ability == Ability.PILLAR_LIFT || ability == Ability.BOULDER_TOSS || ability == Ability.QUAKE || ability == Ability.RADIANT_PULSE || ability == Ability.SOLAR_FLASH || ability == Ability.PRISM_BEAM
 					|| ability == Ability.HEMORRHAGE || ability == Ability.BLOOD_TETHER || ability == Ability.CRIMSON_SACRIFICE || ability == Ability.RIFT_STEP
-					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP || ability == Ability.GLIDE || ability == Ability.SAND_SLIP;
+					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP || ability == Ability.GLIDE || ability == Ability.SAND_SLIP
+					|| ability == Ability.MARKED_KNIFE || ability == Ability.FLASH || ability == Ability.DIVERT;
 			out.add("Sneak + key (Mastery " + Mastery.roman(AuraConfig.CAST_SNEAK_MASTERY) + "): " + sneak
 					+ (AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR != 1.0 && !ownShare ? " " + pct(AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
 		if (charged != null) {
 			out.add("Hold the key (Mastery " + Mastery.roman(AuraConfig.CAST_CHARGED_MASTERY) + "): " + charged
-					+ (AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR != 1.0 && ability != Ability.SHARD_VOLLEY && ability != Ability.GLIDE ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
+					+ (AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR != 1.0 && ability != Ability.SHARD_VOLLEY && ability != Ability.GLIDE
+					&& ability != Ability.MARKED_KNIFE && ability != Ability.FLASH && ability != Ability.DIVERT ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
 		return out;
 	}
@@ -1158,6 +1163,12 @@ public final class Casts {
 			case SLEEVE -> "Turn Over - the card in your hand does its opposite. Throw it at a friend and they get the good side, play it and the nearest enemy gets the bad one.";
 			case PICK_A_CARD -> "Raise - your next card counts double, but " + pct(AuraConfig.FATE_PICK_RAISE_RISK) + "% of the time it turns on you. " + secs(AuraConfig.FATE_PICK_RAISE_COOLDOWN_TICKS) + " cooldown.";
 			case DRAW -> "Play - you use the card in your hand on yourself. What it does then is written on it.";
+			case MARKED_KNIFE -> "Tag - secretly mark who you look at within " + AuraAbilities.fmt((float) AuraConfig.THUNDER_FLASH_TAG_RANGE) + " blocks, friend or enemy (a friend goes first), for "
+					+ secs(AuraConfig.THUNDER_FLASH_TAG_TICKS) + ". Only you see it. Not bosses. " + secs(AuraConfig.THUNDER_FLASH_TAG_COOLDOWN_TICKS) + " cooldown.";
+			case FLASH -> "Switch - trade places with whoever you tagged or who has a knife of yours in them, up to " + AuraAbilities.fmt((float) AuraConfig.THUNDER_FLASH_SWITCH_RANGE)
+					+ " blocks away. Not bosses. " + secs(AuraConfig.THUNDER_FLASH_SWITCH_COOLDOWN_TICKS) + " cooldown.";
+			case DIVERT -> "Recall - your knives fly back to you through everything and hit whoever is in the way for " + AuraAbilities.fmt(AuraConfig.THUNDER_FLASH_RECALL_DAMAGE) + ". "
+					+ secs(AuraConfig.THUNDER_FLASH_RECALL_COOLDOWN_TICKS) + " cooldown.";
 			case KINDLE -> "Sear - a stab up to " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_SEAR_RANGE) + " blocks: " + AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_SEAR_DAMAGE)
 					+ " damage, and the target loses " + pct(AuraConfig.LIGHT_INCANDESCENT_SEAR_ARMOR) + "% of its armor for " + secs(AuraConfig.LIGHT_INCANDESCENT_SEAR_TICKS) + ".";
 			case CALL_FIRE -> "Hand Over - look at a friend within " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_HAND_RANGE) + " blocks: their weapon burns white, as with Kindle.";
@@ -1225,6 +1236,12 @@ public final class Casts {
 			case SLEEVE -> "Marked Deck - you see the next three cards. Scroll to one and press " + "Ability 1 to take it. " + secs(AuraConfig.FATE_SLEEVE_MARKED_COOLDOWN_TICKS) + " cooldown.";
 			case PICK_A_CARD -> "House of Cards - a wall of cards for " + secs(AuraConfig.FATE_HOUSE_TICKS) + ". It stops " + AuraConfig.FATE_HOUSE_CARDS + " hits, and each one sets off a small random card on whoever it came from. " + secs(AuraConfig.FATE_HOUSE_COOLDOWN_TICKS) + " cooldown.";
 			case DRAW -> "Table Slam - the card hits everyone within " + AuraAbilities.fmt((float) AuraConfig.FATE_DRAW_SLAM_RADIUS) + " blocks at " + pct(AuraConfig.FATE_DRAW_SLAM_POWER) + "% strength, and you too.";
+			case MARKED_KNIFE -> "Fan - throw all your knives at once, spread out: " + AuraAbilities.fmt(AuraConfig.THUNDER_FLASH_FAN_DAMAGE) + " damage each. " + secs(AuraConfig.THUNDER_FLASH_FAN_COOLDOWN_TICKS) + " cooldown.";
+			case FLASH -> "Circuit - through all your knives in one go. At each one you cut everyone within " + AuraAbilities.fmt((float) AuraConfig.THUNDER_FLASH_CIRCUIT_RADIUS) + " blocks for "
+					+ AuraAbilities.fmt(AuraConfig.THUNDER_FLASH_CIRCUIT_DAMAGE) + ". You take the knives back. " + secs(AuraConfig.THUNDER_FLASH_CIRCUIT_COOLDOWN_TICKS) + " cooldown.";
+			case DIVERT -> "Live Wire - lightning between your knives (up to " + AuraAbilities.fmt((float) AuraConfig.THUNDER_FLASH_WIRE_LENGTH) + " blocks apart) for " + secs(AuraConfig.THUNDER_FLASH_WIRE_TICKS)
+					+ ": whoever touches it takes " + AuraAbilities.fmt(AuraConfig.THUNDER_FLASH_WIRE_DAMAGE) + " damage and is slowed, every " + secs(AuraConfig.THUNDER_FLASH_WIRE_EVERY_TICKS) + ". "
+					+ secs(AuraConfig.THUNDER_FLASH_WIRE_COOLDOWN_TICKS) + " cooldown.";
 			case KINDLE -> "Long Blade - your blade grows into a beam of light for one sweep: " + AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_BLADE_DAMAGE)
 					+ " damage to everyone in a wide arc up to " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_BLADE_RANGE) + " blocks in front of you.";
 			case CALL_FIRE -> "Comet - throw the fire you caught: " + AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_COMET_DAMAGE) + " damage around the impact, +"

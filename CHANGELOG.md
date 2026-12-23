@@ -1,10 +1,18 @@
-# Aura Points – Changelog (4.10 → 5.99.0)
+# Aura Points – Changelog (4.10 → 5.100.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 5.100.0
+- New Thunder branch: Flash. Throw marked knives, and you are wherever one of them is. Up to three knives at once; the bright mark on your screen is where you go next.
+- Nine moves on three keys: Marked Knife, Tag, Fan, Flash, Switch, Circuit, Divert, Recall and Live Wire. Tag marks who you look at (friends first), Switch trades places with them. Bosses can't be moved.
+- Divert sends the next hit on you to one of your knives. Two chains: Full Circle (Fan, then Circuit) and Bait (Switch, then Recall).
+- A knife you don't use for five minutes fades. The Summon key makes all of them fade within 20 seconds.
+- Its Ultimate is Everywhere at Once: for 10 seconds a golden afterimage of you stands at every knife. They hit when you hit and throw when you throw.
+- Everyone has to update for this version. NeoForge only.
 
 ## 5.99.0
 - New aura: Sand, and you can roll it. Slip through hits as sand, dive under the ground, blind them, sink them, bury them. Nine moves on three keys: Sand Slip, Burrow, Dust Devil, Sand Blast, Quicksand, Glass Spear, Sand Wall, Tomb and Dune Wave.

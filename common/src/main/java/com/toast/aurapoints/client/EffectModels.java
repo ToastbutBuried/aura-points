@@ -97,6 +97,9 @@ public final class EffectModels {
 	/** Incandescent (client/WhiteFire). */
 	static final ModelResourceLocation WHITE_FLAME = item("white_flame"), WHITE_BLADE = item("white_blade"), WHITE_COMET = item("white_comet"), LODESTAR = item("lodestar");
 
+	/** Flash (client/FlashKnives): the knife (upright, the tip up), the mark over a tagged one, a piece of a bolt along z. */
+	static final ModelResourceLocation MARKED_KNIFE = item("marked_knife"), KNIFE_MARK = item("knife_mark"), FLASH_ARC = item("flash_arc");
+
 	/** Fate (client/FateFx): a model per card face, by the card's picture, and the piano. */
 	static final Map<String, ModelResourceLocation> FATE_CARDS = new HashMap<>();
 	static final ModelResourceLocation FATE_PIANO = item("fate_piano"), FATE_COIN = item("fate_coin"),
@@ -129,6 +132,7 @@ public final class EffectModels {
 		event.register(ICE_LANCE);
 		event.register(ICE_RAMP);
 		for (var white : java.util.List.of(WHITE_FLAME, WHITE_BLADE, WHITE_COMET, LODESTAR)) event.register(white);
+		for (var flash : java.util.List.of(MARKED_KNIFE, KNIFE_MARK, FLASH_ARC)) event.register(flash);
 		event.register(FATE_PIANO);
 		event.register(FATE_COIN);
 		FATE_CARDS.values().forEach(event::register);
