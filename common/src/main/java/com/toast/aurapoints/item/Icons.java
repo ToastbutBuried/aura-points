@@ -126,7 +126,9 @@ public final class Icons {
 			// Fate: 93-95
 			Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
 			// its Ultimate: 96
-			Ability.HOUSE_RULES);
+			Ability.HOUSE_RULES,
+			// Incandescent (Light branch): 97-99, its Ultimate 100
+			Ability.KINDLE, Ability.CALL_FIRE, Ability.STREAK, Ability.NOTHING_BUT_LIGHT);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

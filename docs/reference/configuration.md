@@ -41,7 +41,7 @@ Everything is in the server's `config/` folder. Apply changes with `/aura reload
 
 - `from` / `to`: an ability id, optionally with a cast: `ability:sneak`, `:charged`, `:tap`.
 - `bonus`: extra damage of your ability hits for `CHAINS_EMPOWER_TICKS`, capped by `CHAINS_MAX_BONUS`.
-- `effect`: `none ignite chill wet charged poison slow weaken knockup lifesteal refund speed heal`, and for the Skater `sweep` (extra damage on your Slick) and `slam` (dive from the air). `power` is seconds for timed effects, a share for `lifesteal` / `refund`, HP for `heal`, extra damage for `sweep`, damage for `slam`.
+- `effect`: `none ignite chill wet charged poison slow weaken knockup lifesteal refund speed heal`, and for the Skater `sweep` (extra damage on your Slick) and `slam` (dive from the air), for the Incandescent `forge` (the caught fire goes into the blade). `power` is seconds for timed effects, a share for `lifesteal` / `refund`, HP for `heal`, extra damage for `sweep`, damage for `slam`, damage per fire for `forge`.
 - optional `window` (seconds you have for the second ability) and `lasts` (seconds the bonus stays).
 - The window between the two abilities is `CHAINS_WINDOW_TICKS` in the general file.
 

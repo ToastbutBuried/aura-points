@@ -80,6 +80,7 @@ public final class Stun {
 		Ironbound.breakHolds(player);
 		Skater.breakHolds(player);
 		SkateMoves.breakHolds(player);
+		Incandescent.breakHolds(player);
 		Fate.breakHolds(player);
 		Resonance.dropGrasp(player);
 		Mage.dropHeld(player);

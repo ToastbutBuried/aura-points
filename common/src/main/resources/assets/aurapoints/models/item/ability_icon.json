@@ -582,6 +582,30 @@
   },
   {
    "predicate": {
+    "custom_model_data": 97
+   },
+   "model": "aurapoints:item/ability_icon/kindle"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 98
+   },
+   "model": "aurapoints:item/ability_icon/call_fire"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 99
+   },
+   "model": "aurapoints:item/ability_icon/streak"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 100
+   },
+   "model": "aurapoints:item/ability_icon/nothing_but_light"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -2186,6 +2210,34 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/pick_a_card"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2097,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/kindle"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2098,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/call_fire"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2099,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/streak"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2100,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/nothing_but_light"
   }
  ]
 }

@@ -21,8 +21,10 @@ public abstract class HumanoidArmorLayerMixin {
 	@Unique
 	private static boolean aurapoints$skates;
 
-	@Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V", at = @At("HEAD"))
+	@Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$who(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity entity, float a, float b, float c, float d, float e, float f, CallbackInfo ci) {
+		// nothing but light: no armor to be seen on it
+		if (com.toast.aurapoints.client.WhiteFire.isLight(entity)) ci.cancel();
 		aurapoints$skates = entity instanceof Player p && SkateState.skating(p);
 	}
 

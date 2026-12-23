@@ -28,6 +28,27 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
 		addLayer(new SkateLayer(this));
 	}
 
+	/** A body of light (Incandescent's Ultimate) is as bright in the dark. */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "render(Lnet/minecraft/client/player/AbstractClientPlayer;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"), argsOnly = true)
+	private int aurapoints$bright(int light, AbstractClientPlayer player) {
+		return com.toast.aurapoints.client.WhiteFire.isLight(player) ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT : light;
+	}
+
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "render(Lnet/minecraft/client/player/AbstractClientPlayer;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"), argsOnly = true)
+	private MultiBufferSource aurapoints$unshaded(MultiBufferSource buffers, AbstractClientPlayer player) {
+		return com.toast.aurapoints.client.WhiteFire.isLight(player) ? com.toast.aurapoints.client.Unshaded.of(buffers) : buffers;
+	}
+
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderHand", at = @At("HEAD"), argsOnly = true)
+	private MultiBufferSource aurapoints$unshadedHand(MultiBufferSource buffers, PoseStack pose, MultiBufferSource same, int light, AbstractClientPlayer player) {
+		return com.toast.aurapoints.client.WhiteFire.isLight(player) ? com.toast.aurapoints.client.Unshaded.of(buffers) : buffers;
+	}
+
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderHand", at = @At("HEAD"), argsOnly = true)
+	private int aurapoints$brightHand(int light, PoseStack pose, MultiBufferSource buffers, int same, AbstractClientPlayer player) {
+		return com.toast.aurapoints.client.WhiteFire.isLight(player) ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT : light;
+	}
+
 	@Inject(method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V",
 			at = @At("HEAD"))
 	private void aurapoints$auraLine(AbstractClientPlayer player, Component name, PoseStack pose, MultiBufferSource buffers, int light,

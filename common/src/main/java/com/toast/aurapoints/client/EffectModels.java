@@ -91,6 +91,9 @@ public final class EffectModels {
 	/** Ice Lance and Ramp (client/SkateForms). */
 	static final ModelResourceLocation ICE_LANCE = item("ice_lance"), ICE_RAMP = item("ice_ramp");
 
+	/** Incandescent (client/WhiteFire). */
+	static final ModelResourceLocation WHITE_FLAME = item("white_flame"), WHITE_BLADE = item("white_blade"), WHITE_COMET = item("white_comet"), LODESTAR = item("lodestar");
+
 	/** Fate (client/FateFx): a model per card face, by the card's picture, and the piano. */
 	static final Map<String, ModelResourceLocation> FATE_CARDS = new HashMap<>();
 	static final ModelResourceLocation FATE_PIANO = item("fate_piano"), FATE_COIN = item("fate_coin"),
@@ -122,6 +125,7 @@ public final class EffectModels {
 		event.register(SKATE_LEFT);
 		event.register(ICE_LANCE);
 		event.register(ICE_RAMP);
+		for (var white : java.util.List.of(WHITE_FLAME, WHITE_BLADE, WHITE_COMET, LODESTAR)) event.register(white);
 		event.register(FATE_PIANO);
 		event.register(FATE_COIN);
 		FATE_CARDS.values().forEach(event::register);

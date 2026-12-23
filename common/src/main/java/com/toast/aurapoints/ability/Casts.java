@@ -208,6 +208,9 @@ public final class Casts {
 			case GLIDE -> sneak ? SkateMoves.hardStop(player, now) : SkateMoves.ramp(player, now);
 			case SKATE_SLASH -> sneak ? SkateMoves.whirl(player, now) : SkateMoves.lance(player, now);
 			case SLICK -> sneak ? SkateMoves.trailBurst(player, now) : SkateMoves.wall(player, now);
+			case KINDLE -> sneak ? Incandescent.sear(player, now) : Incandescent.longBlade(player, now);
+			case CALL_FIRE -> sneak ? Incandescent.handOver(player, now) : Incandescent.comet(player, now);
+			case STREAK -> sneak ? Incandescent.glare(player, now) : Incandescent.lodestar(player, now);
 			case PRISM_BEAM -> mendingBeam(player, now);
 			case DRAW -> Fate.press(player, now, mode);
 			case SLEEVE -> Fate.sleeve(player, now, mode);
@@ -950,7 +953,7 @@ public final class Casts {
 	}
 
 	/** During an Aura Trial (in the Training Hall, nobody else needed): a training dummy in your sights stands in for an ally. */
-	private static LivingEntity trialStandIn(ServerPlayer p, double range) {
+	static LivingEntity trialStandIn(ServerPlayer p, double range) {
 		if (!com.toast.aurapoints.arena.AuraTrial.fullKit(p)) return null;
 		ServerLevel level = p.serverLevel();
 		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
@@ -1146,6 +1149,11 @@ public final class Casts {
 			case SLEEVE -> "Turn Over - the card in your hand does its opposite. Throw it at a friend and they get the good side, play it and the nearest enemy gets the bad one.";
 			case PICK_A_CARD -> "Raise - your next card counts double, but " + pct(AuraConfig.FATE_PICK_RAISE_RISK) + "% of the time it turns on you. " + secs(AuraConfig.FATE_PICK_RAISE_COOLDOWN_TICKS) + " cooldown.";
 			case DRAW -> "Play - you use the card in your hand on yourself. What it does then is written on it.";
+			case KINDLE -> "Sear - a stab up to " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_SEAR_RANGE) + " blocks: " + AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_SEAR_DAMAGE)
+					+ " damage, and the target loses " + pct(AuraConfig.LIGHT_INCANDESCENT_SEAR_ARMOR) + "% of its armor for " + secs(AuraConfig.LIGHT_INCANDESCENT_SEAR_TICKS) + ".";
+			case CALL_FIRE -> "Hand Over - look at a friend within " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_HAND_RANGE) + " blocks: their weapon burns white, as with Kindle.";
+			case STREAK -> "Glare - whoever looks at you within " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_GLARE_RANGE) + " blocks is blinded for "
+					+ secs(AuraConfig.LIGHT_INCANDESCENT_GLARE_TICKS) + ", and monsters lose sight of you.";
 			case GLIDE -> "Hard Stop - you stop dead and the ice you shave off flies at everyone up to " + AuraAbilities.fmt((float) AuraConfig.FROST_SKATER_STOP_RANGE) + " blocks in front: up to "
 					+ AuraAbilities.fmt(AuraConfig.FROST_SKATER_STOP_DAMAGE) + " damage and slowed for " + secs(AuraConfig.FROST_SKATER_STOP_CHILL_TICKS) + ". " + secs(AuraConfig.FROST_SKATER_STOP_COOLDOWN_TICKS) + " cooldown.";
 			case SKATE_SLASH -> "Spin - once round on one blade: everyone within " + AuraAbilities.fmt((float) AuraConfig.FROST_SKATER_WHIRL_RADIUS) + " blocks is kicked away for up to "
@@ -1204,6 +1212,12 @@ public final class Casts {
 			case SLEEVE -> "Marked Deck - you see the next three cards. Scroll to one and press " + "Ability 1 to take it. " + secs(AuraConfig.FATE_SLEEVE_MARKED_COOLDOWN_TICKS) + " cooldown.";
 			case PICK_A_CARD -> "House of Cards - a wall of cards for " + secs(AuraConfig.FATE_HOUSE_TICKS) + ". It stops " + AuraConfig.FATE_HOUSE_CARDS + " hits, and each one sets off a small random card on whoever it came from. " + secs(AuraConfig.FATE_HOUSE_COOLDOWN_TICKS) + " cooldown.";
 			case DRAW -> "Table Slam - the card hits everyone within " + AuraAbilities.fmt((float) AuraConfig.FATE_DRAW_SLAM_RADIUS) + " blocks at " + pct(AuraConfig.FATE_DRAW_SLAM_POWER) + "% strength, and you too.";
+			case KINDLE -> "Long Blade - your blade grows into a beam of light for one sweep: " + AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_BLADE_DAMAGE)
+					+ " damage to everyone in a wide arc up to " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_BLADE_RANGE) + " blocks in front of you.";
+			case CALL_FIRE -> "Comet - throw the fire you caught: " + AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_COMET_DAMAGE) + " damage around the impact, +"
+					+ AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_COMET_DAMAGE_PER_FIRE) + " and a wider blast for every fire in it. With none caught it calls some first.";
+			case STREAK -> "Lodestar - hang up a star up to " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_STAR_RANGE) + " blocks away for " + secs(AuraConfig.LIGHT_INCANDESCENT_STAR_TICKS)
+					+ ". Monsters go after it instead of you (not bosses). Press the key again to shoot to it.";
 			case GLIDE -> "Ramp - a ramp of ice throws you into the air, higher the faster you are. " + secs(AuraConfig.FROST_SKATER_RAMP_COOLDOWN_TICKS) + " cooldown.";
 			case SKATE_SLASH -> "Ice Lance - you charge with a lance of ice. The first enemy it hits takes " + AuraAbilities.fmt(AuraConfig.FROST_SKATER_LANCE_DAMAGE_MIN) + " to "
 					+ AuraAbilities.fmt(AuraConfig.FROST_SKATER_LANCE_DAMAGE) + " damage, more the faster you are, and all your speed is gone. Mobs take " + pct(AuraConfig.FROST_SKATER_LANCE_MOB_DAMAGE)

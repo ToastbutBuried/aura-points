@@ -194,6 +194,25 @@ public final class HudLayout {
 				Math.max(2, Math.min(guiH - 2 - SpeedHud.H * s, base[1] + AuraClientConfig.SPEED_OFFSET_Y.get()))};
 	}
 
+	// ---- the Incandescent's heat bar ----
+
+	public static float heatScale() {
+		return (float) (double) AuraClientConfig.HEAT_SCALE.get();
+	}
+
+	/** Top-left of the heat bar without the offset: the middle of the left edge. */
+	public static float[] heatBase(int guiW, int guiH) {
+		return new float[]{6, guiH / 2f - HeatHud.H * heatScale() / 2};
+	}
+
+	/** The same with the offset, kept on screen. */
+	public static float[] heat(int guiW, int guiH) {
+		float s = heatScale();
+		float[] base = heatBase(guiW, guiH);
+		return new float[]{Math.max(2, Math.min(guiW - 2 - HeatHud.W * s, base[0] + AuraClientConfig.HEAT_OFFSET_X.get())),
+				Math.max(2, Math.min(guiH - 2 - HeatHud.H * s, base[1] + AuraClientConfig.HEAT_OFFSET_Y.get()))};
+	}
+
 	// ---- the Summoner's army badge (5.84.0) ----
 
 	/** The badge's size (unscaled): the 22 px slot plus the mode's name below it. */

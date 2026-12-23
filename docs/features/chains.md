@@ -28,6 +28,8 @@ Use one ability, then a second one soon after, and the second **hits harder and 
 | Earth (Ironbound) | Skewer | Shackle > Iron Lance | slow |
 | Light | Focused Light | Solar Flash > Prism Beam | weaken |
 | Light | Afterglow | Radiant Pulse > Solar Flash | heal |
+| Light (Incandescent) | Forged | Call Fire > Kindle | the fire you caught goes into your blade |
+| Light (Incandescent) | Shooting Star | Streak > Long Blade | the sweep out of the dash hits harder |
 | Blood | Blood Price | Crimson Sacrifice > Hemorrhage | lifesteal |
 | Blood | Open Vein | Hemorrhage > Blood Tether | weaken |
 | Resonance | Echo Crush | Sonic Blossom > Abyssal Grasp | weaken |

@@ -13,7 +13,7 @@
 | Keys | Ability 1: **Radiant Pulse**, 2: **Solar Flash**, 3: **Prism Beam** |
 | Passives | Halo, Luminous |
 | Ultimate | **Sunburst** |
-| Branches (Mastery V) | **Radiant** or **Prismatic** |
+| Branches (Mastery V) | **Radiant**, **Prismatic** or [**Incandescent**](#incandescent-branch) |
 | Handheld | none |
 | Strong against | Shadow (not its Dark branch) |
 | Weak against | nobody |
@@ -43,6 +43,32 @@ A small sun rises over you and burns, spearing lances of light at enemies nearby
 ## Branches
 - **Radiant** *(support)*: stronger Pulse and Sunburst healing; Halo shines on friends nearby (Resistance). Price: a weaker beam and a longer Solar Flash cooldown.
 - **Prismatic** *(damage)*: a stronger Prism Beam; Solar Flash marks what it hits and the beam on a marked target chains on to more enemies. Price: weaker Pulse and Halo healing.
+- **Incandescent** *(close combat)*: its own kit, below. Price: no healing at all, and no Radiant Pulse, Solar Flash, Prism Beam or Halo.
+
+## Incandescent branch
+A white flame that hits harder the hotter it runs, and burns you when you let it run too hot. It does not heal anyone.
+
+| Key | Tap | Sneak + key (Mastery II) | Hold the key (Mastery III) |
+|---|---|---|---|
+| 1 | **Kindle**: white fire runs up the weapon in your hand, your next hits do more damage and burn | **Sear**: a stab that softens the target's armor for a few seconds | **Long Blade**: your blade grows into a beam of light for one wide sweep |
+| 2 | **Call Fire**: pull in all the fire around you. Burning enemies are hurt as it tears out of them, burning friends are put out, fireballs are caught. No fire near: you light your own, which costs a little health | **Hand Over**: the weapon of the friend you look at burns white | **Comet**: throw the fire you caught. The more you hold, the bigger it is |
+| 3 | **Streak**: shoot forward as a line of light and burn everyone you cross | **Glare**: whoever is looking at you is blinded | **Lodestar**: hang up a star that monsters go after instead of you (not bosses). Press the key again to shoot to it |
+
+### White Heat
+- Every cast makes you hotter. The hotter you are, the more damage you do, up to 30% more.
+- Stop casting for a moment and you cool down.
+- When the bar is full you can go on casting, but every cast costs you a heart. A cast that would kill you does not go off.
+- **On screen**: the bar at the left edge is your heat, the sparks beside it are the fires you hold. `/aurahud` moves it or switches it off.
+
+### Chains
+- **Forged**: Call Fire, then Kindle: the fire you caught goes into your blade, more damage for each.
+- **Shooting Star**: Streak, then Long Blade: the sweep comes straight out of the dash and hits harder.
+
+### Passives and Ultimate
+- **White Heat** *(passive)*: see above.
+- **Unbowed** *(passive)*: Blindness, Darkness, Wither and a Black Mage's hex last half as long on you.
+- **Luminous** stays.
+- **Ultimate: Nothing But Light**: for 8 seconds you are a figure of white light. You float, fight with bare hands, and arrows burn to ash before they reach you. It eats your health the whole time, down to two hearts. Sneak to end it early. Afterwards you are burnt out and can't cast for a few seconds.
 
 ---
 [← all auras](overview.md)

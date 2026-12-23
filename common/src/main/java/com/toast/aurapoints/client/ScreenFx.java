@@ -164,6 +164,7 @@ public final class ScreenFx {
 			case FxPacket.BLESSING -> BlessingPicker.onPacket(p.text());
 			case FxPacket.SPELLED -> SpellMarks.onPacket(p.value(), p.text());
 			case FxPacket.SKATE -> Skating.onPacket(p.value(), p.text());
+			case FxPacket.WHITE -> WhiteFire.onPacket(p.value(), p.text());
 			case FxPacket.FATE -> FateFx.onPacket(p.value(), p.text());
 			case FxPacket.CHOICE -> ChoiceScreen.onPacket(p.text());
 			case FxPacket.WILD_MAGIC -> WildMagicSpinner.onPacket(p.text());

@@ -29,7 +29,20 @@ public abstract class ItemInHandRendererMixin {
 	/** Fate's Butterfingers: the weapon is lying about or flying somewhere (client/FateBodies), the hand is empty. */
 	@Inject(method = "renderItem", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$butterfingers(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ItemDisplayContext how, boolean left, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
-		if (com.toast.aurapoints.client.FateBodies.handEmpty(entity, stack)) ci.cancel();
+		// nothing but light (Incandescent's Ultimate): they fight with bare hands
+		if (com.toast.aurapoints.client.FateBodies.handEmpty(entity, stack) || com.toast.aurapoints.client.WhiteFire.isLight(entity)) ci.cancel();
+	}
+
+	/** The Incandescent's Kindle: white fire along whatever is in the hand. */
+	@Inject(method = "renderItem", at = @At("TAIL"))
+	private void aurapoints$whiteFire(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ItemDisplayContext how, boolean left, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
+		com.toast.aurapoints.client.WhiteFire.onItem(entity, stack, how, left, pose, buffers);
+	}
+
+	/** Nothing but light: your view shows the bare arm, whatever you hold. */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true)
+	private net.minecraft.world.item.ItemStack aurapoints$bareHand(net.minecraft.world.item.ItemStack stack) {
+		return com.toast.aurapoints.client.WhiteFire.isLight(net.minecraft.client.Minecraft.getInstance().player) ? net.minecraft.world.item.ItemStack.EMPTY : stack;
 	}
 
 	/** On ice skates your real arms swing in the view (client/SkateView): the empty hand steps aside. */

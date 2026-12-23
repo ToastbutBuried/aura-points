@@ -45,6 +45,7 @@ final class DevTest {
 		BloodMageDevTest.register(dispatcher);
 		IronboundDevTest.register(dispatcher);
 		SkaterDevTest.register(dispatcher);
+		IncandescentDevTest.register(dispatcher);
 		FateDevTest.register(dispatcher);
 		CastDevTest.register(dispatcher);
 		ChainDevTest.register(dispatcher);
