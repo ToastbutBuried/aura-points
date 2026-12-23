@@ -45,7 +45,10 @@ public enum AuraType {
 			Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB, Ability.FOCUS, Ability.ARCANE_BOLT),
 	// the card aura (ability/Fate, FateCards): draw a card, then throw it or play it on yourself
 	FATE("Fate", ChatFormatting.GOLD, 0xE2AC3C,
-			Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD, Ability.LOADED_DICE, Ability.BAD_HAND);
+			Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD, Ability.LOADED_DICE, Ability.BAD_HAND),
+	// slippery and blinding (ability/Sand)
+	SAND("Sand", ChatFormatting.GOLD, 0xD9B36A,
+			Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL, Ability.DESERT_BORN, Ability.CRUMBLE);
 	// Void was an aura until 5.10.0: it is Shadow's Dark branch now (ability/Branch.DARK); old saves are migrated on load
 
 	/** Abilities every aura has. */
@@ -111,6 +114,7 @@ public enum AuraType {
 			case BLOOD -> java.util.List.of(Ability.HEMORRHAGE, Ability.BLOOD_TETHER, Ability.CRIMSON_SACRIFICE);
 			case MAGE -> java.util.List.of(Ability.ARCANE_RAY, Ability.ARCANE_BARRIER, Ability.ARCANE_ORB);
 			case FATE -> java.util.List.of(Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD);
+			case SAND -> java.util.List.of(Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL);
 		};
 	}
 
@@ -186,6 +190,7 @@ public enum AuraType {
 			case WIND -> com.toast.aurapoints.config.AuraConfig.WIND_ROLLABLE;
 			case MAGE -> com.toast.aurapoints.config.AuraConfig.MAGE_ROLLABLE;
 			case FATE -> com.toast.aurapoints.config.AuraConfig.FATE_ROLLABLE;
+			case SAND -> com.toast.aurapoints.config.AuraConfig.SAND_ROLLABLE;
 		};
 	}
 
@@ -197,10 +202,11 @@ public enum AuraType {
 	}
 
 	private static final AuraType[] OPEN = java.util.Arrays.stream(values()).filter(a -> !a.secret()).toArray(AuraType[]::new);
+	private static final AuraType[] WITHOUT_SAND = java.util.Arrays.stream(OPEN).filter(a -> a != SAND).toArray(AuraType[]::new);
 
-	/** Every aura but the secret ones: for lists players see and for random picks (touched mobs, bosses, weekly challenges). */
+	/** Every aura but the secret ones (and Sand until SAND_ROLLABLE is on): for lists players see and for random picks (touched mobs, bosses, weekly challenges). */
 	public static AuraType[] open() {
-		return OPEN;
+		return SAND.rollable() ? OPEN : WITHOUT_SAND;
 	}
 
 	/** What commands suggest for it: the name players know. {@link #byId} takes this and the id. */

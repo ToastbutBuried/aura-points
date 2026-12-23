@@ -248,6 +248,7 @@ public final class ArenaFx {
 			// no slot in the old tables: its label colour and white glass
 			case MAGE -> -1;
 			case FATE -> -1;
+			case SAND -> -1;
 		};
 	}
 

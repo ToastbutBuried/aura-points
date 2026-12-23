@@ -887,7 +887,7 @@ public final class BalanceEditor {
 		private static final int SEARCH_SLOT = 2, CHAINS_SLOT = 6;
 
 		static {
-			String[] auras = {"fire", "water", "wind", "frost", "thunder", "earth", "verdant", "light", "shadow", "blood", "resonance", "mage", "fate", "void", "ultimates"};
+			String[] auras = {"fire", "water", "wind", "frost", "thunder", "earth", "verdant", "light", "shadow", "blood", "resonance", "mage", "void", "ultimates"}; // as many as auraSlots; Fate and Sand take a spare slot
 			int[] auraSlots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
 			for (int i = 0; i < auras.length; i++) PLACES.put(auras[i], auraSlots[i]);
 			String[] systems = {"general", "handhelds", "arena", "weather", "reactions", "combos", "touched", "weekly"};

@@ -430,6 +430,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.SkateMoves.tickAll(server);
 			com.toast.aurapoints.ability.Avalanche.tickAll(server);
 			com.toast.aurapoints.ability.Fate.tickAll(server);
+			com.toast.aurapoints.ability.Sand.tickAll(server);
 			com.toast.aurapoints.ability.Gardening.tickAll(server);
 			com.toast.aurapoints.ability.Light.tickAll(server);
 			com.toast.aurapoints.ability.Blood.tickAll(server);
@@ -455,6 +456,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Earth.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Ironbound.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Skater.tickPassives(player, data);
+				com.toast.aurapoints.ability.Sand.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Relics.tick(player, server.getTickCount());
 				com.toast.aurapoints.ability.Light.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Blood.tickPassives(player, data, server.getTickCount());
@@ -525,6 +527,13 @@ public class AuraPoints {
 				return;
 			}
 			if (fated != event.getAmount()) event.setAmount(fated);
+			// Sand: nothing hits loose sand, and a Tomb holds back part of every hit
+			float sanded = com.toast.aurapoints.ability.Sand.onIncoming(event.getEntity(), event.getSource(), event.getAmount(), abilityHit);
+			if (sanded < 0) {
+				event.setCanceled(true);
+				return;
+			}
+			if (sanded != event.getAmount()) event.setAmount(sanded);
 			// Slateskin (Warden): nothing gets through the slate
 			if (com.toast.aurapoints.ability.Warden.slateImmune(event.getEntity(), event.getSource(), event.getAmount())) {
 				event.setCanceled(true);
@@ -575,6 +584,8 @@ public class AuraPoints {
 					AuraStats.add(victim, AuraStats.IRON_SKIN_BLOCKED, Math.round((before - event.getAmount()) * 10));
 					AuraAbilities.ironSkinFx(victim);
 				}
+				// Crumble (Sand): a heavy hit takes sand with it
+				event.setAmount(com.toast.aurapoints.ability.Sand.crumble(victim, data, event.getSource(), event.getAmount()));
 				// elemental relics worn (5.40): Tide, Zephyr, Storm
 				event.setAmount(com.toast.aurapoints.ability.Relics.defend(victim, event.getSource(), event.getAmount()));
 				if (event.getAmount() <= 0) {
@@ -686,6 +697,9 @@ public class AuraPoints {
 				event.setAmount(AuraAbilities.flowDamage(attacker, event.getAmount()));
 			}
 
+			// Desert Born (Sand): harder in the desert, softer in the wet
+			event.setAmount(com.toast.aurapoints.ability.Sand.desertBorn(attacker, attackerData, event.getAmount()));
+
 			// a local storm of the attacker's aura (5.39)
 			if (event.getAmount() > 0) event.setAmount(com.toast.aurapoints.weather.Storms.damage(attacker, event.getAmount()));
 			// a shrine of the attacker's team nearby (5.42)
@@ -770,7 +784,7 @@ public class AuraPoints {
 			// Verdant's hitboxes: a green root of a cocoon, or a viper
 			if (event.getTarget() instanceof net.minecraft.world.entity.Interaction box) {
 				if (com.toast.aurapoints.ability.Entanglement.onHitbox(player, box) || com.toast.aurapoints.ability.VerdantViper.onHitbox(player, box)
-						|| com.toast.aurapoints.ability.Resonance.onHitbox(player, box)) {
+						|| com.toast.aurapoints.ability.Resonance.onHitbox(player, box) || com.toast.aurapoints.ability.Sand.onHitbox(player, box)) {
 					event.setCanceled(true);
 					return;
 				}
@@ -959,6 +973,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.SkateMoves.clearAll();
 			com.toast.aurapoints.ability.Avalanche.clearAll();
 			com.toast.aurapoints.ability.Fate.clearAll();
+			com.toast.aurapoints.ability.Sand.clearAll();
 			com.toast.aurapoints.ability.Gardening.clearAll();
 			com.toast.aurapoints.ability.Reactions.clearAll();
 			com.toast.aurapoints.ability.Combos.clearAll();
@@ -1070,6 +1085,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.SkateMoves.forget(player);
 				com.toast.aurapoints.ability.Avalanche.forget(player);
 				com.toast.aurapoints.ability.Fate.forget(player);
+				com.toast.aurapoints.ability.Sand.forget(player);
 				com.toast.aurapoints.ability.Gardening.onLogout(player);
 				com.toast.aurapoints.ability.Light.onLogout(player);
 				com.toast.aurapoints.ability.Blood.onLogout(player);

@@ -24,7 +24,7 @@ final class AuraIdle {
 			case MAGE, RESONANCE, FATE -> HudMotes.runes(g, ability, rgb, now);
 			case BLOOD -> HudMotes.heartbeat(g, ability, now);
 			case VERDANT -> HudMotes.leaves(g, ability, now);
-			case EARTH -> HudMotes.dust(g, ability, now);
+			case EARTH, SAND -> HudMotes.dust(g, ability, now);
 			case LIGHT -> HudMotes.glints(g, ability, now);
 			case WIND -> HudMotes.gusts(g, ability, now);
 			default -> {

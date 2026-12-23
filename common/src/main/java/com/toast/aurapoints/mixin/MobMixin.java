@@ -47,6 +47,12 @@ public abstract class MobMixin {
 		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this) || com.toast.aurapoints.ability.FateCards.isDelivered((Mob) (Object) this)) cir.setReturnValue(null);
 	}
 
+	/** Sand in its eyes (Sand Blast): it finds nobody for a while. */
+	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$blinded(LivingEntity target, CallbackInfo ci) {
+		if (target != null && !((Mob) (Object) this).level().isClientSide() && com.toast.aurapoints.ability.Sand.isBlinded((Mob) (Object) this)) ci.cancel();
+	}
+
 	/** A cloaked Shadow player can't be taken as a target at all, not even by a mob they just hit (5.42.1). */
 	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$notCloaked(LivingEntity target, CallbackInfo ci) {

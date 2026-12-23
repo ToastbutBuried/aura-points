@@ -3270,6 +3270,96 @@ public final class AuraConfig {
 	public static double COSMETIC_PRICE_MULTIPLIER = 1.0;
 
 	// ---------------------------------------------------------------
+	// Sand: aurapoints-sand.json (ability/Sand).
+	// ---------------------------------------------------------------
+
+	/** Whether /aura roll can land on Sand. Off: nothing random shows it either (AuraType.open), only an owner gives it (/aura setaura). Turning it on can change the running weekly challenges, so do it on a Monday. */
+	public static boolean SAND_ROLLABLE = false;
+	/** Sand Slip: how long you are nothing but sand (no damage meanwhile), and blocks a tick. */
+	public static int SAND_SLIP_TICKS = 9;
+	public static double SAND_SLIP_SPEED = 1.0;
+	public static int SAND_SLIP_COOLDOWN_TICKS = 9 * 20;
+	/** Burrow (sneak): longest time under the ground, how much faster you are there, and what coming up does. */
+	public static int SAND_BURROW_TICKS = 60;
+	public static double SAND_BURROW_SPEED = 0.8;
+	public static double SAND_BURROW_RADIUS = 2.5;
+	public static float SAND_BURROW_DAMAGE = 4.0f;
+	public static double SAND_BURROW_LIFT = 0.6;
+	public static double SAND_BURROW_COOLDOWN_FACTOR = 1.5;
+	/** Dust Devil (hold): how long it carries you, blocks a tick upwards and the way you look, and what it does to whoever stands at its foot. */
+	public static int SAND_DEVIL_TICKS = 20;
+	public static double SAND_DEVIL_RISE = 0.55;
+	public static double SAND_DEVIL_DRIFT = 0.35;
+	public static double SAND_DEVIL_RADIUS = 2.5;
+	public static float SAND_DEVIL_DAMAGE = 3.0f;
+	public static double SAND_DEVIL_LIFT = 0.75;
+	/** Sand Blast: a cone this long and wide (degrees to each side), blind for this long. */
+	public static double SAND_BLAST_RANGE = 7.0;
+	public static double SAND_BLAST_ANGLE = 38.0;
+	public static float SAND_BLAST_DAMAGE = 4.0f;
+	public static double SAND_BLAST_KNOCKBACK = 0.6;
+	public static int SAND_BLAST_BLIND_TICKS = 50;
+	public static int SAND_BLAST_COOLDOWN_TICKS = 10 * 20;
+	/** Quicksand (sneak): how far away, how wide, how long. */
+	public static double SAND_QUICK_RANGE = 14.0;
+	public static double SAND_QUICK_RADIUS = 3.0;
+	public static int SAND_QUICK_TICKS = 8 * 20;
+	/** How far they sink, 0 = on top, 1 = up to the neck: by itself each tick, for every key they press in panic, for every jump; and how much they come up each tick while they walk calmly. */
+	public static double SAND_QUICK_SINK = 0.006;
+	public static double SAND_QUICK_STRUGGLE = 0.07;
+	public static double SAND_QUICK_JUMP = 0.15;
+	public static double SAND_QUICK_CALM = 0.012;
+	/** How much slower they are on top and up to the neck (never 1: nobody is ever stuck for good), and the damage once a second up to the neck. */
+	public static double SAND_QUICK_SLOW_MIN = 0.35;
+	public static double SAND_QUICK_SLOW_MAX = 0.85;
+	public static float SAND_QUICK_DAMAGE = 1.5f;
+	/** Glass Spear (hold): the throw; the splinters are the Glass branch's. */
+	public static float SAND_SPEAR_DAMAGE = 8.0f;
+	public static double SAND_SPEAR_SPEED = 2.0;
+	public static double SAND_SPEAR_RANGE = 40.0;
+	/** Sand Wall: size in blocks, how long it stands, and how many hits it takes. */
+	public static int SAND_WALL_WIDTH = 5;
+	public static int SAND_WALL_HEIGHT = 3;
+	public static int SAND_WALL_TICKS = 8 * 20;
+	public static int SAND_WALL_HITS = 6;
+	public static int SAND_WALL_COOLDOWN_TICKS = 14 * 20;
+	/** Tomb (sneak): how far away, how long it holds (mobs, players, bosses), and the share of damage that still gets through to them. */
+	public static double SAND_TOMB_RANGE = 12.0;
+	public static int SAND_TOMB_TICKS = 80;
+	public static int SAND_TOMB_PLAYER_TICKS = 50;
+	public static int SAND_TOMB_BOSS_TICKS = 20;
+	public static double SAND_TOMB_DAMAGE_TAKEN = 0.5;
+	/** Dune Wave (hold): width, how far it rolls, blocks a tick, its hit, and the slow it leaves. */
+	public static double SAND_DUNE_WIDTH = 7.0;
+	public static double SAND_DUNE_RANGE = 16.0;
+	public static double SAND_DUNE_SPEED = 0.6;
+	public static float SAND_DUNE_DAMAGE = 5.0f;
+	public static int SAND_DUNE_SLOW_TICKS = 40;
+	/** Desert Born: faster on sand, more damage in deserts and badlands, less in rain and water. */
+	public static double SAND_DESERT_SPEED = 0.2;
+	public static double SAND_DESERT_DAMAGE = 0.1;
+	public static double SAND_DESERT_WET_DAMAGE = 0.1;
+	/** Crumble: a hit of at least this much loses this share, then it has to recover. */
+	public static float SAND_CRUMBLE_MIN_DAMAGE = 5.0f;
+	public static double SAND_CRUMBLE_REDUCTION = 0.4;
+	public static int SAND_CRUMBLE_RECOVER_TICKS = 12 * 20;
+	/** Sandstorm, the Ultimate: how long, how far, and its damage once a second. */
+	public static int SAND_STORM_TICKS = 10 * 20;
+	public static double SAND_STORM_RADIUS = 10.0;
+	public static float SAND_STORM_DAMAGE = 2.0f;
+	/** Dune branch: bigger Quicksand, longer Tomb, all Sand damage times this. */
+	public static double SAND_BRANCH_DUNE_QUICK_RADIUS = 4.5;
+	public static int SAND_BRANCH_DUNE_QUICK_TICKS = 11 * 20;
+	public static int SAND_BRANCH_DUNE_TOMB_TICKS = 110;
+	public static int SAND_BRANCH_DUNE_TOMB_PLAYER_TICKS = 70;
+	public static double SAND_BRANCH_DUNE_DAMAGE = 0.75;
+	/** Glass branch: the spear bursts into splinters that hit everyone this close for this share of it; Crumble takes off less. */
+	public static double SAND_BRANCH_GLASS_RADIUS = 4.0;
+	public static double SAND_BRANCH_GLASS_SPLINTERS = 0.5;
+	public static double SAND_BRANCH_GLASS_SPEAR = 1.25;
+	public static double SAND_BRANCH_GLASS_CRUMBLE = 0.2;
+
+	// ---------------------------------------------------------------
 	// Fate: aurapoints-fate.json. The card aura (ability/Fate, FateCards).
 	// ---------------------------------------------------------------
 

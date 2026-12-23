@@ -172,6 +172,10 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> FURNACE_FIRE_CRACKLE = register("fx.block.furnace.fire_crackle");
 	public static final DeferredHolder<SoundEvent, SoundEvent> GRASS_BREAK = register("fx.block.grass.break");
 	public static final DeferredHolder<SoundEvent, SoundEvent> GRAVEL_BREAK = register("fx.block.gravel.break");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SAND_BREAK = register("fx.block.sand.break");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SAND_PLACE = register("fx.block.sand.place");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SAND_STEP = register("fx.block.sand.step");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SAND_HIT = register("fx.block.sand.hit");
 	public static final DeferredHolder<SoundEvent, SoundEvent> GRINDSTONE_USE = register("fx.block.grindstone.use");
 	public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSIONER_CAST_SPELL = register("fx.entity.illusioner.cast_spell");
 	public static final DeferredHolder<SoundEvent, SoundEvent> IRON_DOOR_OPEN = register("fx.block.iron_door.open");
@@ -282,6 +286,7 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_BLOOD = register("ui.ready.blood");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_MAGE = register("ui.ready.mage");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_FATE = register("ui.ready.fate");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_SAND = register("ui.ready.sand");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_NOT_READY = register("ui.not_ready");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_ALMOST_READY = register("ui.almost_ready");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_HIT = register("ui.hit");

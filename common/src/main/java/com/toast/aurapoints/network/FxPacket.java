@@ -200,6 +200,8 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	public static final byte SKATE = 40;
 	/** Fate's cards (ability/Fate, FateCards -> client/FateFx): value = the entity id it is about, text = "draw,CARD", "hold,CARD|none", "throw,...", "drop,..." and so on, see FateFx.onPacket. */
 	public static final byte FATE = 41;
+	/** Sandstorm (ability/Sand -> client/SandstormSky): value = ticks it stays round you, text = "own" (yours or a friend's: thin) or "caught". 42 is Incandescent's. */
+	public static final byte SANDSTORM = 43;
 
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));

@@ -174,6 +174,7 @@ public final class NetworkHandler {
 					if (packet.kind() == RiftInputPacket.KEYS) {
 						com.toast.aurapoints.ability.MoveKeys.set(player, packet.value());
 						com.toast.aurapoints.ability.Avalanche.keys(player, packet.value());
+						com.toast.aurapoints.ability.Sand.keys(player, packet.value());
 						return;
 					}
 					if (!com.toast.aurapoints.rift.Rifts.in(player)) return;
@@ -600,6 +601,9 @@ public final class NetworkHandler {
 			} else if (packet.down() && ability == AuraAbilities.Ability.METAL_CABLE && com.toast.aurapoints.ability.Ironbound.pulling(player)) {
 				// pulled by the cable: let go, or on to the next block, right on the press
 				com.toast.aurapoints.ability.Ironbound.pressPulling(player, now);
+			} else if (packet.down() && data.aura == com.toast.aurapoints.ability.AuraType.SAND && com.toast.aurapoints.ability.Sand.surfaced(player)) {
+				// under the ground (Burrow) every Sand key means: come up, right on the press
+				return;
 			} else if (packet.down()) {
 				// sneak + key = the sneak cast; an ability with a charged cast fires on the release (Casts says tap or charge); else the normal cast now
 				if (sneak && com.toast.aurapoints.ability.CastMode.unlocked(player, ability, com.toast.aurapoints.ability.CastMode.SNEAK)) {

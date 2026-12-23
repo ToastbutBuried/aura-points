@@ -84,6 +84,9 @@ public final class EffectModels {
 		fx(Blocks.COBBLESTONE, "earth_boulder", false, false, false);
 		fx(Blocks.MOSSY_COBBLESTONE, "earth_boulder_mossy", false, false, false);
 		fx(Blocks.COBBLED_DEEPSLATE, "earth_boulder_deep", false, false, false);
+		// Sand: the Tomb's hand, the Glass Spear (whole shapes, not materials: ability/Sand scales and turns them)
+		fx(Blocks.CHISELED_SANDSTONE, "sand_hand", false, false, false);
+		fx(Blocks.CHISELED_RED_SANDSTONE, "glass_spear", false, true, false);
 	}
 
 	/** The Skater's ice skates (client/SkateLayer): models/item, drawn on their own. */

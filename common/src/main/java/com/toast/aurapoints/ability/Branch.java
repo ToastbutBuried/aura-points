@@ -281,7 +281,22 @@ public enum Branch {
 					"Avalanche replaces Permafrost as your Ultimate: ride a wall of snow that sweeps everyone along and buries them.",
 					"Price: standing still you are weak, and a stun knocks you off your skates.",
 					"The skating actives are yours free when you pick it.")) {
-	};
+	},
+
+	DUNE(AuraType.SAND, "Dune", ChatFormatting.GOLD, "Control", Items.SAND,
+			() -> List.of(
+					"Quicksand is " + AuraAbilities.fmt((float) AuraConfig.SAND_BRANCH_DUNE_QUICK_RADIUS) + " blocks wide each way (was " + AuraAbilities.fmt((float) AuraConfig.SAND_QUICK_RADIUS)
+							+ ") and lasts " + AuraAbilities.fmt(AuraConfig.SAND_BRANCH_DUNE_QUICK_TICKS / 20f) + "s (was " + AuraAbilities.fmt(AuraConfig.SAND_QUICK_TICKS / 20f) + "s).",
+					"Tomb holds for " + AuraAbilities.fmt(AuraConfig.SAND_BRANCH_DUNE_TOMB_TICKS / 20f) + "s (was " + AuraAbilities.fmt(AuraConfig.SAND_TOMB_TICKS / 20f) + "s), players for "
+							+ AuraAbilities.fmt(AuraConfig.SAND_BRANCH_DUNE_TOMB_PLAYER_TICKS / 20f) + "s (was " + AuraAbilities.fmt(AuraConfig.SAND_TOMB_PLAYER_TICKS / 20f) + "s).",
+					"Price: your Sand abilities deal " + Math.round((1 - AuraConfig.SAND_BRANCH_DUNE_DAMAGE) * 100) + "% less damage.")),
+
+	GLASS(AuraType.SAND, "Glass", ChatFormatting.AQUA, "Damage", Items.GLASS,
+			() -> List.of(
+					"Glass Spear hits " + Math.round((AuraConfig.SAND_BRANCH_GLASS_SPEAR - 1) * 100) + "% harder.",
+					"It bursts into splinters that hit everyone within " + AuraAbilities.fmt((float) AuraConfig.SAND_BRANCH_GLASS_RADIUS) + " blocks for "
+							+ Math.round(AuraConfig.SAND_BRANCH_GLASS_SPLINTERS * 100) + "% of its damage.",
+					"Price: Crumble only takes " + Math.round(AuraConfig.SAND_BRANCH_GLASS_CRUMBLE * 100) + "% off a heavy hit (was " + Math.round(AuraConfig.SAND_CRUMBLE_REDUCTION * 100) + "%)."));
 
 	public final AuraType aura;
 	public final String displayName;
@@ -335,6 +350,8 @@ public enum Branch {
 			case TECTONIC -> List.of("EARTH_TECTONIC_");
 			case IRONBOUND -> List.of("EARTH_IRON_");
 			case SKATER -> List.of("FROST_SKATER_");
+			case DUNE -> List.of("SAND_BRANCH_DUNE_");
+			case GLASS -> List.of("SAND_BRANCH_GLASS_");
 			case RADIANT -> List.of("LIGHT_RADIANT_");
 			case PRISMATIC -> List.of("LIGHT_PRISM_");
 			case SANGUINE -> List.of("BLOOD_SANGUINE_");
@@ -538,7 +555,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, IRONBOUND, SKATER, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN -> ticks;
+			case DARK, IRONBOUND, SKATER, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN, DUNE, GLASS -> ticks;
 		};
 	}
 

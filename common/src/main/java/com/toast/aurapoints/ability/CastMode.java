@@ -71,6 +71,10 @@ public enum CastMode {
 		put(Ability.DRAW, SNEAK, CHARGED);
 		put(Ability.SLEEVE, SNEAK, CHARGED);
 		put(Ability.PICK_A_CARD, SNEAK, CHARGED);
+		// Sand
+		put(Ability.SAND_SLIP, SNEAK, CHARGED);
+		put(Ability.SAND_BLAST, SNEAK, CHARGED);
+		put(Ability.SAND_WALL, SNEAK, CHARGED);
 	}
 
 	private static void put(Ability ability, CastMode first, CastMode... more) {

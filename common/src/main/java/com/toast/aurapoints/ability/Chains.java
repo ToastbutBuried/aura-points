@@ -54,7 +54,7 @@ public final class Chains {
 	}
 
 	public enum Effect {
-		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM, ACE, FALLS;
+		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM, ACE, FALLS, SHATTER;
 
 		/** Fires when the chain is made, not on a hit. */
 		boolean onCast() {
@@ -80,6 +80,7 @@ public final class Chains {
 				case SLAM -> "slams you down out of the air for " + fmt(power) + " damage all round";
 				case ACE -> "a second card at " + pct(power) + "% strength";
 				case FALLS -> "every card left in your House hits for " + fmt(power);
+				case SHATTER -> "+" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage when your Glass Spear breaks a Tomb";
 			};
 		}
 	}
@@ -303,6 +304,9 @@ public final class Chains {
 			case SWEEP -> {
 				if (SkateMoves.sweep(attacker, victim)) out *= (float) (1 + Math.max(0, Math.min(link.power, AuraConfig.CHAINS_MAX_BONUS)));
 			}
+			case SHATTER -> {
+				if (Sand.shatters(victim)) out *= (float) (1 + Math.max(0, Math.min(link.power, AuraConfig.CHAINS_MAX_BONUS)));
+			}
 			case LIFESTEAL -> attacker.heal((float) (out * Math.max(0.0, link.power)));
 			default -> {
 			}
@@ -466,7 +470,8 @@ public final class Chains {
 				+ "(capped by CHAINS_MAX_BONUS). effect: none, ignite, chill, wet, charged, poison, slow, weaken, knockup (on hit), "
 				+ "lifesteal (power = share of the damage), refund (power = share of the cooldown given back), speed, heal (power = HP), "
 				+ "sweep (Skater: power = extra damage to enemies on your Slick), slam (Skater: from the air, power = damage), "
-				+ "ace (Fate: a second card behind the thrown one, power = its strength), falls (Fate: the House of Cards comes down, power = damage per card). "
+				+ "ace (Fate: a second card behind the thrown one, power = its strength), falls (Fate: the House of Cards comes down, power = damage per card), "
+				+ "shatter (Sand: power = extra damage when a Glass Spear breaks a Tomb). "
 				+ "power is seconds for the timed effects. Optional per link: window (seconds you have for the second ability) and lasts (seconds the bonus stays). "
 				+ "A use is the key press.  Keys are aura ids, 'shadow:dark' for the Dark branch's kit. Edit, then /aura reload.");
 		add(json, "shadow", "vanish", "dash", "Shade Step", 0.30, "speed", 3);
@@ -491,6 +496,10 @@ public final class Chains {
 		add(json, "fate", "sleeve:tap", "draw:tap", "Ace Up the Sleeve", 0.0, "ace", 0.50).addProperty("window", 4);
 		// the wall stands for 9 s
 		add(json, "fate", "pick_a_card:charged", "draw:charged", "Bring Down the House", 0.15, "falls", 1.5).addProperty("window", 9);
+		// a Tomb holds a mob for 4 s (Dune: 5.5 s)
+		add(json, "sand", "sand_wall:sneak", "sand_blast:charged", "Shatterglass", 0.0, "shatter", 0.50).addProperty("window", 6);
+		// the pit lies for 8 s
+		add(json, "sand", "sand_blast:sneak", "sand_wall:charged", "Landslide", 0.25, "slow", 3).addProperty("window", 6);
 		add(json, "verdant", "vine_hook", "entanglement", "Snare", 0.25, "slow", 3);
 		add(json, "verdant", "entanglement", "verdant_viper", "Ambush Bite", 0.35, "poison", 4).addProperty("lasts", 8);
 		// Chidori waits for the Thunderbolt combo to end

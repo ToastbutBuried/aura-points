@@ -711,7 +711,27 @@ public final class AuraAbilities {
 				"Press your Ultimate key: a giant Dealer rises and lays down one of " + FateRules.Rule.values().length + " rules for everyone within " + fmt((float) AuraConfig.FATE_ULT_RADIUS)
 						+ " blocks, for " + fmt(AuraConfig.FATE_ULT_TICKS / 20f) + "s: The Floor Is Lava, Musical Chairs, Everyone Swaps, Red Light Green Light, Opposite Day, One Punch, Low Gravity or Hot Seat. "
 						+ "Breaking it hurts, you too, but only " + Math.round(AuraConfig.FATE_DRAW_SELF_DAMAGE * 100) + "%. At the end the Dealer's hand comes down on the enemy who broke it most: "
-						+ fmt((float) AuraConfig.FATE_ULT_COLLECT_DAMAGE) + " damage. Friends only watch. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
+						+ fmt((float) AuraConfig.FATE_ULT_COLLECT_DAMAGE) + " damage. Friends only watch. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		// ---- Sand (ability/Sand) ----
+		SAND_SLIP("Sand Slip", true, () ->
+				"You fall apart into sand and slide " + Math.round(AuraConfig.SAND_SLIP_TICKS * AuraConfig.SAND_SLIP_SPEED) + " blocks forward. Nothing can hurt you meanwhile. "
+						+ fmt(AuraConfig.SAND_SLIP_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		SAND_BLAST("Sand Blast", true, () ->
+				"A cone of sand, " + fmt((float) AuraConfig.SAND_BLAST_RANGE) + " blocks long: " + fmt(AuraConfig.SAND_BLAST_DAMAGE) + " damage, it pushes enemies back and blinds them for "
+						+ fmt(AuraConfig.SAND_BLAST_BLIND_TICKS / 20f) + "s. Blinded mobs lose you. " + fmt(AuraConfig.SAND_BLAST_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		SAND_WALL("Sand Wall", true, () ->
+				"A wall of sand rises in front of you for " + fmt(AuraConfig.SAND_WALL_TICKS / 20f) + "s. It stops enemies and their arrows; every hit makes part of it crumble, and after "
+						+ AuraConfig.SAND_WALL_HITS + " it is gone. " + fmt(AuraConfig.SAND_WALL_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		DESERT_BORN("Desert Born", false, () ->
+				Math.round(AuraConfig.SAND_DESERT_SPEED * 100) + "% faster on sand. In deserts and badlands you hit " + Math.round(AuraConfig.SAND_DESERT_DAMAGE * 100)
+						+ "% harder, in rain and water " + Math.round(AuraConfig.SAND_DESERT_WET_DAMAGE * 100) + "% softer."),
+		CRUMBLE("Crumble", false, () ->
+				"A hit of " + fmt(AuraConfig.SAND_CRUMBLE_MIN_DAMAGE) + " damage or more makes part of you fall to sand: it does " + Math.round(AuraConfig.SAND_CRUMBLE_REDUCTION * 100)
+						+ "% less. Then it takes " + fmt(AuraConfig.SAND_CRUMBLE_RECOVER_TICKS / 20f) + "s until you are whole again."),
+		SANDSTORM("Sandstorm", true, () ->
+				"Press your Ultimate key: a storm " + fmt((float) AuraConfig.SAND_STORM_RADIUS) + " blocks wide goes round you for " + fmt(AuraConfig.SAND_STORM_TICKS / 20f)
+						+ "s and moves with you. Nobody can see you in it. Enemies inside see next to nothing and take " + fmt(AuraConfig.SAND_STORM_DAMAGE) + " damage a second. "
+						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
 
 		public final String displayName;
 		public final boolean active;
@@ -778,12 +798,15 @@ public final class AuraAbilities {
 				case DRAW -> AuraConfig.FATE_DRAW_COOLDOWN_TICKS;
 				case SLEEVE -> AuraConfig.FATE_SLEEVE_COOLDOWN_TICKS;
 				case PICK_A_CARD -> AuraConfig.FATE_PICK_COOLDOWN_TICKS;
+				case SAND_SLIP -> AuraConfig.SAND_SLIP_COOLDOWN_TICKS;
+				case SAND_BLAST -> AuraConfig.SAND_BLAST_COOLDOWN_TICKS;
+				case SAND_WALL -> AuraConfig.SAND_WALL_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES ->
+				case ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -818,7 +841,8 @@ public final class AuraAbilities {
 					Ability.TIME_SKIP, Ability.DELAY, Ability.TEMPO_FIELD, Ability.WAR_CRY, Ability.RUNE_WALL, Ability.RUNE_BOULDER,
 					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
 					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
-					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD);
+					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
+					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1218,6 +1242,9 @@ public final class AuraAbilities {
 			case DRAW -> Fate.press(player, now, CastMode.TAP);
 			case SLEEVE -> Fate.sleeve(player, now, CastMode.TAP);
 			case PICK_A_CARD -> Fate.third(player, now, CastMode.TAP);
+			case SAND_SLIP -> Sand.slip(player, now, CastMode.TAP);
+			case SAND_BLAST -> Sand.blast(player, now, CastMode.TAP);
+			case SAND_WALL -> Sand.wall(player, now, CastMode.TAP);
 			default -> false;
 		};
 	}

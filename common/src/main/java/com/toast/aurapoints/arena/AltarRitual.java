@@ -69,10 +69,10 @@ public final class AltarRitual {
 
 	public static final int GATHER = 60, VISION = 160, ASCEND = 260, REVEAL = 340, END = 400;
 
-	/** The auras with a pillar (every aura that has an Ultimate, but no secret one), in pillar order. The hall is built once per ArenaBuilder.MAP_VERSION: one more aura here needs a new one. */
+	/** The auras with a pillar (every aura that has an Ultimate, but no secret one, and no Sand: it gets its pillar with the next hall), in pillar order. The hall is built once per ArenaBuilder.MAP_VERSION: one more aura here needs a new one. */
 	public static List<AuraType> auras() {
 		List<AuraType> out = new ArrayList<>();
-		for (AuraType a : AuraType.open()) if (Ultimates.of(a) != null) out.add(a);
+		for (AuraType a : AuraType.open()) if (Ultimates.of(a) != null && a != AuraType.SAND) out.add(a);
 		return out;
 	}
 
@@ -489,6 +489,7 @@ public final class AltarRitual {
 			case SHADOW -> ParticleTypes.SQUID_INK;
 			case MAGE -> ParticleTypes.ENCHANT;
 			case FATE -> ParticleTypes.WAX_ON;
+			case SAND -> new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
 			default -> ParticleTypes.ENCHANT;
 		};
 	}
@@ -507,6 +508,7 @@ public final class AltarRitual {
 			case SHADOW -> AuraSounds.ENDERMAN_STARE.value();
 			case MAGE -> AuraSounds.ILLUSIONER_CAST_SPELL.value();
 			case FATE -> AuraSounds.BOOK_PAGE_TURN.value();
+			case SAND -> AuraSounds.SAND_BREAK.value();
 			default -> AuraSounds.BEACON_AMBIENT.value();
 		};
 	}
@@ -709,6 +711,9 @@ public final class AltarRitual {
 		LORE.put(AuraType.FATE, new String[]{"Fate is not written. It is dealt, face down, by someone who will not say who shuffled.",
 				"It has no pillar here. The keepers lost it in a game, and never told the hall what they had bet.",
 				"The awakened know every card in the deck, and still they gasp at each one."});
+		LORE.put(AuraType.SAND, new String[]{"Every mountain ends as sand, if you wait. Sand is what is left when stone stops being proud.",
+				"Its pillar was raised twice. In the morning there was only a heap, and it looked pleased with itself.",
+				"The awakened never hold their ground. They let it go, and see who sinks."});
 	}
 
 	/** /aura altar lore [aura]: the keeper's story of a pillar (the aura you hold without an argument). */
@@ -792,6 +797,7 @@ public final class AltarRitual {
 			case SHADOW -> AuraSounds.SCULK_CLICKING.value();
 			case MAGE -> AuraSounds.AMETHYST_BLOCK_RESONATE.value();
 			case FATE -> AuraSounds.NOTE_BLOCK_CHIME.value();
+			case SAND -> AuraSounds.SAND_STEP.value();
 			default -> AuraSounds.AMETHYST_BLOCK_CHIME.value();
 		};
 	}

@@ -32,6 +32,7 @@ public final class AuraLabel {
 			case BLOOD -> new Look("♥", 0x6A0410, 0xFF3A44, 0xD01828);
 			case MAGE -> new Look("✧", 0x4A5CFF, 0xD9D2FF, 0x8F82FF);
 			case FATE -> new Look("♠", 0x8A4BE0, 0xFFE88C, 0xE2AC3C);
+			case SAND -> new Look("⌛", 0xB9853E, 0xF6E3B0, 0xE3C07A);
 		};
 	}
 

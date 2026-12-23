@@ -189,6 +189,9 @@ public final class HudParticles {
 			// runes of mana drifting up off the frame
 			case MAGE -> add(ex, bottom, (RANDOM.nextFloat() - 0.5f) * 4, -8 - RANDOM.nextFloat() * 8, 0.8f + RANDOM.nextFloat() * 0.6f, 1,
 					RANDOM.nextBoolean() ? 0x6FE7FF : rgb, 0);
+			// grains trickling off the bottom edge
+			case SAND -> add(ex, bottom, (RANDOM.nextFloat() - 0.5f) * 3, 16 + RANDOM.nextFloat() * 12, 0.7f + RANDOM.nextFloat() * 0.4f, 1,
+					RANDOM.nextBoolean() ? 0xF2DDA4 : rgb, 0);
 			// sparks of gold falling off the corners
 			case FATE -> add(ex, bottom, (RANDOM.nextFloat() - 0.5f) * 10, -4 - RANDOM.nextFloat() * 6, 0.7f + RANDOM.nextFloat() * 0.5f, 1,
 					RANDOM.nextBoolean() ? 0x8A4BE0 : rgb, 0);

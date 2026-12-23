@@ -23,8 +23,10 @@ final class CardArt {
 			case "warden": return Scene.RESONANCE;
 			case "black_mage": return Scene.SHADOW;
 			case "blood_mage": return Scene.BLOOD;
+			case "dune": case "glass": return Scene.EARTH;
 			default:
 		}
+		if ("sand".equalsIgnoreCase(aura)) return Scene.EARTH; // the same strata, in its own colors
 		for (Scene s : Scene.values()) if (s.name().equalsIgnoreCase(aura)) return s;
 		return Scene.MAGE;
 	}

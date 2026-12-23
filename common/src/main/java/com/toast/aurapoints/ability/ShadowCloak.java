@@ -36,7 +36,7 @@ public final class ShadowCloak {
 	private static final Map<UUID, Vec3> LAST_POS = new HashMap<>();
 
 	public static boolean shouldCloak(ServerPlayer player, AuraPlayerData data) {
-		return data.aura == AuraType.SHADOW && player.hasEffect(MobEffects.INVISIBILITY) && !player.isSpectator();
+		return (data.aura == AuraType.SHADOW || Sand.hidden(player)) && player.hasEffect(MobEffects.INVISIBILITY) && !player.isSpectator();
 	}
 
 	public static boolean isCloaked(ServerPlayer player) {
@@ -57,6 +57,8 @@ public final class ShadowCloak {
 			return;
 		}
 		if (!was || now % 5 == 0) blindMobs(player);
+		// Sand shows where it is in its own way
+		if (data.aura != AuraType.SHADOW) return;
 
 		Vec3 pos = player.position();
 		if (now % 2 == 0) drawOutline(player, pos);

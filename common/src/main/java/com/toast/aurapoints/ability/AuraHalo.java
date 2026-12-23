@@ -53,6 +53,10 @@ public final class AuraHalo {
 			// Fate: gold and violet, now and then a spark of luck
 			case FATE -> new Style(0xE2AC3C, 0x8A4BE0, null, ParticleTypes.WAX_ON, 0.12,
 					AuraFx.dust(0xFFE88C, 0.55f), 0.14);
+			// Sand: grains trickling off the ring
+			case SAND -> new Style(0xD9B36A, 0xF2DDA4, null,
+					new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()), 0.3,
+					AuraFx.dust(0xC79A52, 0.6f), 0.1);
 		};
 	}
 

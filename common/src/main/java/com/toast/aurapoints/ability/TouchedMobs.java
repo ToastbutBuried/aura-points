@@ -281,6 +281,13 @@ public final class TouchedMobs {
 				AuraFx.line(level, c, tc, AuraFx.dust(0x7A6CFF, 1.0f), (int) (dist * 4));
 				AuraFx.sound(level, mob, AuraSounds.ILLUSIONER_CAST_SPELL.value(), 1.0f, 1.3f);
 			}
+			case SAND -> { // Sand in the eyes: a spray that hurts a little and blinds
+				if (dist > 7) return false;
+				t.hurt(src, dmg * 0.75f);
+				t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), mob);
+				AuraFx.line(level, c, tc, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()), (int) (dist * 5));
+				AuraFx.sound(level, mob, AuraSounds.SAND_BREAK.value(), 1.2f, 0.8f);
+			}
 			case FATE -> { // Coin toss: a hard hit, or it hurts itself
 				if (dist > 8) return false;
 				boolean heads = mob.getRandom().nextInt(3) > 0;

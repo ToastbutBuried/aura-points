@@ -212,6 +212,9 @@ public final class Casts {
 			case DRAW -> Fate.press(player, now, mode);
 			case SLEEVE -> Fate.sleeve(player, now, mode);
 			case PICK_A_CARD -> Fate.third(player, now, mode);
+			case SAND_SLIP -> Sand.slip(player, now, mode);
+			case SAND_BLAST -> Sand.blast(player, now, mode);
+			case SAND_WALL -> Sand.wall(player, now, mode);
 			case HEMORRHAGE -> sneak ? transfusion(player, now) : Blood.hemorrhage(player, now, mode);
 			case BLOOD_TETHER -> sneak ? lifeline(player, now) : Blood.tether(player, now, mode);
 			case CRIMSON_SACRIFICE -> Blood.sacrifice(player, now, mode);
@@ -1068,7 +1071,7 @@ public final class Casts {
 					|| ability == Ability.THUNDERBOLT || ability == Ability.CHIDORI || ability == Ability.VINE_HOOK || ability == Ability.ENTANGLEMENT || ability == Ability.VERDANT_VIPER
 					|| ability == Ability.PILLAR_LIFT || ability == Ability.BOULDER_TOSS || ability == Ability.QUAKE || ability == Ability.RADIANT_PULSE || ability == Ability.SOLAR_FLASH || ability == Ability.PRISM_BEAM
 					|| ability == Ability.HEMORRHAGE || ability == Ability.BLOOD_TETHER || ability == Ability.CRIMSON_SACRIFICE || ability == Ability.RIFT_STEP
-					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP || ability == Ability.GLIDE;
+					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP || ability == Ability.GLIDE || ability == Ability.SAND_SLIP;
 			out.add("Sneak + key (Mastery " + Mastery.roman(AuraConfig.CAST_SNEAK_MASTERY) + "): " + sneak
 					+ (AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR != 1.0 && !ownShare ? " " + pct(AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
@@ -1143,6 +1146,12 @@ public final class Casts {
 					+ secs(AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS) + " cooldown.";
 			case IRON_GRIP -> "Iron Dome - shards circle you for " + secs(AuraConfig.EARTH_IRON_DOME_TICKS) + " and stop every projectile, "
 					+ pct(AuraConfig.EARTH_IRON_DOME_COOLDOWN_FACTOR) + "% cooldown.";
+			case SAND_SLIP -> "Burrow - you go under the ground for up to " + secs(AuraConfig.SAND_BURROW_TICKS) + ", unseen and unhurt, and " + pct(AuraConfig.SAND_BURROW_SPEED)
+					+ "% faster. Press again to burst out: " + AuraAbilities.fmt(AuraConfig.SAND_BURROW_DAMAGE) + " damage around you. " + pct(AuraConfig.SAND_BURROW_COOLDOWN_FACTOR) + "% cooldown.";
+			case SAND_BLAST -> "Quicksand - the ground at your crosshair turns soft for " + secs(AuraConfig.SAND_QUICK_TICKS) + ". Enemies in it are slow and can't jump. Whoever struggles sinks deeper; "
+					+ "whoever walks calmly gets out.";
+			case SAND_WALL -> "Tomb - a hand of sand closes round the enemy in your sights (up to " + AuraAbilities.fmt((float) AuraConfig.SAND_TOMB_RANGE) + " blocks) for " + secs(AuraConfig.SAND_TOMB_TICKS)
+					+ " (players " + secs(AuraConfig.SAND_TOMB_PLAYER_TICKS) + "). They can't do anything, but take only " + pct(AuraConfig.SAND_TOMB_DAMAGE_TAKEN) + "% damage. A Glass Spear breaks it open.";
 			case SLEEVE -> "Turn Over - the card in your hand does its opposite. Throw it at a friend and they get the good side, play it and the nearest enemy gets the bad one.";
 			case PICK_A_CARD -> "Raise - your next card counts double, but " + pct(AuraConfig.FATE_PICK_RAISE_RISK) + "% of the time it turns on you. " + secs(AuraConfig.FATE_PICK_RAISE_COOLDOWN_TICKS) + " cooldown.";
 			case DRAW -> "Play - you use the card in your hand on yourself. What it does then is written on it.";
@@ -1201,6 +1210,10 @@ public final class Casts {
 					+ AuraAbilities.fmt(AuraConfig.EARTH_IRON_BURST_DAMAGE) + " damage each, one of them at the nearest enemy. Cooldown "
 					+ secs((int) Math.round(AuraConfig.EARTH_IRON_VOLLEY_COOLDOWN_TICKS * AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR)) + ".";
 			case IRON_GRIP -> "Iron Maiden - the plates snap shut on them for " + AuraAbilities.fmt(AuraConfig.EARTH_IRON_CRUSH_DAMAGE) + " more damage.";
+			case SAND_SLIP -> "Dust Devil - a whirl of sand carries you up and forward for " + secs(AuraConfig.SAND_DEVIL_TICKS) + " and throws up whoever stands at its foot ("
+					+ AuraAbilities.fmt(AuraConfig.SAND_DEVIL_DAMAGE) + " damage). You land softly.";
+			case SAND_BLAST -> "Glass Spear - you melt sand into a spear and throw it: " + AuraAbilities.fmt(AuraConfig.SAND_SPEAR_DAMAGE) + " damage. It breaks a Tomb open and hits at full strength.";
+			case SAND_WALL -> "Dune Wave - a wave of sand rolls " + AuraAbilities.fmt((float) AuraConfig.SAND_DUNE_RANGE) + " blocks forward, hits for " + AuraAbilities.fmt(AuraConfig.SAND_DUNE_DAMAGE) + " and carries enemies along.";
 			case SLEEVE -> "Marked Deck - you see the next three cards. Scroll to one and press " + "Ability 1 to take it. " + secs(AuraConfig.FATE_SLEEVE_MARKED_COOLDOWN_TICKS) + " cooldown.";
 			case PICK_A_CARD -> "House of Cards - a wall of cards for " + secs(AuraConfig.FATE_HOUSE_TICKS) + ". It stops " + AuraConfig.FATE_HOUSE_CARDS + " hits, and each one sets off a small random card on whoever it came from. " + secs(AuraConfig.FATE_HOUSE_COOLDOWN_TICKS) + " cooldown.";
 			case DRAW -> "Table Slam - the card hits everyone within " + AuraAbilities.fmt((float) AuraConfig.FATE_DRAW_SLAM_RADIUS) + " blocks at " + pct(AuraConfig.FATE_DRAW_SLAM_POWER) + "% strength, and you too.";
