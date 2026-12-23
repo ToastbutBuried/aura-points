@@ -71,7 +71,7 @@ public final class Sand {
 	/** Drawn as the Tomb's hand and the Glass Spear (client/EffectModels). */
 	private static final BlockState HAND = Blocks.CHISELED_SANDSTONE.defaultBlockState(), SPEAR = Blocks.CHISELED_RED_SANDSTONE.defaultBlockState();
 	private static final ParticleOptions GRAINS = new BlockParticleOption(ParticleTypes.BLOCK, SAND), PLUME = new BlockParticleOption(ParticleTypes.DUST_PILLAR, SAND),
-			FALLING = new BlockParticleOption(ParticleTypes.FALLING_DUST, SAND), SHARDS = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState());
+			GOLD = AuraFx.dust(0xE3C07A, 1.5f), FALLING = new BlockParticleOption(ParticleTypes.FALLING_DUST, SAND), SHARDS = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState());
 
 	// ---------------------------------------------------------------
 	// Shared
@@ -217,6 +217,8 @@ public final class Sand {
 	private static void burst(ServerLevel level, Vec3 at, int count, double spread) {
 		AuraFx.particles(level, GRAINS, at.x, at.y + 0.2, at.z, count, spread, 0.4, spread, 0.12);
 		AuraFx.particles(level, PLUME, at.x, at.y + 0.1, at.z, count / 2, spread, 0.1, spread, 0.1);
+		// the grains of a block are drawn dark: some that shine
+		AuraFx.particles(level, GOLD, at.x, at.y + 0.4, at.z, count / 3, spread, 0.4, spread, 0);
 	}
 
 	/** One tick of a move; true = over. */
@@ -232,6 +234,7 @@ public final class Sand {
 				p.hurtMarked = true;
 				AuraFx.particles(level, GRAINS, at.x, at.y + 0.7, at.z, 14, 0.25, 0.4, 0.25, 0.03);
 				AuraFx.particles(level, FALLING, at.x, at.y + 0.9, at.z, 8, 0.3, 0.5, 0.3, 0);
+				AuraFx.particles(level, GOLD, at.x, at.y + 0.6, at.z, 9, 0.22, 0.4, 0.22, 0);
 				return g.age >= AuraConfig.SAND_SLIP_TICKS;
 			}
 			case BURROW -> {
@@ -244,10 +247,11 @@ public final class Sand {
 				Vec3 look = flatLook(p);
 				p.setDeltaMovement(look.x * AuraConfig.SAND_DEVIL_DRIFT, AuraConfig.SAND_DEVIL_RISE * Math.min(1, 0.35 + left), look.z * AuraConfig.SAND_DEVIL_DRIFT);
 				p.hurtMarked = true;
-				// a funnel under the feet, wider at the top
-				for (int i = 0; i < 12; i++) {
-					double f = i / 12.0, a = g.age * 0.9 + f * 9, r = 0.25 + 0.95 * f;
-					AuraFx.particles(level, i % 3 == 0 ? FALLING : GRAINS, at.x + Math.cos(a) * r, at.y - 3 + 3.2 * f, at.z + Math.sin(a) * r, 1, 0.04, 0.04, 0.04, 0);
+				// a funnel from the ground up to the waist, wider at the top: two arms that turn
+				double tall = Math.min(4, 0.6 + g.age * AuraConfig.SAND_DEVIL_RISE);
+				for (int i = 0; i < 20; i++) {
+					double f = i / 20.0, a = g.age * 0.9 + f * 7 + (i % 2) * Math.PI, r = 0.25 + 1.05 * f;
+					AuraFx.particles(level, i % 5 == 4 ? GRAINS : GOLD, at.x + Math.cos(a) * r, at.y + 0.8 - tall * (1 - f), at.z + Math.sin(a) * r, 1, 0.03, 0.03, 0.03, 0);
 				}
 				if (g.age % 4 == 0) sound(level, at, AuraSounds.BREEZE_IDLE_AIR.value(), 0.8f, 0.9f);
 				return g.age >= AuraConfig.SAND_DEVIL_TICKS || Stun.isBusy(p);

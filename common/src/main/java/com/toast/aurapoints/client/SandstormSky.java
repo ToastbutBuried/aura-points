@@ -47,7 +47,8 @@ public final class SandstormSky {
 
 	@SubscribeEvent
 	public static void onFogColor(ViewportEvent.ComputeFogColor event) {
-		float s = Math.min(1, strength() * 1.4f);
+		// sand all the way, thin storm or thick: half sand, half sky is grey
+		float s = Math.min(1, strength() / most);
 		if (s <= 0) return;
 		event.setRed(Mth.lerp(s * 0.9f, event.getRed(), 0.78f));
 		event.setGreen(Mth.lerp(s * 0.9f, event.getGreen(), 0.62f));

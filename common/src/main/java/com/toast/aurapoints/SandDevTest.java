@@ -104,15 +104,16 @@ final class SandDevTest {
 	/** One move at a husk in front of the player: slip, burrow, devil, blast, quicksand, spear, wall, tomb, dune, shatter, storm. */
 	private static int cast(ServerPlayer p, String cast) {
 		MinecraftServer server = p.getServer();
+		Sand.forget(p);
 		float yaw = p.getYRot() * (float) (Math.PI / 180);
 		Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
-		Mob v = husk(p.serverLevel(), p.position().add(fwd.scale(cast.equals("devil") ? 2 : 5)), p.getYRot() + 180);
+		Mob v = husk(p.serverLevel(), p.position().add(fwd.scale(cast.equals("devil") ? 2 : cast.equals("flight") ? 18 : 5)), p.getYRot() + 180);
 		Object[] what = switch (cast) {
 			case "slip" -> new Object[]{Ability.SAND_SLIP, CastMode.TAP};
 			case "burrow" -> new Object[]{Ability.SAND_SLIP, CastMode.SNEAK};
 			case "devil" -> new Object[]{Ability.SAND_SLIP, CastMode.CHARGED};
 			case "blast" -> new Object[]{Ability.SAND_BLAST, CastMode.TAP};
-			case "spear" -> new Object[]{Ability.SAND_BLAST, CastMode.CHARGED};
+			case "spear", "flight" -> new Object[]{Ability.SAND_BLAST, CastMode.CHARGED};
 			case "wall" -> new Object[]{Ability.SAND_WALL, CastMode.TAP};
 			case "tomb", "shatter" -> new Object[]{Ability.SAND_WALL, CastMode.SNEAK};
 			case "dune" -> new Object[]{Ability.SAND_WALL, CastMode.CHARGED};

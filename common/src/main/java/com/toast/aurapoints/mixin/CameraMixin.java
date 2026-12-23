@@ -34,6 +34,7 @@ public abstract class CameraMixin {
 		if (pose == null) pose = com.toast.aurapoints.client.RitualCutscene.pose(partialTick);
 		if (pose == null) pose = com.toast.aurapoints.client.DevSkateClient.pose(partialTick);
 		if (pose == null) pose = com.toast.aurapoints.client.DevFateClient.pose(partialTick);
+		if (pose == null) pose = com.toast.aurapoints.client.DevSandClient.pose(partialTick);
 		if (pose == null) {
 			// on ice skates, steps of the ground come in softly (5.97.0)
 			float step = com.toast.aurapoints.client.Skating.cameraStep(entity, partialTick);
