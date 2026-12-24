@@ -37,6 +37,7 @@ public final class DevGeoTest {
 
 	private static List<Row> rows() {
 		return List.of(new Row(AuraPoints.VIPER_HEAD, ViperHead.GONE + 1, 1.6f),
+				new Row(AuraPoints.SEEKER_TANK, 4, 1f),
 				new Row(AuraPoints.SHADOW_CLONE, com.toast.aurapoints.geo.ShadowClone.GONE + 1, 1f),
 				new Row(AuraPoints.SENTINEL_TREE, com.toast.aurapoints.geo.SentinelTree.GONE + 1, 1f),
 				new Row(AuraPoints.KRAKEN_TENTACLE, com.toast.aurapoints.geo.KrakenTentacle.GONE + 1, 0.6f),
@@ -67,12 +68,17 @@ public final class DevGeoTest {
 					if (e == null) continue;
 					double x = 0.5 + (s - row.states() / 2.0) * 1.6;
 					// facing the player (yaw 180 looks toward -Z)
-					e.moveTo(x, y, 3.5 + r * 2.5, Float.parseFloat(System.getProperty("aurapoints.geoyaw", "180")), 0f);
+					// -Pgeoyaw=fan: idle, a quarter turn further each (to the player, right, away, left), the last one keeps turning
+					String turned = System.getProperty("aurapoints.geoyaw", "180");
+					boolean fan = turned.equals("fan");
+					e.moveTo(x, y, 3.5 + r * 2.5, fan ? 180f - 90f * s : Float.parseFloat(turned), 0f);
 					e.setScale(row.scale());
-					e.setState(Math.min(s, row.states() - 1));
+					e.setState(fan ? 0 : Math.min(s, row.states() - 1));
 					level.addFreshEntity(e);
 					all.add(e);
-					if (s == row.states()) cycle(server, e, row.states(), 0);
+					if (fan) {
+						if (s == row.states()) for (int t = 1; t < 1200; t++) AuraFx.later(server, t, () -> e.setYRot(e.getYRot() + 4));
+					} else if (s == row.states()) cycle(server, e, row.states(), 0);
 					else if (!only.isEmpty() && s > 0 && s < row.states() - 1) pulse(server, e, s);
 				}
 			}

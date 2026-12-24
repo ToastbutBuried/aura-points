@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -33,6 +34,9 @@ public abstract class AuraGeoEntity extends Entity implements GeoEntity {
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private int unattended;
+	/** CLIENT: the way it is drawn facing, this tick and the last: it follows the entity's yaw smoothly. */
+	private float facing, facingO;
+	private boolean faced;
 
 	protected AuraGeoEntity(EntityType<? extends AuraGeoEntity> type, Level level) {
 		super(type, level);
@@ -86,7 +90,19 @@ public abstract class AuraGeoEntity extends Entity implements GeoEntity {
 	@Override
 	public void tick() {
 		super.tick();
-		if (!level().isClientSide && ++unattended > KEEPALIVE_TICKS) discard();
+		if (!level().isClientSide) {
+			if (++unattended > KEEPALIVE_TICKS) discard();
+			return;
+		}
+		if (!faced) facing = getYRot();
+		faced = true;
+		facingO = facing;
+		facing = Mth.rotLerp(0.5f, facing, getYRot());
+	}
+
+	/** CLIENT: the yaw to draw it with (geo/TurningGeoRenderer). */
+	public float facing(float partialTick) {
+		return faced ? Mth.rotLerp(partialTick, facingO, facing) : getYRot();
 	}
 
 	@Override

@@ -1,6 +1,9 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 6.0.1
+- Fixed: Trigger's Seeker, the head of the Verdant Viper and the shadow clone (Umbral Ambush, Phantom's decoy) always faced the same way. Now they turn to where they are going.
+
 == 6.0.0
 - Two new branches, each with its own moves, models, animations and sounds: Spore (Verdant) and Trigger (Fire).
 - Spore: infect them and let it spread. An infection grows through three stages, and whoever dies of it passes it on. Nine moves on three keys: Puffball, Bounce Cap, Root Network, Hijack, Sprout, Pop, Trap Cap, Bad Trip and Overgrown.

@@ -63,9 +63,9 @@ public final class ClientAnimations {
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.ARENA_CAMERA.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.ARENA_NPC.get(), ArenaNpcRenderer::new);
-		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.VIPER_HEAD.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "verdant_viper"));
-		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SHADOW_CLONE.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "shadow_clone", true));
-		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SEEKER_TANK.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "seeker", true));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.VIPER_HEAD.get(), ctx -> new com.toast.aurapoints.geo.TurningGeoRenderer<>(ctx, "verdant_viper", false));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SHADOW_CLONE.get(), ctx -> new com.toast.aurapoints.geo.TurningGeoRenderer<>(ctx, "shadow_clone", true));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SEEKER_TANK.get(), ctx -> new com.toast.aurapoints.geo.TurningGeoRenderer<>(ctx, "seeker", true));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.DRAGON_HEAD.get(), DragonHeadRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.IRON_FORM.get(), IronFormRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.PLATFORM.get(), CollisionPlatformRenderer::new);
