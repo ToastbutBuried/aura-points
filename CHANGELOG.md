@@ -1,10 +1,21 @@
-# Aura Points – Changelog (4.10 → 5.100.0)
+# Aura Points – Changelog (4.10 → 6.0.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 6.0.0
+- Two new branches, each with its own moves, models, animations and sounds: Spore (Verdant) and Trigger (Fire).
+- Spore: infect them and let it spread. An infection grows through three stages, and whoever dies of it passes it on. Nine moves on three keys: Puffball, Bounce Cap, Root Network, Hijack, Sprout, Pop, Trap Cap, Bad Trip and Overgrown.
+- Hijack makes an infected mob fight for you, creepers too: theirs is a blast that breaks no blocks and spares your friends. Pop bursts everyone infected at once. Two chains: Harvest (Sprout, then Pop) and Spore Rain (Bounce Cap, then Puffball in the air).
+- Spore's Ultimate is Shroom Titan: a giant mushroom grows under you, and you ride it while it stomps.
+- Trigger: anything you touch is a bomb, and only you know. Nine moves on three keys: Prime, Loose Change, Don't Touch, Air Bomb, Click, New Face, Seeker, Warm Spot and Catch. No block ever breaks.
+- Hold the Prime key while looking at something in reach for Don't Touch, into the air for Air Bomb. New Face sets off the bomb and gives you the look of whoever it was on. Two chains: Exact Change (Loose Change, then Click) and Look Over Here (Warm Spot, then Seeker).
+- Trigger's Ultimate is One More Time: for 10 seconds, dying or a second press takes you and the enemies near you back to where you stood. Everyone who hit you in that time explodes.
+- Fixed: using Nothing But Light twice in a row let you keep flying.
+- Everyone has to update for this version. NeoForge only.
 
 ## 5.100.0
 - New Thunder branch: Flash. Throw marked knives, and you are wherever one of them is. Up to three knives at once; the bright mark on your screen is where you go next.
