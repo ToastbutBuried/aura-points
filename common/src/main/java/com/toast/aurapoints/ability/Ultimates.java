@@ -58,7 +58,7 @@ public final class Ultimates {
 
 	/** In gesture-variant order (BendingAnimPacket.GESTURE_ULTIMATE). */
 	public static final Ability[] ORDER = {Ability.ECLIPSE, Ability.TIDAL_ASCENSION, Ability.PHOENIX, Ability.TEMPEST,
-			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM, Ability.EVERYWHERE_AT_ONCE};
+			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM, Ability.EVERYWHERE_AT_ONCE, Ability.SHROOM_TITAN, Ability.ONE_MORE_TIME};
 
 	public static Ability of(AuraType aura) {
 		if (aura == null) return null;
@@ -152,6 +152,11 @@ public final class Ultimates {
 		if (!AuraAbilities.hasAbility(data, ult) || RUNS.containsKey(player.getUUID())) return;
 		if (player.isSpectator() || IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player)
 				|| com.toast.aurapoints.arena.Duel.holdsStill(player)) return;
+		// Trigger's One More Time: the second press goes back, whatever the cooldown says
+		if (ult == Ability.ONE_MORE_TIME && Trigger.planted(player)) {
+			Trigger.goBackNow(player, now);
+			return;
+		}
 		if (!AuraAbilities.checkCooldown(player, ult, ult.cooldownTicks(), now)) return;
 		// the Mage's Last Prism is a held channel paid in mana (Mage), not a timed Run
 		if (ult == Ability.LAST_PRISM) {
@@ -238,6 +243,24 @@ public final class Ultimates {
 		// Flash's Everywhere at Once: Flash keeps the afterimages itself, no timed Run (they fight on among them)
 		if (ult == Ability.EVERYWHERE_AT_ONCE) {
 			if (Flash.everywhereAtOnce(player, now)) {
+				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
+				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
+				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
+			}
+			return;
+		}
+		// Spore's Shroom Titan: Spore keeps it itself, no timed Run (you use your keys from up there)
+		if (ult == Ability.SHROOM_TITAN) {
+			if (Spore.titan(player, now)) {
+				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
+				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
+				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
+			}
+			return;
+		}
+		// Trigger's One More Time: Trigger keeps the moment itself, no timed Run (they fight on)
+		if (ult == Ability.ONE_MORE_TIME) {
+			if (Trigger.oneMoreTime(player, now)) {
 				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);

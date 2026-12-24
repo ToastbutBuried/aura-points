@@ -322,6 +322,8 @@ final class IncandescentDevTest {
 			mobs.add(dummy(p, 2, 0, true));
 			Ultimates.press(p, server.getTickCount());
 			log("ultimate: light " + Incandescent.isLight(p) + ", flies " + p.getAbilities().flying + " (must be true, true)");
+			// pressed again in the light: the "may fly" check after the sneak below fails if this counts
+			Ultimates.press(p, server.getTickCount());
 			float strength = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE);
 			log("fist: " + f(Incandescent.onHit(p, data, mobs.get(0), strength, true, false)) + " (must be " + f(AuraConfig.LIGHT_INCANDESCENT_ULT_FIST_DAMAGE) + "), kindle in it " + cast(p, Ability.KINDLE, CastMode.TAP) + " (must be false)");
 			Arrow arrow = new Arrow(level, p.getX() + 6, p.getY() + 1, p.getZ(), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);

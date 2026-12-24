@@ -405,6 +405,7 @@ public final class Healer {
 		if (Entanglement.purify(e)) any = true;
 		if (Warden.purify(e)) any = true;
 		if (BloodMage.purify(e)) any = true;
+		if (Spore.purify(e)) any = true;
 		for (Holder<MobEffect> bad : BAD) if (e.removeEffect(bad)) any = true;
 		if (e.isOnFire()) {
 			e.clearFire();

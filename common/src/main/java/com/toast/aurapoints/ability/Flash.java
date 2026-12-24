@@ -375,7 +375,7 @@ public final class Flash {
 		sound(level, hand, AuraSounds.ARMOR_EQUIP_CHAIN.value(), 0.7f, 1.7f);
 	}
 
-	private static boolean canMove(LivingEntity e) {
+	static boolean canMove(LivingEntity e) {
 		return !TimeScale.isBoss(e) && !(e instanceof ArenaNpc) && !(e instanceof ArmorStand);
 	}
 
@@ -422,7 +422,7 @@ public final class Flash {
 		return best;
 	}
 
-	private static boolean sees(ServerLevel level, ServerPlayer p, Vec3 from, Vec3 to) {
+	static boolean sees(ServerLevel level, ServerPlayer p, Vec3 from, Vec3 to) {
 		return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
 	}
 
@@ -431,7 +431,7 @@ public final class Flash {
 	// ---------------------------------------------------------------
 
 	/** Nobody jumps into a fight in the arena, or out of one. */
-	private static boolean sameGround(LivingEntity who, Vec3 to) {
+	static boolean sameGround(LivingEntity who, Vec3 to) {
 		if (!Arena.in(who)) return true;
 		return ring(who.position()) == ring(to) && pit(who.position()) == pit(to);
 	}
@@ -446,7 +446,7 @@ public final class Flash {
 		return x * x + z * z <= (Arena.SPAR_R + 1) * (Arena.SPAR_R + 1);
 	}
 
-	private static boolean fits(LivingEntity who, Vec3 feet) {
+	static boolean fits(LivingEntity who, Vec3 feet) {
 		ServerLevel level = (ServerLevel) who.level();
 		return level.getWorldBorder().isWithinBounds(BlockPos.containing(feet)) && level.noCollision(who, who.getDimensions(who.getPose()).makeBoundingBox(feet));
 	}
@@ -469,7 +469,7 @@ public final class Flash {
 		return null;
 	}
 
-	private static boolean stand(ServerPlayer p, Vec3 at, Vec3 feet) {
+	static boolean stand(ServerPlayer p, Vec3 at, Vec3 feet) {
 		return fits(p, feet) && sees(p.serverLevel(), p, at, new Vec3(feet.x, Mth.clamp(at.y, feet.y + 0.1, feet.y + 1.7), feet.z)) && sameGround(p, feet);
 	}
 
@@ -483,7 +483,7 @@ public final class Flash {
 		return fits(p, e.position()) && sameGround(p, e.position()) ? e.position() : null;
 	}
 
-	private static void move(LivingEntity e, Vec3 to, float yaw, float pitch) {
+	static void move(LivingEntity e, Vec3 to, float yaw, float pitch) {
 		if (e.isPassenger()) e.stopRiding();
 		if (e instanceof ServerPlayer p) p.teleportTo(p.serverLevel(), to.x, to.y, to.z, yaw, pitch);
 		else e.teleportTo(to.x, to.y, to.z);

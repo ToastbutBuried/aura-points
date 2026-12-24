@@ -294,6 +294,18 @@ public enum Branch {
 					"Its actives are yours free when you pick it.")) {
 	},
 
+	TRIGGER(AuraType.FIRE, "Trigger", ChatFormatting.GOLD, "Bombs", Items.TRIPWIRE_HOOK,
+			() -> List.of(
+					"Prime: touch something and it is a bomb only you see; or flick a coin that is one already. Hold the key: whoever touches it next sets it off, or, aimed at thin air, a bubble you steer.",
+					"Click: your bomb goes off, wherever it is; or a smaller blast, and for " + AuraAbilities.fmt(AuraConfig.FIRE_TRIGGER_FACE_TICKS / 20f) + "s you look like whoever it was on.",
+					"Seeker: a small tank hunts whoever is hottest; or warm up a spot to call it over, or catch the next hit and send it back.",
+					"Quiet Life: out of a fight mobs notice you later and your next Click does +" + Math.round(AuraConfig.FIRE_TRIGGER_QUIET_BONUS * 100) + "% damage.",
+					"Steady Hands: your own bombs never hurt you. Fireborn stays.",
+					"One More Time replaces Phoenix as your Ultimate: keep a moment and go back to it, even from a killing blow.",
+					"Price: no Fire Bending, Berserker or Executioner, one bomb at a time, nothing that moves you, and weak in an open brawl.",
+					"Its actives are yours free when you pick it.")) {
+	},
+
 	FLASH(AuraType.THUNDER, "Flash", ChatFormatting.YELLOW, "Marked knives", Items.IRON_SWORD,
 			() -> List.of(
 					"Marked Knife: throw up to " + AuraConfig.THUNDER_FLASH_KNIFE_MAX + " knives that stick in walls and enemies; or secretly tag who you look at, or throw all of them at once.",
@@ -303,6 +315,18 @@ public enum Branch {
 					"Knife Catch: pick a knife up by hand and your cooldowns get shorter. Stormborn stays.",
 					"Everywhere at Once replaces Judgement as your Ultimate: an afterimage at every knife copies your hits and throws.",
 					"Price: no Thunderbolt, Chidori or Static Charge, and without a knife out there is very little you can do.",
+					"Its actives are yours free when you pick it.")) {
+	},
+
+	SPORE(AuraType.VERDANT, "Spore", ChatFormatting.DARK_GREEN, "Infection", Items.RED_MUSHROOM,
+			() -> List.of(
+					"Puffball: a cloud that infects; or a mushroom that bounces anyone, or sink into the ground and come out at any of your mushrooms.",
+					"Hijack: an infected mob fights for you; or mushrooms sprout from the infected and slow them, or every infected enemy bursts at once.",
+					"Trap Cap: a mushroom that waits for somebody; or a swirling one that confuses the infected, or a living crust that takes hits for you or a friend.",
+					"Contagion: an infected enemy that dies infects up to " + AuraConfig.VERDANT_SPORE_CONTAGION_MAX + " others near it.",
+					"Decomposer: your kills leave a mushroom that feeds and heals. Green Thumb stays.",
+					"Shroom Titan replaces Overgrowth as your Ultimate: you ride a giant mushroom that stomps on your enemies.",
+					"Price: little damage up front, and no Vine Hook, Entanglement, Viper, Bloom, Virulence, Well Fed or Thornless.",
 					"Its actives are yours free when you pick it.")) {
 	},
 
@@ -373,7 +397,9 @@ public enum Branch {
 			case TECTONIC -> List.of("EARTH_TECTONIC_");
 			case IRONBOUND -> List.of("EARTH_IRON_");
 			case SKATER -> List.of("FROST_SKATER_");
+			case TRIGGER -> List.of("FIRE_TRIGGER_");
 			case FLASH -> List.of("THUNDER_FLASH_");
+			case SPORE -> List.of("VERDANT_SPORE_");
 			case DUNE -> List.of("SAND_BRANCH_DUNE_");
 			case GLASS -> List.of("SAND_BRANCH_GLASS_");
 			case RADIANT -> List.of("LIGHT_RADIANT_");
@@ -464,10 +490,20 @@ public enum Branch {
 			List.of(AuraAbilities.Ability.KINDLE, AuraAbilities.Ability.CALL_FIRE, AuraAbilities.Ability.STREAK),
 			AuraAbilities.Ability.NOTHING_BUT_LIGHT, null);
 
+	private static final Kit TRIGGER_KIT = new Kit(
+			List.of(AuraAbilities.Ability.PRIME, AuraAbilities.Ability.CLICK, AuraAbilities.Ability.SEEKER, AuraAbilities.Ability.QUIET_LIFE, AuraAbilities.Ability.STEADY_HANDS, AuraAbilities.Ability.FIREBORN),
+			List.of(AuraAbilities.Ability.PRIME, AuraAbilities.Ability.CLICK, AuraAbilities.Ability.SEEKER),
+			AuraAbilities.Ability.ONE_MORE_TIME, null);
+
 	private static final Kit FLASH_KIT = new Kit(
 			List.of(AuraAbilities.Ability.MARKED_KNIFE, AuraAbilities.Ability.FLASH, AuraAbilities.Ability.DIVERT, AuraAbilities.Ability.ARRIVAL, AuraAbilities.Ability.KNIFE_CATCH, AuraAbilities.Ability.STORMBORN),
 			List.of(AuraAbilities.Ability.MARKED_KNIFE, AuraAbilities.Ability.FLASH, AuraAbilities.Ability.DIVERT),
 			AuraAbilities.Ability.EVERYWHERE_AT_ONCE, null);
+
+	private static final Kit SPORE_KIT = new Kit(
+			List.of(AuraAbilities.Ability.PUFFBALL, AuraAbilities.Ability.HIJACK, AuraAbilities.Ability.TRAP_CAP, AuraAbilities.Ability.CONTAGION, AuraAbilities.Ability.DECOMPOSER, AuraAbilities.Ability.GREEN_THUMB),
+			List.of(AuraAbilities.Ability.PUFFBALL, AuraAbilities.Ability.HIJACK, AuraAbilities.Ability.TRAP_CAP),
+			AuraAbilities.Ability.SHROOM_TITAN, null);
 
 	/** The branch's own kit, or null for one that bends the base kit. */
 	public Kit ownKit() {
@@ -483,7 +519,9 @@ public enum Branch {
 			case IRONBOUND -> IRON_KIT;
 			case SKATER -> SKATER_KIT;
 			case INCANDESCENT -> INCANDESCENT_KIT;
+			case TRIGGER -> TRIGGER_KIT;
 			case FLASH -> FLASH_KIT;
+			case SPORE -> SPORE_KIT;
 			default -> null;
 		};
 	}
@@ -592,7 +630,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, IRONBOUND, SKATER, INCANDESCENT, FLASH, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN, DUNE, GLASS -> ticks;
+			case DARK, IRONBOUND, SKATER, INCANDESCENT, FLASH, SPORE, TRIGGER, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN, DUNE, GLASS -> ticks;
 		};
 	}
 

@@ -654,6 +654,54 @@
   },
   {
    "predicate": {
+    "custom_model_data": 109
+   },
+   "model": "aurapoints:item/ability_icon/puffball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 110
+   },
+   "model": "aurapoints:item/ability_icon/hijack"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 111
+   },
+   "model": "aurapoints:item/ability_icon/trap_cap"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 112
+   },
+   "model": "aurapoints:item/ability_icon/shroom_titan"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 113
+   },
+   "model": "aurapoints:item/ability_icon/prime"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 114
+   },
+   "model": "aurapoints:item/ability_icon/click"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 115
+   },
+   "model": "aurapoints:item/ability_icon/seeker"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 116
+   },
+   "model": "aurapoints:item/ability_icon/one_more_time"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -2342,6 +2390,62 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/everywhere_at_once"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2109,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/puffball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2110,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/hijack"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2111,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/trap_cap"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2112,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/shroom_titan"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2113,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/prime"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2114,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/click"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2115,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/seeker"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2116,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/one_more_time"
   }
  ]
 }

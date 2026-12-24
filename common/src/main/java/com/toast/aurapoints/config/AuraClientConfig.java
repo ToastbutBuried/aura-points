@@ -46,7 +46,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.BooleanValue SPEED_BAR, SKATE_VIEW;
 	public static final ModConfigSpec.IntValue SPEED_OFFSET_X, SPEED_OFFSET_Y;
 	public static final ModConfigSpec.DoubleValue SPEED_SCALE;
-	public static final ModConfigSpec.BooleanValue HEAT_BAR, KNIFE_MARKERS;
+	public static final ModConfigSpec.BooleanValue HEAT_BAR, KNIFE_MARKERS, SPORE_MARKERS, BOMB_MARKER;
 	public static final ModConfigSpec.IntValue HEAT_OFFSET_X, HEAT_OFFSET_Y;
 	public static final ModConfigSpec.DoubleValue HEAT_SCALE;
 	public static final ModConfigSpec.BooleanValue ARMY_BADGE;
@@ -419,6 +419,12 @@ public final class AuraClientConfig {
 		KNIFE_MARKERS = b.comment("Flash: a mark at each of your knives, through walls too. The bright one is where Flash takes you.")
 				.translation("aurapoints.configuration.knifeMarkers")
 				.define("knifeMarkers", true);
+		SPORE_MARKERS = b.comment("Spore: the stage of the infection above everyone you infected, and a mark at each of your mushrooms, through walls too. The bright one is where Root Network takes you.")
+				.translation("aurapoints.configuration.sporeMarkers")
+				.define("sporeMarkers", true);
+		BOMB_MARKER = b.comment("Trigger: a sign at your primed bomb, seen through walls, with how far away it is.")
+				.translation("aurapoints.configuration.bombMarker")
+				.define("bombMarker", true);
 		HEAT_OFFSET_X = b.comment("Moves the heat bar right (negative: left), in GUI pixels.")
 				.translation("aurapoints.configuration.heatOffsetX")
 				.defineInRange("heatOffsetX", 0, -4000, 4000);

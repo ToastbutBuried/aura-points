@@ -456,6 +456,9 @@ public final class CleanExtras {
 		// Ironbound: looking down turns the lance into the burst
 		var me = Minecraft.getInstance().player;
 		if (charging == Ability.SHARD_VOLLEY && me != null && me.getXRot() >= com.toast.aurapoints.config.AuraConfig.EARTH_IRON_BURST_PITCH) name = "Shard Burst";
+		// Trigger: its holds start by themselves when they are full
+		if (charging == Ability.PRIME) name = com.toast.aurapoints.client.TriggerFx.release();
+		else if (charging == Ability.SEEKER) return null;
 		return name == null ? null : "release: " + name;
 	}
 

@@ -69,8 +69,16 @@ public enum CastMode {
 		put(Ability.STREAK, SNEAK, CHARGED);
 		// Flash (Thunder's kit branch)
 		put(Ability.MARKED_KNIFE, SNEAK, CHARGED);
+		// Trigger (Fire's kit branch). Click has no charged cast: it would only go off when the key comes up
+		put(Ability.PRIME, SNEAK, CHARGED);
+		put(Ability.CLICK, SNEAK);
+		put(Ability.SEEKER, SNEAK, CHARGED);
 		put(Ability.FLASH, SNEAK, CHARGED);
 		put(Ability.DIVERT, SNEAK, CHARGED);
+		// Spore (Verdant's kit branch)
+		put(Ability.PUFFBALL, SNEAK, CHARGED);
+		put(Ability.HIJACK, SNEAK, CHARGED);
+		put(Ability.TRAP_CAP, SNEAK, CHARGED);
 		// Blood
 		put(Ability.HEMORRHAGE, SNEAK, CHARGED);
 		put(Ability.BLOOD_TETHER, SNEAK, CHARGED);

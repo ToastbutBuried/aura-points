@@ -133,6 +133,11 @@ public final class Handhelds {
 		if (com.toast.aurapoints.arena.Crystal.is(e)) return false;
 		// whoever your own card brought along
 		if (FateCards.ownerOf(e) == owner) return false;
+		// a Shroom Titan (Spore): as much an enemy as whoever rides it
+		if (e instanceof com.toast.aurapoints.geo.ShroomTitan titan) {
+			ServerPlayer rider = Spore.riderOf(titan);
+			return rider == null || rider != owner && enemy(owner, rider);
+		}
 		// a Summoner's minions (5.84.0): never your own, nor a friend's
 		ServerPlayer minionOwner = Summoner.ownerOf(e);
 		if (minionOwner != null && (minionOwner == owner || !enemy(owner, minionOwner))) return false;

@@ -43,6 +43,7 @@ public final class AimSpecs {
 			case IRON_GRIP -> Math.max(2, AuraConfig.EARTH_IRON_GRIP_RANGE);
 			case ARCANE_RAY -> Math.max(4, AuraConfig.MAGE_RAY_RANGE);
 			case THEFT -> Math.max(2, AuraConfig.MAGE_BLACK_STEAL_RANGE);
+			case HIJACK -> Math.max(4, AuraConfig.VERDANT_SPORE_HIJACK_RANGE);
 			case POUNCE -> Math.max(4, AuraConfig.MAGE_SUMMON_POUNCE_RANGE);
 			case BLOOD_BOIL -> Math.max(4, AuraConfig.MAGE_BLOOD_BOIL_RANGE);
 			case BLOOD_PACT -> Math.max(4, AuraConfig.MAGE_BLOOD_PACT_RANGE);

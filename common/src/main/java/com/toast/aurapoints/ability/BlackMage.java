@@ -922,6 +922,10 @@ public final class BlackMage {
 		// a card game takes more than one press, so does fire you catch first and throw later
 		// (and Flash's three need the knives of the same hand)
 		if (a == Ability.MARKED_KNIFE || a == Ability.FLASH || a == Ability.DIVERT) return false;
+		// Spore's Hijack needs its own infection, the mushrooms its own spores
+		if (a == Ability.PUFFBALL || a == Ability.HIJACK || a == Ability.TRAP_CAP) return false;
+		// (nor Trigger's: a detonator is nothing without the bomb)
+		if (a == Ability.PRIME || a == Ability.CLICK || a == Ability.SEEKER) return false;
 		if (a == Ability.CALL_FIRE || a == Ability.DRAW || a == Ability.SLEEVE || a == Ability.PICK_A_CARD) return false;
 		if (a == null || !a.active || !AuraAbilities.KEY_ORDER.contains(a) || Ultimates.auraOf(a) != null) return false;
 		Branch b = branchOf(a);

@@ -255,7 +255,9 @@ public final class Gestures {
 				return IdleGestures.clip(variant) == null ? null : IdleGestures.clip(variant).arms();
 			case BendingAnimPacket.GESTURE_ULTIMATE:
 				return UltimateGestures.arms(variant);
-			case BendingAnimPacket.GESTURE_EARTH, BendingAnimPacket.GESTURE_LIGHT, BendingAnimPacket.GESTURE_BLOOD, BendingAnimPacket.GESTURE_VOID, BendingAnimPacket.GESTURE_MAGE:
+			case BendingAnimPacket.GESTURE_TRIGGER:
+				return TriggerGestures.arms(variant);
+			case BendingAnimPacket.GESTURE_EARTH, BendingAnimPacket.GESTURE_LIGHT, BendingAnimPacket.GESTURE_BLOOD, BendingAnimPacket.GESTURE_VOID, BendingAnimPacket.GESTURE_MAGE, BendingAnimPacket.GESTURE_SPORE:
 				return AuraGestures.arms(kind, variant);
 			default:
 				return null;
@@ -497,7 +499,9 @@ public final class Gestures {
 				return IdleGestures.clip(variant) == null ? null : IdleGestures.clip(variant).body();
 			case BendingAnimPacket.GESTURE_ULTIMATE:
 				return UltimateGestures.body(variant);
-			case BendingAnimPacket.GESTURE_EARTH, BendingAnimPacket.GESTURE_LIGHT, BendingAnimPacket.GESTURE_BLOOD, BendingAnimPacket.GESTURE_VOID, BendingAnimPacket.GESTURE_MAGE:
+			case BendingAnimPacket.GESTURE_TRIGGER:
+				return TriggerGestures.body(variant);
+			case BendingAnimPacket.GESTURE_EARTH, BendingAnimPacket.GESTURE_LIGHT, BendingAnimPacket.GESTURE_BLOOD, BendingAnimPacket.GESTURE_VOID, BendingAnimPacket.GESTURE_MAGE, BendingAnimPacket.GESTURE_SPORE:
 				return AuraGestures.body(kind, variant);
 			default:
 				return null;

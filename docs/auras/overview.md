@@ -6,10 +6,10 @@ Twelve auras can be rolled. Each has a Keeper's story told at the [Awakening Alt
 |---|---|---|---|---|
 | [Shadow](shadow.md) | stealth skirmisher | Dash, Vanish | Eclipse | Phantom / Dark |
 | [Water](water.md) | sustain and control | Shockwave, Healing Tide, Abyssal Bubble | Tidal Ascension | Tidecaller / Leviathan |
-| [Fire](fire.md) | attack | Fireball, Heat Wave, Fire Bending | Phoenix | Blue Flame / Magma |
+| [Fire](fire.md) | attack | Fireball, Heat Wave, Fire Bending | Phoenix | Blue Flame / Magma / [Trigger](fire.md#trigger-branch) *(new)* |
 | [Wind](wind.md) | air mobility | Dash, Super Wind Charge | Tempest | Skyrunner / Cyclone |
 | [Frost](frost.md) | control | Ice Spike | Permafrost | Glacial / Frostbite / [Skater](frost.md#skater-branch) |
-| [Verdant](verdant.md) | trapper, poisoner | Vine Hook, Entanglement, Verdant Viper | Overgrowth | Venomweaver / Grove Warden |
+| [Verdant](verdant.md) | trapper, poisoner | Vine Hook, Entanglement, Verdant Viper | Overgrowth | Venomweaver / Grove Warden / [Spore](verdant.md#spore-branch) *(new)* |
 | [Thunder](thunder.md) | burst | Thunderbolt, Chidori | Judgement | Surge / Conductor / [Flash](thunder.md#flash-branch) *(new)* |
 | [Earth](earth.md) | tank, terrain | Pillar Lift, Boulder Toss, Quake | Tectonic Rift | Bulwark / Tectonic / [Ironbound](earth.md#ironbound-branch) |
 | [Light](light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst | Radiant / Prismatic / [Incandescent](light.md#incandescent-branch) |

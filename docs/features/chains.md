@@ -12,6 +12,8 @@ Use one ability, then a second one soon after, and the second **hits harder and 
 | Water | Riptide | Healing Tide > Shockwave | heal |
 | Fire | Stoked | Fire Bending > Fireball | ignite |
 | Fire | Backdraft | Fireball > Heat Wave | extra damage |
+| Fire (Trigger) | Exact Change | Loose Change > Click | with the coin still in the air: a harder, wider blast |
+| Fire (Trigger) | Look Over Here | Warm Spot > Seeker | the Seeker is faster and hits harder |
 | Wind | Slipstream | Dash > Super Wind Charge | knock up |
 | Wind | Tailspin | Super Wind Charge > Dash | cooldown refund |
 | Frost | Black Ice | Frost Path > Ice Spike | chill |
@@ -20,6 +22,8 @@ Use one ability, then a second one soon after, and the second **hits harder and 
 | Frost (Skater) | Drop In | Ramp > Skate Slash | in the air: slam down on everyone below |
 | Verdant | Snare | Vine Hook > Entanglement | slow |
 | Verdant | Ambush Bite | Entanglement > Verdant Viper | poison |
+| Verdant (Spore) | Spore Rain | Bounce Cap > Puffball, thrown in the air | a wider cloud |
+| Verdant (Spore) | Harvest | Sprout > Pop | they burst harder |
 | Thunder | Overcharge | Thunderbolt > Chidori | charged |
 | Thunder | Arc Return | Chidori > Thunderbolt | cooldown refund |
 | Thunder (Flash) | Full Circle | Fan > Circuit | the cuts hit harder |

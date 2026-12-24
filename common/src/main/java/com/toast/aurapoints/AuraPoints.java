@@ -118,6 +118,11 @@ public class AuraPoints {
 			ENTITY_TYPES.register("viper_head", () -> net.minecraft.world.entity.EntityType.Builder
 					.<com.toast.aurapoints.geo.ViperHead>of(com.toast.aurapoints.geo.ViperHead::new, net.minecraft.world.entity.MobCategory.MISC)
 					.sized(0.5f, 0.75f).noSave().noSummon().fireImmune().clientTrackingRange(10).updateInterval(1).build("viper_head"));
+	/** Trigger's Seeker, drawn by GeckoLib (geo/SeekerTank). */
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.geo.SeekerTank>> SEEKER_TANK =
+			ENTITY_TYPES.register("seeker", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.geo.SeekerTank>of(com.toast.aurapoints.geo.SeekerTank::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(0.6f, 0.6f).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1).build("seeker"));
 	/** Every metal shape of the Ironbound branch: shards, cables, plates, blades (entity/IronForm, ability/Ironbound). */
 	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.entity.IronForm>> IRON_FORM =
 			ENTITY_TYPES.register("iron_form", () -> net.minecraft.world.entity.EntityType.Builder
@@ -129,6 +134,11 @@ public class AuraPoints {
 					.<com.toast.aurapoints.geo.DragonHead>of(com.toast.aurapoints.geo.DragonHead::new, net.minecraft.world.entity.MobCategory.MISC)
 					.sized(1.0f, 1.0f).fireImmune().clientTrackingRange(10).updateInterval(1).build("dragon_head"));
 	/** The Shadow reaper (geo/Reaper): saved, summonable, generic.scale works; a datapack starts its slash and slam by NBT. */
+	/** The walking mushroom of Spore's Ultimate (ability/Spore): its rider's client moves it like a horse. */
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.geo.ShroomTitan>> SHROOM_TITAN =
+			ENTITY_TYPES.register("shroom_titan", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.geo.ShroomTitan>of(com.toast.aurapoints.geo.ShroomTitan::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(2.3f, 3.9f).noSave().noSummon().clientTrackingRange(10).updateInterval(1).build("shroom_titan"));
 	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.geo.Reaper>> REAPER =
 			ENTITY_TYPES.register("reaper", () -> net.minecraft.world.entity.EntityType.Builder
 					.<com.toast.aurapoints.geo.Reaper>of(com.toast.aurapoints.geo.Reaper::new, net.minecraft.world.entity.MobCategory.MISC)
@@ -311,6 +321,7 @@ public class AuraPoints {
 			event.put(WAVE_RAVAGER.get(), com.toast.aurapoints.arena.WaveBoss.createAttributes().build());
 			event.put(WAVE_EVOKER.get(), com.toast.aurapoints.arena.WaveBoss.createAttributes().build());
 			event.put(WAVE_REAPER.get(), com.toast.aurapoints.arena.WaveBoss.createAttributes().build());
+			event.put(SHROOM_TITAN.get(), com.toast.aurapoints.geo.ShroomTitan.createAttributes().build());
 			event.put(FROST_BEAR.get(), com.toast.aurapoints.geo.FrostBear.createAttributes().build());
 			event.put(RELIC_WARDEN.get(), com.toast.aurapoints.rift.RelicWarden.createAttributes().build());
 			event.put(SUMMON_ZOMBIE.get(), com.toast.aurapoints.entity.SummonZombie.createAttributes().build());
@@ -435,6 +446,8 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Light.tickAll(server);
 			com.toast.aurapoints.ability.Incandescent.tickAll(server);
 			com.toast.aurapoints.ability.Flash.tickAll(server);
+			com.toast.aurapoints.ability.Spore.tickAll(server);
+			com.toast.aurapoints.ability.Trigger.tickAll(server);
 			com.toast.aurapoints.ability.Blood.tickAll(server);
 			com.toast.aurapoints.ability.Mage.tickAll(server);
 			com.toast.aurapoints.ability.VoidAura.tickAll(server);
@@ -458,6 +471,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Earth.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Ironbound.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Skater.tickPassives(player, data);
+				com.toast.aurapoints.ability.Trigger.tickPassives(player, data);
 				com.toast.aurapoints.ability.Incandescent.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Sand.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Relics.tick(player, server.getTickCount());
@@ -537,6 +551,11 @@ public class AuraPoints {
 				return;
 			}
 			if (sanded != event.getAmount()) event.setAmount(sanded);
+			// Hijack (Spore): a hijacked mob never hurts its own side, not even with a stray arrow
+			if (com.toast.aurapoints.ability.Spore.ownSide(event.getEntity(), event.getSource())) {
+				event.setCanceled(true);
+				return;
+			}
 			// Slateskin (Warden): nothing gets through the slate
 			if (com.toast.aurapoints.ability.Warden.slateImmune(event.getEntity(), event.getSource(), event.getAmount())) {
 				event.setCanceled(true);
@@ -587,6 +606,18 @@ public class AuraPoints {
 					event.setCanceled(true);
 					return;
 				}
+				// Catch (Trigger): the hit stays in their hand and flies back
+				if (com.toast.aurapoints.ability.Trigger.catches(victim, event.getSource(), event.getAmount())) {
+					event.setCanceled(true);
+					return;
+				}
+				// Overgrown (Spore): the crust takes it first
+				float crusted = com.toast.aurapoints.ability.Spore.soak(victim, event.getSource(), event.getAmount());
+				if (crusted < 0) {
+					event.setCanceled(true);
+					return;
+				}
+				if (crusted != event.getAmount()) event.setAmount(crusted);
 				// Grounded (Earth): softer landings
 				if (event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
 					event.setAmount(com.toast.aurapoints.ability.Earth.fallDamage(data, event.getAmount()));
@@ -664,6 +695,9 @@ public class AuraPoints {
 				chainedHit = event.getAmount() != before;
 			}
 
+			// Sprout (Spore): a hit on the mushrooms growing out of somebody shakes healing caps loose
+			com.toast.aurapoints.ability.Spore.onHit(attacker, victim, event.getAmount());
+
 			// Conductor: a Charged target passes part of the hit on
 			com.toast.aurapoints.ability.Thunderbolt.spread(attacker, victim, event.getAmount());
 
@@ -686,6 +720,9 @@ public class AuraPoints {
 
 			// Flash (Thunder branch): the first hit after a teleport
 			event.setAmount(com.toast.aurapoints.ability.Flash.onHit(attacker, victim, event.getAmount()));
+
+			// Trigger (Fire branch): the first hit out of a New Face
+			event.setAmount(com.toast.aurapoints.ability.Trigger.onHit(attacker, victim, event.getAmount()));
 
 			// Scorch (Blue Flame branch): burning targets take more
 			if (AuraConfig.SCORCH_BONUS > 0 && victim.isOnFire() && AuraAbilities.hasAbility(attackerData, AuraAbilities.Ability.SCORCH)) {
@@ -770,7 +807,11 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onVisibility(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingEvent.LivingVisibilityEvent event) {
-			if (!(event.getEntity() instanceof ServerPlayer player) || !ShadowCloak.isCloaked(player)) return;
+			if (!(event.getEntity() instanceof ServerPlayer player)) return;
+			// Quiet Life (Trigger): mobs notice them later
+			double seen = com.toast.aurapoints.ability.Trigger.visibility(player);
+			if (seen < 1) event.modifyVisibility(seen);
+			if (!ShadowCloak.isCloaked(player)) return;
 			float coverage = player.getArmorCoverPercentage();
 			if (coverage > 0.1f) event.modifyVisibility(0.1 / coverage); // as if wearing no armor
 		}
@@ -811,6 +852,7 @@ public class AuraPoints {
 			if (player.getServer() != null) com.toast.aurapoints.ability.Shatter.onAttack(player, event.getTarget(), player.getServer().getTickCount());
 			com.toast.aurapoints.ability.Thunderbolt.onAttack(player, event.getTarget());
 			com.toast.aurapoints.ability.Flash.onAttack(player);
+			com.toast.aurapoints.ability.Trigger.onAttack(player);
 			if (player.getServer() != null) com.toast.aurapoints.ability.Mjolnir.onAttack(player, event.getTarget(), player.getServer().getTickCount());
 		}
 
@@ -831,6 +873,7 @@ public class AuraPoints {
 					return;
 				}
 				com.toast.aurapoints.ability.Shatter.reset(player);
+				com.toast.aurapoints.ability.Trigger.onBlockTouched(player, event.getPos());
 			}
 		}
 
@@ -854,6 +897,7 @@ public class AuraPoints {
 				event.setCanceled(true);
 				return;
 			}
+			if (event.getEntity() instanceof ServerPlayer player) com.toast.aurapoints.ability.Trigger.onBlockTouched(player, event.getPos());
 			// the Aura Arena's Training Hall buttons (main hand only, or each would go off twice)
 			if (event.getEntity() instanceof ServerPlayer player && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
 					&& com.toast.aurapoints.arena.Arena.in(player)) {
@@ -992,6 +1036,8 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Skater.clearAll();
 			com.toast.aurapoints.ability.Incandescent.clearAll();
 			com.toast.aurapoints.ability.Flash.clearAll();
+			com.toast.aurapoints.ability.Spore.clearAll();
+			com.toast.aurapoints.ability.Trigger.clearAll();
 			com.toast.aurapoints.ability.SkateMoves.clearAll();
 			com.toast.aurapoints.ability.Avalanche.clearAll();
 			com.toast.aurapoints.ability.Fate.clearAll();
@@ -1037,6 +1083,8 @@ public class AuraPoints {
 			}
 			// Black Mage: a marked mob's shot gives its attack to the thief
 			com.toast.aurapoints.ability.BlackMage.mobActed(projectile.getOwner());
+			// New Face (Trigger): whoever shoots gives themselves away
+			if (!event.loadedFromDisk()) com.toast.aurapoints.ability.Trigger.onShoots(projectile.getOwner());
 			// Time Skip: a confused mob's shot flies off target
 			if (!event.loadedFromDisk()) com.toast.aurapoints.ability.Chronomancer.confusedShot(projectile);
 		}
@@ -1045,6 +1093,7 @@ public class AuraPoints {
 		public static void onStartTracking(PlayerEvent.StartTracking event) {
 			if (event.getEntity() instanceof ServerPlayer watcher && event.getTarget() instanceof ServerPlayer target) {
 				ShadowCloak.onStartTracking(watcher, target);
+				com.toast.aurapoints.ability.Trigger.onStartTracking(watcher, target);
 				if (target.getServer() != null) {
 					com.toast.aurapoints.network.NetworkHandler.sendPlayerAuraTo(watcher, target,
 							AuraState.get(target.getServer()).getOrCreate(target.getUUID()));
@@ -1106,6 +1155,8 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Skater.forget(player);
 				com.toast.aurapoints.ability.Incandescent.forget(player);
 				com.toast.aurapoints.ability.Flash.forget(player);
+				com.toast.aurapoints.ability.Spore.logout(player);
+				com.toast.aurapoints.ability.Trigger.forget(player);
 				com.toast.aurapoints.ability.SkateMoves.forget(player);
 				com.toast.aurapoints.ability.Avalanche.forget(player);
 				com.toast.aurapoints.ability.Fate.forget(player);
@@ -1183,6 +1234,8 @@ public class AuraPoints {
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.BlackMage.cheatDeath(victim, event.getNewDamage(), event.getSource()));
 			// Blood Mage: during Borrowed Time the hit is owed, not taken
 			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.BloodMage.onDebt(victim, event.getNewDamage(), event.getSource()));
+			// Trigger: a killing blow within One More Time goes back to the kept moment instead
+			if (event.getNewDamage() > 0) event.setNewDamage(com.toast.aurapoints.ability.Trigger.spared(victim, event.getNewDamage(), event.getSource()));
 		}
 
 		/** The Aura Arena: a hit that would kill a dueller is a knockout instead (last, after every other change to the damage). */
@@ -1285,6 +1338,7 @@ public class AuraPoints {
 				com.toast.aurapoints.arena.Arena.onChangedDimension(player, event.getFrom(), event.getTo());
 				com.toast.aurapoints.rift.Rifts.onChangedDimension(player, event.getFrom(), event.getTo());
 				com.toast.aurapoints.ability.Summoner.onChangedDimension(player);
+				com.toast.aurapoints.ability.Trigger.forget(player);
 			}
 		}
 
@@ -1303,6 +1357,8 @@ public class AuraPoints {
 			}
 			// a hit dealt or taken: in combat for a while (loadout switches wait)
 			com.toast.aurapoints.ability.CombatTag.onHit(event.getEntity(), event.getSource().getEntity());
+			// Trigger: a hit ends a New Face, and One More Time remembers who it was
+			com.toast.aurapoints.ability.Trigger.onDamaged(event.getEntity(), event.getSource(), event.getNewDamage());
 			// a hit on someone wrapped in Entanglement's roots loosens them
 			com.toast.aurapoints.ability.Entanglement.onDamaged(event.getEntity(), event.getSource());
 			// and doesn't pop an Abyssal Bubble just by knocking its holder's aim around
@@ -1342,6 +1398,11 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onLivingFall(LivingFallEvent event) {
+			// a Bounce Cap (Spore) catches everybody
+			if (event.getEntity() instanceof net.minecraft.world.entity.LivingEntity caught && com.toast.aurapoints.ability.Spore.catches(caught)) {
+				event.setDamageMultiplier(0.0f);
+				return;
+			}
 			if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
 			MinecraftServer server = player.getServer();
@@ -1403,6 +1464,8 @@ public class AuraPoints {
 			if (dead instanceof net.minecraft.world.entity.LivingEntity wispDead) com.toast.aurapoints.ability.Mage.onDeath(wispDead);
 			// Summoner: a minion lost (mana), a minion's kill (Soul Harvest), the owner's death (the army crumbles)
 			if (dead instanceof net.minecraft.world.entity.LivingEntity minionDead) com.toast.aurapoints.ability.Summoner.onDeath(minionDead, event.getSource());
+			// Spore: the infection spreads from the dead (Contagion), a kill leaves a mushroom (Decomposer)
+			if (dead instanceof net.minecraft.world.entity.LivingEntity sporeDead) com.toast.aurapoints.ability.Spore.onDeath(sporeDead, event.getSource());
 			// an aura-touched mob pays its killer
 			if (dead instanceof net.minecraft.world.entity.LivingEntity deadMob) com.toast.aurapoints.ability.TouchedMobs.onDeath(deadMob, event.getSource());
 			// Bloodlust: any kill

@@ -82,6 +82,8 @@ public final class Stun {
 		SkateMoves.breakHolds(player);
 		Incandescent.breakHolds(player);
 		Flash.breakHolds(player);
+		Spore.breakHolds(player);
+		Trigger.breakHolds(player);
 		Fate.breakHolds(player);
 		Sand.breakHolds(player);
 		Resonance.dropGrasp(player);

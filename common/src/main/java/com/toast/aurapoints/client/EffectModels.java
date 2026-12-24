@@ -100,16 +100,30 @@ public final class EffectModels {
 	/** Flash (client/FlashKnives): the knife (upright, the tip up), the mark over a tagged one, a piece of a bolt along z. */
 	static final ModelResourceLocation MARKED_KNIFE = item("marked_knife"), KNIFE_MARK = item("knife_mark"), FLASH_ARC = item("flash_arc");
 
+	/** Spore (client/SporeMotion, SporeLayer): the halves share one origin; the crust has a plate for each limb, in SporeLayer's order. */
+	static final ModelResourceLocation PUFFBALL = item("puffball"), BOUNCE_CAP_STEM = item("bounce_cap_stem"), BOUNCE_CAP_CAP = item("bounce_cap_cap"), ROOT_CAP = item("root_cap"),
+			SPROUT_CAP = item("sprout_cap"), HEALING_CAP = item("healing_cap"), TRAP_CAP_STEM = item("trap_cap_stem"), TRAP_CAP_CAP = item("trap_cap_cap"),
+			TRIP_CAP_STEM = item("trip_cap_stem"), TRIP_CAP_CAP = item("trip_cap_cap");
+	static final ModelResourceLocation[] CRUST_THIN = crust("thin"), CRUST_THICK = crust("thick");
+
+	private static ModelResourceLocation[] crust(String kind) {
+		return java.util.stream.Stream.of("leg_right", "leg_left", "arm_right", "arm_left", "body").map(limb -> item("overgrown_crust_" + limb + "_" + kind)).toArray(ModelResourceLocation[]::new);
+	}
+
 	/** Fate (client/FateFx): a model per card face, by the card's picture, and the piano. */
 	static final Map<String, ModelResourceLocation> FATE_CARDS = new HashMap<>();
 	static final ModelResourceLocation FATE_PIANO = item("fate_piano"), FATE_COIN = item("fate_coin"),
 			FATE_HEAD = item("fate_dealer_head"), FATE_BODY = item("fate_dealer_body"), FATE_HAND_L = item("fate_dealer_hand_l"), FATE_HAND_R = item("fate_dealer_hand_r"), FATE_CHAIR = item("fate_chair");
 	/** House Rules: the picture of each rule. */
 	static final Map<String, ModelResourceLocation> FATE_RULES = new HashMap<>();
+	/** The Trigger branch (client/TriggerFx), by name. */
+	static final Map<String, ModelResourceLocation> TRIGGER = new HashMap<>();
 
 	static {
 		for (var c : com.toast.aurapoints.ability.FateCards.Card.values()) FATE_CARDS.put(c.name(), item("fate_card_" + c.picture));
 		for (var r : com.toast.aurapoints.ability.FateRules.Rule.values()) FATE_RULES.put(r.name(), item("fate_card_" + r.picture));
+		for (var name : java.util.List.of("prime_mark_ring", "prime_mark_core", "coin", "catch_mark_ring", "catch_mark_hand", "warm_spot_scorch", "warm_spot_cold", "warm_spot_warm", "warm_spot_hot",
+				"time_bomb_case", "time_bomb_lid", "time_bomb_hour", "time_bomb_minute", "time_bomb_charge_off", "time_bomb_charge_on")) TRIGGER.put(name, item(name));
 	}
 
 	private static ModelResourceLocation item(String name) {
@@ -133,10 +147,13 @@ public final class EffectModels {
 		event.register(ICE_RAMP);
 		for (var white : java.util.List.of(WHITE_FLAME, WHITE_BLADE, WHITE_COMET, LODESTAR)) event.register(white);
 		for (var flash : java.util.List.of(MARKED_KNIFE, KNIFE_MARK, FLASH_ARC)) event.register(flash);
+		for (var spore : java.util.List.of(PUFFBALL, BOUNCE_CAP_STEM, BOUNCE_CAP_CAP, ROOT_CAP, SPROUT_CAP, HEALING_CAP, TRAP_CAP_STEM, TRAP_CAP_CAP, TRIP_CAP_STEM, TRIP_CAP_CAP)) event.register(spore);
+		for (var plates : java.util.List.of(CRUST_THIN, CRUST_THICK)) for (var plate : plates) event.register(plate);
 		event.register(FATE_PIANO);
 		event.register(FATE_COIN);
 		FATE_CARDS.values().forEach(event::register);
 		FATE_RULES.values().forEach(event::register);
+		TRIGGER.values().forEach(event::register);
 		for (var part : java.util.List.of(FATE_HEAD, FATE_BODY, FATE_HAND_L, FATE_HAND_R, FATE_CHAIR)) event.register(part);
 		for (Fx fx : FX.values()) {
 			event.register(fx.model);

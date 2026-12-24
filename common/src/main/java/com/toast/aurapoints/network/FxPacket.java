@@ -215,6 +215,22 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 * "range,BLOCKS" and "tag,ENTITY,TICKS" to the owner only. What lasts is repeated every second.
 	 */
 	public static final byte FLASH = 44;
+	/**
+	 * Spore (ability/Spore -> client/SporeFx): value = the caster's entity id, text = "ball,ID,x,y,z,vx,vy,vz,AGE,WIDE", "cloud,ID,x,y,z,RADIUS,TICKS",
+	 * "cap,ID,KIND,x,y,z,YAW,TICKS,AGE" (KIND = bounce, trap, trip, feed or heal), "used,ID" (it reacts: a bounce, a way out), "gone,ID,HOW" (0 fades, 1 used up),
+	 * "ill,ENTITY,STAGE,TICKS,SPROUTED,TRIPPING,HIJACKED" (stage 0 = cured; the rest ticks), "pop,ENTITY,STAGE", "root,PHASE,TICKS,x,y,z" (in, out or off),
+	 * "crust,ENTITY,LEFT,THICK,TICKS" (LEFT 0-1 of what it takes, 0 = off), "crusthit,ENTITY", "over"; "range,BLOCKS" to the caster,
+	 * "copies,TICKS" and "stumble,TICKS" to the victim only. What lasts is repeated every second.
+	 */
+	public static final byte SPORE = 45;
+	/**
+	 * Trigger (ability/Trigger -> client/TriggerFx): value = the owner's entity id. To the owner only: "mark,ID,KIND,ENTITY,x,y,z,nx,ny,nz,TICKS,ARMED" (KIND 0 somebody,
+	 * 1 a block, 2 an item, 3 the coin; "mark,-1" = no bomb) and "quiet,0/1" (Quiet Life is ready). To everyone near: "coin,ID,x,y,z,vx,vy,vz,FLYING,TICKS" ("coin,-1" = gone),
+	 * "blast,x,y,z,RADIUS,LOOK" (Trigger.PLAIN ...), "bubble,x,y,z,AGE,TICKS" every tick ("bubble,off"), "warm,x,y,z,SIDE,YAW,LEFT,TICKS,RADIUS", "catch,TICKS", "caught,x,y,z",
+	 * "shot,ID,x,y,z,ENDS" every tick, "face,LEFT,AGE,P,UUID,NAME,AURA*MASTERY" or "face,LEFT,AGE,M,TYPE,NBT" ("face,0" = over), "time,x,y,z,LEFT,TICKS,YAW", "rewind,x,y,z,TICKS", "time,off", "over".
+	 * What lasts is repeated every second. (45 is Spore's.)
+	 */
+	public static final byte TRIGGER = 46;
 
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));

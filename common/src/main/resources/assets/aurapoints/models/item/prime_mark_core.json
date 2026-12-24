@@ -1,0 +1,87 @@
+{
+ "texture_size": [
+  64,
+  64
+ ],
+ "textures": {
+  "0": "aurapoints:item/prime_mark",
+  "particle": "aurapoints:item/prime_mark"
+ },
+ "elements": [
+  {
+   "name": "scorch",
+   "from": [
+    0.0,
+    0.0,
+    7.85
+   ],
+   "to": [
+    16.0,
+    16.0,
+    8.15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.0,
+      0.0,
+      16.0,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      16.0,
+      0.0,
+      8.0,
+      8.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "ridges_glow",
+   "from": [
+    0.0,
+    0.0,
+    7.7
+   ],
+   "to": [
+    16.0,
+    16.0,
+    8.3
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      8.0,
+      8.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#0",
+     "neoforge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     }
+    },
+    "south": {
+     "uv": [
+      16.0,
+      8.0,
+      8.0,
+      16.0
+     ],
+     "texture": "#0",
+     "neoforge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     }
+    }
+   }
+  }
+ ]
+}

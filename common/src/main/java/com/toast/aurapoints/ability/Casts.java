@@ -87,7 +87,21 @@ public final class Casts {
 		Charge c = CHARGING.get(player.getUUID());
 		if (c == null || c.ability != ability) return null;
 		CHARGING.remove(player.getUUID());
+		HELD.put(player.getUUID(), (int) Math.max(0, now - c.since));
 		return now - c.since >= AuraConfig.CAST_CHARGE_TICKS ? CastMode.CHARGED : CastMode.TAP;
+	}
+
+	/** How long the key of the last charged cast was down. */
+	private static final Map<UUID, Integer> HELD = new HashMap<>();
+
+	/** How many ticks the key was held for the charged cast that fires now (at least CAST_CHARGE_TICKS). */
+	static int heldTicks(ServerPlayer player) {
+		return Math.max(AuraConfig.CAST_CHARGE_TICKS, HELD.getOrDefault(player.getUUID(), 0));
+	}
+
+	/** Dev test: as if the key had been down this long. */
+	public static void devHeld(ServerPlayer player, int ticks) {
+		HELD.put(player.getUUID(), ticks);
 	}
 
 	public static boolean isCharging(ServerPlayer player) {
@@ -97,6 +111,7 @@ public final class Casts {
 	public static void onLogout(ServerPlayer player) {
 		UUID id = player.getUUID();
 		CHARGING.remove(id);
+		HELD.remove(id);
 		CLOAKS.remove(id);
 		SMELT_LEFT.remove(id);
 		PHASES.remove(id);
@@ -108,6 +123,7 @@ public final class Casts {
 	/** Server stop: nothing carries into the next world. */
 	public static void clear() {
 		CHARGING.clear();
+		HELD.clear();
 		CLOAKS.clear();
 		SMELT_LEFT.clear();
 		PHASES.clear();
@@ -131,11 +147,19 @@ public final class Casts {
 	}
 
 	private static void tickCharges(MinecraftServer server, long now) {
+		Map<ServerPlayer, Ability> triggers = null;
 		for (Iterator<Map.Entry<UUID, Charge>> it = CHARGING.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<UUID, Charge> e = it.next();
 			ServerPlayer p = Combos.player(server, e.getKey());
 			Charge c = e.getValue();
 			long held = now - c.since;
+			// Trigger's holds go off the moment they are ready: the bubble is steered with the key still down, the hand is open at once
+			if (p != null && p.isAlive() && held >= AuraConfig.CAST_CHARGE_TICKS && (c.ability == Ability.PRIME || c.ability == Ability.SEEKER) && !IceSpike.isFrozen(p) && !Stun.isBusy(p)) {
+				it.remove();
+				if (triggers == null) triggers = new HashMap<>();
+				triggers.put(p, c.ability);
+				continue;
+			}
 			if (p == null || !p.isAlive() || IceSpike.isFrozen(p) || Stun.isBusy(p) || held > AuraAbilities.holdLimit(p, AuraConfig.CAST_CHARGE_MAX_TICKS)) {
 				it.remove();
 				if (p != null && p.isAlive()) p.displayClientMessage(Component.literal("The charge fades.").withStyle(ChatFormatting.GRAY), true);
@@ -160,6 +184,7 @@ public final class Casts {
 				}
 			}
 		}
+		if (triggers != null) triggers.forEach((p, a) -> AuraAbilities.tryActivate(p, a, now, CastMode.CHARGED));
 	}
 
 	private static int auraColor(MinecraftServer server, ServerPlayer p) {
@@ -211,9 +236,15 @@ public final class Casts {
 			case KINDLE -> sneak ? Incandescent.sear(player, now) : Incandescent.longBlade(player, now);
 			case CALL_FIRE -> sneak ? Incandescent.handOver(player, now) : Incandescent.comet(player, now);
 			case STREAK -> sneak ? Incandescent.glare(player, now) : Incandescent.lodestar(player, now);
+			case PRIME -> sneak ? Trigger.looseChange(player, now) : Trigger.hold(player, now);
+			case CLICK -> Trigger.newFace(player, now);
+			case SEEKER -> sneak ? Trigger.warmSpot(player, now) : Trigger.catchIt(player, now);
 			case MARKED_KNIFE -> sneak ? Flash.tag(player, now) : Flash.fan(player, now);
 			case FLASH -> sneak ? Flash.swap(player, now) : Flash.circuit(player, now);
 			case DIVERT -> sneak ? Flash.recall(player, now) : Flash.wire(player, now);
+			case PUFFBALL -> sneak ? Spore.bounceCap(player, now) : Spore.rootNetwork(player, now);
+			case HIJACK -> sneak ? Spore.sprout(player, now) : Spore.pop(player, now);
+			case TRAP_CAP -> sneak ? Spore.badTrip(player, now) : Spore.overgrown(player, now, heldTicks(player));
 			case PRISM_BEAM -> mendingBeam(player, now);
 			case DRAW -> Fate.press(player, now, mode);
 			case SLEEVE -> Fate.sleeve(player, now, mode);
@@ -1078,14 +1109,17 @@ public final class Casts {
 					|| ability == Ability.PILLAR_LIFT || ability == Ability.BOULDER_TOSS || ability == Ability.QUAKE || ability == Ability.RADIANT_PULSE || ability == Ability.SOLAR_FLASH || ability == Ability.PRISM_BEAM
 					|| ability == Ability.HEMORRHAGE || ability == Ability.BLOOD_TETHER || ability == Ability.CRIMSON_SACRIFICE || ability == Ability.RIFT_STEP
 					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP || ability == Ability.GLIDE || ability == Ability.SAND_SLIP
-					|| ability == Ability.MARKED_KNIFE || ability == Ability.FLASH || ability == Ability.DIVERT;
+					|| ability == Ability.MARKED_KNIFE || ability == Ability.FLASH || ability == Ability.DIVERT
+					|| ability == Ability.PUFFBALL || ability == Ability.HIJACK || ability == Ability.TRAP_CAP
+					|| ability == Ability.PRIME || ability == Ability.CLICK || ability == Ability.SEEKER;
 			out.add("Sneak + key (Mastery " + Mastery.roman(AuraConfig.CAST_SNEAK_MASTERY) + "): " + sneak
 					+ (AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR != 1.0 && !ownShare ? " " + pct(AuraConfig.CAST_SNEAK_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
 		if (charged != null) {
 			out.add("Hold the key (Mastery " + Mastery.roman(AuraConfig.CAST_CHARGED_MASTERY) + "): " + charged
 					+ (AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR != 1.0 && ability != Ability.SHARD_VOLLEY && ability != Ability.GLIDE
-					&& ability != Ability.MARKED_KNIFE && ability != Ability.FLASH && ability != Ability.DIVERT ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
+					&& ability != Ability.MARKED_KNIFE && ability != Ability.FLASH && ability != Ability.DIVERT
+					&& ability != Ability.PUFFBALL && ability != Ability.HIJACK && ability != Ability.TRAP_CAP && ability != Ability.PRIME && ability != Ability.SEEKER ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
 		return out;
 	}
@@ -1163,12 +1197,25 @@ public final class Casts {
 			case SLEEVE -> "Turn Over - the card in your hand does its opposite. Throw it at a friend and they get the good side, play it and the nearest enemy gets the bad one.";
 			case PICK_A_CARD -> "Raise - your next card counts double, but " + pct(AuraConfig.FATE_PICK_RAISE_RISK) + "% of the time it turns on you. " + secs(AuraConfig.FATE_PICK_RAISE_COOLDOWN_TICKS) + " cooldown.";
 			case DRAW -> "Play - you use the card in your hand on yourself. What it does then is written on it.";
+			case PRIME -> "Loose Change - flick a coin that is a bomb already. Click sets it off, in the air or on the ground. " + secs(AuraConfig.FIRE_TRIGGER_COIN_COOLDOWN_TICKS) + " cooldown.";
+			case CLICK -> "New Face - set off your bomb (" + AuraAbilities.fmt(AuraConfig.FIRE_TRIGGER_FACE_DAMAGE) + " damage) and look like whoever it was on for " + secs(AuraConfig.FIRE_TRIGGER_FACE_TICKS)
+					+ ". As a mob: mobs leave you alone. As a player: their skin and name. It ends when you attack, cast or are hit; your first hit out of it does " + pct(AuraConfig.FIRE_TRIGGER_FACE_HIT_BONUS)
+					+ "% more. Bosses have no face to take and are not fooled. " + secs(AuraConfig.FIRE_TRIGGER_FACE_COOLDOWN_TICKS) + " cooldown.";
+			case SEEKER -> "Warm Spot - burn the print of your hand into the floor or wall you look at. For " + secs(AuraConfig.FIRE_TRIGGER_WARM_TICKS) + " the Seeker goes there first. While a Seeker is out you don't have to wait for the key. "
+					+ secs(AuraConfig.FIRE_TRIGGER_WARM_COOLDOWN_TICKS) + " cooldown.";
 			case MARKED_KNIFE -> "Tag - secretly mark who you look at within " + AuraAbilities.fmt((float) AuraConfig.THUNDER_FLASH_TAG_RANGE) + " blocks, friend or enemy (a friend goes first), for "
 					+ secs(AuraConfig.THUNDER_FLASH_TAG_TICKS) + ". Only you see it. Not bosses. " + secs(AuraConfig.THUNDER_FLASH_TAG_COOLDOWN_TICKS) + " cooldown.";
 			case FLASH -> "Switch - trade places with whoever you tagged or who has a knife of yours in them, up to " + AuraAbilities.fmt((float) AuraConfig.THUNDER_FLASH_SWITCH_RANGE)
 					+ " blocks away. Not bosses. " + secs(AuraConfig.THUNDER_FLASH_SWITCH_COOLDOWN_TICKS) + " cooldown.";
 			case DIVERT -> "Recall - your knives fly back to you through everything and hit whoever is in the way for " + AuraAbilities.fmt(AuraConfig.THUNDER_FLASH_RECALL_DAMAGE) + ". "
 					+ secs(AuraConfig.THUNDER_FLASH_RECALL_COOLDOWN_TICKS) + " cooldown.";
+			case PUFFBALL -> "Bounce Cap - plant a mushroom that throws anyone who steps on it into the air, and nobody gets hurt landing on it. Enemies get infected. Up to " + AuraConfig.VERDANT_SPORE_BOUNCE_MAX
+					+ " at once, " + secs(AuraConfig.VERDANT_SPORE_BOUNCE_TICKS) + " long. Sneak to stand on it. " + secs(AuraConfig.VERDANT_SPORE_BOUNCE_COOLDOWN_TICKS) + " cooldown.";
+			case HIJACK -> "Sprout - mushrooms grow out of every infected enemy within " + AuraAbilities.fmt((float) AuraConfig.VERDANT_SPORE_SPROUT_RANGE) + " blocks for " + secs(AuraConfig.VERDANT_SPORE_SPROUT_TICKS)
+					+ ": they are " + pct(AuraConfig.VERDANT_SPORE_SPROUT_SLOW) + "% slower (" + pct(AuraConfig.VERDANT_SPORE_SPROUT_SLOW + 2 * AuraConfig.VERDANT_SPORE_SPROUT_SLOW_STAGE)
+					+ "% at the third stage), and hitting them shakes healing caps loose. " + secs(AuraConfig.VERDANT_SPORE_SPROUT_COOLDOWN_TICKS) + " cooldown.";
+			case TRAP_CAP -> "Bad Trip - plant a swirling mushroom for " + secs(AuraConfig.VERDANT_SPORE_TRIP_TICKS) + ". Infected mobs within " + AuraAbilities.fmt((float) AuraConfig.VERDANT_SPORE_TRIP_RADIUS)
+					+ " blocks attack whoever is closest, infected players see false copies of you. " + secs(AuraConfig.VERDANT_SPORE_TRIP_COOLDOWN_TICKS) + " cooldown.";
 			case KINDLE -> "Sear - a stab up to " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_SEAR_RANGE) + " blocks: " + AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_SEAR_DAMAGE)
 					+ " damage, and the target loses " + pct(AuraConfig.LIGHT_INCANDESCENT_SEAR_ARMOR) + "% of its armor for " + secs(AuraConfig.LIGHT_INCANDESCENT_SEAR_TICKS) + ".";
 			case CALL_FIRE -> "Hand Over - look at a friend within " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_HAND_RANGE) + " blocks: their weapon burns white, as with Kindle.";
@@ -1236,12 +1283,25 @@ public final class Casts {
 			case SLEEVE -> "Marked Deck - you see the next three cards. Scroll to one and press " + "Ability 1 to take it. " + secs(AuraConfig.FATE_SLEEVE_MARKED_COOLDOWN_TICKS) + " cooldown.";
 			case PICK_A_CARD -> "House of Cards - a wall of cards for " + secs(AuraConfig.FATE_HOUSE_TICKS) + ". It stops " + AuraConfig.FATE_HOUSE_CARDS + " hits, and each one sets off a small random card on whoever it came from. " + secs(AuraConfig.FATE_HOUSE_COOLDOWN_TICKS) + " cooldown.";
 			case DRAW -> "Table Slam - the card hits everyone within " + AuraAbilities.fmt((float) AuraConfig.FATE_DRAW_SLAM_RADIUS) + " blocks at " + pct(AuraConfig.FATE_DRAW_SLAM_POWER) + "% strength, and you too.";
+			case PRIME -> "Don't Touch - aimed at something in reach: the next enemy who touches it sets it off, " + AuraAbilities.fmt(AuraConfig.FIRE_TRIGGER_TOUCH_DAMAGE) + " damage. "
+					+ secs(AuraConfig.FIRE_TRIGGER_TOUCH_COOLDOWN_TICKS) + " cooldown. Aimed at thin air: Air Bomb - steer a bubble by looking, let go and it bursts for " + AuraAbilities.fmt(AuraConfig.FIRE_TRIGGER_AIR_DAMAGE) + ". "
+					+ secs(AuraConfig.FIRE_TRIGGER_AIR_COOLDOWN_TICKS) + " cooldown.";
+			case SEEKER -> "Catch - for " + secs(AuraConfig.FIRE_TRIGGER_CATCH_TICKS) + " the next arrow or hit does nothing to you and flies back as a bomb, as hard as it was (" + AuraAbilities.fmt(AuraConfig.FIRE_TRIGGER_CATCH_MIN)
+					+ " to " + AuraAbilities.fmt(AuraConfig.FIRE_TRIGGER_CATCH_MAX) + " damage). " + secs(AuraConfig.FIRE_TRIGGER_CATCH_COOLDOWN_TICKS) + " cooldown.";
 			case MARKED_KNIFE -> "Fan - throw all your knives at once, spread out: " + AuraAbilities.fmt(AuraConfig.THUNDER_FLASH_FAN_DAMAGE) + " damage each. " + secs(AuraConfig.THUNDER_FLASH_FAN_COOLDOWN_TICKS) + " cooldown.";
 			case FLASH -> "Circuit - through all your knives in one go. At each one you cut everyone within " + AuraAbilities.fmt((float) AuraConfig.THUNDER_FLASH_CIRCUIT_RADIUS) + " blocks for "
 					+ AuraAbilities.fmt(AuraConfig.THUNDER_FLASH_CIRCUIT_DAMAGE) + ". You take the knives back. " + secs(AuraConfig.THUNDER_FLASH_CIRCUIT_COOLDOWN_TICKS) + " cooldown.";
 			case DIVERT -> "Live Wire - lightning between your knives (up to " + AuraAbilities.fmt((float) AuraConfig.THUNDER_FLASH_WIRE_LENGTH) + " blocks apart) for " + secs(AuraConfig.THUNDER_FLASH_WIRE_TICKS)
 					+ ": whoever touches it takes " + AuraAbilities.fmt(AuraConfig.THUNDER_FLASH_WIRE_DAMAGE) + " damage and is slowed, every " + secs(AuraConfig.THUNDER_FLASH_WIRE_EVERY_TICKS) + ". "
 					+ secs(AuraConfig.THUNDER_FLASH_WIRE_COOLDOWN_TICKS) + " cooldown.";
+			case PUFFBALL -> "Root Network - sink into the ground and come out at your mushroom nearest the crosshair, up to " + AuraAbilities.fmt((float) AuraConfig.VERDANT_SPORE_ROOT_RANGE)
+					+ " blocks away. " + secs(AuraConfig.VERDANT_SPORE_ROOT_COOLDOWN_TICKS) + " cooldown.";
+			case HIJACK -> "Pop - every infected enemy within " + AuraAbilities.fmt((float) AuraConfig.VERDANT_SPORE_POP_RANGE) + " blocks bursts: " + AuraAbilities.fmt(AuraConfig.VERDANT_SPORE_POP_DAMAGE)
+					+ " damage at the first stage, " + AuraAbilities.fmt(AuraConfig.VERDANT_SPORE_POP_DAMAGE + 2 * AuraConfig.VERDANT_SPORE_POP_DAMAGE_STAGE)
+					+ " at the third. The infection is used up. " + secs(AuraConfig.VERDANT_SPORE_POP_COOLDOWN_TICKS) + " cooldown.";
+			case TRAP_CAP -> "Overgrown - a living crust over you, or the friend you look at: it takes " + AuraAbilities.fmt(AuraConfig.VERDANT_SPORE_CRUST_MIN) + " to " + AuraAbilities.fmt(AuraConfig.VERDANT_SPORE_CRUST_MAX)
+					+ " damage, the longer you hold the more, but the slower they get. Whoever hits it in melee gets infected, and it breaks into a small cloud. Sneak twice to shake it off. "
+					+ secs(AuraConfig.VERDANT_SPORE_CRUST_COOLDOWN_TICKS) + " cooldown.";
 			case KINDLE -> "Long Blade - your blade grows into a beam of light for one sweep: " + AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_BLADE_DAMAGE)
 					+ " damage to everyone in a wide arc up to " + AuraAbilities.fmt((float) AuraConfig.LIGHT_INCANDESCENT_BLADE_RANGE) + " blocks in front of you.";
 			case CALL_FIRE -> "Comet - throw the fire you caught: " + AuraAbilities.fmt(AuraConfig.LIGHT_INCANDESCENT_COMET_DAMAGE) + " damage around the impact, +"

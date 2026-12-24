@@ -489,8 +489,46 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> FATE_ENCORE = register("fate.encore");
 	public static final DeferredHolder<SoundEvent, SoundEvent> FATE_NOTHING = register("fate.nothing");
 
+	// Spore
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_PUFF = register("spore.puff");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_INFECT = register("spore.infect");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_BOUNCE = register("spore.bounce");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_ROOT_IN = register("spore.root_in");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_ROOT_OUT = register("spore.root_out");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_HIJACK = register("spore.hijack");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_SPROUT = register("spore.sprout");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_CAP_EAT = register("spore.cap_eat");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_POP = register("spore.pop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_TRAP = register("spore.trap");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_TRIP = register("spore.trip");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_CRUST_GROW = register("spore.crust_grow");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_CRUST_HIT = register("spore.crust_hit");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_CRUST_BREAK = register("spore.crust_break");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_TITAN_GROW = register("spore.titan_grow");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_TITAN_STEP = register("spore.titan_step");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_TITAN_STOMP = register("spore.titan_stomp");
+
 	// music (own oggs, streamed)
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY1 = register("music.hurry1");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY2 = register("music.hurry2");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HURRY_DONE = register("music.hurry_done");
+
+	// Trigger (Fire branch, ability/Trigger): own oggs
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_PRIME = register("trigger.prime");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_COIN = register("trigger.coin");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_ARM = register("trigger.arm");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_CLICK = register("trigger.click");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_BLAST = register("trigger.blast");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_FACE_ON = register("trigger.face_on");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_FACE_OFF = register("trigger.face_off");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_BUBBLE_LOOP = register("trigger.bubble_loop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_BUBBLE_BURST = register("trigger.bubble_burst");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_SEEKER_DRIVE = register("trigger.seeker_drive");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_SEEKER_SPOT = register("trigger.seeker_spot");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_SEEKER_BLAST = register("trigger.seeker_blast");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_WARM = register("trigger.warm");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_CATCH = register("trigger.catch");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_TIME_PLANT = register("trigger.time_plant");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_TIME_TICK = register("trigger.time_tick");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_REWIND = register("trigger.rewind");
 }

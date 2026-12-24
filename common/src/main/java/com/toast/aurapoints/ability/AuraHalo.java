@@ -64,7 +64,7 @@ public final class AuraHalo {
 	public static void tick(ServerPlayer player, AuraPlayerData data, long now) {
 		if (!AuraConfig.AURA_EFFECT_ENABLED || data.aura == null) return;
 		if (now % Math.max(1, AuraConfig.AURA_EFFECT_INTERVAL_TICKS) != 0) return;
-		if (!player.isAlive() || player.isSpectator() || player.isInvisible() || ShadowCloak.isCloaked(player)) return;
+		if (!player.isAlive() || player.isSpectator() || player.isInvisible() || ShadowCloak.isCloaked(player) || Trigger.masked(player)) return;
 		Style s = style(data.aura);
 		Specks out = new Specks(player.serverLevel(), player, AuraConfig.AURA_EFFECT_SELF_SHARE);
 		var random = player.getRandom();

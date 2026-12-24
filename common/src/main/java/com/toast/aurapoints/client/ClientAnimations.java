@@ -65,6 +65,7 @@ public final class ClientAnimations {
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.ARENA_NPC.get(), ArenaNpcRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.VIPER_HEAD.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "verdant_viper"));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SHADOW_CLONE.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "shadow_clone", true));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SEEKER_TANK.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "seeker", true));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.DRAGON_HEAD.get(), DragonHeadRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.IRON_FORM.get(), IronFormRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.PLATFORM.get(), CollisionPlatformRenderer::new);
@@ -72,6 +73,7 @@ public final class ClientAnimations {
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.WAVE_RAVAGER.get(), c -> new WaveBossRenderer<>(c, "wave_ravager", 1.2f));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.WAVE_EVOKER.get(), c -> new WaveBossRenderer<>(c, "wave_evoker", 0.5f));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.WAVE_REAPER.get(), c -> new WaveBossRenderer<>(c, "wave_reaper", 0f));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SHROOM_TITAN.get(), ShroomTitanRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.FROST_BEAR.get(), FrostBearRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.RELIC_WARDEN.get(), RelicWardenRenderer::new);
 		// the Summoner's minions (5.84.0): vanilla looks for now

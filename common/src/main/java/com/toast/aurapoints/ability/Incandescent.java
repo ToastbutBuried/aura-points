@@ -724,7 +724,8 @@ public final class Incandescent {
 
 	static boolean nothingButLight(ServerPlayer p, long now) {
 		State s = state(p);
-		if (now < s.burntUntil || p.isPassenger()) return false;
+		// a second cast in the light would remember the flight as their own and leave it to them (ticket 36)
+		if (now < s.burntUntil || p.isPassenger() || isLight(p)) return false;
 		Form f = new Form();
 		f.level = p.serverLevel();
 		var ab = p.getAbilities();

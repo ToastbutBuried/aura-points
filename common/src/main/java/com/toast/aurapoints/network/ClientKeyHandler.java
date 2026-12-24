@@ -97,6 +97,7 @@ public final class ClientKeyHandler {
 				if (down && buffer(i, now)) continue;
 			}
 			PacketDistributor.sendToServer(new AbilityKeyPacket(i, down));
+			if (down) com.toast.aurapoints.client.TriggerFx.onKey(i);
 			if (down && i < com.toast.aurapoints.ability.AuraType.KEY_SLOTS) com.toast.aurapoints.client.ClientCooldowns.onKeyPressed(i);
 		}
 		flushBuffered(client, now);
@@ -173,6 +174,7 @@ public final class ClientKeyHandler {
 				continue;
 			}
 			PacketDistributor.sendToServer(new AbilityKeyPacket(i, true));
+			com.toast.aurapoints.client.TriggerFx.onKey(i);
 			com.toast.aurapoints.client.ClientCooldowns.onBufferedCast(ability, now);
 			if (released) PacketDistributor.sendToServer(new AbilityKeyPacket(i, false));
 		}

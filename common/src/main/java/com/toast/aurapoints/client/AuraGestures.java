@@ -139,6 +139,39 @@ final class AuraGestures {
 				default -> null;
 			};
 		}
+		if (kind == BendingAnimPacket.GESTURE_SPORE) {
+			return switch (variant) {
+				// Puffball: an underarm lob, the hand swung back past the hip and up after the ball
+				case 0 -> new Key[][]{
+						{rest(0), k(1.5f, 0.75f, 0, 0.2f), aim(4, -0.15f, 0, 0.05f), aim(7, -0.4f, -0.05f, 0.05f), rest(12)},
+						{rest(0), k(3, 0.3f, 0, 0.35f), rest(12)}};
+				// Bounce Cap: both palms pat the ground, then spring up off it
+				case 1 -> both(rest(0), k(2, -1.5f, 0.1f, 0.2f), k(4, -0.55f, -0.1f, 0.15f), k(6, -0.6f, -0.1f, 0.15f), k(9, -1.7f, 0.15f, 0.45f), rest(15));
+				// Root Network: the arms close over the head as the ground takes you, and come down once you are out
+				case 2 -> both(rest(0), k(3, -0.4f, 0.2f, 0.9f), k(7, -2.95f, 0.1f, 0.18f), k(17, -3.0f, 0.1f, 0.15f), k(21, -0.6f, 0.2f, 1.0f), rest(27));
+				// Hijack: the hand hangs over them like a puppeteer's and jerks the strings
+				case 3 -> new Key[][]{
+						{rest(0), aim(3, -0.35f, 0, 0), aim(5, 0.05f, 0.15f, 0), aim(7, -0.4f, -0.15f, 0), aim(9, 0, 0.1f, 0), aim(12, -0.3f, 0, 0), rest(18)},
+						{rest(0), k(4, -1.0f, 0.3f, 0.2f), k(6, -1.25f, 0.3f, 0.2f), k(8, -0.95f, 0.3f, 0.2f), k(12, -1.1f, 0.3f, 0.2f), rest(18)}};
+				// Sprout: both palms turned up and slowly raised, as if they lifted what grows
+				case 4 -> both(rest(0), k(2.5f, -0.5f, -0.1f, 0.2f), k(8, -1.75f, 0.1f, 0.4f), k(12, -1.85f, 0.15f, 0.45f), rest(18));
+				// Pop: a clap in front of the chest, and the hands fly apart
+				case 5 -> new Key[][]{
+						{rest(0), k(2, -1.35f, 0.35f, 0.2f), k(4, -1.45f, -0.6f, 0).asHit(), k(7, -1.3f, 0.4f, 0.75f), k(9, -1.25f, 0.4f, 0.8f), rest(14)},
+						{rest(0), k(2, -1.35f, 0.35f, 0.2f), k(4, -1.45f, -0.6f, 0).asHit(), k(7, -1.3f, 0.4f, 0.75f), k(9, -1.25f, 0.4f, 0.8f), rest(14)}};
+				// Trap Cap: low and quick, out of the wrist, so nobody notices
+				case 6 -> new Key[][]{
+						{rest(0), k(2, -0.35f, -0.35f, 0.05f), k(4, -0.85f, 0.15f, 0.15f), k(6, -0.75f, 0.1f, 0.15f), rest(10)},
+						{rest(0), k(3, -0.2f, 0, 0.1f), rest(10)}};
+				// Bad Trip: one hand draws a slow spiral out in front, the other keeps the balance
+				case 7 -> new Key[][]{
+						{rest(0), k(3, -1.6f, -0.35f, 0.1f), k(6, -2.1f, 0.05f, 0.15f), k(9, -1.6f, 0.4f, 0.25f), k(12, -1.1f, 0.05f, 0.15f), k(15, -1.55f, -0.15f, 0.1f), rest(21)},
+						{rest(0), k(5, -0.3f, 0.1f, 0.7f), k(14, -0.25f, 0.1f, 0.6f), rest(21)}};
+				// Overgrown: arms crossed over the chest while it closes, then the fists down and the chest out
+				case 8 -> both(rest(0), k(3, -1.2f, -0.8f, 0.1f), k(9, -1.25f, -0.85f, 0.1f), k(12, -0.2f, 0.1f, 0.55f), k(15, -0.18f, 0.1f, 0.5f), rest(21));
+				default -> null;
+			};
+		}
 		return null;
 	}
 
@@ -195,6 +228,20 @@ final class AuraGestures {
 				case 0 -> new B[]{brest(0), b(3, 0.15f, 0.1f, 0.02f, 0.3f, 0), b(9, -0.15f, -0.2f, 0, 0.2f, 0), brest(18)};
 				case 1 -> new B[]{brest(0), b(2, 0.2f, 0, 0.05f, 0, 0.1f), b(5, -0.1f, 0, 0, 0, 0.3f), brest(14)};
 				case 2 -> new B[]{brest(0), b(3, -0.05f, 0, 0, 0, 0.1f), b(9, 0.2f, 0, 0.03f, 0.3f, 0), b(13, 0.18f, 0, 0.03f, 0.3f, 0), brest(18)};
+				default -> null;
+			};
+		}
+		if (kind == BendingAnimPacket.GESTURE_SPORE) {
+			return switch (variant) {
+				case 0 -> new B[]{brest(0), b(1.5f, 0.15f, -0.25f, 0.02f, 0.25f, 0), b(4, 0.05f, 0.25f, 0, 0.35f, 0), b(7, -0.08f, 0.2f, 0, 0.3f, 0), brest(12)};
+				case 1 -> new B[]{brest(0), b(2, 0.1f, 0, 0.03f, 0, 0.1f), b(4, 0.45f, 0, 0.18f, 0.2f, 0.2f), b(6, 0.42f, 0, 0.17f, 0.2f, 0.2f), b(9, -0.1f, 0, 0, 0, 0.12f), brest(15)};
+				case 2 -> new B[]{brest(0), b(3, 0.15f, 0, 0.06f, 0, 0.1f), b(7, 0, 0, 0, 0, 0), b(17, 0, 0, 0, 0, 0), b(21, 0.12f, 0, 0.08f, 0, 0.2f), brest(27)};
+				case 3 -> new B[]{brest(0), b(3, -0.08f, 0.15f, 0, 0.2f, 0.05f), b(7, -0.1f, -0.08f, 0, 0.2f, 0.05f), b(12, -0.08f, 0.08f, 0, 0.2f, 0.05f), brest(18)};
+				case 4 -> new B[]{brest(0), b(2.5f, 0.2f, 0, 0.06f, 0, 0.15f), b(8, -0.12f, 0, 0, 0, 0.18f), b(12, -0.14f, 0, 0, 0, 0.18f), brest(18)};
+				case 5 -> new B[]{brest(0), b(2, -0.08f, 0, 0, 0, 0.1f), b(4, 0.22f, 0, 0.05f, 0.2f, 0.1f).asHit(), b(7, -0.12f, 0, 0, 0.15f, 0.15f), b(9, -0.1f, 0, 0, 0.15f, 0.15f), brest(14)};
+				case 6 -> new B[]{brest(0), b(2, 0.15f, 0.12f, 0.03f, 0.15f, 0), b(4, 0.28f, -0.1f, 0.08f, 0.25f, 0), b(6, 0.24f, -0.08f, 0.06f, 0.25f, 0), brest(10)};
+				case 7 -> new B[]{brest(0), b(3, 0.05f, 0.1f, 0.02f, 0.2f, 0.05f), b(6, -0.06f, 0, 0, 0.2f, 0.05f), b(9, 0.02f, -0.15f, 0.02f, 0.2f, 0.05f), b(12, 0.12f, 0, 0.04f, 0.2f, 0.05f), b(15, 0.04f, 0.1f, 0.02f, 0.2f, 0.05f), brest(21)};
+				case 8 -> new B[]{brest(0), b(3, 0.3f, 0, 0.08f, 0, 0.15f), b(9, 0.35f, 0, 0.1f, 0, 0.18f), b(12, -0.12f, 0, 0.03f, 0, 0.28f), b(15, -0.1f, 0, 0.03f, 0, 0.28f), brest(21)};
 				default -> null;
 			};
 		}

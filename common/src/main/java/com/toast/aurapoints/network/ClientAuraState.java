@@ -201,12 +201,29 @@ public final class ClientAuraState {
 		else PLAYER_MASTERY.put(entityId, mastery);
 	}
 
+	/** Trigger's New Face (client/TriggerFaces): the aura and mastery that go with the face somebody wears; a null aura = a mob, nothing to show. */
+	private record FaceAura(AuraType aura, int mastery) {
+	}
+
+	private static final Map<Integer, FaceAura> FACES = new java.util.HashMap<>();
+
+	public static synchronized void setFace(int entityId, AuraType aura, int mastery) {
+		FACES.put(entityId, new FaceAura(aura, mastery));
+	}
+
+	public static synchronized void clearFace(int entityId) {
+		FACES.remove(entityId);
+	}
+
+	/** The aura this player shows (what a New Face shows, if they wear one). */
 	public static synchronized AuraType playerAura(int entityId) {
-		return PLAYER_AURAS.get(entityId);
+		FaceAura face = FACES.get(entityId);
+		return face != null ? face.aura : PLAYER_AURAS.get(entityId);
 	}
 
 	public static synchronized int playerMastery(int entityId) {
-		return PLAYER_MASTERY.getOrDefault(entityId, 0);
+		FaceAura face = FACES.get(entityId);
+		return face != null ? face.mastery : PLAYER_MASTERY.getOrDefault(entityId, 0);
 	}
 
 	public static synchronized void clearPlayerAuras() {

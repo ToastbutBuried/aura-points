@@ -604,6 +604,77 @@ public final class AuraConfig {
 	public static double FIRE_MAGMA_HEAT_WAVE_POOL_RADIUS = 1.6;
 	public static double FIRE_MAGMA_INFERNO_POOL_RADIUS = 4.0;
 
+	/**
+	 * Fire - Trigger (a branch with its own kit, ability/Trigger). Prime: touch something within REACH and it is a bomb, one at a time, for BOMB_TICKS.
+	 * A blast does its damage at the middle and EDGE of it at the rim, to enemies only, and never breaks a block. SELF: the share your own bombs do to you
+	 * without Steady Hands.
+	 */
+	public static double FIRE_TRIGGER_PRIME_REACH = 5.0;
+	public static int FIRE_TRIGGER_BOMB_TICKS = 60 * 20;
+	public static int FIRE_TRIGGER_PRIME_COOLDOWN_TICKS = 3 * 20;
+	public static double FIRE_TRIGGER_EDGE = 0.5;
+	public static double FIRE_TRIGGER_SELF = 0.5;
+	/** Loose Change (sneak + Prime): a coin that is a bomb already, flicked SPEED blocks a tick. */
+	public static double FIRE_TRIGGER_COIN_SPEED = 0.95;
+	public static float FIRE_TRIGGER_COIN_DAMAGE = 6.0f;
+	public static double FIRE_TRIGGER_COIN_RADIUS = 3.0;
+	public static int FIRE_TRIGGER_COIN_COOLDOWN_TICKS = 5 * 20;
+	/** Exact Change (the chain): how much wider the coin's blast is when it is still in the air. */
+	public static double FIRE_TRIGGER_COIN_AIR_RADIUS_FACTOR = 1.5;
+	/** Don't Touch (hold Prime on something): armed after ARM_TICKS, the next enemy who touches it sets it off. */
+	public static int FIRE_TRIGGER_TOUCH_ARM_TICKS = 10;
+	public static float FIRE_TRIGGER_TOUCH_DAMAGE = 10.0f;
+	public static double FIRE_TRIGGER_TOUCH_RADIUS = 3.0;
+	public static int FIRE_TRIGGER_TOUCH_COOLDOWN_TICKS = 12 * 20;
+	/** Air Bomb (hold Prime at nothing): a bubble you steer by looking, SPEED blocks a tick; it bursts when you let go, after TICKS or RANGE blocks away from you. */
+	public static float FIRE_TRIGGER_AIR_DAMAGE = 8.0f;
+	public static double FIRE_TRIGGER_AIR_RADIUS = 3.0;
+	public static double FIRE_TRIGGER_AIR_SPEED = 0.5;
+	public static int FIRE_TRIGGER_AIR_TICKS = 100;
+	public static double FIRE_TRIGGER_AIR_RANGE = 32.0;
+	public static int FIRE_TRIGGER_AIR_COOLDOWN_TICKS = 12 * 20;
+	/** Click: the bomb goes off, wherever it is. */
+	public static float FIRE_TRIGGER_CLICK_DAMAGE = 9.0f;
+	public static double FIRE_TRIGGER_CLICK_RADIUS = 3.5;
+	public static int FIRE_TRIGGER_CLICK_COOLDOWN_TICKS = 4 * 20;
+	/** New Face (sneak + Click): a smaller blast, and you look like whoever the bomb was on for TICKS. The first hit within HIT_TICKS after you drop it yourself does HIT_BONUS more. */
+	public static float FIRE_TRIGGER_FACE_DAMAGE = 5.0f;
+	public static double FIRE_TRIGGER_FACE_RADIUS = 2.5;
+	public static int FIRE_TRIGGER_FACE_TICKS = 10 * 20;
+	public static double FIRE_TRIGGER_FACE_HIT_BONUS = 0.40;
+	public static int FIRE_TRIGGER_FACE_HIT_TICKS = 30;
+	public static int FIRE_TRIGGER_FACE_COOLDOWN_TICKS = 18 * 20;
+	/** Seeker: a small tank that drives SPEED blocks a tick at the hottest enemy within RANGE and explodes on contact, BLASTS times, REST_TICKS apart. */
+	public static float FIRE_TRIGGER_SEEKER_DAMAGE = 4.0f;
+	public static double FIRE_TRIGGER_SEEKER_RADIUS = 2.0;
+	public static int FIRE_TRIGGER_SEEKER_BLASTS = 3;
+	public static int FIRE_TRIGGER_SEEKER_REST_TICKS = 30;
+	public static int FIRE_TRIGGER_SEEKER_TICKS = 12 * 20;
+	public static double FIRE_TRIGGER_SEEKER_SPEED = 0.26;
+	public static double FIRE_TRIGGER_SEEKER_RANGE = 24.0;
+	public static int FIRE_TRIGGER_SEEKER_COOLDOWN_TICKS = 18 * 20;
+	/** Look Over Here (the chain): how much faster the Seeker is. */
+	public static double FIRE_TRIGGER_SEEKER_CHAIN_SPEED_FACTOR = 1.4;
+	/** Warm Spot (sneak + Seeker): the ground you look at within RANGE is hot for TICKS; the Seeker goes there first. While a Seeker is out it does not wait for the key, only its own cooldown. */
+	public static double FIRE_TRIGGER_WARM_RANGE = 20.0;
+	public static double FIRE_TRIGGER_WARM_RADIUS = 2.5;
+	public static int FIRE_TRIGGER_WARM_TICKS = 8 * 20;
+	public static int FIRE_TRIGGER_WARM_COOLDOWN_TICKS = 3 * 20;
+	/** Catch (hold Seeker): the next arrow or hit within TICKS does nothing and flies back as a bomb: as hard as it was, at least MIN and at most MAX. */
+	public static int FIRE_TRIGGER_CATCH_TICKS = 40;
+	public static float FIRE_TRIGGER_CATCH_MIN = 4.0f;
+	public static float FIRE_TRIGGER_CATCH_MAX = 14.0f;
+	public static double FIRE_TRIGGER_CATCH_RADIUS = 2.0;
+	public static int FIRE_TRIGGER_CATCH_COOLDOWN_TICKS = 12 * 20;
+	/** Quiet Life (passive): AFTER_TICKS without a fight mobs see you only from VISIBILITY of the distance, and your next Click does BONUS more. */
+	public static int FIRE_TRIGGER_QUIET_AFTER_TICKS = 5 * 20;
+	public static double FIRE_TRIGGER_QUIET_VISIBILITY = 0.5;
+	public static double FIRE_TRIGGER_QUIET_BONUS = 0.30;
+	/** One More Time (the Ultimate): for TICKS a second press or a killing blow takes you and the enemies who were within RADIUS back; whoever hit you takes DAMAGE. */
+	public static int FIRE_TRIGGER_ULT_TICKS = 200;
+	public static double FIRE_TRIGGER_ULT_RADIUS = 24.0;
+	public static float FIRE_TRIGGER_ULT_DAMAGE = 10.0f;
+
 	/** Shadow - Phantom (ability/Branch, PhantomDecoy): Vanish and Dash cooldown x this, decoy lifetime, Phantom Step invisibility x this, Vanish Step extension added. */
 	public static double PHANTOM_COOLDOWN_FACTOR = 0.75;
 	public static int PHANTOM_DECOY_TICKS = 20 * 3;
@@ -744,6 +815,99 @@ public final class AuraConfig {
 	public static int VERDANT_GROVE_TRAP_TICKS = 20 * 25;
 	public static int VERDANT_GROVE_MASH_PRESSES = 34;
 	public static int VERDANT_GROVE_VIPER_POISON_AMPLIFIER = 0;
+	/**
+	 * Verdant - Spore (a branch with its own kit, ability/Spore). The infection: INFECT_TICKS long (a new dose starts them again), one stage worse every
+	 * STAGE_TICKS and with every dose (three stages), DOT + DOT_STAGE per further stage every DOT_EVERY_TICKS. At most INFECT_MAX enemies at once per caster.
+	 */
+	public static int VERDANT_SPORE_INFECT_TICKS = 15 * 20;
+	public static int VERDANT_SPORE_STAGE_TICKS = 5 * 20;
+	public static int VERDANT_SPORE_INFECT_MAX = 16;
+	public static float VERDANT_SPORE_DOT = 0.5f;
+	public static float VERDANT_SPORE_DOT_STAGE = 0.5f;
+	public static int VERDANT_SPORE_DOT_EVERY_TICKS = 40;
+	/** Puffball: SPEED blocks a tick, DAMAGE to everyone in the burst, then a cloud (RADIUS, TICKS) that gives a dose on entering and every CLOUD_EVERY_TICKS. */
+	public static float VERDANT_SPORE_PUFF_DAMAGE = 2.0f;
+	public static double VERDANT_SPORE_PUFF_SPEED = 1.2;
+	public static int VERDANT_SPORE_PUFF_COOLDOWN_TICKS = 6 * 20;
+	public static double VERDANT_SPORE_CLOUD_RADIUS = 3.0;
+	public static int VERDANT_SPORE_CLOUD_TICKS = 80;
+	public static int VERDANT_SPORE_CLOUD_EVERY_TICKS = 50;
+	/** Bounce Cap (sneak): up to MAX, TICKS long, POWER = the speed upwards. All mushrooms are planted within PLANT_RANGE. */
+	public static double VERDANT_SPORE_PLANT_RANGE = 8.0;
+	public static int VERDANT_SPORE_BOUNCE_MAX = 3;
+	public static int VERDANT_SPORE_BOUNCE_TICKS = 25 * 20;
+	public static double VERDANT_SPORE_BOUNCE_POWER = 1.1;
+	public static int VERDANT_SPORE_BOUNCE_COOLDOWN_TICKS = 50;
+	/** Root Network (hold): SINK_TICKS to go down (a stun breaks it off), to a mushroom within RANGE. */
+	public static double VERDANT_SPORE_ROOT_RANGE = 64.0;
+	public static int VERDANT_SPORE_ROOT_SINK_TICKS = 14;
+	public static int VERDANT_SPORE_ROOT_COOLDOWN_TICKS = 14 * 20;
+	/** Hijack: TICKS at stage 1, STAGE_TICKS more per further stage; a player only stumbles for PLAYER_TICKS. */
+	public static double VERDANT_SPORE_HIJACK_RANGE = 24.0;
+	public static int VERDANT_SPORE_HIJACK_TICKS = 100;
+	public static int VERDANT_SPORE_HIJACK_STAGE_TICKS = 70;
+	public static int VERDANT_SPORE_HIJACK_PLAYER_TICKS = 20;
+	public static int VERDANT_SPORE_HIJACK_COOLDOWN_TICKS = 12 * 20;
+	/** Sprout (sneak + Hijack): SLOW + SLOW_STAGE per further stage (never bosses); a hit drops a cap (CAP_HEAL, CAP_TICKS long), up to CAPS per enemy and CAP_MAX lying about. */
+	public static double VERDANT_SPORE_SPROUT_RANGE = 32.0;
+	public static int VERDANT_SPORE_SPROUT_TICKS = 8 * 20;
+	public static double VERDANT_SPORE_SPROUT_SLOW = 0.25;
+	public static double VERDANT_SPORE_SPROUT_SLOW_STAGE = 0.10;
+	public static int VERDANT_SPORE_SPROUT_CAPS = 4;
+	public static float VERDANT_SPORE_SPROUT_CAP_HEAL = 2.0f;
+	public static int VERDANT_SPORE_SPROUT_CAP_TICKS = 10 * 20;
+	public static int VERDANT_SPORE_SPROUT_CAP_MAX = 12;
+	public static int VERDANT_SPORE_SPROUT_COOLDOWN_TICKS = 5 * 20;
+	/** Pop (hold Hijack): DAMAGE + DAMAGE_STAGE per further stage to every infected enemy within RANGE; it uses the infection up. */
+	public static double VERDANT_SPORE_POP_RANGE = 48.0;
+	public static float VERDANT_SPORE_POP_DAMAGE = 3.0f;
+	public static float VERDANT_SPORE_POP_DAMAGE_STAGE = 3.5f;
+	public static int VERDANT_SPORE_POP_COOLDOWN_TICKS = 8 * 20;
+	/** Trap Cap: armed after ARM_TICKS, goes off for an enemy within TRIGGER; DAMAGE and STAGES of infection within RADIUS. Up to MAX, TICKS long. */
+	public static int VERDANT_SPORE_TRAP_MAX = 3;
+	public static int VERDANT_SPORE_TRAP_TICKS = 60 * 20;
+	public static int VERDANT_SPORE_TRAP_ARM_TICKS = 20;
+	public static double VERDANT_SPORE_TRAP_TRIGGER = 2.2;
+	public static double VERDANT_SPORE_TRAP_RADIUS = 3.0;
+	public static float VERDANT_SPORE_TRAP_DAMAGE = 3.0f;
+	public static int VERDANT_SPORE_TRAP_STAGES = 2;
+	public static int VERDANT_SPORE_TRAP_COOLDOWN_TICKS = 8 * 20;
+	/** Bad Trip (sneak + Trap Cap): stands for TICKS; the infected within RADIUS trip for LAST_TICKS + LAST_STAGE_TICKS per further stage (never bosses). */
+	public static int VERDANT_SPORE_TRIP_TICKS = 8 * 20;
+	public static double VERDANT_SPORE_TRIP_RADIUS = 7.0;
+	public static int VERDANT_SPORE_TRIP_LAST_TICKS = 60;
+	public static int VERDANT_SPORE_TRIP_LAST_STAGE_TICKS = 40;
+	public static int VERDANT_SPORE_TRIP_COOLDOWN_TICKS = 18 * 20;
+	/** Overgrown (hold Trap Cap): takes MIN to MAX damage and slows by SLOW_MIN to SLOW_MAX, by how long the key was held (FULL_TICKS = all of it). Off for REFUSE_TICKS for whoever shook it off. */
+	public static double VERDANT_SPORE_CRUST_RANGE = 16.0;
+	public static float VERDANT_SPORE_CRUST_MIN = 8.0f;
+	public static float VERDANT_SPORE_CRUST_MAX = 20.0f;
+	public static double VERDANT_SPORE_CRUST_SLOW_MIN = 0.10;
+	public static double VERDANT_SPORE_CRUST_SLOW_MAX = 0.35;
+	public static int VERDANT_SPORE_CRUST_FULL_TICKS = 60;
+	public static int VERDANT_SPORE_CRUST_TICKS = 12 * 20;
+	public static double VERDANT_SPORE_CRUST_CLOUD_RADIUS = 2.2;
+	public static int VERDANT_SPORE_CRUST_CLOUD_TICKS = 40;
+	public static int VERDANT_SPORE_CRUST_REFUSE_TICKS = 60 * 20;
+	public static int VERDANT_SPORE_CRUST_COOLDOWN_TICKS = 20 * 20;
+	/** Contagion (passive): a death infects up to MAX others within RADIUS, passed on at most GENERATIONS times from the one you infected yourself. */
+	public static double VERDANT_SPORE_CONTAGION_RADIUS = 4.0;
+	public static int VERDANT_SPORE_CONTAGION_MAX = 3;
+	public static int VERDANT_SPORE_CONTAGION_GENERATIONS = 3;
+	/** Decomposer (passive): a kill leaves a mushroom (HEAL health, FOOD hunger), at most one every EVERY_TICKS and MAX standing, TICKS long. */
+	public static float VERDANT_SPORE_DECOMPOSER_HEAL = 3.0f;
+	public static int VERDANT_SPORE_DECOMPOSER_FOOD = 4;
+	public static int VERDANT_SPORE_DECOMPOSER_MAX = 6;
+	public static int VERDANT_SPORE_DECOMPOSER_TICKS = 20 * 20;
+	public static int VERDANT_SPORE_DECOMPOSER_EVERY_TICKS = 60;
+	/** Shroom Titan (the Ultimate): HEALTH of its own, SPEED blocks a tick, a stomp every STOMP_TICKS while an enemy is within RADIUS of its feet. */
+	public static int VERDANT_SPORE_ULT_TICKS = 16 * 20;
+	public static float VERDANT_SPORE_ULT_HEALTH = 60.0f;
+	public static double VERDANT_SPORE_ULT_SPEED = 0.24;
+	public static float VERDANT_SPORE_ULT_DAMAGE = 7.0f;
+	public static double VERDANT_SPORE_ULT_RADIUS = 4.0;
+	public static int VERDANT_SPORE_ULT_STOMP_TICKS = 45;
+	public static double VERDANT_SPORE_ULT_KNOCKUP = 0.45;
 
 	/** Earth - Bulwark: tougher Stone Skin and Grounded, Quake gives absorption (per enemy hit, capped), Pillar Lift and Boulder Toss deal ATTACK_FACTOR of their damage. */
 	public static double EARTH_BULWARK_SKIN_ARMOR = 6.0;

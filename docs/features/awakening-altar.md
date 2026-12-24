@@ -19,10 +19,12 @@ The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/
 | Shadow (Dark) | Singularity | a black hole drags in everyone, then collapses |
 | Water | Tidal Ascension | rise on a water column, crash down in a healing ring wave |
 | Fire | Phoenix | fly in flame, then dive in a blast |
+| Fire (Trigger) | One More Time | a second press or a killing blow takes you back ten seconds, and whoever hit you explodes |
 | Wind | Tempest | a tornado that follows you and flings everyone |
 | Frost | Permafrost | freeze every enemy nearby, then shatter them |
 | Frost (Skater) | Avalanche | ride a wall of snow that carries enemies along and buries them |
 | Verdant | Overgrowth | a great tree roots enemies and heals you |
+| Verdant (Spore) | Shroom Titan | ride a giant walking mushroom that stomps on enemies and infects them |
 | Thunder | Judgement | a rain of bolts, then one giant bolt |
 | Thunder (Flash) | Everywhere at Once | an afterimage at every knife copies your hits and throws |
 | Earth | Tectonic Rift | split the ground ahead, pillars launch everyone on it |

@@ -714,6 +714,26 @@ public final class AuraAbilities {
 						+ "% damage. When the bar at the side of your screen is full, every further cast costs you " + fmt(AuraConfig.LIGHT_INCANDESCENT_HEAT_COST) + " health."),
 		UNBOWED("Unbowed", false, () ->
 				"Blindness, Darkness, Wither and a Black Mage's hex last only " + Math.round(AuraConfig.LIGHT_INCANDESCENT_UNBOWED_FACTOR * 100) + "% as long on you."),
+		// ---- Trigger (Fire's kit branch, ability/Trigger) ----
+		PRIME("Prime", true, () ->
+				"Touch an enemy, a block or a dropped item and it is a bomb, for up to " + fmt(AuraConfig.FIRE_TRIGGER_BOMB_TICKS / 20f) + "s. Only you see the mark. One at a time: a new one takes its place. "
+						+ "Click sets it off. Nothing you prime is destroyed. " + fmt(AuraConfig.FIRE_TRIGGER_PRIME_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		CLICK("Click", true, () ->
+				"Thumb down, and your bomb goes off, wherever it is: " + fmt(AuraConfig.FIRE_TRIGGER_CLICK_DAMAGE) + " damage within " + fmt((float) AuraConfig.FIRE_TRIGGER_CLICK_RADIUS) + " blocks (a coin: "
+						+ fmt(AuraConfig.FIRE_TRIGGER_COIN_DAMAGE) + " within " + fmt((float) AuraConfig.FIRE_TRIGGER_COIN_RADIUS) + "), less towards the edge. Friends take none, blocks never break. "
+						+ fmt(AuraConfig.FIRE_TRIGGER_CLICK_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		SEEKER("Seeker", true, () ->
+				"A small tank hunts the hottest enemy within " + fmt((float) AuraConfig.FIRE_TRIGGER_SEEKER_RANGE) + " blocks, burning ones first, and explodes when it gets there: " + fmt(AuraConfig.FIRE_TRIGGER_SEEKER_DAMAGE)
+						+ " damage, up to " + AuraConfig.FIRE_TRIGGER_SEEKER_BLASTS + " times in " + fmt(AuraConfig.FIRE_TRIGGER_SEEKER_TICKS / 20f) + "s. " + fmt(AuraConfig.FIRE_TRIGGER_SEEKER_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		ONE_MORE_TIME("One More Time", true, () ->
+				"Press your Ultimate key to keep this moment for " + fmt(AuraConfig.FIRE_TRIGGER_ULT_TICKS / 20f) + "s. Press it again, or take a hit that would kill you, and you and the enemies who were within "
+						+ fmt((float) AuraConfig.FIRE_TRIGGER_ULT_RADIUS) + " blocks are back where you were, with the health you had. Everyone who hit you in between explodes (" + fmt(AuraConfig.FIRE_TRIGGER_ULT_DAMAGE)
+						+ " damage). Bosses stay where they are, and nothing else is undone. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		QUIET_LIFE("Quiet Life", false, () ->
+				"After " + fmt(AuraConfig.FIRE_TRIGGER_QUIET_AFTER_TICKS / 20f) + "s without a fight, mobs notice you only from " + Math.round(AuraConfig.FIRE_TRIGGER_QUIET_VISIBILITY * 100)
+						+ "% of the distance, and your next Click does " + Math.round(AuraConfig.FIRE_TRIGGER_QUIET_BONUS * 100) + "% more damage."),
+		STEADY_HANDS("Steady Hands", false, () ->
+				"Your own bombs never hurt you. Without it you take " + Math.round(AuraConfig.FIRE_TRIGGER_SELF * 100) + "% of a blast you stand in."),
 		// ---- Flash (Thunder's kit branch, ability/Flash) ----
 		MARKED_KNIFE("Marked Knife", true, () ->
 				"Throw a knife. It hits for " + fmt(AuraConfig.THUNDER_FLASH_KNIFE_DAMAGE) + " and sticks in whatever it meets, a wall or an enemy. Up to " + AuraConfig.THUNDER_FLASH_KNIFE_MAX
@@ -734,6 +754,29 @@ public final class AuraAbilities {
 		KNIFE_CATCH("Knife Catch", false, () ->
 				"Walk up to a knife of yours that sticks in a block and you pick it up: " + fmt(AuraConfig.THUNDER_FLASH_CATCH_TICKS / 20f) + "s off all three cooldowns"
 						+ (AuraConfig.THUNDER_FLASH_CATCH_EVERY_TICKS > 0 ? " (once every " + fmt(AuraConfig.THUNDER_FLASH_CATCH_EVERY_TICKS / 20f) + "s)" : "") + ". Sneak to leave it there."),
+		// ---- Spore (Verdant's kit branch, ability/Spore) ----
+		PUFFBALL("Puffball", true, () ->
+				"Throw a puffball: it hits for " + fmt(AuraConfig.VERDANT_SPORE_PUFF_DAMAGE) + " and leaves a cloud for " + fmt(AuraConfig.VERDANT_SPORE_CLOUD_TICKS / 20f)
+						+ "s that infects your enemies. An infection lasts " + fmt(AuraConfig.VERDANT_SPORE_INFECT_TICKS / 20f) + "s, hurts a little, and gets worse in three stages, by itself and with every new dose. "
+						+ fmt(AuraConfig.VERDANT_SPORE_PUFF_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		HIJACK("Hijack", true, () ->
+				"Look at an infected mob within " + fmt((float) AuraConfig.VERDANT_SPORE_HIJACK_RANGE) + " blocks: it fights for you, " + fmt(AuraConfig.VERDANT_SPORE_HIJACK_TICKS / 20f)
+						+ "s at the first stage and " + fmt((AuraConfig.VERDANT_SPORE_HIJACK_TICKS + 2 * AuraConfig.VERDANT_SPORE_HIJACK_STAGE_TICKS) / 20f)
+						+ "s at the third. An infected player only stumbles for " + fmt(AuraConfig.VERDANT_SPORE_HIJACK_PLAYER_TICKS / 20f) + "s. Not bosses. "
+						+ fmt(AuraConfig.VERDANT_SPORE_HIJACK_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		TRAP_CAP("Trap Cap", true, () ->
+				"Plant a mushroom that looks like any other. An enemy who comes close sets it off: " + fmt(AuraConfig.VERDANT_SPORE_TRAP_DAMAGE) + " damage and an infection at stage "
+						+ AuraConfig.VERDANT_SPORE_TRAP_STAGES + " for everyone around it. Up to " + AuraConfig.VERDANT_SPORE_TRAP_MAX + " at once. "
+						+ fmt(AuraConfig.VERDANT_SPORE_TRAP_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		SHROOM_TITAN("Shroom Titan", true, () ->
+				"Press your Ultimate key: a giant mushroom grows under you and carries you on its cap for " + fmt(AuraConfig.VERDANT_SPORE_ULT_TICKS / 20f)
+						+ "s. Walk forward and it goes where you look. It stomps on enemies near its feet (" + fmt(AuraConfig.VERDANT_SPORE_ULT_DAMAGE)
+						+ " damage and an infection), and whoever wants you has to bring it down first (" + fmt(AuraConfig.VERDANT_SPORE_ULT_HEALTH) + " health). Sneak to get off. "
+						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		CONTAGION("Contagion", false, () ->
+				"When an infected enemy dies, up to " + AuraConfig.VERDANT_SPORE_CONTAGION_MAX + " others within " + fmt((float) AuraConfig.VERDANT_SPORE_CONTAGION_RADIUS) + " blocks catch it."),
+		DECOMPOSER("Decomposer", false, () ->
+				"Your kills leave a mushroom behind. Walk over it, you or a friend: " + fmt(AuraConfig.VERDANT_SPORE_DECOMPOSER_HEAL) + " health and " + AuraConfig.VERDANT_SPORE_DECOMPOSER_FOOD + " food."),
 		// ---- Fate (the card aura, ability/Fate + FateCards) ----
 		DRAW("Draw", true, () ->
 				"Draw a card out of thin air. Press again to throw it: it hits the first enemy in its way (up to " + fmt((float) AuraConfig.FATE_DRAW_RANGE)
@@ -840,9 +883,15 @@ public final class AuraAbilities {
 				case KINDLE -> AuraConfig.LIGHT_INCANDESCENT_KINDLE_COOLDOWN_TICKS;
 				case CALL_FIRE -> AuraConfig.LIGHT_INCANDESCENT_CALL_COOLDOWN_TICKS;
 				case STREAK -> AuraConfig.LIGHT_INCANDESCENT_STREAK_COOLDOWN_TICKS;
+				case PRIME -> AuraConfig.FIRE_TRIGGER_PRIME_COOLDOWN_TICKS;
+				case CLICK -> AuraConfig.FIRE_TRIGGER_CLICK_COOLDOWN_TICKS;
+				case SEEKER -> AuraConfig.FIRE_TRIGGER_SEEKER_COOLDOWN_TICKS;
 				case MARKED_KNIFE -> AuraConfig.THUNDER_FLASH_KNIFE_COOLDOWN_TICKS;
 				case FLASH -> AuraConfig.THUNDER_FLASH_COOLDOWN_TICKS;
 				case DIVERT -> AuraConfig.THUNDER_FLASH_DIVERT_COOLDOWN_TICKS;
+				case PUFFBALL -> AuraConfig.VERDANT_SPORE_PUFF_COOLDOWN_TICKS;
+				case HIJACK -> AuraConfig.VERDANT_SPORE_HIJACK_COOLDOWN_TICKS;
+				case TRAP_CAP -> AuraConfig.VERDANT_SPORE_TRAP_COOLDOWN_TICKS;
 				case DRAW -> AuraConfig.FATE_DRAW_COOLDOWN_TICKS;
 				case SLEEVE -> AuraConfig.FATE_SLEEVE_COOLDOWN_TICKS;
 				case PICK_A_CARD -> AuraConfig.FATE_PICK_COOLDOWN_TICKS;
@@ -854,7 +903,7 @@ public final class AuraAbilities {
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM, EVERYWHERE_AT_ONCE ->
+				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM, EVERYWHERE_AT_ONCE, SHROOM_TITAN, ONE_MORE_TIME ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -890,7 +939,7 @@ public final class AuraAbilities {
 					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
 					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
 					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.KINDLE, Ability.CALL_FIRE, Ability.STREAK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
-					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL, Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT);
+					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL, Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT, Ability.PUFFBALL, Ability.HIJACK, Ability.TRAP_CAP, Ability.PRIME, Ability.CLICK, Ability.SEEKER);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1149,6 +1198,7 @@ public final class AuraAbilities {
 			if (cast && !BlackMage.borrowing(player, ability)) {
 				Chains.onPressed(player, ability, Chains.castMode);
 				Incandescent.casted(player, ability);
+				Trigger.casted(player);
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ability, Chains.castMode);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ability, Chains.castMode);
 				if (Chains.castMode == CastMode.TAP) WaveEcho.pressed(player, ability);
@@ -1205,6 +1255,8 @@ public final class AuraAbilities {
 			Elementalist.conjureRelease(player, now);
 		} else if (ability == Ability.RAISE) {
 			Summoner.raiseRelease(player, now);
+		} else if (ability == Ability.PRIME) {
+			Trigger.release(player, now);
 		}
 	}
 
@@ -1293,9 +1345,15 @@ public final class AuraAbilities {
 			case KINDLE -> Incandescent.kindle(player, now);
 			case CALL_FIRE -> Incandescent.callFire(player, now);
 			case STREAK -> Incandescent.streak(player, now);
+			case PRIME -> Trigger.prime(player, now);
+			case CLICK -> Trigger.click(player, now);
+			case SEEKER -> Trigger.seeker(player, now);
 			case MARKED_KNIFE -> Flash.knife(player, now);
 			case FLASH -> Flash.flash(player, now);
 			case DIVERT -> Flash.divert(player, now);
+			case PUFFBALL -> Spore.puffball(player, now);
+			case HIJACK -> Spore.hijack(player, now);
+			case TRAP_CAP -> Spore.trapCap(player, now);
 			case DRAW -> Fate.press(player, now, CastMode.TAP);
 			case SLEEVE -> Fate.sleeve(player, now, CastMode.TAP);
 			case PICK_A_CARD -> Fate.third(player, now, CastMode.TAP);

@@ -25,6 +25,8 @@ public abstract class AbstractClientPlayerMixin {
 	@org.spongepowered.asm.mixin.injection.Inject(method = "getSkin", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$light(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.client.resources.PlayerSkin> ci) {
 		var skin = com.toast.aurapoints.client.WhiteFire.skin((AbstractClientPlayer) (Object) this);
+		// Trigger's New Face: somebody else's
+		if (skin == null) skin = com.toast.aurapoints.client.TriggerFaces.skin((AbstractClientPlayer) (Object) this);
 		if (skin != null) ci.setReturnValue(skin);
 	}
 

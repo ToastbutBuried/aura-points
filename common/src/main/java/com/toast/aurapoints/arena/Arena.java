@@ -294,6 +294,9 @@ public final class Arena {
 		com.toast.aurapoints.ability.BloodMage.forget(player);
 		// and no knives waiting from before it
 		com.toast.aurapoints.ability.Flash.forget(player);
+		// nor mushrooms, nor an infection on them
+		com.toast.aurapoints.ability.Spore.forget(player);
+		com.toast.aurapoints.ability.Trigger.forget(player);
 		NetworkHandler.syncAura(player, AuraState.get(player.getServer()).getOrCreate(player.getUUID()));
 	}
 

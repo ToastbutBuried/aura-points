@@ -76,8 +76,13 @@ public final class ShadowCloak {
 
 	/** Mobs nearby that are after this player forget them: goal AI target, brain attack target, anger. */
 	static void blindMobs(ServerPlayer player) {
+		blindMobs(player, m -> true);
+	}
+
+	/** Only the mobs {@code who} says. */
+	static void blindMobs(ServerPlayer player, java.util.function.Predicate<net.minecraft.world.entity.Mob> who) {
 		var box = player.getBoundingBox().inflate(48);
-		for (var mob : player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box)) {
+		for (var mob : player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box, who)) {
 			if (mob.getTarget() == player) mob.setTarget(null);
 			var brain = mob.getBrain();
 			var attack = net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET;

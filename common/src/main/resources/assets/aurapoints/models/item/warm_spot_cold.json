@@ -1,0 +1,65 @@
+{
+ "texture_size": [
+  64,
+  64
+ ],
+ "textures": {
+  "0": "aurapoints:item/warm_spot_cold",
+  "particle": "aurapoints:item/warm_spot_cold"
+ },
+ "elements": [
+  {
+   "name": "scorch",
+   "from": [
+    0.0,
+    0.2,
+    0.0
+   ],
+   "to": [
+    16.0,
+    0.2,
+    16.0
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0.0,
+      0.0,
+      8.0,
+      8.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "embers_glow",
+   "from": [
+    0.0,
+    0.35,
+    0.0
+   ],
+   "to": [
+    16.0,
+    0.35,
+    16.0
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "uv": [
+      8.0,
+      0.0,
+      16.0,
+      8.0
+     ],
+     "texture": "#0",
+     "neoforge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     }
+    }
+   }
+  }
+ ]
+}

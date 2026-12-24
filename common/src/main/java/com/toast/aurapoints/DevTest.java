@@ -49,6 +49,8 @@ final class DevTest {
 		FateDevTest.register(dispatcher);
 		SandDevTest.register(dispatcher);
 		FlashDevTest.register(dispatcher);
+		SporeDevTest.register(dispatcher);
+		TriggerDevTest.register(dispatcher);
 		CastDevTest.register(dispatcher);
 		ChainDevTest.register(dispatcher);
 		ChainStackDevTest.register(dispatcher);

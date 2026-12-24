@@ -18,7 +18,8 @@ public abstract class MobMixin {
 	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$noWaveInfighting(LivingEntity target, CallbackInfo ci) {
 		Mob self = (Mob) (Object) this;
-		if (target != null && target != self && !self.level().isClientSide() && Waves.isWaveMob(self) && Waves.isWaveMob(target)) ci.cancel();
+		if (target != null && target != self && !self.level().isClientSide() && Waves.isWaveMob(self) && Waves.isWaveMob(target)
+				&& !com.toast.aurapoints.ability.Spore.isSteered(self)) ci.cancel();
 	}
 
 	/** Slowed time (5.78.0, Chronomancer): a slowed mob thinks, aims and attacks only on its share of ticks; a stopped one not at all. */
@@ -32,6 +33,12 @@ public abstract class MobMixin {
 	private void aurapoints$minionTarget(LivingEntity target, CallbackInfo ci) {
 		Mob self = (Mob) (Object) this;
 		if (target != null && !self.level().isClientSide() && com.toast.aurapoints.ability.Summoner.refusesTarget(self, target)) ci.cancel();
+	}
+
+	/** Hijacked or on a Bad Trip (Spore): it only goes for whoever the spores show it. */
+	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$steered(LivingEntity target, CallbackInfo ci) {
+		if (target != null && com.toast.aurapoints.ability.Spore.refusesTarget((Mob) (Object) this, target)) ci.cancel();
 	}
 
 	/** Minions don't burn in daylight (5.84.0). */
@@ -56,6 +63,7 @@ public abstract class MobMixin {
 	/** A cloaked Shadow player can't be taken as a target at all, not even by a mob they just hit (5.42.1). */
 	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$notCloaked(LivingEntity target, CallbackInfo ci) {
-		if (target instanceof net.minecraft.server.level.ServerPlayer p && (com.toast.aurapoints.ability.ShadowCloak.isCloaked(p) || com.toast.aurapoints.ability.FateCards.isPlainChicken(p))) ci.cancel();
+		if (target instanceof net.minecraft.server.level.ServerPlayer p && (com.toast.aurapoints.ability.ShadowCloak.isCloaked(p) || com.toast.aurapoints.ability.FateCards.isPlainChicken(p)
+				|| com.toast.aurapoints.ability.Trigger.fools((Mob) (Object) this, p))) ci.cancel();
 	}
 }

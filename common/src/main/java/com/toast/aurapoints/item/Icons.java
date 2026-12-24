@@ -134,7 +134,11 @@ public final class Icons {
 			// its Ultimate: 104
 			Ability.SANDSTORM,
 			// Flash (Thunder branch): 105-107, its Ultimate 108
-			Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT, Ability.EVERYWHERE_AT_ONCE);
+			Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT, Ability.EVERYWHERE_AT_ONCE,
+			// Spore (Verdant branch): 109-111, its Ultimate 112
+			Ability.PUFFBALL, Ability.HIJACK, Ability.TRAP_CAP, Ability.SHROOM_TITAN,
+			// Trigger (Fire branch), one block of four: 113-115, its Ultimate 116
+			Ability.PRIME, Ability.CLICK, Ability.SEEKER, Ability.ONE_MORE_TIME);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

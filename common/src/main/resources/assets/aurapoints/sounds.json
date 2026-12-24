@@ -6636,5 +6636,415 @@
    }
   ],
   "subtitle": "subtitles.block.generic.place"
+ },
+ "spore.puff": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/puff1"
+   },
+   {
+    "name": "aurapoints:spore/puff2"
+   },
+   {
+    "name": "aurapoints:spore/puff3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.puff"
+ },
+ "spore.infect": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/infect1"
+   },
+   {
+    "name": "aurapoints:spore/infect2"
+   },
+   {
+    "name": "aurapoints:spore/infect3"
+   },
+   {
+    "name": "aurapoints:spore/infect4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.infect"
+ },
+ "spore.bounce": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/bounce1"
+   },
+   {
+    "name": "aurapoints:spore/bounce2"
+   },
+   {
+    "name": "aurapoints:spore/bounce3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.bounce"
+ },
+ "spore.root_in": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/root_in1"
+   },
+   {
+    "name": "aurapoints:spore/root_in2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.root_in"
+ },
+ "spore.root_out": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/root_out1"
+   },
+   {
+    "name": "aurapoints:spore/root_out2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.root_out"
+ },
+ "spore.hijack": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/hijack1"
+   },
+   {
+    "name": "aurapoints:spore/hijack2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.hijack"
+ },
+ "spore.sprout": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/sprout1"
+   },
+   {
+    "name": "aurapoints:spore/sprout2"
+   },
+   {
+    "name": "aurapoints:spore/sprout3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.sprout"
+ },
+ "spore.cap_eat": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/cap_eat1"
+   },
+   {
+    "name": "aurapoints:spore/cap_eat2"
+   },
+   {
+    "name": "aurapoints:spore/cap_eat3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.cap_eat"
+ },
+ "spore.pop": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/pop1"
+   },
+   {
+    "name": "aurapoints:spore/pop2"
+   },
+   {
+    "name": "aurapoints:spore/pop3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.pop"
+ },
+ "spore.trap": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/trap1"
+   },
+   {
+    "name": "aurapoints:spore/trap2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.trap"
+ },
+ "spore.trip": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/trip1"
+   },
+   {
+    "name": "aurapoints:spore/trip2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.trip"
+ },
+ "spore.crust_grow": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/crust_grow1"
+   },
+   {
+    "name": "aurapoints:spore/crust_grow2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.crust_grow"
+ },
+ "spore.crust_hit": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/crust_hit1"
+   },
+   {
+    "name": "aurapoints:spore/crust_hit2"
+   },
+   {
+    "name": "aurapoints:spore/crust_hit3"
+   },
+   {
+    "name": "aurapoints:spore/crust_hit4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.crust_hit"
+ },
+ "spore.crust_break": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/crust_break1"
+   },
+   {
+    "name": "aurapoints:spore/crust_break2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.crust_break"
+ },
+ "spore.titan_grow": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/titan_grow"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.titan_grow"
+ },
+ "spore.titan_step": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/titan_step1"
+   },
+   {
+    "name": "aurapoints:spore/titan_step2"
+   },
+   {
+    "name": "aurapoints:spore/titan_step3"
+   },
+   {
+    "name": "aurapoints:spore/titan_step4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.titan_step"
+ },
+ "spore.titan_stomp": {
+  "sounds": [
+   {
+    "name": "aurapoints:spore/titan_stomp1"
+   },
+   {
+    "name": "aurapoints:spore/titan_stomp2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spore.titan_stomp"
+ },
+ "trigger.prime": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/prime1"
+   },
+   {
+    "name": "aurapoints:trigger/prime2"
+   },
+   {
+    "name": "aurapoints:trigger/prime3"
+   }
+  ]
+ },
+ "trigger.coin": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/coin1"
+   },
+   {
+    "name": "aurapoints:trigger/coin2"
+   },
+   {
+    "name": "aurapoints:trigger/coin3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.coin"
+ },
+ "trigger.arm": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/arm1"
+   },
+   {
+    "name": "aurapoints:trigger/arm2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.arm"
+ },
+ "trigger.click": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/click1"
+   },
+   {
+    "name": "aurapoints:trigger/click2"
+   },
+   {
+    "name": "aurapoints:trigger/click3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.click"
+ },
+ "trigger.blast": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/blast1"
+   },
+   {
+    "name": "aurapoints:trigger/blast2"
+   },
+   {
+    "name": "aurapoints:trigger/blast3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.blast"
+ },
+ "trigger.face_on": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/face_on1"
+   },
+   {
+    "name": "aurapoints:trigger/face_on2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.face_on"
+ },
+ "trigger.face_off": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/face_off1"
+   },
+   {
+    "name": "aurapoints:trigger/face_off2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.face_off"
+ },
+ "trigger.bubble_burst": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/bubble_burst1"
+   },
+   {
+    "name": "aurapoints:trigger/bubble_burst2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.bubble_burst"
+ },
+ "trigger.seeker_spot": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/seeker_spot1"
+   },
+   {
+    "name": "aurapoints:trigger/seeker_spot2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.seeker_spot"
+ },
+ "trigger.seeker_blast": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/seeker_blast1"
+   },
+   {
+    "name": "aurapoints:trigger/seeker_blast2"
+   },
+   {
+    "name": "aurapoints:trigger/seeker_blast3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.seeker_blast"
+ },
+ "trigger.warm": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/warm1"
+   },
+   {
+    "name": "aurapoints:trigger/warm2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.warm"
+ },
+ "trigger.catch": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/catch1"
+   },
+   {
+    "name": "aurapoints:trigger/catch2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.catch"
+ },
+ "trigger.time_plant": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/time_plant"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.time_plant"
+ },
+ "trigger.time_tick": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/time_tick1"
+   },
+   {
+    "name": "aurapoints:trigger/time_tick2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.time_tick"
+ },
+ "trigger.rewind": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/rewind1"
+   },
+   {
+    "name": "aurapoints:trigger/rewind2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.rewind"
+ },
+ "trigger.bubble_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/bubble_loop",
+    "attenuation_distance": 10
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.bubble_loop"
+ },
+ "trigger.seeker_drive": {
+  "sounds": [
+   {
+    "name": "aurapoints:trigger/seeker_drive"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.trigger.seeker_drive"
  }
 }

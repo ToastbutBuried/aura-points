@@ -28,7 +28,7 @@ public final class NetworkHandler {
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar("61");
+		PayloadRegistrar registrar = event.registrar("62");
 		registrar.playToServer(
 				AbilityKeyPacket.TYPE,
 				AbilityKeyPacket.STREAM_CODEC,
@@ -261,7 +261,7 @@ public final class NetworkHandler {
 	}
 
 	/** "fire", or "fire*3" with Mastery III (ClientAuraState.setPlayerAura reads it); "" for others when nametags are off. */
-	private static String labelOf(AuraPlayerData data) {
+	public static String labelOf(AuraPlayerData data) {
 		return com.toast.aurapoints.config.AuraConfig.AURA_NAMETAG_ENABLED ? ownLabel(data) : "";
 	}
 
@@ -420,6 +420,11 @@ public final class NetworkHandler {
 	/** A one-shot ability gesture (client/Gestures) for the player and everyone who sees them. */
 	public static void sendGesture(ServerPlayer player, int kind, int variant) {
 		sendBendAnim(player, BendingAnimPacket.GESTURE, kind, variant);
+	}
+
+	/** The same for a move the player's own client has shown already, on the key press (Trigger's Click). */
+	public static void sendGestureToOthers(ServerPlayer player, int kind, int variant) {
+		PacketDistributor.sendToPlayersTrackingEntity(player, new BendingAnimPacket(player.getId(), BendingAnimPacket.GESTURE, kind, variant));
 	}
 
 	/** The pose of {@code target} to one player who just started seeing them. */

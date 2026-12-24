@@ -108,10 +108,16 @@ public final class AuraTrial {
 		if (a == Ability.HEMORRHAGE && m == CastMode.SNEAK) return " near something bleeding (Hemorrhage a dummy first)";
 		if (a == Ability.BLOOD_TETHER && m == CastMode.SNEAK || a == Ability.PRISM_BEAM && m == CastMode.SNEAK) return " aimed at a dummy (it stands in for an ally)";
 		if (a == Ability.BLOOD_TETHER) return " aimed at a dummy";
+		if (a == Ability.PRIME) return m == CastMode.SNEAK ? "" : " aimed at a dummy next to you";
+		if (a == Ability.CLICK) return " with a dummy primed";
+		if (a == Ability.SEEKER && m == CastMode.SNEAK) return " aimed at the floor";
 		if (a == Ability.MARKED_KNIFE && m == CastMode.SNEAK) return " aimed at a dummy";
 		if (a == Ability.FLASH && m == CastMode.SNEAK) return " with a dummy tagged, or a knife in it";
 		if (a == Ability.DIVERT && m == CastMode.CHARGED) return " with two knives out";
 		if (a == Ability.FLASH || a == Ability.DIVERT) return " with a knife out";
+		if (a == Ability.HIJACK && m == CastMode.TAP) return " aimed at an infected dummy (Puffball first)";
+		if (a == Ability.HIJACK) return " with a dummy infected (Puffball first)";
+		if (a == Ability.PUFFBALL && m == CastMode.CHARGED) return " with a mushroom of yours standing (Bounce Cap)";
 		return "";
 	}
 

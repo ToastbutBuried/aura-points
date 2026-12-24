@@ -54,11 +54,11 @@ public final class Chains {
 	}
 
 	public enum Effect {
-		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM, ACE, FALLS, FORGE, SHATTER;
+		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM, ACE, FALLS, FORGE, SHATTER, RAIN, BURST, COIN, LURE;
 
 		/** Fires when the chain is made, not on a hit. */
 		boolean onCast() {
-			return this == REFUND || this == SPEED || this == HEAL || this == SLAM || this == ACE || this == FALLS || this == FORGE;
+			return this == REFUND || this == SPEED || this == HEAL || this == SLAM || this == ACE || this == FALLS || this == FORGE || this == RAIN || this == BURST || this == COIN || this == LURE;
 		}
 
 		String text(double power) {
@@ -80,6 +80,10 @@ public final class Chains {
 				case SLAM -> "slams you down out of the air for " + fmt(power) + " damage all round";
 				case ACE -> "a second card at " + pct(power) + "% strength";
 				case FORGE -> "the fire you caught goes into the blade: +" + fmt(power) + " damage a hit for each";
+				case RAIN -> "a cloud " + pct(power) + "% wider when you throw it in the air";
+				case BURST -> "+" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage from every burst";
+				case COIN -> "does +" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage in a wider blast while the coin is still in the air";
+				case LURE -> "goes off faster and hits +" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% harder";
 				case FALLS -> "every card left in your House hits for " + fmt(power);
 				case SHATTER -> "+" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage when your Glass Spear breaks a Tomb";
 			};
@@ -194,7 +198,7 @@ public final class Chains {
 		Link link = null;
 		if (st.last != null && now >= st.lastTick) {
 			for (Link l : links(data)) {
-				if (now - st.lastTick <= l.windowTicks() && l.first(st.last, st.lastMode) && l.second(ability, mode)) {
+				if (now - st.lastTick <= l.windowTicks() && l.first(st.last, st.lastMode) && l.second(ability, mode) && (l.effect != Effect.RAIN || Spore.airborne(player))) {
 					link = l;
 					break;
 				}
@@ -244,6 +248,10 @@ public final class Chains {
 			case ACE -> Fate.ace(player, link.power);
 			case FALLS -> FateHouse.falls(player, link.power);
 			case FORGE -> Incandescent.forge(player, link.power);
+			case RAIN -> Spore.rain(player, link.power);
+			case BURST -> Spore.harvest(player, Math.min(link.power, AuraConfig.CHAINS_MAX_BONUS));
+			case COIN -> Trigger.exactChange(player, link.power);
+			case LURE -> Trigger.lookOverHere(player, link.power);
 			case REFUND -> {
 				// the cooldown runs already (most abilities), or starts when the ability ends: then the refund waits for it
 				if (AuraAbilities.cooldownTicksLeft(player, ability, now) > 0) refund(player, ability, link.power);
@@ -475,6 +483,7 @@ public final class Chains {
 				+ "ace (Fate: a second card behind the thrown one, power = its strength), falls (Fate: the House of Cards comes down, power = damage per card), "
 				+ "forge (Incandescent: the caught fire goes into Kindle, power = damage per fire), "
 				+ "shatter (Sand: power = extra damage when a Glass Spear breaks a Tomb). "
+				+ "rain (Spore: thrown in the air, power = how much wider the cloud), burst (Spore: power = extra damage of every Pop). "
 				+ "power is seconds for the timed effects. Optional per link: window (seconds you have for the second ability) and lasts (seconds the bonus stays). "
 				+ "A use is the key press.  Keys are aura ids, 'shadow:dark' for the Dark branch's kit. Edit, then /aura reload.");
 		add(json, "shadow", "vanish", "dash", "Shade Step", 0.30, "speed", 3);
@@ -505,9 +514,16 @@ public final class Chains {
 		add(json, "sand", "sand_blast:sneak", "sand_wall:charged", "Landslide", 0.25, "slow", 3).addProperty("window", 6);
 		add(json, "verdant", "vine_hook", "entanglement", "Snare", 0.25, "slow", 3);
 		add(json, "verdant", "entanglement", "verdant_viper", "Ambush Bite", 0.35, "poison", 4).addProperty("lasts", 8);
+		// the whole flight up from a Bounce Cap
+		add(json, "verdant:spore", "puffball:sneak", "puffball:tap", "Spore Rain", 0.0, "rain", 0.60).addProperty("window", 8);
+		// mushrooms stand on them for 8 s
+		add(json, "verdant:spore", "hijack:sneak", "hijack:charged", "Harvest", 0.0, "burst", 0.40).addProperty("window", 10);
 		// Chidori waits for the Thunderbolt combo to end
 		add(json, "thunder", "thunderbolt", "chidori", "Overcharge", 0.35, "charged", 0).addProperty("window", 5);
 		add(json, "thunder", "chidori", "thunderbolt", "Arc Return", 0.25, "refund", 0.25);
+		add(json, "fire:trigger", "prime:sneak", "click:tap", "Exact Change", 0.0, "coin", 0.35);
+		// one key: longer than the Warm Spot's own cooldown
+		add(json, "fire:trigger", "seeker:sneak", "seeker:tap", "Look Over Here", 0.0, "lure", 0.35).addProperty("window", 8);
 		// the knives have to land first
 		add(json, "thunder:flash", "marked_knife:charged", "flash:charged", "Full Circle", 0.35, "none", 0).addProperty("window", 5);
 		add(json, "thunder:flash", "flash:sneak", "divert:sneak", "Bait", 0.35, "none", 0);

@@ -169,6 +169,13 @@ public record BendingAnimPacket(int entityId, byte state, int windup, int hold) 
 	public static final int GESTURE_VOID = 29;
 	/** Mage: 0 Arcane Bolt (a wand flick at the aim), 1 charged bolt (a harder thrust), 2 Arcane Barrier (the wand raised, swept round and down), 6 Rune Whip crack, 7 Drag (crack, then yanked back) */
 	public static final int GESTURE_MAGE = 30;
+	/** Spore, in key order: 0 Puffball, 1 Bounce Cap, 2 Root Network, 3 Hijack, 4 Sprout, 5 Pop, 6 Trap Cap, 7 Bad Trip, 8 Overgrown (31 is left for the branch made next to it) */
+	public static final int GESTURE_SPORE = 32;
+
+	/** Trigger (client/TriggerGestures), one per move. */
+	public static final int GESTURE_TRIGGER = 31;
+	public static final int TRIGGER_PRIME = 0, TRIGGER_COIN = 1, TRIGGER_ARM = 2, TRIGGER_CLICK = 3, TRIGGER_FACE = 4, TRIGGER_AIR = 5, TRIGGER_AIR_END = 6, TRIGGER_SEEKER = 7, TRIGGER_WARM = 8,
+			TRIGGER_CATCH = 9, TRIGGER_THROW = 10, TRIGGER_CATCH_END = 11;
 
 	/** What an idle needs of the hands. */
 	public enum Hold {
