@@ -169,6 +169,7 @@ public final class Spore {
 		long decomposed = -100000;
 		ShroomTitan titan;
 		long titanSince, titanUntil, nextStomp;
+		boolean stomped;
 
 		State(ServerPlayer p) {
 			level = p.serverLevel();
@@ -1126,6 +1127,7 @@ public final class Spore {
 		s.titanSince = now;
 		s.titanUntil = now + ShroomTitan.GROW + Math.max(40, AuraConfig.VERDANT_SPORE_ULT_TICKS);
 		s.nextStomp = now + ShroomTitan.GROW;
+		s.stomped = false;
 		s.level.addFreshEntity(t);
 		p.startRiding(t, true);
 		spores(s.level, at, 60, 1.2);
@@ -1172,6 +1174,9 @@ public final class Spore {
 			AuraFx.ring(s.level, c.x, c.y + 0.15, c.z, r, AuraFx.dust(GREEN, 1.3f), 44);
 			if (!t.getBlockStateOn().isAir()) AuraFx.particles(s.level, new BlockParticleOption(ParticleTypes.BLOCK, t.getBlockStateOn()), c.x, c.y + 0.1, c.z, 40, r * 0.4, 0.1, r * 0.4, 0.1);
 			sound(s.level, c, AuraSounds.SPORE_TITAN_STOMP.value(), 2.0f, 1.0f);
+			// only its first stomp stops the picture
+			if (!s.stomped) ImpactFeel.frame(p, c.add(0, 0.5, 0), r, GREEN, 60);
+			s.stomped = true;
 		});
 	}
 

@@ -1245,6 +1245,8 @@ public final class Warden {
 		AuraFx.particles(level, ParticleTypes.FLASH, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 		sound(level, c, AuraSounds.WARDEN_SONIC_BOOM, 1.2f, 1.2f);
 		sound(level, c, AuraSounds.BELL_BLOCK, 1.5f, 0.7f);
+		// nothing stored, nothing to see
+		if (dmg > 0) ImpactFeel.frame(p, c, r, RUNE, 60);
 	}
 
 	// ---------------------------------------------------------------

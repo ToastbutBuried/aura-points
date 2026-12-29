@@ -1014,6 +1014,7 @@ public final class Trigger {
 			blast(s, AuraFx.chest(e), 1, AuraConfig.FIRE_TRIGGER_ULT_DAMAGE, e, now + wait).only = true;
 			wait += 2;
 		}
+		ImpactFeel.frame(p, AuraFx.chest(p), 6, EMBER, 60);
 	}
 
 	private static void putBack(LivingEntity e, Snap was) {

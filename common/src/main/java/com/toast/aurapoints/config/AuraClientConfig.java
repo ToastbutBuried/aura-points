@@ -67,6 +67,9 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<IdleBreathing> IDLE_BREATHING;
 	public static final ModConfigSpec.EnumValue<EffectLevel> EFFECT_LEVEL;
 	public static final ModConfigSpec.EnumValue<ImpactFrames> IMPACT_FRAMES;
+	public static final ModConfigSpec.EnumValue<ImpactColor> IMPACT_FRAME_COLOR;
+	public static final ModConfigSpec.ConfigValue<String> IMPACT_FRAME_RGB;
+	public static final String DEFAULT_IMPACT_FRAME_RGB = "#FF3B30";
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
@@ -264,6 +267,34 @@ public final class AuraClientConfig {
 		/** less than half as strong */
 		SOFT,
 		FULL
+	}
+
+	/** The colour of an impact frame's second picture. */
+	public enum ImpactColor {
+		/** the colour of the aura (or the ability) it comes from */
+		AURA,
+		/** black and white only */
+		MONOCHROME,
+		/** impactFrameRgb, picked in /impactcolor */
+		CUSTOM
+	}
+
+	/** impactFrameRgb as 0xRRGGBB (bad text = the default). */
+	public static int impactFrameRgb() {
+		try {
+			return Integer.parseInt(IMPACT_FRAME_RGB.get().substring(1), 16) & 0xFFFFFF;
+		} catch (RuntimeException e) {
+			return Integer.parseInt(DEFAULT_IMPACT_FRAME_RGB.substring(1), 16);
+		}
+	}
+
+	/** What an impact frame of {@code own} colour is drawn in. */
+	public static int impactTint(int own) {
+		return switch (IMPACT_FRAME_COLOR.get()) {
+			case AURA -> own;
+			case MONOCHROME -> 0xFFFFFF;
+			case CUSTOM -> impactFrameRgb();
+		};
 	}
 
 	/** One switch for weaker computers: how much of the server's particle effects and the mod's own extras you see. */
@@ -489,6 +520,12 @@ public final class AuraClientConfig {
 						"then in your aura's colour. OFF, SOFT or FULL. Only the picture stands, the game runs on. Reduced motion turns it off, flash intensity weakens it.")
 				.translation("aurapoints.configuration.impactFrames")
 				.defineEnum("impactFrames", ImpactFrames.FULL);
+		IMPACT_FRAME_COLOR = b.comment("The colour of an impact frame's second picture: AURA = the aura's own, MONOCHROME = black and white only, CUSTOM = impactFrameRgb.")
+				.translation("aurapoints.configuration.impactFrameColor")
+				.defineEnum("impactFrameColor", ImpactColor.AURA);
+		IMPACT_FRAME_RGB = b.comment("The colour for impactFrameColor = CUSTOM, as #RRGGBB. Pick it in /impactcolor.")
+				.translation("aurapoints.configuration.impactFrameRgb")
+				.define("impactFrameRgb", DEFAULT_IMPACT_FRAME_RGB, o -> o instanceof String t && t.matches("#[0-9A-Fa-f]{6}"));
 		KILL_FLOURISH = b.comment("A short flourish on a player kill, on a mob kill in a kill chain (3 kills in 6 seconds) and on the last mob of a wave:",
 						"the view narrows for a moment, the screen edges turn grey and the big kill bell rings. Reduced motion keeps only the bell.")
 				.translation("aurapoints.configuration.killFlourish")

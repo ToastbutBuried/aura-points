@@ -1378,6 +1378,7 @@ public final class BlackMage {
 		AuraFx.ring(level, c.x, c.y + 0.1, c.z, 1.6, AuraFx.dust(HEX, 1.2f), 28);
 		AuraFx.particles(level, ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y + 1, c.z, 24, 0.5, 0.8, 0.5, 0.03);
 		sound(level, c, AuraSounds.BLACK_RITE, 1.5f, 1.0f);
+		ImpactFeel.frame(p, c.add(0, 1, 0), 4, HEX, 60);
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used Forbidden Rite", p.getGameProfile().getName());
 		AuraAbilities.markUsed(p, Ability.FORBIDDEN_RITE, now);
 		return true;

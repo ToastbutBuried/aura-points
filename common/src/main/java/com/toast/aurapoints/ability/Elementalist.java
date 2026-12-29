@@ -362,6 +362,7 @@ public final class Elementalist {
 		Vec3 c = p.position();
 		AuraFx.ring(p.serverLevel(), c.x, c.y + 0.1, c.z, 2.2, AuraFx.dust(0xFFC857, 1.3f), 36);
 		p.serverLevel().playSound(null, c.x, c.y + 1, c.z, AuraSounds.ELEM_WILD.value(), SoundSource.PLAYERS, 1.5f, 1.0f);
+		ImpactFeel.frame(p, c.add(0, 1, 0), 4, 0xFFC857, 60);
 		AuraAbilities.markUsed(p, Ability.WILD_ROLL, now);
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used Wild Roll", p.getGameProfile().getName());
 		return true;

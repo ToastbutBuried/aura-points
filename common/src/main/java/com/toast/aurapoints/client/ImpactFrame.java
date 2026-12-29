@@ -30,7 +30,8 @@ import org.joml.Vector3f;
 
 /**
  * CLIENT ONLY. Impact frames (6.2): for the rare big moments the picture stands still for about an eighth of a second,
- * first in hard black and white with lines towards the hit, then turned round in the aura's colour. Only the picture
+ * first in hard black and white with lines towards the hit, then turned round in the aura's colour (or the one picked in
+ * {@link ImpactColorScreen}). Only the picture
  * stands: the game runs on, and the HUD stays on top. One pass of shaders/core/impact_frame over a copy of the last
  * finished picture, so it works over shader packs too.
  * Asked for by the server (FxPacket.IMPACT, ability/ImpactFeel.frame) for Ultimates, and by {@link ImpactFx} for heavy
@@ -174,7 +175,8 @@ public final class ImpactFrame {
 	private static void draw(Minecraft mc, boolean turned) {
 		boolean full = AuraClientConfig.IMPACT_FRAMES.get() == AuraClientConfig.ImpactFrames.FULL;
 		shader.safeGetUniform("Focus").set(fx, fy);
-		shader.safeGetUniform("Tint").set((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
+		int tint = AuraClientConfig.impactTint(rgb);
+		shader.safeGetUniform("Tint").set((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f);
 		shader.safeGetUniform("Shape").set(turned ? 1f : 0f, (full ? 1f : 0.45f) * (float) (double) AuraClientConfig.FLASH_INTENSITY.get(),
 				held.width / (float) held.height, seed);
 		RenderSystem.setShader(() -> shader);

@@ -1,6 +1,14 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 6.2.0
+- New aura: Redstone. You wear the machine: piston boots that kick you off the ground, a piston fist that slams enemies into walls, and a dispenser pack on your back that shoots, blows steam or keeps watch behind you. Its Ultimate, Last Stop: you throw a bundle of rails, the track builds itself to your enemy, and a TNT minecart comes down it. You can roll it now.
+- New: impact frames. At the biggest moments (every Ultimate, very heavy hits, finishing blows on players and bosses) the picture stands still for a blink, in black and white and then in your aura's colour.
+- Impact frames are yours to set: /impactcolor (or the mod options) turns them off or softer, and picks the colour: your aura's, black and white, or any you like.
+- A red redstone crystal for the Altar Hall.
+- Every player has to update to join a server with this version.
+- Working on now: Redstone's branches. They are still being planned, and the next release is about them.
+
 == 6.1.0
 - New aura: Spirit. Walk out of your body, knock the soul out of an enemy, slip into a mob and steer it, or bring back what you killed last. Its Ultimate is the Wild Hunt, its branches are Shepherd and Poltergeist. Nothing of it hurts your party.
 - New Altar Hall: eight great pillars, and a crystal of its own for every aura. In the ritual the crystals fly to you and circle you.

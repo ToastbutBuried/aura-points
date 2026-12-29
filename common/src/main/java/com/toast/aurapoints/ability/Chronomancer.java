@@ -946,6 +946,7 @@ public final class Chronomancer {
 		AuraFx.particles(level, ParticleTypes.FLASH, c.x, c.y + 1, c.z, 1, 0, 0, 0, 0);
 		// volume 2: an Ultimate is heard further away (32 blocks)
 		sound(level, c, AuraSounds.CHRONO_CLOCK_STOP, 2.0f, 1.0f);
+		ImpactFeel.frame(p, c.add(0, 1, 0), r, AMBER, 60);
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used Stopped Clock ({} stopped)", p.getGameProfile().getName(), stopped);
 		AuraAbilities.markUsed(p, Ability.STOPPED_CLOCK, now);
 	}

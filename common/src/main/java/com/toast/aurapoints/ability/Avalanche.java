@@ -264,6 +264,7 @@ public final class Avalanche {
 			AuraFx.particles(w.level, ParticleTypes.CLOUD, at.x, at.y + 0.6, at.z, 5, 0.8, 0.4, 0.8, 0.06);
 		}
 		sound(w.level, w.at, AuraSounds.SKATE_AVALANCHE_REST.value(), 2.5f, 1.0f);
+		if (p != null && !w.caught.isEmpty()) ImpactFeel.frame(p, w.at.add(0, 1.5, 0), half + 2, AuraType.FROST.rgb, 120);
 	}
 
 	// ---------------------------------------------------------------

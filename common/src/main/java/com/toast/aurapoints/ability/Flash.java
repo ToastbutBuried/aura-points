@@ -826,6 +826,7 @@ public final class Flash {
 		sparks(level, AuraFx.chest(p), 40, 0.5);
 		sound(level, p.position(), AuraSounds.TRIDENT_THUNDER.value(), 1.2f, 1.5f);
 		sound(level, p.position(), AuraSounds.ILLUSIONER_MIRROR_MOVE.value(), 1.0f, 1.5f);
+		ImpactFeel.frame(p, AuraFx.chest(p), 6, BOLT, 60);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, Ultimates.variant(Ability.EVERYWHERE_AT_ONCE));
 		NetworkHandler.sendTitle(p, Component.empty(), Component.literal("⚡ " + Ability.EVERYWHERE_AT_ONCE.displayName + " ⚡").withStyle(t -> t.withColor(BOLT).withBold(true)), 3, 26, 8);
 		AuraAbilities.markUsed(p, Ability.EVERYWHERE_AT_ONCE, now);

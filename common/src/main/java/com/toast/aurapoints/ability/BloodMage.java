@@ -571,6 +571,7 @@ public final class BloodMage {
 		AuraFx.helix(p, AuraFx.dust(BRIGHT, 1.2f), 24, 0.9, 2.2);
 		sound(level, c, AuraSounds.TOTEM_USE.value(), 0.7f, 0.6f);
 		sound(level, c, AuraSounds.WARDEN_HEARTBEAT.value(), 1.6f, 0.6f);
+		ImpactFeel.frame(p, c.add(0, 1, 0), 4, BRIGHT, 60);
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used Borrowed Time", p.getGameProfile().getName());
 		AuraAbilities.markUsed(p, Ability.BORROWED_TIME, now);
 		return true;

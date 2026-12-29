@@ -882,6 +882,7 @@ public final class Healer {
 		sound(level, c, AuraSounds.BEACON_ACTIVATE, 1.5f, 1.2f);
 		sound(level, c, AuraSounds.BELL_RESONATE, 1.0f, 1.4f);
 		sound(level, c, AuraSounds.AMETHYST_BLOCK_RESONATE, 1.2f, 1.0f);
+		ImpactFeel.frame(p, c.add(0, 2, 0), r, GOLD, 60);
 		com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used Sanctum", p.getGameProfile().getName());
 		AuraAbilities.markUsed(p, Ability.SANCTUM, now);
 		return true;

@@ -21,4 +21,12 @@ Spark > Rising > Fierce > Savage > Radiant > Mythic > **Aurakill**
 | Blue frame on an Arcane spell | enough mana again |
 | White piece on the Mastery line | the Mastery you just gained |
 
+## Impact frames
+
+At the biggest moments the picture stands still for about an eighth of a second: first in hard black and white, then turned round in the aura's colour. Only the picture stands, the game runs on.
+
+- **When:** once per Ultimate at its peak, on a very heavy hit of yours (24 damage or more, at most every 6 seconds), and on the blow that finishes a player, a boss or the last mob of a wave.
+- **`/impactcolor`** opens the menu (also in the mod options, `impactFrames`): full, soft or off, and the colour: your aura's, black and white, or one you pick. *Try it* shows one right away.
+- Reduced motion and flash intensity 0 turn them off too.
+
 Reduced motion keeps all the information but nothing bounces, slides or flies.

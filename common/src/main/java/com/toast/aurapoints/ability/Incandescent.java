@@ -752,6 +752,7 @@ public final class Incandescent {
 		sparks(f.level, c, 50, 0.4, 0.25);
 		sound(f.level, c, AuraSounds.BEACON_POWER_SELECT.value(), 1.4f, 1.2f);
 		sound(f.level, c, AuraSounds.FIREWORK_ROCKET_BLAST.value(), 1.2f, 0.7f);
+		ImpactFeel.frame(p, c, 6, GOLD, 60);
 		AuraAbilities.markUsed(p, Ability.NOTHING_BUT_LIGHT, now);
 		return true;
 	}

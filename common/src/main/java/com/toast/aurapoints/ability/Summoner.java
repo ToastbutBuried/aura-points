@@ -951,6 +951,7 @@ public final class Summoner {
 		AuraFx.particles(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), c.x, c.y + 0.2, c.z, 60, 1.4, 0.2, 1.4, 0.1);
 		sound(level, c, AuraSounds.SUMMON_GIANT.value(), 2.0f, 1.0f);
 		sound(level, c, AuraSounds.WARDEN_EMERGE.value(), 0.9f, 0.8f);
+		ImpactFeel.frame(p, c.add(0, 2, 0), 8, SOUL, 120);
 	}
 
 	// ---------------------------------------------------------------

@@ -1353,6 +1353,7 @@ public final class Ironbound {
 		sound(level, p.position(), AuraSounds.MACE_SMASH_GROUND_HEAVY, 1.4f, 0.6f);
 		sound(level, p.position(), AuraSounds.ANVIL_LAND, 0.6f, 0.5f);
 		sound(level, p.position(), AuraSounds.TRIDENT_THUNDER, 0.7f, 1.3f);
+		ImpactFeel.frame(p, AuraFx.chest(p).add(0, 1, 0), 6, 0xC9D2DC, 120);
 		AuraFx.title(p, Component.literal("Thousand Blades").withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD), Component.literal("Swing to throw them").withStyle(ChatFormatting.WHITE));
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, Ultimates.variant(Ability.THOUSAND_BLADES));
 		AuraAbilities.markUsed(p, Ability.THOUSAND_BLADES, now);

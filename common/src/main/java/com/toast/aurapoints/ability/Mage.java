@@ -1865,6 +1865,7 @@ public final class Mage {
 				for (int i = 0; i < 6; i++) AuraFx.particles(level, AuraFx.dust(RAINBOW_RGB[i], 1.2f), from.x, from.y, from.z, 3, 0.15, 0.15, 0.15, 0);
 				sound(level, from, AuraSounds.WARDEN_SONIC_CHARGE.value(), 0.7f, 1.8f);
 				sound(level, from, AuraSounds.BEACON_POWER_SELECT.value(), 1.2f, 1.3f);
+				ImpactFeel.frame(p, from.add(look.scale(8)), 8, VIOLET, 60);
 			}
 			float pulse = 1f + 0.12f * Mth.sin(pr.t * 0.9f);
 			// the white core runs a hair ahead of a thinner pink sheath behind it, so both show (no see-through glass)

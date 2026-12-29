@@ -1022,6 +1022,7 @@ public final class Sand {
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, Ultimates.variant(Ability.SANDSTORM));
 		sound(p.serverLevel(), p.position(), AuraSounds.BREEZE_WIND_CHARGE_BURST.value(), 1.6f, 0.5f);
 		sound(p.serverLevel(), p.position(), AuraSounds.SAND_BREAK.value(), 1.6f, 0.4f);
+		ImpactFeel.frame(p, AuraFx.chest(p), Math.max(2, AuraConfig.SAND_STORM_RADIUS), AuraType.SAND.rgb, 170);
 		AuraAbilities.markUsed(p, Ability.SANDSTORM, now);
 		return true;
 	}

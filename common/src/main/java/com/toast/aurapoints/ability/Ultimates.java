@@ -506,6 +506,7 @@ public final class Ultimates {
 				for (LivingEntity e : Handhelds.enemies(p, level, AuraFx.chest(p), 6)) Handhelds.hurt(p, e, AuraConfig.ULT_ECLIPSE_DAMAGE * 0.5f);
 				AuraFx.ring(level, p.getX(), p.getY() + 0.3, p.getZ(), 4, ParticleTypes.SQUID_INK, 40);
 				sound(level, p.position(), AuraSounds.WITHER_SHOOT.value(), 0.5f, 0.6f);
+				peak(p, run, AuraFx.chest(p), 6, 60);
 			}
 			return run.t >= 10;
 		}
@@ -527,6 +528,8 @@ public final class Ultimates {
 				AuraFx.burst(level, c.x, c.y, c.z, AuraFx.dust(0x9B4FE0, 1.3f), 18, 0.5, 0);
 				sound(level, c, AuraSounds.PLAYER_ATTACK_SWEEP.value(), 1.0f, 0.8f);
 				sound(level, c, AuraSounds.ENDERMAN_TELEPORT.value(), 0.6f, 1.4f);
+				// the last one of the row
+				if (run.struck >= run.targets.size()) peak(p, run, c, 6, 60);
 			}
 		}
 		if (run.struck >= run.targets.size() && run.t % 6 == 4) {
@@ -859,6 +862,7 @@ public final class Ultimates {
 				run.hit.add(e);
 			}
 			sound(level, base, AuraSounds.ROOTED_DIRT_PLACE.value(), 1.4f, 0.6f);
+			peak(p, run, base.add(0, 3, 0), Math.max(2, AuraConfig.ULT_OVERGROWTH_RADIUS), 60);
 		}
 		if (run.t >= 8 && run.t <= 8 + rootTicks && run.t % 10 == 0) {
 			for (LivingEntity e : run.hit) {
@@ -1177,6 +1181,7 @@ public final class Ultimates {
 		sound(level, c, AuraSounds.WITHER_SPAWN.value(), 0.5f, 0.6f);
 		sound(level, c, AuraSounds.WARDEN_HEARTBEAT.value(), 2.0f, 0.7f);
 		sound(level, c, AuraSounds.WOLF_HOWL.value(), 0.6f, 0.7f);
+		peak(p, run, c.add(0, 1, 0), Math.max(1, AuraConfig.BLOOD_MOON_RADIUS), 60);
 	}
 
 	private static boolean bloodMoon(ServerPlayer p, Run run) {

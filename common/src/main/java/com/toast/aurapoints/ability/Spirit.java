@@ -1052,6 +1052,8 @@ public final class Spirit {
 			Vec3 to = e.position().subtract(back).multiply(1, 0, 1), side = new Vec3(-way.z, 0, way.x);
 			double along = to.dot(way), off = to.dot(side);
 			if (along < 0 || along > 5.9 + e.getBbWidth() / 2 || Math.abs(off) > wide + e.getBbWidth() / 2 || now < h.hit.getOrDefault(e.getUUID(), 0L)) continue;
+			// the first one they ride down
+			if (h.hit.isEmpty()) ImpactFeel.frame(p, AuraFx.chest(e), 6, PALE, 60);
 			h.hit.put(e.getUUID(), now + Math.max(5, AuraConfig.SPIRIT_HUNT_HIT_EVERY_TICKS));
 			HitOrigin.mark(e, at);
 			Handhelds.hurt(p, e, AuraConfig.SPIRIT_HUNT_DAMAGE);

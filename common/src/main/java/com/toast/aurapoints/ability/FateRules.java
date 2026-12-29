@@ -259,6 +259,7 @@ public final class FateRules {
 			hurt(t, e, AuraConfig.FATE_ULT_LAY_DAMAGE);
 			if (!FateCards.boss(e)) FateCards.push(e, e.position().subtract(t.at), 0.5, 0.45);
 		}
+		if (t.p != null) ImpactFeel.frame(t.p, t.at.add(0, 0.5, 0), 6, t.rule.rgb, 60);
 	}
 
 	private static void announce(Table t, ServerPlayer q) {
