@@ -1,6 +1,6 @@
 # How to earn Aura
 
-_355 quests, generated from the live quest book._
+_371 quests, generated from the live quest book._
 
 Aura is the currency on the `aura_points` scoreboard. Spend it on abilities, rerolls, skill points and cosmetics.
 
@@ -220,7 +220,7 @@ Master your aura's abilities.
 | Long Shot | Kill a mob with an arrow, trident or other projectile from 100+ blocks away. | 35 Aura | once |
 | Arbalistic | Kill five different kinds of mobs with a single piercing crossbow shot. | 35 Aura | once |
 
-### Aura Mastery (83)
+### Aura Mastery (89)
 
 Master your aura, level by level.
 
@@ -282,6 +282,10 @@ Master your aura, level by level.
 | Spirit Mastery II | Earn 300 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery II, 10 Aura | once |
 | Spirit Mastery III | Earn 750 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery III, 20 Aura | once |
 | Spirit Mastery IV | Earn 1500 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery IV, 35 Aura | once |
+| Redstone Mastery I | Earn 100 Redstone mastery XP (use your aura - /aura mastery shows it). | Redstone Mastery I, 10 Aura | once |
+| Redstone Mastery II | Earn 300 Redstone mastery XP (use your aura - /aura mastery shows it). | Redstone Mastery II, 10 Aura | once |
+| Redstone Mastery III | Earn 750 Redstone mastery XP (use your aura - /aura mastery shows it). | Redstone Mastery III, 20 Aura | once |
+| Redstone Mastery IV | Earn 1500 Redstone mastery XP (use your aura - /aura mastery shows it). | Redstone Mastery IV, 35 Aura | once |
 | Shadow Mastery V | Earn 3000 Shadow mastery XP (use your aura - /aura mastery shows it). | Shadow Mastery V, 50 Aura | once |
 | Water Mastery V | Earn 3000 Water mastery XP (use your aura - /aura mastery shows it). | Water Mastery V, 50 Aura | once |
 | Fire Mastery V | Earn 3000 Fire mastery XP (use your aura - /aura mastery shows it). | Fire Mastery V, 50 Aura | once |
@@ -296,6 +300,7 @@ Master your aura, level by level.
 | Arcane Mastery V | Earn 3000 Arcane mastery XP (use your aura - /aura mastery shows it). | Arcane Mastery V, 50 Aura | once |
 | Sand Mastery V | Earn 3000 Sand mastery XP (use your aura - /aura mastery shows it). | Sand Mastery V, 50 Aura | once |
 | Spirit Mastery V | Earn 3000 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery V, 50 Aura | once |
+| Redstone Mastery V | Earn 3000 Redstone mastery XP (use your aura - /aura mastery shows it). | Redstone Mastery V, 50 Aura | once |
 | Shadow Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Shadow ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Water Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Water ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Fire Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Fire ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
@@ -309,8 +314,9 @@ Master your aura, level by level.
 | Arcane Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Arcane ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Sand Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Sand ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Spirit Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Spirit ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
+| Redstone Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Redstone ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 
-### Aura Trials II (99)
+### Aura Trials II (109)
 
 Trials for the newer auras.
 
@@ -406,6 +412,15 @@ Trials for the newer auras.
 | Old Friends I | Last Kill Uses: 15 | 10 Aura | once |
 | Old Friends II | Last Kill Uses: 45 | 20 Aura | once |
 | Old Friends III | Last Kill Uses: 120 | 35 Aura | once |
+| Kick-Offs I | Kick-Off Uses: 20 | 10 Aura | once |
+| Kick-Offs II | Kick-Off Uses: 60 | 20 Aura | once |
+| Kick-Offs III | Kick-Off Uses: 160 | 35 Aura | once |
+| Pistons I | Piston Fist Uses: 20 | 10 Aura | once |
+| Pistons II | Piston Fist Uses: 60 | 20 Aura | once |
+| Pistons III | Piston Fist Uses: 160 | 35 Aura | once |
+| Volleys I | Volley Uses: 15 | 10 Aura | once |
+| Volleys II | Volley Uses: 45 | 20 Aura | once |
+| Volleys III | Volley Uses: 120 | 35 Aura | once |
 | Frost Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Verdant Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Thunder Trial Master | Kill 1 Zombie | 50 Aura | once |
@@ -415,3 +430,4 @@ Trials for the newer auras.
 | Arcane Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Sand Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Spirit Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Redstone Trial Master | Kill 1 Zombie | 50 Aura | once |
