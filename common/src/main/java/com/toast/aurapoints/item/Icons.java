@@ -153,7 +153,8 @@ public final class Icons {
 	/** Tome icon names (textures/item/tome_icon/NAME.png), in model order: TOME_BASE + index. */
 	public static final List<String> TOME = List.of("fire", "water", "blood", "shadow", "wind", "thunder", "frost", "verdant", "earth", "light",
 			"resonance", "mage", "void", "general", "handhelds", "ultimates", "reactions", "combos", "arena", "weather", "touched", "weekly",
-			"chains", "search", "rifts", "shrines", "relics", "mastery", "loadouts", "branches");
+			"chains", "search", "rifts", "shrines", "relics", "mastery", "loadouts", "branches",
+			"redstone", "fate", "sand", "spirit");
 
 	/** The ability's HUD icon, or EMPTY if it has none (passives). */
 	public static ItemStack ability(Ability ability) {

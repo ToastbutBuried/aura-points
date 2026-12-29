@@ -1,10 +1,14 @@
-# Aura Points – Changelog (4.10 → 6.2.0)
+# Aura Points – Changelog (4.10 → 6.2.1)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 6.2.1
+- Redstone's stilts: your legs now line up with them and step slowly, without lifting high.
+- Fixed: the aura cards of Redstone, Fate, Sand and Spirit showed a star instead of their own icon.
 
 ## 6.2.0
 - New aura: Redstone. You wear the machine: piston boots that kick you off the ground, a piston fist that slams enemies into walls, and a dispenser pack on your back that shoots, blows steam or keeps watch behind you. Its Ultimate, Last Stop: you throw a bundle of rails, the track builds itself to your enemy, and a TNT minecart comes down it. You can roll it now.

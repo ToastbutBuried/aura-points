@@ -1140,6 +1140,58 @@
   },
   {
    "predicate": {
+    "custom_model_data": 1031
+   },
+   "model": "minecraft:item/redstone"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1031,
+    "aurapoints:reworked": 1
+   },
+   "model": "minecraft:item/redstone"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1032
+   },
+   "model": "minecraft:item/paper"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1032,
+    "aurapoints:reworked": 1
+   },
+   "model": "minecraft:item/paper"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1033
+   },
+   "model": "minecraft:item/sand"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1033,
+    "aurapoints:reworked": 1
+   },
+   "model": "minecraft:item/sand"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1034
+   },
+   "model": "minecraft:item/soul_lantern"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1034,
+    "aurapoints:reworked": 1
+   },
+   "model": "minecraft:item/soul_lantern"
+  },
+  {
+   "predicate": {
     "custom_model_data": 2001
    },
    "model": "minecraft:item/book"

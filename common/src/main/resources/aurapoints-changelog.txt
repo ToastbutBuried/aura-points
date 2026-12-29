@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 6.2.1
+- Redstone's stilts: your legs now line up with them and step slowly, without lifting high.
+- Fixed: the aura cards of Redstone, Fate, Sand and Spirit showed a star instead of their own icon.
+
 == 6.2.0
 - New aura: Redstone. You wear the machine: piston boots that kick you off the ground, a piston fist that slams enemies into walls, and a dispenser pack on your back that shoots, blows steam or keeps watch behind you. Its Ultimate, Last Stop: you throw a bundle of rails, the track builds itself to your enemy, and a TNT minecart comes down it. You can roll it now.
 - New: impact frames. At the biggest moments (every Ultimate, very heavy hits, finishing blows on players and bosses) the picture stands still for a blink, in black and white and then in your aura's colour.

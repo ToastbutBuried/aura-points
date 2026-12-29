@@ -363,6 +363,21 @@ public final class RedstoneFx {
 		TRACKS.clear();
 	}
 
+	/** How much of the stilt walk a body shows: 0 = not on stilts, 1 = the legs are out. */
+	public static float stilts(Entity e) {
+		Rig r = RIGS.get(e.getId());
+		return r == null ? 0 : (float) Math.min(1, r.legs);
+	}
+
+	/** A leg on stilts (its xRot): half as fast as a walk and only a small swing. The body's legs and the stilts both use it. */
+	public static float stiltAngle(float swing, float amount, boolean right) {
+		return Mth.cos(swing * STILT_PACE + (right ? 0 : Mth.PI)) * 0.22f * Math.min(1, amount);
+	}
+
+	private static final float STILT_PACE = 0.6662f * 0.5f;
+	/** From the hip to the sole of a player model, in blocks. */
+	private static final double LEG = 0.70;
+
 	/** Your own legs, before you are moved: they hold you up, and push you up wherever the ground is higher. */
 	@SubscribeEvent
 	public static void onBefore(ClientTickEvent.Pre event) {
@@ -560,14 +575,16 @@ public final class RedstoneFx {
 		float yaw = Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot);
 		Vec3 way = Vec3.directionFromRotation(0, yaw), right = new Vec3(-way.z, 0, way.x);
 
-		// the legs of the stilts, each foot a step ahead or behind as you walk
+		// the stilts carry on from the body's own legs, in one line from the hip down to the ground
 		double legs = Mth.lerp(partial, r.legsO, r.legs);
 		if (legs > 0.08) {
 			float swing = e.walkAnimation.position(partial), amount = Math.min(1, e.walkAnimation.speed(partial));
 			for (int s = -1; s <= 1; s += 2) {
-				double ahead = Mth.cos(swing * 0.6662f + (s > 0 ? 0 : Mth.PI)) * 0.55 * amount * Math.min(1, legs), up = Math.max(0, Mth.sin(swing * 0.6662f + (s > 0 ? 0 : Mth.PI)) * -0.3 * amount);
-				Vec3 hip = at.add(right.scale(s * 0.14)).add(0, 0.12, 0), foot = at.add(right.scale(s * (0.14 + 0.05 * legs))).add(way.scale(ahead)).add(0, -legs + up, 0);
-				rod(hip, foot.add(0, 0.2, 0), 0.85f, pose, buffers, cam, light);
+				float a = stiltAngle(swing, amount, s > 0);
+				double up = Math.max(0, Mth.sin(swing * STILT_PACE + (s > 0 ? 0 : Mth.PI))) * 0.1 * amount;
+				Vec3 hip = at.add(right.scale(s * 0.112)).add(0, LEG, 0), down = way.scale(-Mth.sin(a)).add(0, -Mth.cos(a), 0);
+				Vec3 foot = hip.add(down.scale((LEG + legs - up) / Mth.cos(a)));
+				rod(hip.add(down.scale(LEG - 0.12)), foot.subtract(down.scale(0.2)), 0.85f, pose, buffers, cam, light);
 				put("rig_plate", foot, way, 0.8f, 0.8f, 0.8f, 0, pose, buffers, cam, light, true);
 			}
 		}
