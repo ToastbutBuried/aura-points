@@ -1,10 +1,18 @@
-# Aura Points – Changelog (4.10 → 6.1.0)
+# Aura Points – Changelog (4.10 → 6.2.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 6.2.0
+- New aura: Redstone. You wear the machine: piston boots that kick you off the ground, a piston fist that slams enemies into walls, and a dispenser pack on your back that shoots, blows steam or keeps watch behind you. Its Ultimate, Last Stop: you throw a bundle of rails, the track builds itself to your enemy, and a TNT minecart comes down it. You can roll it now.
+- New: impact frames. At the biggest moments (every Ultimate, very heavy hits, finishing blows on players and bosses) the picture stands still for a blink, in black and white and then in your aura's colour.
+- Impact frames are yours to set: /impactcolor (or the mod options) turns them off or softer, and picks the colour: your aura's, black and white, or any you like.
+- A red redstone crystal for the Altar Hall.
+- Every player has to update to join a server with this version.
+- Working on now: Redstone's branches. They are still being planned, and the next release is about them.
 
 ## 6.1.0
 - New aura: Spirit. Walk out of your body, knock the soul out of an enemy, slip into a mob and steer it, or bring back what you killed last. Its Ultimate is the Wild Hunt, its branches are Shepherd and Poltergeist. Nothing of it hurts your party.
