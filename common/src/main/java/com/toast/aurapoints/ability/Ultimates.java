@@ -399,6 +399,13 @@ public final class Ultimates {
 		}
 	}
 
+	/** The moment it was all for: an impact frame in the aura's colour. */
+	private static void peak(ServerPlayer p, Run run, Vec3 at, double radius, int delay) {
+		int rgb = run.ability == Ability.SINGULARITY ? VoidAura.VIOLET : 0xFFFFFF;
+		for (AuraType a : AuraType.values()) if (of(a) == run.ability) rgb = a.rgb;
+		ImpactFeel.frame(p, at, radius, rgb, delay);
+	}
+
 	/** Over (or cut short): gravity back, roots let go, displays gone. */
 	private static void end(ServerPlayer p, Run run) {
 		RUNS.remove(run.id);
@@ -560,6 +567,7 @@ public final class Ultimates {
 				sound(level, run.point, AuraSounds.GENERIC_SPLASH.value(), 2.5f, 0.6f);
 				sound(level, run.point, AuraSounds.TRIDENT_THUNDER.value(), 0.4f, 1.6f);
 				AuraFx.burst(level, run.point.x, run.point.y + 0.5, run.point.z, ParticleTypes.SPLASH, 80, 1.0, 0.4);
+				peak(p, run, run.point.add(0, 0.5, 0), AuraConfig.ULT_TIDAL_RADIUS, 170);
 			}
 		}
 		if (run.phaseAt >= 0) {
@@ -658,6 +666,7 @@ public final class Ultimates {
 				e.hurtMarked = true;
 			}
 			sound(level, at, AuraSounds.GENERIC_EXPLODE.value(), 1.5f, 0.9f);
+			peak(p, run, at.add(0, 0.8, 0), radius, 170);
 			sound(level, at, AuraSounds.FIRECHARGE_USE.value(), 0.5f, 0.5f);
 			return true;
 		}
@@ -719,6 +728,7 @@ public final class Ultimates {
 		}
 		AuraFx.burst(level, base.x, base.y + 2, base.z, ParticleTypes.CLOUD, 60, 2.0, 0.3);
 		sound(level, base, AuraSounds.WIND_CHARGE_BURST.value(), 1.6f, 0.7f);
+		peak(p, run, base.add(0, 2, 0), radius + 2, 60);
 		return true;
 	}
 
@@ -782,6 +792,7 @@ public final class Ultimates {
 			}
 			sound(level, c, AuraSounds.GLASS_BREAK.value(), 1.6f, 0.6f);
 			sound(level, c, AuraSounds.GLASS_BREAK.value(), 1.2f, 0.9f);
+			peak(p, run, c.add(0, 1, 0), radius, 60);
 			return true;
 		}
 		return false;
@@ -932,6 +943,7 @@ public final class Ultimates {
 				e.hurtMarked = true;
 			}
 			sound(level, spot, AuraSounds.LIGHTNING_BOLT_THUNDER.value(), 3.0f, 0.7f);
+			peak(p, run, spot.add(0, 1, 0), radius, 60);
 			sound(level, spot, AuraSounds.LIGHTNING_BOLT_IMPACT.value(), 2.0f, 0.8f);
 		}
 		return run.t >= finalAt + 6;
@@ -1008,6 +1020,7 @@ public final class Ultimates {
 			if (run.t % 2 == 0) sound(level, front, AuraSounds.DRIPSTONE_BLOCK_BREAK.value(), 1.2f, 0.5f);
 			if (last) {
 				AuraFx.particles(level, ParticleTypes.EXPLOSION_EMITTER, front.x, front.y + 0.5, front.z, 1, 0, 0, 0, 0);
+				peak(p, run, front.add(0, 1, 0), width + 4, 170);
 				sound(level, front, AuraSounds.MACE_SMASH_GROUND_HEAVY.value(), 2.0f, 0.6f);
 				sound(level, front, AuraSounds.GENERIC_EXPLODE.value(), 1.0f, 0.7f);
 			}
@@ -1129,6 +1142,7 @@ public final class Ultimates {
 				if (Light.undead(e)) e.igniteForSeconds(4);
 			}
 			sound(level, sun, AuraSounds.GENERIC_EXPLODE.value(), 1.0f, 1.6f);
+			peak(p, run, sun, r, 60);
 			sound(level, sun, AuraSounds.FIREWORK_ROCKET_LARGE_BLAST.value(), 1.5f, 1.0f);
 		}
 		return run.t >= burstAt + 4;
@@ -1270,6 +1284,7 @@ public final class Ultimates {
 				e.hurtMarked = true;
 			}
 			sound(level, c, AuraSounds.GENERIC_EXPLODE.value(), 2.0f, 0.6f);
+			peak(p, run, c, blast, 170);
 			sound(level, c, AuraSounds.ENDER_DRAGON_GROWL.value(), 0.5f, 1.6f);
 		}
 		return run.t >= collapseAt + 8;

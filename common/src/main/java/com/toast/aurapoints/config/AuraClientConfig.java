@@ -66,6 +66,7 @@ public final class AuraClientConfig {
 	public static final ModConfigSpec.EnumValue<Shimmer> AURA_SHIMMER;
 	public static final ModConfigSpec.EnumValue<IdleBreathing> IDLE_BREATHING;
 	public static final ModConfigSpec.EnumValue<EffectLevel> EFFECT_LEVEL;
+	public static final ModConfigSpec.EnumValue<ImpactFrames> IMPACT_FRAMES;
 	public static final ModConfigSpec.EnumValue<ArenaMessages> ARENA_MESSAGES;
 	public static final ModConfigSpec.DoubleValue SHIMMER_DENSITY, DAMAGE_NUMBER_SIZE, DAMAGE_NUMBER_TIME, FLASH_INTENSITY, IMPACT_FEEL;
 	public static final ModConfigSpec.BooleanValue HELD_SHAKE, REWORKED_ICONS, KILL_FLOURISH, DEATH_RECAP, SHADER_HAND_LIGHT;
@@ -255,6 +256,14 @@ public final class AuraClientConfig {
 		RIGHT,
 		/** a short bar right under the crosshair */
 		CROSSHAIR
+	}
+
+	/** The frozen black-and-white picture on the biggest moments (client/ImpactFrame). */
+	public enum ImpactFrames {
+		OFF,
+		/** less than half as strong */
+		SOFT,
+		FULL
 	}
 
 	/** One switch for weaker computers: how much of the server's particle effects and the mod's own extras you see. */
@@ -476,6 +485,10 @@ public final class AuraClientConfig {
 						"Camera shake, zoom punch and reduced motion still apply on top.")
 				.translation("aurapoints.configuration.impactFeel")
 				.defineInRange("impactFeel", 1.0, 0.0, 2.0);
+		IMPACT_FRAMES = b.comment("Impact frames: on an Ultimate's peak, a very heavy hit or a finishing blow the picture stands still for a moment, black and white,",
+						"then in your aura's colour. OFF, SOFT or FULL. Only the picture stands, the game runs on. Reduced motion turns it off, flash intensity weakens it.")
+				.translation("aurapoints.configuration.impactFrames")
+				.defineEnum("impactFrames", ImpactFrames.FULL);
 		KILL_FLOURISH = b.comment("A short flourish on a player kill, on a mob kill in a kill chain (3 kills in 6 seconds) and on the last mob of a wave:",
 						"the view narrows for a moment, the screen edges turn grey and the big kill bell rings. Reduced motion keeps only the bell.")
 				.translation("aurapoints.configuration.killFlourish")

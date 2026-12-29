@@ -82,6 +82,13 @@ public final class DevShowcaseClient {
 		}
 	}
 
+	/** Scripted films (ImpactDevTest.film, singleplayer): 0 first person, 1 from behind, 2 from the front. */
+	public static void camera(int kind) {
+		Minecraft mc = Minecraft.getInstance();
+		mc.execute(() -> mc.options.setCameraType(kind == 0 ? net.minecraft.client.CameraType.FIRST_PERSON
+				: kind == 1 ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+	}
+
 	private static int ticksIn = 0;
 	/** The idle gallery: the idle seen last tick and how far it was. */
 	private static int galleryIdle = -1, galleryTick = -1;

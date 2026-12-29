@@ -35,6 +35,7 @@ public final class ImpactFx {
 
 	/** FxPacket.DAMAGE: one of your hits landed (flags as in DamageNumbers). */
 	public static void onHit(Minecraft mc, Entity victim, float damage, int flags) {
+		ImpactFrame.onHit(victim, damage, flags);
 		float k = strength();
 		if (k <= 0 || mc.player == null) return;
 		boolean kill = (flags & 2) != 0, crit = (flags & ImpactFeel.FLAG_CRIT) != 0;

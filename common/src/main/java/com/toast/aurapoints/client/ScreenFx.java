@@ -169,6 +169,7 @@ public final class ScreenFx {
 			case FxPacket.FLASH -> FlashKnives.onPacket(p.value(), p.text());
 			case FxPacket.SPORE -> SporeFx.onPacket(p.value(), p.text());
 			case FxPacket.TRIGGER -> TriggerFx.onPacket(p.value(), p.text());
+			case FxPacket.IMPACT -> ImpactFrame.onPacket(p.value(), p.text());
 			case FxPacket.SPIRIT -> SpiritFx.onPacket(p.value(), p.text());
 			case FxPacket.FATE -> FateFx.onPacket(p.value(), p.text());
 			case FxPacket.CHOICE -> ChoiceScreen.onPacket(p.text());

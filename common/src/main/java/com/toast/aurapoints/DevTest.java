@@ -52,6 +52,7 @@ final class DevTest {
 		SporeDevTest.register(dispatcher);
 		TriggerDevTest.register(dispatcher);
 		SpiritDevTest.register(dispatcher);
+		ImpactDevTest.register(dispatcher);
 		CastDevTest.register(dispatcher);
 		ChainDevTest.register(dispatcher);
 		ChainStackDevTest.register(dispatcher);

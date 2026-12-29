@@ -26,6 +26,19 @@ public final class ImpactFeel {
 		return Math.min(100, Math.round(25 + 55 * s) + (kill ? 20 : 0));
 	}
 
+	/**
+	 * An impact frame (client/ImpactFrame) for a big moment at {@code at}: the owner sees it, and every other player
+	 * standing in it. {@code delay} ms lets an explosion open up before the picture stands.
+	 */
+	public static void frame(net.minecraft.server.level.ServerPlayer owner, net.minecraft.world.phys.Vec3 at, double radius, int rgb, int delay) {
+		var packet = new com.toast.aurapoints.network.FxPacket(com.toast.aurapoints.network.FxPacket.IMPACT, rgb,
+				String.format(java.util.Locale.ROOT, "%.2f;%.2f;%.2f;%d", at.x, at.y, at.z, delay));
+		for (var p : owner.serverLevel().players()) {
+			if (p == owner || p.distanceToSqr(at) < radius * radius)
+				com.toast.aurapoints.shim.neoforge.network.PacketDistributor.sendToPlayer(p, packet);
+		}
+	}
+
 	/** S / M / L / XL, for the readout. */
 	public static String sizeName(float damage) {
 		float s = size(damage);

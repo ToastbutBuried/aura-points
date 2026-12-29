@@ -241,6 +241,8 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 * Seance: "seance,ID,TICKS,x,y,z", then "trace,ID,ACTOR,ROLE,NAME_OR_TYPE,UUID,STEP;t:x:y:z:yaw:pitch:swing;..." (ROLE v = victim, k = killer; split under 30000 characters).
 	 */
 	public static final byte SPIRIT = 47;
+	/** An impact frame (client/ImpactFrame, ability/ImpactFeel.frame): value = its colour, text = "x;y;z;delay in ms". To who did it and the players it hit. */
+	public static final byte IMPACT = 48;
 
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));
