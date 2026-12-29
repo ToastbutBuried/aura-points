@@ -259,6 +259,8 @@ public final class Gestures {
 				return TriggerGestures.arms(variant);
 			case BendingAnimPacket.GESTURE_SPIRIT:
 				return SpiritGestures.arms(variant);
+			case BendingAnimPacket.GESTURE_REDSTONE:
+				return RedstoneGestures.arms(variant);
 			case BendingAnimPacket.GESTURE_EARTH, BendingAnimPacket.GESTURE_LIGHT, BendingAnimPacket.GESTURE_BLOOD, BendingAnimPacket.GESTURE_VOID, BendingAnimPacket.GESTURE_MAGE, BendingAnimPacket.GESTURE_SPORE:
 				return AuraGestures.arms(kind, variant);
 			default:
@@ -505,6 +507,8 @@ public final class Gestures {
 				return TriggerGestures.body(variant);
 			case BendingAnimPacket.GESTURE_SPIRIT:
 				return SpiritGestures.body(variant);
+			case BendingAnimPacket.GESTURE_REDSTONE:
+				return RedstoneGestures.body(variant);
 			case BendingAnimPacket.GESTURE_EARTH, BendingAnimPacket.GESTURE_LIGHT, BendingAnimPacket.GESTURE_BLOOD, BendingAnimPacket.GESTURE_VOID, BendingAnimPacket.GESTURE_MAGE, BendingAnimPacket.GESTURE_SPORE:
 				return AuraGestures.body(kind, variant);
 			default:

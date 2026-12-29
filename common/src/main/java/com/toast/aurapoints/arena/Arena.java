@@ -302,6 +302,7 @@ public final class Arena {
 		// nor mushrooms, nor an infection on them
 		com.toast.aurapoints.ability.Spore.forget(player);
 		com.toast.aurapoints.ability.Trigger.forget(player);
+		com.toast.aurapoints.ability.Redstone.forget(player);
 		// nor a soul out of its body
 		com.toast.aurapoints.ability.Spirit.forget(player);
 		NetworkHandler.syncAura(player, AuraState.get(player.getServer()).getOrCreate(player.getUUID()));

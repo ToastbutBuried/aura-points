@@ -250,6 +250,7 @@ public final class ArenaFx {
 			case FATE -> -1;
 			case SAND -> -1;
 			case SPIRIT -> -1;
+			case REDSTONE -> -1;
 		};
 	}
 

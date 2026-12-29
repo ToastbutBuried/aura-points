@@ -511,6 +511,7 @@ public final class AltarRitual {
 			case FATE -> ParticleTypes.WAX_ON;
 			case SAND -> new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
 			case SPIRIT -> ParticleTypes.SCULK_SOUL;
+			case REDSTONE -> net.minecraft.core.particles.DustParticleOptions.REDSTONE;
 			default -> ParticleTypes.ENCHANT;
 		};
 	}
@@ -531,6 +532,7 @@ public final class AltarRitual {
 			case FATE -> AuraSounds.BOOK_PAGE_TURN.value();
 			case SAND -> AuraSounds.SAND_BREAK.value();
 			case SPIRIT -> AuraSounds.SOUL_ESCAPE.value();
+			case REDSTONE -> AuraSounds.REDSTONE_UNFOLD.value();
 			default -> AuraSounds.BEACON_AMBIENT.value();
 		};
 	}
@@ -829,6 +831,9 @@ public final class AltarRitual {
 		LORE.put(AuraType.SPIRIT, new String[]{"The dead do not leave. They stand a little to the side, and wait to be asked.",
 				"Its crystal went up last. The builders counted the crystals every evening, and always found one too many.",
 				"The awakened call the riders by name. Nobody has ever heard one answer, but they always come."});
+		LORE.put(AuraType.REDSTONE, new String[]{"It was no gift. Somebody built it, and the crystal let them.",
+				"Its crystal was still ticking when they carried it in. The builders took it apart to look, and had two parts left over.",
+				"The awakened are never finished. Ask one about the noise in the left boot, and bring a chair."});
 	}
 
 	/** /aura altar lore [aura]: the keeper's story of a pillar (the aura you hold without an argument). */
@@ -922,6 +927,7 @@ public final class AltarRitual {
 			case FATE -> AuraSounds.NOTE_BLOCK_CHIME.value();
 			case SAND -> AuraSounds.SAND_STEP.value();
 			case SPIRIT -> AuraSounds.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS.value();
+			case REDSTONE -> AuraSounds.REDSTONE_FOLD.value();
 			default -> AuraSounds.AMETHYST_BLOCK_CHIME.value();
 		};
 	}
@@ -1202,6 +1208,7 @@ public final class AltarRitual {
 			case BLOOD -> 10;
 			case SAND -> 12;
 			case SPIRIT -> 13;
+			case REDSTONE -> 14;
 			default -> 11;
 		};
 	}

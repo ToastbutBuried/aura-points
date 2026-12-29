@@ -295,6 +295,13 @@ public final class TouchedMobs {
 				AuraFx.line(level, c, tc, ParticleTypes.SCULK_SOUL, (int) (dist * 2));
 				AuraFx.sound(level, mob, AuraSounds.SOUL_ESCAPE.value(), 1.6f, 0.7f);
 			}
+			case REDSTONE -> { // Piston: a short hard shove
+				if (dist > 6) return false;
+				t.hurt(src, dmg * 0.8f);
+				t.knockback(1.6, mob.getX() - t.getX(), mob.getZ() - t.getZ());
+				AuraFx.line(level, c, tc, AuraFx.dust(0xFF3A22, 1.0f), (int) (dist * 4));
+				AuraFx.sound(level, mob, AuraSounds.REDSTONE_FIST.value(), 1.0f, 0.8f);
+			}
 			case FATE -> { // Coin toss: a hard hit, or it hurts itself
 				if (dist > 8) return false;
 				boolean heads = mob.getRandom().nextInt(3) > 0;

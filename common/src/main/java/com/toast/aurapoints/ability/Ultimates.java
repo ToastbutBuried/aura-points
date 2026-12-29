@@ -58,7 +58,7 @@ public final class Ultimates {
 
 	/** In gesture-variant order (BendingAnimPacket.GESTURE_ULTIMATE). */
 	public static final Ability[] ORDER = {Ability.ECLIPSE, Ability.TIDAL_ASCENSION, Ability.PHOENIX, Ability.TEMPEST,
-			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM, Ability.EVERYWHERE_AT_ONCE, Ability.SHROOM_TITAN, Ability.ONE_MORE_TIME, Ability.WILD_HUNT};
+			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM, Ability.EVERYWHERE_AT_ONCE, Ability.SHROOM_TITAN, Ability.ONE_MORE_TIME, Ability.WILD_HUNT, Ability.LAST_STOP};
 
 	public static Ability of(AuraType aura) {
 		if (aura == null) return null;
@@ -77,6 +77,7 @@ public final class Ultimates {
 			case FATE -> Ability.HOUSE_RULES;
 			case SAND -> Ability.SANDSTORM;
 			case SPIRIT -> Ability.WILD_HUNT;
+			case REDSTONE -> Ability.LAST_STOP;
 			default -> null;
 		};
 	}
@@ -271,6 +272,15 @@ public final class Ultimates {
 		// Fate's House Rules: FateRules keeps the table itself, no timed Run (the caster plays along)
 		if (ult == Ability.HOUSE_RULES) {
 			if (FateRules.start(player, now)) {
+				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
+				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
+				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
+			}
+			return;
+		}
+		// Redstone's Last Stop: the track lays itself, you fight on meanwhile
+		if (ult == Ability.LAST_STOP) {
+			if (Redstone.lastStop(player, now)) {
 				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);

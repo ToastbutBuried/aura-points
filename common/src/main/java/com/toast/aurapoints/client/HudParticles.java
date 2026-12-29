@@ -192,6 +192,9 @@ public final class HudParticles {
 			// grains trickling off the bottom edge
 			case SAND -> add(ex, bottom, (RANDOM.nextFloat() - 0.5f) * 3, 16 + RANDOM.nextFloat() * 12, 0.7f + RANDOM.nextFloat() * 0.4f, 1,
 					RANDOM.nextBoolean() ? 0xF2DDA4 : rgb, 0);
+			// sparks thrown off the frame, falling fast
+			case REDSTONE -> add(ex, bottom, (RANDOM.nextFloat() - 0.5f) * 14, -10 - RANDOM.nextFloat() * 8, 0.5f + RANDOM.nextFloat() * 0.4f, 1,
+					RANDOM.nextBoolean() ? 0xFFC2A8 : rgb, 40);
 			// wisps drifting up off the frame, slowly
 			case SPIRIT -> add(ex, bottom, (RANDOM.nextFloat() - 0.5f) * 6, -6 - RANDOM.nextFloat() * 6, 1.0f + RANDOM.nextFloat() * 0.6f, 1,
 					RANDOM.nextBoolean() ? 0xE6FFF8 : rgb, 0);

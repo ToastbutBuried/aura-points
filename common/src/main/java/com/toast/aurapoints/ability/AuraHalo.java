@@ -60,6 +60,9 @@ public final class AuraHalo {
 			// Spirit: a cold pale ring, now and then a soul slips off it
 			case SPIRIT -> new Style(0x8FE3CF, 0xE6FFF8, null, ParticleTypes.SCULK_SOUL, 0.05,
 					AuraFx.dust(0xBFF5E6, 0.6f), 0.14);
+			// Redstone: a hot red wire, small sparks jump off it
+			case REDSTONE -> new Style(0xE0301E, 0xFFB08A, null, ParticleTypes.ELECTRIC_SPARK, 0.04,
+					AuraFx.dust(0xFF3A22, 0.6f), 0.14);
 		};
 	}
 

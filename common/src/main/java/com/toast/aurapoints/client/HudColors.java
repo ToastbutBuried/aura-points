@@ -42,6 +42,7 @@ public final class HudColors {
 				case FATE -> 0xD9A21B;
 				case SAND -> 0xC9B07A;
 				case SPIRIT -> 0x9ADBD0;
+				case REDSTONE -> 0xE0705C;
 			};
 			// no blue-against-yellow pairs (tritanopia)
 			case BLUE_YELLOW -> switch (aura) {
@@ -60,6 +61,7 @@ public final class HudColors {
 				case FATE -> 0xE0A030;
 				case SAND -> 0xC8A878;
 				case SPIRIT -> 0x8ED6C6;
+				case REDSTONE -> 0xD87866;
 			};
 			case HIGH_CONTRAST -> switch (aura) {
 				case SHADOW -> 0xC040FF;
@@ -77,6 +79,7 @@ public final class HudColors {
 				case FATE -> 0xFFC830;
 				case SAND -> 0xFFE0A0;
 				case SPIRIT -> 0xB0FFE8;
+				case REDSTONE -> 0xFF8A70;
 			};
 		};
 	}

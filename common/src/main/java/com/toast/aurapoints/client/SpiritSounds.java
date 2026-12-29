@@ -76,7 +76,8 @@ final class SpiritSounds {
 		});
 	}
 
-	private static void loop(Object key, SoundEvent what, float volume, int in, int out, Supplier<Vec3> where, Supplier<Float> speed) {
+	/** Also for the other auras that draw their own things (client/RedstoneFx). */
+	static void loop(Object key, SoundEvent what, float volume, int in, int out, Supplier<Vec3> where, Supplier<Float> speed) {
 		if (LOOPS.containsKey(key)) return;
 		Loop loop = new Loop(what, volume, in, out, where, speed);
 		LOOPS.put(key, loop);

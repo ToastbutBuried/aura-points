@@ -518,6 +518,8 @@ public final class Chains {
 		add(json, "spirit", "leave_body:tap", "soul_punch:tap", "Out of Body", 0.30, "none", 0).addProperty("window", 10);
 		// a Haunt lasts 6 s
 		add(json, "spirit", "soul_punch:charged", "last_kill:tap", "Jump Scare", 0.0, "scare", 0.40).addProperty("window", 6);
+		add(json, "redstone", "kick_off:tap", "piston_fist:tap", "Running Start", 0.30, "none", 0).addProperty("window", 3);
+		add(json, "redstone", "piston_fist:sneak", "volley:tap", "Scrapyard", 0.25, "none", 0).addProperty("window", 4);
 		add(json, "verdant", "vine_hook", "entanglement", "Snare", 0.25, "slow", 3);
 		add(json, "verdant", "entanglement", "verdant_viper", "Ambush Bite", 0.35, "poison", 4).addProperty("lasts", 8);
 		// the whole flight up from a Bounce Cap

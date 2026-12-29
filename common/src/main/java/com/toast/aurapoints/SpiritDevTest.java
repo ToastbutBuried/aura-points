@@ -168,7 +168,7 @@ final class SpiritDevTest {
 	// A player on a connection to nowhere
 	// ---------------------------------------------------------------
 
-	private static final class Fake {
+	static final class Fake {
 		final GameProfile profile;
 		final List<String> fx = new ArrayList<>(), deaths = new ArrayList<>();
 		EmbeddedChannel channel;
@@ -196,7 +196,7 @@ final class SpiritDevTest {
 
 		void read() {
 			for (Object o; (o = channel.readOutbound()) != null; ) {
-				if (o instanceof ClientboundCustomPayloadPacket c && c.payload() instanceof FxPacket x && x.kind() == FxPacket.SPIRIT) fx.add(x.text());
+				if (o instanceof ClientboundCustomPayloadPacket c && c.payload() instanceof FxPacket x && (x.kind() == FxPacket.SPIRIT || x.kind() == FxPacket.REDSTONE || x.kind() == FxPacket.IMPACT)) fx.add(x.text());
 				if (o instanceof ClientboundPlayerCombatKillPacket k) deaths.add(k.message().getString());
 			}
 		}

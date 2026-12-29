@@ -34,6 +34,7 @@ Along the altar hall's windows every aura has a **crystal** on a small pillar, a
 | Blood | Blood Moon | red sky, lifesteal and bleeding for all nearby (needs the blood bar) |
 | Sand | Sandstorm | a storm that moves with you, hides you and wears down every enemy inside |
 | Spirit | Wild Hunt | ride at the head of six ghost riders and trample whoever is in the way |
+| Redstone | Last Stop | throw the rails, they lay a track to your enemy, and a TNT cart rolls down it |
 | Arcane | Last Prism | six rainbow beams merge into one |
 | Arcane (Healer) | Sanctum | a dome that heals and shields friends |
 | Arcane (Chronomancer) | Stopped Clock | enemies around you freeze; hits on them land all at once |

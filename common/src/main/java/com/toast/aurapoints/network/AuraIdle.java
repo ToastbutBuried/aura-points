@@ -18,7 +18,7 @@ final class AuraIdle {
 		switch (aura) {
 			case FIRE -> HudMotes.embers(g, ability, now);
 			case FROST -> HudMotes.frost(g, ability, now);
-			case THUNDER -> HudMotes.sparks(g, ability, now);
+			case THUNDER, REDSTONE -> HudMotes.sparks(g, ability, now);
 			case WATER -> HudMotes.ripples(g, ability, rgb, now);
 			case SHADOW -> HudMotes.smoke(g, ability, now);
 			case MAGE, RESONANCE, FATE, SPIRIT -> HudMotes.runes(g, ability, rgb, now);

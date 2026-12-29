@@ -1136,6 +1136,12 @@
     "custom_model_data": 13
    },
    "model": "aurapoints:item/altar_cap_spirit"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 14
+   },
+   "model": "aurapoints:item/altar_cap_redstone"
   }
  ]
 }

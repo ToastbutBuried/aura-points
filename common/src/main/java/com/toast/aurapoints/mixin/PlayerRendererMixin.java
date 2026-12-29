@@ -27,6 +27,7 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
 	private void aurapoints$skates(EntityRendererProvider.Context context, boolean slim, CallbackInfo ci) {
 		addLayer(new SkateLayer(this));
 		addLayer(new com.toast.aurapoints.client.SporeLayer(this));
+		addLayer(new com.toast.aurapoints.client.RedstoneLayer(this));
 		addLayer(new com.toast.aurapoints.client.TriggerThumb(this));
 	}
 
@@ -69,6 +70,13 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
 	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderHand", at = @At("HEAD"), argsOnly = true)
 	private int aurapoints$brightHand(int light, PoseStack pose, MultiBufferSource buffers, int same, AbstractClientPlayer player) {
 		return com.toast.aurapoints.client.WhiteFire.isLight(player) ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT : light;
+	}
+
+	/** Redstone: the piston on the bare hand you see yourself (client/RedstoneLayer). */
+	@Inject(method = "renderHand", at = @At("TAIL"))
+	private void aurapoints$pistonHand(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, net.minecraft.client.model.geom.ModelPart arm,
+									   net.minecraft.client.model.geom.ModelPart sleeve, CallbackInfo ci) {
+		if (arm == getModel().rightArm) com.toast.aurapoints.client.RedstoneLayer.hand(pose, buffers, light, player, arm);
 	}
 
 	@Inject(method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V",

@@ -7361,5 +7361,245 @@
    }
   ],
   "subtitle": "subtitles.aurapoints.spirit.hunt_gallop"
+ },
+ "redstone.kick": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/kick1"
+   },
+   {
+    "name": "aurapoints:redstone/kick2"
+   },
+   {
+    "name": "aurapoints:redstone/kick3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.kick"
+ },
+ "redstone.stilts": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/stilts1"
+   },
+   {
+    "name": "aurapoints:redstone/stilts2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.stilts"
+ },
+ "redstone.dozer": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/dozer1"
+   },
+   {
+    "name": "aurapoints:redstone/dozer2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.dozer"
+ },
+ "redstone.fold": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/fold1"
+   },
+   {
+    "name": "aurapoints:redstone/fold2"
+   },
+   {
+    "name": "aurapoints:redstone/fold3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.fold"
+ },
+ "redstone.unfold": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/unfold1"
+   },
+   {
+    "name": "aurapoints:redstone/unfold2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.unfold"
+ },
+ "redstone.fist": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/fist1"
+   },
+   {
+    "name": "aurapoints:redstone/fist2"
+   },
+   {
+    "name": "aurapoints:redstone/fist3"
+   },
+   {
+    "name": "aurapoints:redstone/fist4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.fist"
+ },
+ "redstone.wall": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/wall1"
+   },
+   {
+    "name": "aurapoints:redstone/wall2"
+   },
+   {
+    "name": "aurapoints:redstone/wall3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.wall"
+ },
+ "redstone.sticky": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/sticky1"
+   },
+   {
+    "name": "aurapoints:redstone/sticky2"
+   },
+   {
+    "name": "aurapoints:redstone/sticky3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.sticky"
+ },
+ "redstone.hammer": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/hammer1"
+   },
+   {
+    "name": "aurapoints:redstone/hammer2"
+   },
+   {
+    "name": "aurapoints:redstone/hammer3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.hammer"
+ },
+ "redstone.bolt": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/bolt1"
+   },
+   {
+    "name": "aurapoints:redstone/bolt2"
+   },
+   {
+    "name": "aurapoints:redstone/bolt3"
+   },
+   {
+    "name": "aurapoints:redstone/bolt4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.bolt"
+ },
+ "redstone.steam": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/steam1"
+   },
+   {
+    "name": "aurapoints:redstone/steam2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.steam"
+ },
+ "redstone.part_off": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/part_off1"
+   },
+   {
+    "name": "aurapoints:redstone/part_off2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.part_off"
+ },
+ "redstone.part_on": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/part_on1"
+   },
+   {
+    "name": "aurapoints:redstone/part_on2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.part_on"
+ },
+ "redstone.throw": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/throw"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.throw"
+ },
+ "redstone.rail": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/rail1"
+   },
+   {
+    "name": "aurapoints:redstone/rail2"
+   },
+   {
+    "name": "aurapoints:redstone/rail3"
+   },
+   {
+    "name": "aurapoints:redstone/rail4"
+   },
+   {
+    "name": "aurapoints:redstone/rail5"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.rail"
+ },
+ "redstone.cart": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/cart"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.cart"
+ },
+ "redstone.fuse": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/fuse"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.fuse"
+ },
+ "redstone.boom": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/boom1"
+   },
+   {
+    "name": "aurapoints:redstone/boom2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.boom"
+ },
+ "ui.ready.redstone": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/ready"
+   }
+  ]
+ },
+ "redstone.cart_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:redstone/cart_loop"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.redstone.cart_loop"
  }
 }

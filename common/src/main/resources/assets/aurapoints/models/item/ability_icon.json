@@ -726,6 +726,30 @@
   },
   {
    "predicate": {
+    "custom_model_data": 121
+   },
+   "model": "aurapoints:item/ability_icon/kick_off"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 122
+   },
+   "model": "aurapoints:item/ability_icon/piston_fist"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 123
+   },
+   "model": "aurapoints:item/ability_icon/volley"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 124
+   },
+   "model": "aurapoints:item/ability_icon/last_stop"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -2498,6 +2522,34 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/wild_hunt"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2121,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/kick_off"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2122,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/piston_fist"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2123,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/volley"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2124,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/last_stop"
   }
  ]
 }

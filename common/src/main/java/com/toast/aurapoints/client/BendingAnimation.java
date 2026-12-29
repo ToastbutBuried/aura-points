@@ -878,7 +878,10 @@ public class BendingAnimation implements IAnimation {
 	@Override
 	public FirstPersonConfiguration getFirstPersonConfiguration(float tickDelta) {
 		// the Elementalist's tome stays in its hand (5.82.0): its pages keep flapping through the roll and the casts
-		return new FirstPersonConfiguration(true, true, ElementTome.inArm(player, true), ElementTome.inArm(player, false));
+		// Redstone's fist: only the arm that shoots, the other one would hang in the picture
+		boolean oneArm = gestureTick >= 0 && gestureKind == BendingAnimPacket.GESTURE_REDSTONE
+				&& (gestureVariant == BendingAnimPacket.REDSTONE_FIST || gestureVariant == BendingAnimPacket.REDSTONE_STICKY);
+		return new FirstPersonConfiguration(true, !oneArm, ElementTome.inArm(player, true), ElementTome.inArm(player, false));
 	}
 
 	/** 1 = arms tremble while holding a charge, 0 = they hold still (client option heldShake). */

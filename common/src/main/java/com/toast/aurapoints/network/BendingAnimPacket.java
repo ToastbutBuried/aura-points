@@ -179,6 +179,9 @@ public record BendingAnimPacket(int entityId, byte state, int windup, int hold) 
 	/** Spirit (client/SpiritGestures), one per move. The client starts them itself from FxPacket.SPIRIT, all but SPIRIT_HAUNT: nobody but the victim hears of a Haunt, so the server sends that one. */
 	public static final int GESTURE_SPIRIT = 33;
 	public static final int SPIRIT_LEAVE = 0, SPIRIT_BACK = 1, SPIRIT_COME = 2, SPIRIT_CAST = 3, SPIRIT_PUNCH = 4, SPIRIT_POSSESS = 5, SPIRIT_HAUNT = 6, SPIRIT_RAISE = 7, SPIRIT_SEANCE = 8, SPIRIT_LANTERN = 9;
+	/** Redstone (client/RedstoneGestures), one per move, all sent by the server. */
+	public static final int GESTURE_REDSTONE = 34;
+	public static final int REDSTONE_KICK = 0, REDSTONE_STILTS = 1, REDSTONE_DOZER = 2, REDSTONE_FIST = 3, REDSTONE_STICKY = 4, REDSTONE_HAMMER = 5, REDSTONE_VOLLEY = 6, REDSTONE_STEAM = 7;
 
 	/** What an idle needs of the hands. */
 	public enum Hold {

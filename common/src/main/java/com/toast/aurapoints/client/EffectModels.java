@@ -120,6 +120,8 @@ public final class EffectModels {
 	static final Map<String, ModelResourceLocation> TRIGGER = new HashMap<>();
 	/** The Spirit aura (client/SpiritFx), by name. */
 	static final Map<String, ModelResourceLocation> SPIRIT = new HashMap<>();
+	/** The Redstone aura (client/RedstoneFx), by name. */
+	static final Map<String, ModelResourceLocation> REDSTONE = new HashMap<>();
 
 	static {
 		for (var c : com.toast.aurapoints.ability.FateCards.Card.values()) FATE_CARDS.put(c.name(), item("fate_card_" + c.picture));
@@ -127,6 +129,7 @@ public final class EffectModels {
 		for (var name : java.util.List.of("prime_mark_ring", "prime_mark_core", "coin", "catch_mark_ring", "catch_mark_hand", "warm_spot_scorch", "warm_spot_cold", "warm_spot_warm", "warm_spot_hot",
 				"time_bomb_case", "time_bomb_lid", "time_bomb_hour", "time_bomb_minute", "time_bomb_charge_off", "time_bomb_charge_on")) TRIGGER.put(name, item(name));
 		for (var name : java.util.List.of("soul_wisp", "soul_fist", "soul_lantern_frame", "soul_lantern_flame", "soul_lantern_ring", "haunt_mask", "possess_mark", "body_thread")) SPIRIT.put(name, item(name));
+		for (var name : java.util.List.of("rig_boot", "rig_rod", "rig_plate", "rig_dozer", "rig_arm", "rig_fist", "rig_fist_sticky", "rig_pack", "rig_gun", "rig_bolt", "rig_part", "rig_rail", "rig_bundle", "rig_cart")) REDSTONE.put(name, item(name));
 	}
 
 	private static ModelResourceLocation item(String name) {
@@ -158,6 +161,7 @@ public final class EffectModels {
 		FATE_RULES.values().forEach(event::register);
 		TRIGGER.values().forEach(event::register);
 		SPIRIT.values().forEach(event::register);
+		REDSTONE.values().forEach(event::register);
 		for (var part : java.util.List.of(FATE_HEAD, FATE_BODY, FATE_HAND_L, FATE_HAND_R, FATE_CHAIR)) event.register(part);
 		for (Fx fx : FX.values()) {
 			event.register(fx.model);

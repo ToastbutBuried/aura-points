@@ -46,7 +46,7 @@ public final class CastDevTest {
 			try {
 				int i = 0;
 				for (AuraType aura : new AuraType[]{AuraType.FIRE, AuraType.WATER, AuraType.SHADOW, AuraType.WIND, AuraType.FROST, AuraType.THUNDER, AuraType.VERDANT,
-						AuraType.EARTH, AuraType.LIGHT, AuraType.BLOOD, AuraType.MAGE, AuraType.FATE, AuraType.SAND, AuraType.SPIRIT}) {
+						AuraType.EARTH, AuraType.LIGHT, AuraType.BLOOD, AuraType.MAGE, AuraType.FATE, AuraType.SAND, AuraType.SPIRIT, AuraType.REDSTONE}) {
 					ServerPlayer fake = FakePlayerFactory.get(level, new GameProfile(UUID.fromString("5d1e3c1a-0000-4000-8000-00000000c0" + (10 + i++)), "Cast" + aura.displayName));
 					var spawn = level.getSharedSpawnPos();
 					// looking a little down: the root casts want ground under the crosshair
@@ -97,6 +97,7 @@ public final class CastDevTest {
 							}
 							if (ability == Ability.SAND_WALL && mode == CastMode.SNEAK) needsOther = true;
 							// Come Here only out of the body; nobody to punch or to steer, nobody killed yet; nobody died here
+							if (aura == AuraType.REDSTONE) com.toast.aurapoints.ability.Redstone.forget(fake); // one move at a time
 							if (aura == AuraType.SPIRIT) {
 								com.toast.aurapoints.ability.Spirit.forget(fake);
 								needsOther = ability == Ability.SOUL_PUNCH || mode == CastMode.SNEAK || ability == Ability.LAST_KILL && mode == CastMode.TAP;
@@ -122,6 +123,7 @@ public final class CastDevTest {
 					if (com.toast.aurapoints.ability.VerdantViper.isSteering(fake)) com.toast.aurapoints.ability.VerdantViper.press(fake, server.getTickCount() + 10000);
 					if (aura == AuraType.EARTH) com.toast.aurapoints.ability.Earth.onLogout(fake);
 					if (aura == AuraType.SPIRIT) com.toast.aurapoints.ability.Spirit.logout(fake);
+					if (aura == AuraType.REDSTONE) com.toast.aurapoints.ability.Redstone.forget(fake);
 				}
 				log("an ability without variants keeps its normal cast only: LISTENING_TREE sneak has=" + CastMode.has(Ability.LISTENING_TREE, CastMode.SNEAK)
 						+ " charged has=" + CastMode.has(Ability.LISTENING_TREE, CastMode.CHARGED) + " (must be false false)");

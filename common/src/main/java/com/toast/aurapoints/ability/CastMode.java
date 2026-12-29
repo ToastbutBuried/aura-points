@@ -95,6 +95,10 @@ public enum CastMode {
 		put(Ability.LEAVE_BODY, SNEAK, CHARGED);
 		put(Ability.SOUL_PUNCH, SNEAK, CHARGED);
 		put(Ability.LAST_KILL, SNEAK, CHARGED);
+		// Redstone
+		put(Ability.KICK_OFF, SNEAK, CHARGED);
+		put(Ability.PISTON_FIST, SNEAK, CHARGED);
+		put(Ability.VOLLEY, SNEAK, CHARGED);
 	}
 
 	private static void put(Ability ability, CastMode first, CastMode... more) {

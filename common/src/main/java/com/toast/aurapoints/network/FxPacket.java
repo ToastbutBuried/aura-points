@@ -243,6 +243,14 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	public static final byte SPIRIT = 47;
 	/** An impact frame (client/ImpactFrame, ability/ImpactFeel.frame): value = its colour, text = "x;y;z;delay in ms". To who did it and the players it hit. */
 	public static final byte IMPACT = 48;
+	/**
+	 * Redstone (ability/Redstone -> client/RedstoneFx): value = the caster's entity id. What lasts is repeated every second (0 = over).
+	 * "kick,x,y,z", "stilts,LEFT,TOTAL,HEIGHT", "dozer,TICKS,YAW", "crush,x,y,z", "fist,KIND,FAR,dx,dy,dz" (KIND 1 = sticky; d = the direction x 100), "hammer,HITS,EVERY", "thump,x,y,z",
+	 * "volley,BOLTS", "bolt,x,y,z,dx,dy,dz,FAR", "ping,x,y,z", "steam,RADIUS", "watch,LEFT", "shot,x,y,z", "spring,LEFT",
+	 * "lost,PART,x,y,z,TICKS" (0 boots, 1 fist, 2 pack), "found,PART,PICKED_UP", "over".
+	 * Last Stop: "throw,ID,x,y,z" (the first point), "rail,ID,N,x,y,z" (point N), "cart,ID,WAITS,TICKS", "boom,ID".
+	 */
+	public static final byte REDSTONE = 49;
 
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));

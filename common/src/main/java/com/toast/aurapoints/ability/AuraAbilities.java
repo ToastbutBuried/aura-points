@@ -840,7 +840,27 @@ public final class AuraAbilities {
 						+ fmt(AuraConfig.SPIRIT_BUSINESS_COOLDOWN_TICKS / 1200f) + " minutes, not in arenas."),
 		WILD_HUNT("Wild Hunt", true, () ->
 				"Press your Ultimate key: for " + fmt(AuraConfig.SPIRIT_HUNT_TICKS / 20f) + "s you ride a ghost horse at the head of six ghost riders. You steer. Everyone in the way takes "
-						+ fmt(AuraConfig.SPIRIT_HUNT_DAMAGE) + " damage and is thrown aside. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
+						+ fmt(AuraConfig.SPIRIT_HUNT_DAMAGE) + " damage and is thrown aside. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		// ---- Redstone (ability/Redstone) ----
+		KICK_OFF("Kick-Off", true, () ->
+				"Pistons under your boots throw you about " + fmt((float) AuraConfig.REDSTONE_KICK_RANGE) + " blocks to where you look. You land softly. "
+						+ fmt(AuraConfig.REDSTONE_BOOTS_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		PISTON_FIST("Piston Fist", true, () ->
+				"The fist shoots out up to " + fmt((float) AuraConfig.REDSTONE_FIST_RANGE) + " blocks: " + fmt(AuraConfig.REDSTONE_FIST_DAMAGE) + " damage and a long shove. If a wall stops them, "
+						+ fmt(AuraConfig.REDSTONE_FIST_WALL_DAMAGE) + " more. " + fmt(AuraConfig.REDSTONE_FIST_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		VOLLEY("Volley", true, () ->
+				"The pack on your back shoots " + AuraConfig.REDSTONE_VOLLEY_BOLTS + " bolts over your shoulder, " + fmt(AuraConfig.REDSTONE_VOLLEY_DAMAGE) + " damage each. "
+						+ fmt(AuraConfig.REDSTONE_PACK_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		SPARE_PARTS("Spare Parts", false, () ->
+				"A hit of " + fmt(AuraConfig.REDSTONE_SPARE_HIT) + " or more knocks a part off you instead: you take only " + Math.round(AuraConfig.REDSTONE_SPARE_DAMAGE_TAKEN * 100)
+						+ "% of it, but that part's key is gone for " + fmt(AuraConfig.REDSTONE_SPARE_TICKS / 20f) + "s. It lies near you: step on it and it is back at once."),
+		SHOCK_ABSORBERS("Shock Absorbers", false, () ->
+				"You take " + Math.round(AuraConfig.REDSTONE_SHOCK_FALL_REDUCTION * 100) + "% less fall damage. A fall of " + fmt(AuraConfig.REDSTONE_SHOCK_BLOCKS) + " blocks or more winds the springs: your next Piston Fist within "
+						+ fmt(AuraConfig.REDSTONE_SHOCK_BONUS_TICKS / 20f) + "s deals " + fmt(AuraConfig.REDSTONE_SHOCK_BONUS) + " more damage."),
+		LAST_STOP("Last Stop", true, () ->
+				"Press your Ultimate key looking at an enemy up to " + fmt((float) AuraConfig.REDSTONE_LAST_RANGE) + " blocks away: you throw a bundle of rails, and it lays a track to them, piece by piece. "
+						+ "Then a cart full of TNT comes down it. " + fmt(AuraConfig.REDSTONE_LAST_DAMAGE) + " damage where it ends, less further out, " + fmt(AuraConfig.REDSTONE_LAST_TRACK_DAMAGE)
+						+ " to everyone it runs over. The track stops following once it is laid, so they can still run. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
 
 		public final String displayName;
 		public final boolean active;
@@ -925,12 +945,15 @@ public final class AuraAbilities {
 				case LEAVE_BODY -> AuraConfig.SPIRIT_BODY_COOLDOWN_TICKS;
 				case SOUL_PUNCH -> AuraConfig.SPIRIT_PUNCH_COOLDOWN_TICKS;
 				case LAST_KILL -> AuraConfig.SPIRIT_LAST_COOLDOWN_TICKS;
+				case KICK_OFF -> AuraConfig.REDSTONE_BOOTS_COOLDOWN_TICKS;
+				case PISTON_FIST -> AuraConfig.REDSTONE_FIST_COOLDOWN_TICKS;
+				case VOLLEY -> AuraConfig.REDSTONE_PACK_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM, EVERYWHERE_AT_ONCE, SHROOM_TITAN, ONE_MORE_TIME, WILD_HUNT ->
+				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM, EVERYWHERE_AT_ONCE, SHROOM_TITAN, ONE_MORE_TIME, WILD_HUNT, LAST_STOP ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -967,7 +990,7 @@ public final class AuraAbilities {
 					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
 					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.KINDLE, Ability.CALL_FIRE, Ability.STREAK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
 					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL, Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT, Ability.PUFFBALL, Ability.HIJACK, Ability.TRAP_CAP, Ability.PRIME, Ability.CLICK, Ability.SEEKER,
-					Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL);
+					Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL, Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1214,6 +1237,8 @@ public final class AuraAbilities {
 		if (Incandescent.refuses(player, ability)) return false;
 		// Spirit: out of the body, a ghost, or at the head of the hunt
 		if (Spirit.refuses(player, ability)) return false;
+		// Redstone: the part it comes from was knocked off
+		if (Redstone.refuses(player, ability)) return false;
 		// a mastered aura's abilities go off with more particles
 		float boost = AuraFx.boost;
 		AuraFx.boost = Mastery.particleBoost(player);
@@ -1393,6 +1418,9 @@ public final class AuraAbilities {
 			case LEAVE_BODY -> Spirit.leaveBody(player, now, CastMode.TAP);
 			case SOUL_PUNCH -> Spirit.soulPunch(player, now, CastMode.TAP);
 			case LAST_KILL -> Spirit.lastKill(player, now, CastMode.TAP);
+			case KICK_OFF -> Redstone.boots(player, now, CastMode.TAP);
+			case PISTON_FIST -> Redstone.fist(player, now, CastMode.TAP);
+			case VOLLEY -> Redstone.pack(player, now, CastMode.TAP);
 			default -> false;
 		};
 	}

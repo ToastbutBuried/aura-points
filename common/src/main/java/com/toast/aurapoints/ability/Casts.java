@@ -255,6 +255,9 @@ public final class Casts {
 			case LEAVE_BODY -> Spirit.leaveBody(player, now, mode);
 			case SOUL_PUNCH -> Spirit.soulPunch(player, now, mode);
 			case LAST_KILL -> Spirit.lastKill(player, now, mode);
+			case KICK_OFF -> Redstone.boots(player, now, mode);
+			case PISTON_FIST -> Redstone.fist(player, now, mode);
+			case VOLLEY -> Redstone.pack(player, now, mode);
 			case HEMORRHAGE -> sneak ? transfusion(player, now) : Blood.hemorrhage(player, now, mode);
 			case BLOOD_TETHER -> sneak ? lifeline(player, now) : Blood.tether(player, now, mode);
 			case CRIMSON_SACRIFICE -> Blood.sacrifice(player, now, mode);
@@ -1113,6 +1116,7 @@ public final class Casts {
 					|| ability == Ability.HEMORRHAGE || ability == Ability.BLOOD_TETHER || ability == Ability.CRIMSON_SACRIFICE || ability == Ability.RIFT_STEP
 					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP || ability == Ability.GLIDE || ability == Ability.SAND_SLIP
 					|| ability == Ability.LEAVE_BODY || ability == Ability.SOUL_PUNCH || ability == Ability.LAST_KILL
+					|| ability == Ability.KICK_OFF || ability == Ability.PISTON_FIST || ability == Ability.VOLLEY
 					|| ability == Ability.MARKED_KNIFE || ability == Ability.FLASH || ability == Ability.DIVERT
 					|| ability == Ability.PUFFBALL || ability == Ability.HIJACK || ability == Ability.TRAP_CAP
 					|| ability == Ability.PRIME || ability == Ability.CLICK || ability == Ability.SEEKER;
@@ -1123,6 +1127,7 @@ public final class Casts {
 			out.add("Hold the key (Mastery " + Mastery.roman(AuraConfig.CAST_CHARGED_MASTERY) + "): " + charged
 					+ (AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR != 1.0 && ability != Ability.SHARD_VOLLEY && ability != Ability.GLIDE
 					&& ability != Ability.LEAVE_BODY && ability != Ability.SOUL_PUNCH && ability != Ability.LAST_KILL
+					&& ability != Ability.KICK_OFF && ability != Ability.PISTON_FIST && ability != Ability.VOLLEY
 					&& ability != Ability.MARKED_KNIFE && ability != Ability.FLASH && ability != Ability.DIVERT
 					&& ability != Ability.PUFFBALL && ability != Ability.HIJACK && ability != Ability.TRAP_CAP && ability != Ability.PRIME && ability != Ability.SEEKER ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
@@ -1197,6 +1202,10 @@ public final class Casts {
 					+ "% faster. Press again to burst out: " + AuraAbilities.fmt(AuraConfig.SAND_BURROW_DAMAGE) + " damage around you. " + pct(AuraConfig.SAND_BURROW_COOLDOWN_FACTOR) + "% cooldown.";
 			case SAND_BLAST -> "Quicksand - the ground at your crosshair turns soft for " + secs(AuraConfig.SAND_QUICK_TICKS) + ". Enemies in it are slow and can't jump. Whoever struggles sinks deeper; "
 					+ "whoever walks calmly gets out.";
+			case KICK_OFF -> "Stilts - your legs shoot up " + AuraAbilities.fmt((float) AuraConfig.REDSTONE_STILTS_HEIGHT) + " blocks for " + secs(AuraConfig.REDSTONE_STILTS_TICKS) + ": you look over everything and step over walls as high as that. " + pct(AuraConfig.REDSTONE_STILTS_COOLDOWN_FACTOR) + "% cooldown.";
+			case PISTON_FIST -> "Sticky Fist - slime on the fist, " + AuraAbilities.fmt((float) AuraConfig.REDSTONE_STICKY_RANGE) + " blocks far. An enemy is pulled to you (" + AuraAbilities.fmt((float) AuraConfig.REDSTONE_STICKY_DAMAGE) + " damage), a friend too, without damage. On a block it pulls you there. "
+					+ pct(AuraConfig.REDSTONE_STICKY_COOLDOWN_FACTOR) + "% cooldown.";
+			case VOLLEY -> "Blow Off Steam - everybody within " + AuraAbilities.fmt((float) AuraConfig.REDSTONE_STEAM_RADIUS) + " blocks is blown back, and the fire on you and your friends goes out. No damage. " + pct(AuraConfig.REDSTONE_STEAM_COOLDOWN_FACTOR) + "% cooldown.";
 			case LEAVE_BODY -> "Come Here - only while you are out: your body jumps to you, wherever your soul is and has room to stand. " + pct(AuraConfig.SPIRIT_COME_COOLDOWN_FACTOR) + "% cooldown.";
 			case SOUL_PUNCH -> "Possess - you slip into the mob you look at (up to " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_POSSESS_RANGE) + " blocks away) and steer it for up to " + secs(AuraConfig.SPIRIT_POSSESS_TICKS)
 					+ ": your movement keys move it, your attack is its attack. Your body stays behind. Press again to get out. Not bosses, others' pets or mobs over "
@@ -1290,6 +1299,12 @@ public final class Casts {
 			case SAND_SLIP -> "Dust Devil - a whirl of sand carries you up and forward for " + secs(AuraConfig.SAND_DEVIL_TICKS) + " and throws up whoever stands at its foot ("
 					+ AuraAbilities.fmt(AuraConfig.SAND_DEVIL_DAMAGE) + " damage). You land softly.";
 			case SAND_BLAST -> "Glass Spear - you melt sand into a spear and throw it: " + AuraAbilities.fmt(AuraConfig.SAND_SPEAR_DAMAGE) + " damage. It breaks a Tomb open and hits at full strength.";
+			case KICK_OFF -> "Bulldoze - a plate folds out and you drive " + AuraAbilities.fmt((float) AuraConfig.REDSTONE_DOZER_RANGE) + " blocks straight ahead, pushing everybody in front of you. Whoever is pushed into a wall takes " + AuraAbilities.fmt((float) AuraConfig.REDSTONE_DOZER_DAMAGE) + " damage and is stunned for "
+					+ secs(AuraConfig.REDSTONE_DOZER_STUN_TICKS) + ". " + pct(AuraConfig.REDSTONE_DOZER_COOLDOWN_FACTOR) + "% cooldown.";
+			case PISTON_FIST -> "Jackhammer - the fist hammers the ground in front of you " + AuraConfig.REDSTONE_HAMMER_HITS + " times: " + AuraAbilities.fmt((float) AuraConfig.REDSTONE_HAMMER_DAMAGE) + " damage a hit to everyone there, and they are slowed. You can walk meanwhile. "
+					+ pct(AuraConfig.REDSTONE_HAMMER_COOLDOWN_FACTOR) + "% cooldown.";
+			case VOLLEY -> "Watch My Back - for " + secs(AuraConfig.REDSTONE_WATCH_TICKS) + " a small arm on the pack shoots whoever comes from behind, up to " + AuraAbilities.fmt((float) AuraConfig.REDSTONE_WATCH_RANGE) + " blocks away: " + AuraAbilities.fmt((float) AuraConfig.REDSTONE_WATCH_DAMAGE) + " damage a shot. "
+					+ pct(AuraConfig.REDSTONE_WATCH_COOLDOWN_FACTOR) + "% cooldown.";
 			case LEAVE_BODY -> "Soul Cast - your soul shoots " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_CAST_RANGE) + " blocks forward, through walls. Enemies within " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_CAST_RADIUS)
 					+ " blocks of its way glow for you, and only you, for " + secs(AuraConfig.SPIRIT_CAST_GLOW_TICKS) + ". " + pct(AuraConfig.SPIRIT_CAST_COOLDOWN_FACTOR) + "% cooldown.";
 			case SOUL_PUNCH -> "Haunt - the enemy you look at (up to " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_HAUNT_RANGE) + " blocks away) is haunted for " + secs(AuraConfig.SPIRIT_HAUNT_TICKS)

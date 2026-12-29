@@ -33,16 +33,19 @@ float wedges(vec2 d, float r, float count, float share, float inner) {
 }
 
 void main() {
+	// the picture jumps towards the hit, the second one further, each a little off to another side
+	float jump = (Shape.x < 0.5 ? 0.025 : 0.055) * Shape.y;
+	vec2 at = Focus + (uv - Focus) * (1.0 - jump) + (vec2(hash(3.0 + Shape.x), hash(5.0 + Shape.x)) - 0.5) * 0.4 * jump;
 	vec2 px = 1.0 / vec2(textureSize(Sampler0, 0));
 	// drawn as if the picture were 480 lines high: the same strokes on every screen
 	vec2 dot1 = px * max(1.0, 1.0 / px.y / 480.0);
 	// a little soft first, or grass and leaves turn into noise
-	float l = soft(uv, dot1 * 1.5);
+	float l = soft(at, dot1 * 1.5);
 	// light or dark is judged half against the whole picture, half against what is around, so a dark mob on dark ground still has a shape
 	float near = 0.0;
 	for (int i = 0; i < 12; i++) {
 		float t = float(i) * 0.5236;
-		near += lum(uv + vec2(cos(t) / Shape.z, sin(t)) * (0.045 + 0.05 * float(i % 3)));
+		near += lum(at + vec2(cos(t) / Shape.z, sin(t)) * (0.045 + 0.05 * float(i % 3)));
 	}
 	near /= 12.0;
 	float cut = clamp(mix(light.x + light.y * 0.1, near, 0.45), 0.03, 0.85);
@@ -51,8 +54,8 @@ void main() {
 	float edge = 0.015 + light.y * 0.05;
 	float bw = smoothstep(cut - edge, cut + edge, l);
 	// outlines: a stroke in the other colour wherever the picture steps
-	float gx = soft(uv + vec2(dot1.x * 1.6, 0.0), dot1) - soft(uv - vec2(dot1.x * 1.6, 0.0), dot1);
-	float gy = soft(uv + vec2(0.0, dot1.y * 1.6), dot1) - soft(uv - vec2(0.0, dot1.y * 1.6), dot1);
+	float gx = soft(at + vec2(dot1.x * 1.6, 0.0), dot1) - soft(at - vec2(dot1.x * 1.6, 0.0), dot1);
+	float gy = soft(at + vec2(0.0, dot1.y * 1.6), dot1) - soft(at - vec2(0.0, dot1.y * 1.6), dot1);
 	float least = 0.065 + light.y * 0.26;
 	float line = smoothstep(least, least + 0.05, length(vec2(gx, gy)));
 	bw = mix(bw, bw < 0.5 ? 1.0 : 0.0, line * (bw < 0.5 ? 1.0 : 0.6));
@@ -77,5 +80,5 @@ void main() {
 		ink = mix(vec3(0.0), hot, inv);
 		ink = mix(ink, vec3(0.0), star);
 	}
-	fragColor = vec4(mix(texture(Sampler0, uv).rgb, ink, Shape.y), 1.0);
+	fragColor = vec4(mix(texture(Sampler0, at).rgb, ink, Shape.y), 1.0);
 }

@@ -288,6 +288,7 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_FATE = register("ui.ready.fate");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_SAND = register("ui.ready.sand");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_SPIRIT = register("ui.ready.spirit");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_REDSTONE = register("ui.ready.redstone");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_NOT_READY = register("ui.not_ready");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_ALMOST_READY = register("ui.almost_ready");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_HIT = register("ui.hit");
@@ -544,6 +545,26 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HUNT_GALLOP = register("spirit.hunt_gallop");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HUNT_TRAMPLE = register("spirit.hunt_trample");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HUNT_END = register("spirit.hunt_end");
+	// Redstone (ability/Redstone): own oggs
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_KICK = register("redstone.kick");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_STILTS = register("redstone.stilts");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_DOZER = register("redstone.dozer");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_FOLD = register("redstone.fold");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_UNFOLD = register("redstone.unfold");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_FIST = register("redstone.fist");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_WALL = register("redstone.wall");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_STICKY = register("redstone.sticky");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_HAMMER = register("redstone.hammer");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_BOLT = register("redstone.bolt");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_STEAM = register("redstone.steam");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_PART_OFF = register("redstone.part_off");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_PART_ON = register("redstone.part_on");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_THROW = register("redstone.throw");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_RAIL = register("redstone.rail");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_CART = register("redstone.cart");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_CART_LOOP = register("redstone.cart_loop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_FUSE = register("redstone.fuse");
+	public static final DeferredHolder<SoundEvent, SoundEvent> REDSTONE_BOOM = register("redstone.boom");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_COIN = register("trigger.coin");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_ARM = register("trigger.arm");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_CLICK = register("trigger.click");

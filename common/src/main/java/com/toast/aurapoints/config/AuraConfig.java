@@ -3730,6 +3730,79 @@ public final class AuraConfig {
 	public static int SPIRIT_BRANCH_POLTERGEIST_BODY_TICKS = 6 * 20;
 
 	// ---------------------------------------------------------------
+	// Redstone: aurapoints-redstone.json (ability/Redstone).
+	// ---------------------------------------------------------------
+
+	/** Whether /aura roll can land on Redstone. Off: nothing random shows it either (AuraType.open), only an owner gives it (/aura setaura). */
+	public static boolean REDSTONE_ROLLABLE = true;
+	/** Key 1, the boots; the other casts' factors are of this. */
+	public static int REDSTONE_BOOTS_COOLDOWN_TICKS = 9 * 20;
+	/** Kick-Off: about how many blocks it throws you. */
+	public static double REDSTONE_KICK_RANGE = 8.0;
+	/** Stilts: how long, how high (1 to 6; walls of the same height can be stepped over). */
+	public static int REDSTONE_STILTS_TICKS = 8 * 20;
+	public static double REDSTONE_STILTS_HEIGHT = 3.0;
+	public static double REDSTONE_STILTS_COOLDOWN_FACTOR = 1.5;
+	/** Bulldoze: how far, how wide the plate is; whoever is pushed into a wall. */
+	public static double REDSTONE_DOZER_RANGE = 10.0;
+	public static double REDSTONE_DOZER_WIDTH = 3.0;
+	public static float REDSTONE_DOZER_DAMAGE = 4.0f;
+	public static int REDSTONE_DOZER_STUN_TICKS = 20;
+	public static double REDSTONE_DOZER_COOLDOWN_FACTOR = 1.5;
+	/** Key 2, the fist. Piston Fist: how far, how hard, the shove (blocks a tick), and more if a wall stops them. */
+	public static int REDSTONE_FIST_COOLDOWN_TICKS = 7 * 20;
+	public static double REDSTONE_FIST_RANGE = 6.0;
+	public static float REDSTONE_FIST_DAMAGE = 5.0f;
+	public static double REDSTONE_FIST_PUSH = 6.0; // blocks
+	public static float REDSTONE_FIST_WALL_DAMAGE = 3.0f;
+	/** Sticky Fist: pulls them to you, or you to a block. */
+	public static double REDSTONE_STICKY_RANGE = 10.0;
+	public static float REDSTONE_STICKY_DAMAGE = 2.0f;
+	public static double REDSTONE_STICKY_COOLDOWN_FACTOR = 1.0;
+	/** Jackhammer: how many hits, ticks between them (at least 10), damage each, how far ahead, the slow after a hit. */
+	public static int REDSTONE_HAMMER_HITS = 4;
+	public static int REDSTONE_HAMMER_EVERY_TICKS = 14;
+	public static float REDSTONE_HAMMER_DAMAGE = 1.5f;
+	public static double REDSTONE_HAMMER_RANGE = 3.0;
+	public static int REDSTONE_HAMMER_SLOW_TICKS = 30;
+	public static double REDSTONE_HAMMER_COOLDOWN_FACTOR = 1.5;
+	/** Key 3, the pack. Volley: bolts, damage each, how far they fly. */
+	public static int REDSTONE_PACK_COOLDOWN_TICKS = 12 * 20;
+	public static int REDSTONE_VOLLEY_BOLTS = 4;
+	public static float REDSTONE_VOLLEY_DAMAGE = 1.5f;
+	public static double REDSTONE_VOLLEY_RANGE = 24.0;
+	/** Blow Off Steam: how far round you, how far it blows them (blocks). */
+	public static double REDSTONE_STEAM_RADIUS = 5.0;
+	public static double REDSTONE_STEAM_PUSH = 5.0;
+	public static double REDSTONE_STEAM_COOLDOWN_FACTOR = 1.0;
+	/** Watch My Back: how long, how far the arm shoots, ticks between shots, damage a shot. */
+	public static int REDSTONE_WATCH_TICKS = 10 * 20;
+	public static double REDSTONE_WATCH_RANGE = 8.0;
+	public static int REDSTONE_WATCH_EVERY_TICKS = 20;
+	public static float REDSTONE_WATCH_DAMAGE = 1.0f;
+	public static double REDSTONE_WATCH_COOLDOWN_FACTOR = 1.5;
+	/** Spare Parts: from what damage on a part comes off, what is left of the hit, how long the key is gone, how close you must step to pick it up. */
+	public static float REDSTONE_SPARE_HIT = 6.0f;
+	public static double REDSTONE_SPARE_DAMAGE_TAKEN = 0.5;
+	public static int REDSTONE_SPARE_TICKS = 8 * 20;
+	public static double REDSTONE_SPARE_PICKUP = 1.6;
+	/** Shock Absorbers: less fall damage (0.5 = half); from how many blocks on a fall winds the springs, how much more the next Piston Fist hits, for how long. */
+	public static double REDSTONE_SHOCK_FALL_REDUCTION = 0.5;
+	public static float REDSTONE_SHOCK_BLOCKS = 4.0f;
+	public static float REDSTONE_SHOCK_BONUS = 2.0f;
+	public static int REDSTONE_SHOCK_BONUS_TICKS = 5 * 20;
+	/** Last Stop: how far away the target may be, the longest track (pieces), pieces laid a tick, the longest the cart takes. */
+	public static double REDSTONE_LAST_RANGE = 40.0;
+	public static int REDSTONE_LAST_LENGTH = 48;
+	public static double REDSTONE_LAST_LAY_SPEED = 1.5;
+	public static int REDSTONE_LAST_CART_TICKS = 30;
+	/** Damage at the end of the track, at the edge of the explosion, how wide it is, and to whoever stands on the track. */
+	public static float REDSTONE_LAST_DAMAGE = 14.0f;
+	public static float REDSTONE_LAST_EDGE_DAMAGE = 6.0f;
+	public static double REDSTONE_LAST_RADIUS = 5.0;
+	public static float REDSTONE_LAST_TRACK_DAMAGE = 4.0f;
+
+	// ---------------------------------------------------------------
 	// Fate: aurapoints-fate.json. The card aura (ability/Fate, FateCards).
 	// ---------------------------------------------------------------
 

@@ -51,7 +51,10 @@ public enum AuraType {
 			Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL, Ability.DESERT_BORN, Ability.CRUMBLE),
 	// out of the body, and the dead (ability/Spirit, SpiritDeaths)
 	SPIRIT("Spirit", ChatFormatting.GRAY, 0x8FE3CF,
-			Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL, Ability.SECOND_SIGHT, Ability.UNFINISHED_BUSINESS);
+			Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL, Ability.SECOND_SIGHT, Ability.UNFINISHED_BUSINESS),
+	// you wear the machine (ability/Redstone); no branches yet
+	REDSTONE("Redstone", ChatFormatting.RED, 0xFF3A22,
+			Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY, Ability.SPARE_PARTS, Ability.SHOCK_ABSORBERS);
 	// Void was an aura until 5.10.0: it is Shadow's Dark branch now (ability/Branch.DARK); old saves are migrated on load
 
 	/** Abilities every aura has. */
@@ -119,6 +122,7 @@ public enum AuraType {
 			case FATE -> java.util.List.of(Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD);
 			case SAND -> java.util.List.of(Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL);
 			case SPIRIT -> java.util.List.of(Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL);
+			case REDSTONE -> java.util.List.of(Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY);
 		};
 	}
 
@@ -196,6 +200,7 @@ public enum AuraType {
 			case FATE -> com.toast.aurapoints.config.AuraConfig.FATE_ROLLABLE;
 			case SAND -> com.toast.aurapoints.config.AuraConfig.SAND_ROLLABLE;
 			case SPIRIT -> com.toast.aurapoints.config.AuraConfig.SPIRIT_ROLLABLE;
+			case REDSTONE -> com.toast.aurapoints.config.AuraConfig.REDSTONE_ROLLABLE;
 		};
 	}
 
@@ -207,14 +212,20 @@ public enum AuraType {
 	}
 
 	private static final AuraType[] OPEN = java.util.Arrays.stream(values()).filter(a -> !a.secret()).toArray(AuraType[]::new);
-	private static final AuraType[] WITHOUT_SPIRIT = java.util.Arrays.stream(OPEN).filter(a -> a != SPIRIT).toArray(AuraType[]::new);
-	private static final AuraType[] WITHOUT_SAND = java.util.Arrays.stream(OPEN).filter(a -> a != SAND && a != SPIRIT).toArray(AuraType[]::new);
-	private static final AuraType[] ONLY_SPIRIT = java.util.Arrays.stream(OPEN).filter(a -> a != SAND).toArray(AuraType[]::new);
 
-	/** Every aura but the secret ones (and Sand and Spirit while their ..._ROLLABLE is off): for lists players see and for random picks (touched mobs, bosses, weekly challenges). */
+	private static AuraType[] openBut(AuraType... out) {
+		return java.util.Arrays.stream(OPEN).filter(a -> !java.util.List.of(out).contains(a)).toArray(AuraType[]::new);
+	}
+
+	private static AuraType[] rollableBut(AuraType... out) {
+		return java.util.Arrays.stream(openBut(out)).filter(a -> a != SAND && a != SPIRIT && a != REDSTONE || a.rollable()).toArray(AuraType[]::new);
+	}
+
+	private static final AuraType[] WITHOUT_SAND = openBut(SAND, SPIRIT, REDSTONE);
+
+	/** Every aura but the secret ones (and Sand, Spirit and Redstone while their ..._ROLLABLE is off): for lists players see and for random picks (touched mobs, bosses, weekly challenges). */
 	public static AuraType[] open() {
-		if (SPIRIT.rollable()) return SAND.rollable() ? OPEN : ONLY_SPIRIT;
-		return withoutSpirit();
+		return SAND.rollable() && SPIRIT.rollable() && REDSTONE.rollable() ? OPEN : rollableBut();
 	}
 
 	/** {@link #open} as it was before Sand (cosmetic/Weekly keeps the rolls of the weeks before it). */
@@ -222,9 +233,14 @@ public enum AuraType {
 		return WITHOUT_SAND;
 	}
 
-	/** {@link #open} without Spirit, whatever its switch says (cosmetic/Weekly: the week's rolls must not change when it opens). */
+	/** {@link #open} without Spirit and what came after it, whatever their switches say (cosmetic/Weekly: the week's rolls must not change when one opens). */
 	public static AuraType[] withoutSpirit() {
-		return SAND.rollable() ? WITHOUT_SPIRIT : WITHOUT_SAND;
+		return rollableBut(SPIRIT, REDSTONE);
+	}
+
+	/** {@link #open} without Redstone, whatever its switch says. */
+	public static AuraType[] withoutRedstone() {
+		return rollableBut(REDSTONE);
 	}
 
 	/** What commands suggest for it: the name players know. {@link #byId} takes this and the id. */
