@@ -1,6 +1,6 @@
 # How to earn Aura
 
-_339 quests, generated from the live quest book._
+_355 quests, generated from the live quest book._
 
 Aura is the currency on the `aura_points` scoreboard. Spend it on abilities, rerolls, skill points and cosmetics.
 
@@ -220,7 +220,7 @@ Master your aura's abilities.
 | Long Shot | Kill a mob with an arrow, trident or other projectile from 100+ blocks away. | 35 Aura | once |
 | Arbalistic | Kill five different kinds of mobs with a single piercing crossbow shot. | 35 Aura | once |
 
-### Aura Mastery (77)
+### Aura Mastery (83)
 
 Master your aura, level by level.
 
@@ -278,6 +278,10 @@ Master your aura, level by level.
 | Sand Mastery II | Earn 300 Sand mastery XP (use your aura - /aura mastery shows it). | Sand Mastery II, 10 Aura | once |
 | Sand Mastery III | Earn 750 Sand mastery XP (use your aura - /aura mastery shows it). | Sand Mastery III, 20 Aura | once |
 | Sand Mastery IV | Earn 1500 Sand mastery XP (use your aura - /aura mastery shows it). | Sand Mastery IV, 35 Aura | once |
+| Spirit Mastery I | Earn 100 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery I, 10 Aura | once |
+| Spirit Mastery II | Earn 300 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery II, 10 Aura | once |
+| Spirit Mastery III | Earn 750 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery III, 20 Aura | once |
+| Spirit Mastery IV | Earn 1500 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery IV, 35 Aura | once |
 | Shadow Mastery V | Earn 3000 Shadow mastery XP (use your aura - /aura mastery shows it). | Shadow Mastery V, 50 Aura | once |
 | Water Mastery V | Earn 3000 Water mastery XP (use your aura - /aura mastery shows it). | Water Mastery V, 50 Aura | once |
 | Fire Mastery V | Earn 3000 Fire mastery XP (use your aura - /aura mastery shows it). | Fire Mastery V, 50 Aura | once |
@@ -291,6 +295,7 @@ Master your aura, level by level.
 | Blood Mastery V | Earn 3000 Blood mastery XP (use your aura - /aura mastery shows it). | Blood Mastery V, 50 Aura | once |
 | Arcane Mastery V | Earn 3000 Arcane mastery XP (use your aura - /aura mastery shows it). | Arcane Mastery V, 50 Aura | once |
 | Sand Mastery V | Earn 3000 Sand mastery XP (use your aura - /aura mastery shows it). | Sand Mastery V, 50 Aura | once |
+| Spirit Mastery V | Earn 3000 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery V, 50 Aura | once |
 | Shadow Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Shadow ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Water Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Water ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Fire Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Fire ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
@@ -303,8 +308,9 @@ Master your aura, level by level.
 | Blood Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Blood ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Arcane Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Arcane ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Sand Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Sand ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
+| Spirit Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Spirit ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 
-### Aura Trials II (89)
+### Aura Trials II (99)
 
 Trials for the newer auras.
 
@@ -391,6 +397,15 @@ Trials for the newer auras.
 | Walls I | Sand Wall Uses: 15 | 10 Aura | once |
 | Walls II | Sand Wall Uses: 45 | 20 Aura | once |
 | Walls III | Sand Wall Uses: 120 | 35 Aura | once |
+| Wanderer I | Leave Body Uses: 20 | 10 Aura | once |
+| Wanderer II | Leave Body Uses: 60 | 20 Aura | once |
+| Wanderer III | Leave Body Uses: 160 | 35 Aura | once |
+| Knockouts I | Soul Punch Uses: 20 | 10 Aura | once |
+| Knockouts II | Soul Punch Uses: 60 | 20 Aura | once |
+| Knockouts III | Soul Punch Uses: 160 | 35 Aura | once |
+| Old Friends I | Last Kill Uses: 15 | 10 Aura | once |
+| Old Friends II | Last Kill Uses: 45 | 20 Aura | once |
+| Old Friends III | Last Kill Uses: 120 | 35 Aura | once |
 | Frost Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Verdant Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Thunder Trial Master | Kill 1 Zombie | 50 Aura | once |
@@ -399,3 +414,4 @@ Trials for the newer auras.
 | Blood Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Arcane Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Sand Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Spirit Trial Master | Kill 1 Zombie | 50 Aura | once |
