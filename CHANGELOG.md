@@ -1,10 +1,13 @@
-# Aura Points – Changelog (4.10 → 6.0.1)
+# Aura Points – Changelog (4.10 → 6.0.2)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 6.0.2
+- Fixed: the Thorn Sentinel and the tentacles of Maelstrom always faced the same way too. Now the sentinel turns to its target and the tentacles to the middle of the whirlpool.
 
 ## 6.0.1
 - Fixed: Trigger's Seeker, the head of the Verdant Viper and the shadow clone (Umbral Ambush, Phantom's decoy) always faced the same way. Now they turn to where they are going.

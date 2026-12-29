@@ -82,8 +82,8 @@ public final class ClientAnimations {
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SUMMON_GIANT.get(), c -> new MinionRenderers.Undead(c, "summon_giant"));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SUMMON_SKELETON.get(), MinionRenderers.Bones::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SUMMON_SPIDER.get(), MinionRenderers.Crawler::new);
-		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SENTINEL_TREE.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "thorn_sentinel"));
-		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.KRAKEN_TENTACLE.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "maelstrom_tentacle"));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SENTINEL_TREE.get(), ctx -> new com.toast.aurapoints.geo.TurningGeoRenderer<>(ctx, "thorn_sentinel", false));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.KRAKEN_TENTACLE.get(), ctx -> new com.toast.aurapoints.geo.TurningGeoRenderer<>(ctx, "maelstrom_tentacle", false));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SONIC_BLOSSOM.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "sonic_blossom", true));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.LISTENING_TREE.get(), ctx -> new com.toast.aurapoints.geo.AuraGeoRenderer<>(ctx, "listening_tree", true));
 	}
