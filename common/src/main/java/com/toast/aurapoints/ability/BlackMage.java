@@ -926,6 +926,8 @@ public final class BlackMage {
 		if (a == Ability.PUFFBALL || a == Ability.HIJACK || a == Ability.TRAP_CAP) return false;
 		// (nor Trigger's: a detonator is nothing without the bomb)
 		if (a == Ability.PRIME || a == Ability.CLICK || a == Ability.SEEKER) return false;
+		// (nor a Spirit's way out of the body and back, and their dead are their own)
+		if (a == Ability.LEAVE_BODY || a == Ability.LAST_KILL) return false;
 		if (a == Ability.CALL_FIRE || a == Ability.DRAW || a == Ability.SLEEVE || a == Ability.PICK_A_CARD) return false;
 		if (a == null || !a.active || !AuraAbilities.KEY_ORDER.contains(a) || Ultimates.auraOf(a) != null) return false;
 		Branch b = branchOf(a);

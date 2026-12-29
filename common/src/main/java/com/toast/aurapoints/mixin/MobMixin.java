@@ -22,6 +22,25 @@ public abstract class MobMixin {
 				&& !com.toast.aurapoints.ability.Spore.isSteered(self)) ci.cancel();
 	}
 
+	/** Spirit: a soul is not there, its body is; nobody goes for a ghost; the haunted go for the false one. */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "setTarget", at = @At("HEAD"), argsOnly = true)
+	private LivingEntity aurapoints$whoIsThere(LivingEntity target) {
+		Mob self = (Mob) (Object) this;
+		return target == null || self.level().isClientSide() ? target : com.toast.aurapoints.ability.Spirit.target(self, target);
+	}
+
+	/** Spirit's Last Kill: the raised ghost only goes for whom it is shown. */
+	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$raised(LivingEntity target, CallbackInfo ci) {
+		if (target != null && !((Mob) (Object) this).level().isClientSide() && com.toast.aurapoints.ability.Spirit.refusesTarget((Mob) (Object) this, target)) ci.cancel();
+	}
+
+	/** Spirit: its soul is knocked out, or somebody else's sits in it. */
+	@Inject(method = "serverAiStep", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$mindless(CallbackInfo ci) {
+		if (com.toast.aurapoints.ability.Spirit.mindless((Mob) (Object) this)) ci.cancel();
+	}
+
 	/** Slowed time (5.78.0, Chronomancer): a slowed mob thinks, aims and attacks only on its share of ticks; a stopped one not at all. */
 	@Inject(method = "serverAiStep", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$slowTime(CallbackInfo ci) {
@@ -44,14 +63,16 @@ public abstract class MobMixin {
 	/** Minions don't burn in daylight (5.84.0). */
 	@Inject(method = "isSunBurnTick", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$minionNoSun(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
-		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this) || com.toast.aurapoints.ability.FateCards.isDelivered((Mob) (Object) this)) cir.setReturnValue(false);
+		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this) || com.toast.aurapoints.ability.FateCards.isDelivered((Mob) (Object) this)
+				|| com.toast.aurapoints.ability.Spirit.isRaised((Mob) (Object) this)) cir.setReturnValue(false);
 	}
 
 	/** Minions never turn into another mob (a raised zombie under water, a skeleton in powder snow): the new one would be wild. */
 	@Inject(method = "convertTo", at = @At("HEAD"), cancellable = true)
 	private <T extends Mob> void aurapoints$minionNoConvert(net.minecraft.world.entity.EntityType<T> type, boolean keepEquipment,
 			org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<T> cir) {
-		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this) || com.toast.aurapoints.ability.FateCards.isDelivered((Mob) (Object) this)) cir.setReturnValue(null);
+		if (com.toast.aurapoints.ability.Summoner.isMinion((Mob) (Object) this) || com.toast.aurapoints.ability.FateCards.isDelivered((Mob) (Object) this)
+				|| com.toast.aurapoints.ability.Spirit.isRaised((Mob) (Object) this)) cir.setReturnValue(null);
 	}
 
 	/** Sand in its eyes (Sand Blast): it finds nobody for a while. */

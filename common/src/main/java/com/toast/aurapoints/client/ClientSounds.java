@@ -107,6 +107,7 @@ public final class ClientSounds {
 			case MAGE -> AuraSounds.UI_READY_MAGE.value();
 			case FATE -> AuraSounds.UI_READY_FATE.value();
 			case SAND -> AuraSounds.UI_READY_SAND.value();
+			case SPIRIT -> AuraSounds.UI_READY_SPIRIT.value();
 		};
 		if (voice != null) ui(voice, 1.0f, 1.0f);
 	}

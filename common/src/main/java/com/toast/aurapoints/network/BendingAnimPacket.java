@@ -176,6 +176,9 @@ public record BendingAnimPacket(int entityId, byte state, int windup, int hold) 
 	public static final int GESTURE_TRIGGER = 31;
 	public static final int TRIGGER_PRIME = 0, TRIGGER_COIN = 1, TRIGGER_ARM = 2, TRIGGER_CLICK = 3, TRIGGER_FACE = 4, TRIGGER_AIR = 5, TRIGGER_AIR_END = 6, TRIGGER_SEEKER = 7, TRIGGER_WARM = 8,
 			TRIGGER_CATCH = 9, TRIGGER_THROW = 10, TRIGGER_CATCH_END = 11;
+	/** Spirit (client/SpiritGestures), one per move. The client starts them itself from FxPacket.SPIRIT, all but SPIRIT_HAUNT: nobody but the victim hears of a Haunt, so the server sends that one. */
+	public static final int GESTURE_SPIRIT = 33;
+	public static final int SPIRIT_LEAVE = 0, SPIRIT_BACK = 1, SPIRIT_COME = 2, SPIRIT_CAST = 3, SPIRIT_PUNCH = 4, SPIRIT_POSSESS = 5, SPIRIT_HAUNT = 6, SPIRIT_RAISE = 7, SPIRIT_SEANCE = 8, SPIRIT_LANTERN = 9;
 
 	/** What an idle needs of the hands. */
 	public enum Hold {

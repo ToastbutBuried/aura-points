@@ -65,8 +65,11 @@ public final class Arena {
 	/** The offering podium in the hall's middle: PODIUM_TIERS steps up to the dais; the ritual's player stands on top. */
 	public static final int PODIUM_TIERS = 4;
 	public static final Vec3 ALTAR = new Vec3(ALTAR_X + 0.5, FLOOR + 1 + PODIUM_TIERS, 0.5);
-	/** The pillars' ring round the podium (block centres, rounded away from zero). */
+	/** The hall's great pillars: always this many, on a ring round the podium (block centres, rounded away from zero). They carry the roof and stand for no aura. */
+	public static final int PILLARS = 8;
 	public static final double PILLAR_RING = 15.5;
+	/** The auras' crystals stand on small plinths on this ring, on the rune rim along the windows; AltarRitual spreads them, however many auras there are. */
+	public static final double CRYSTAL_RING = 21.9;
 	/** The portals' opening: PORTAL_W wide (z centred on 0.5), PORTAL_H high from FLOOR + 1. */
 	public static final int PORTAL_W = 5, PORTAL_H = 8;
 	/** Where the island portal puts you (inside, facing the dais) and where the hall's exit portal / /aura leave put you back. */
@@ -130,6 +133,8 @@ public final class Arena {
 			player.sendSystemMessage(Component.literal("The Aura Arena is closed right now.").withStyle(ChatFormatting.RED));
 			return false;
 		}
+		// Spirit: no way out of dying
+		if (com.toast.aurapoints.ability.SpiritState.isGhost(player)) return false;
 		AuraState state = AuraState.get(server);
 		AuraPlayerData data = state.getOrCreate(player.getUUID());
 		rememberReturn(player);
@@ -297,6 +302,8 @@ public final class Arena {
 		// nor mushrooms, nor an infection on them
 		com.toast.aurapoints.ability.Spore.forget(player);
 		com.toast.aurapoints.ability.Trigger.forget(player);
+		// nor a soul out of its body
+		com.toast.aurapoints.ability.Spirit.forget(player);
 		NetworkHandler.syncAura(player, AuraState.get(player.getServer()).getOrCreate(player.getUUID()));
 	}
 

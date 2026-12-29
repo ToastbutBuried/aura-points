@@ -1,7 +1,7 @@
 # Sand
 
 > *"Every mountain ends as sand, if you wait. Sand is what is left when stone stops being proud."*
-> *Its pillar was raised twice. In the morning there was only a heap, and it looked pleased with itself.*
+> *Its crystal was raised twice. In the morning there was only a heap, and it looked pleased with itself.*
 > *The awakened never hold their ground. They let it go, and see who sinks.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore sand`)

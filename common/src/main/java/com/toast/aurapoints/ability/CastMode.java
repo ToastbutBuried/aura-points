@@ -91,6 +91,10 @@ public enum CastMode {
 		put(Ability.SAND_SLIP, SNEAK, CHARGED);
 		put(Ability.SAND_BLAST, SNEAK, CHARGED);
 		put(Ability.SAND_WALL, SNEAK, CHARGED);
+		// Spirit
+		put(Ability.LEAVE_BODY, SNEAK, CHARGED);
+		put(Ability.SOUL_PUNCH, SNEAK, CHARGED);
+		put(Ability.LAST_KILL, SNEAK, CHARGED);
 	}
 
 	private static void put(Ability ability, CastMode first, CastMode... more) {

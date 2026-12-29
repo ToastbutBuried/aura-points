@@ -231,6 +231,16 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 * What lasts is repeated every second. (45 is Spore's.)
 	 */
 	public static final byte TRIGGER = 46;
+	/**
+	 * Spirit (ability/Spirit, SpiritDeaths -> client/SpiritFx): value = the caster's entity id. What lasts is repeated every second; ENTITY = an entity id.
+	 * To everyone near: "out,x,y,z,YAW,PITCH,LEFT,TOTAL" (the body stays here, the caster is a soul), "bodyhit,x,y,z", "in,x,y,z,HOW" (0 snapped back, 1 the body came),
+	 * "cast,x,y,z,dx,dy,dz,RANGE,TICKS", "punch,ENTITY,dx,dy,dz,TICKS", "possess,ENTITY,LEFT" (0 = over), "kill,ID,ENTITY,TYPE,LEFT,TOTAL,ATTACKS" (ENTITY = the ghost),
+	 * "killgone,ID", "lantern,ID,x,y,z,RADIUS,LEFT,TOTAL", "lanterngone,ID,HOW" (0 faded, 1 saved someone), "soul,ENTITY,WHY,LEFT,TOTAL" (WHY 1 lantern, 2 unfinished business;
+	 * LEFT 0 = over), "back,ENTITY", "hunt,LEFT,TOTAL,YAW" (LEFT 0 = over), "trample,ENTITY", "thrown,x,y,z,ENTITY,ITEM".
+	 * To one player: "reveal,TICKS,ENTITY..." (Soul Cast), "sight,ENTITY..." (Second Sight, every 10 ticks), "haunt,CASTER_ENTITY,TICKS,SEED", "stumble,TICKS", "range,BLOCKS".
+	 * Seance: "seance,ID,TICKS,x,y,z", then "trace,ID,ACTOR,ROLE,NAME_OR_TYPE,UUID,STEP;t:x:y:z:yaw:pitch:swing;..." (ROLE v = victim, k = killer; split under 30000 characters).
+	 */
+	public static final byte SPIRIT = 47;
 
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));

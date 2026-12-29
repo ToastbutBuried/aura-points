@@ -7046,5 +7046,320 @@
    }
   ],
   "subtitle": "subtitles.aurapoints.trigger.seeker_drive"
+ },
+ "spirit.leave": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/leave1"
+   },
+   {
+    "name": "aurapoints:spirit/leave2"
+   },
+   {
+    "name": "aurapoints:spirit/leave3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.leave"
+ },
+ "spirit.snap_back": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/snap_back1"
+   },
+   {
+    "name": "aurapoints:spirit/snap_back2"
+   },
+   {
+    "name": "aurapoints:spirit/snap_back3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.snap_back"
+ },
+ "spirit.come_here": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/come_here1"
+   },
+   {
+    "name": "aurapoints:spirit/come_here2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.come_here"
+ },
+ "spirit.cast": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/cast1"
+   },
+   {
+    "name": "aurapoints:spirit/cast2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.cast"
+ },
+ "spirit.punch": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/punch1"
+   },
+   {
+    "name": "aurapoints:spirit/punch2"
+   },
+   {
+    "name": "aurapoints:spirit/punch3"
+   },
+   {
+    "name": "aurapoints:spirit/punch4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.punch"
+ },
+ "spirit.soul_return": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/soul_return1"
+   },
+   {
+    "name": "aurapoints:spirit/soul_return2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.soul_return"
+ },
+ "spirit.possess_in": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/possess_in1"
+   },
+   {
+    "name": "aurapoints:spirit/possess_in2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.possess_in"
+ },
+ "spirit.possess_out": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/possess_out1"
+   },
+   {
+    "name": "aurapoints:spirit/possess_out2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.possess_out"
+ },
+ "spirit.haunt_step": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/haunt_step1"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_step2"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_step3"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_step4"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_step5"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.haunt_step"
+ },
+ "spirit.haunt_whisper": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/haunt_whisper1"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_whisper2"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_whisper3"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_whisper4"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_whisper5"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.haunt_whisper"
+ },
+ "spirit.haunt_throw": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/haunt_throw1"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_throw2"
+   },
+   {
+    "name": "aurapoints:spirit/haunt_throw3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.haunt_throw"
+ },
+ "spirit.last_rise": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/last_rise1"
+   },
+   {
+    "name": "aurapoints:spirit/last_rise2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.last_rise"
+ },
+ "spirit.last_fade": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/last_fade1"
+   },
+   {
+    "name": "aurapoints:spirit/last_fade2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.last_fade"
+ },
+ "spirit.seance_open": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/seance_open"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.seance_open"
+ },
+ "spirit.lantern_place": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/lantern_place1"
+   },
+   {
+    "name": "aurapoints:spirit/lantern_place2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.lantern_place"
+ },
+ "spirit.lantern_save": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/lantern_save"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.lantern_save"
+ },
+ "spirit.lantern_out": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/lantern_out1"
+   },
+   {
+    "name": "aurapoints:spirit/lantern_out2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.lantern_out"
+ },
+ "spirit.business": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/business"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.business"
+ },
+ "spirit.business_won": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/business_won"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.business_won"
+ },
+ "spirit.hunt_call": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/hunt_call"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.hunt_call"
+ },
+ "spirit.hunt_trample": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/hunt_trample1"
+   },
+   {
+    "name": "aurapoints:spirit/hunt_trample2"
+   },
+   {
+    "name": "aurapoints:spirit/hunt_trample3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.hunt_trample"
+ },
+ "spirit.hunt_end": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/hunt_end"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.hunt_end"
+ },
+ "ui.ready.spirit": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/ready"
+   }
+  ]
+ },
+ "spirit.thread_pull": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/thread_pull1"
+   },
+   {
+    "name": "aurapoints:spirit/thread_pull2"
+   },
+   {
+    "name": "aurapoints:spirit/thread_pull3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.thread_pull"
+ },
+ "spirit.soul_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/soul_loop",
+    "attenuation_distance": 10
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.soul_loop"
+ },
+ "spirit.seance_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/seance_loop"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.seance_loop"
+ },
+ "spirit.lantern_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/lantern_loop",
+    "attenuation_distance": 10
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.lantern_loop"
+ },
+ "spirit.hunt_gallop": {
+  "sounds": [
+   {
+    "name": "aurapoints:spirit/hunt_gallop"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.spirit.hunt_gallop"
  }
 }

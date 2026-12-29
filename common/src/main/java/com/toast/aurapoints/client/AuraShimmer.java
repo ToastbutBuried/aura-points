@@ -125,6 +125,7 @@ public final class AuraShimmer {
 			case MAGE -> ParticleTypes.ENCHANT;
 			case FATE -> ParticleTypes.WAX_ON;
 			case SAND -> new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
+			case SPIRIT -> ParticleTypes.SCULK_SOUL;
 		};
 	}
 }

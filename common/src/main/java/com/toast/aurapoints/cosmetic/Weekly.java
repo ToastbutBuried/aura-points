@@ -115,6 +115,9 @@ public final class Weekly {
 	/** Monday 2026-12-28: the first week whose aura challenge can name Sand (5.99.0). */
 	private static final long SAND_WEEK = LocalDate.of(2026, 12, 28).toEpochDay();
 
+	/** Monday 2027-01-04: the first week whose aura challenge can name Spirit (never the week it is released in, its rolls would change). */
+	private static final long SPIRIT_WEEK = LocalDate.of(2027, 1, 4).toEpochDay();
+
 	/** This week's three challenges. */
 	static List<Challenge> challenges() {
 		long week = week();
@@ -128,7 +131,7 @@ public final class Weekly {
 				: a < 0.3 ? Type.DPS : a < 0.5 ? Type.DUEL_WINS : a < 0.65 ? Type.DUEL_ROUNDS : a < 0.82 ? Type.WAVES : Type.TRAINER;
 		out.add(new Challenge(arena, r.nextInt(3), null, null));
 		Type[] hunts = week < RIFTS_WEEK ? new Type[]{Type.TOUCHED, Type.TOUCHED_AURA, Type.MONSTERS} : new Type[]{Type.TOUCHED, Type.TOUCHED_AURA, Type.MONSTERS, Type.RIFTS};
-		AuraType[] auras = week < SAND_WEEK ? AuraType.withoutSand() : AuraType.open();
+		AuraType[] auras = week < SAND_WEEK ? AuraType.withoutSand() : week < SPIRIT_WEEK ? AuraType.withoutSpirit() : AuraType.open();
 		out.add(new Challenge(hunts[r.nextInt(hunts.length)], r.nextInt(3), auras[r.nextInt(auras.length)], null));
 		Type[] stats = week < COMBOS_WEEK ? new Type[]{Type.REACTIONS, Type.REACTION_ONE, Type.MASTERY}
 				: week < CHAINS_WEEK ? new Type[]{Type.REACTIONS, Type.REACTION_ONE, Type.MASTERY, Type.COMBOS}

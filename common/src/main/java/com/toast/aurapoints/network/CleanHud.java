@@ -24,7 +24,7 @@ import java.util.Map;
  * Layout, anchors, split panel and the handheld panel are ClientAuraHud's; this class only draws inside a panel.
  * Mock-up the look was picked from: vault Workflow/5.65 Check and GUI Rework §13.
  */
-final class CleanHud {
+public final class CleanHud {
 
 	private CleanHud() {
 	}
@@ -455,6 +455,17 @@ final class CleanHud {
 			out[2 * k + 1] = (int) pts.get(k)[3];
 		}
 		return out;
+	}
+
+	/** For client/SpiritHud: a thin circle and how much of it is left. */
+	public static void track(GuiGraphics g, float cx, float cy, float r, float frac, int under, int color) {
+		ring(g, cx, cy, r, under);
+		arc(g, cx, cy, r, frac, color);
+	}
+
+	/** For client/SpiritHud, see {@link #small}. */
+	public static void tiny(GuiGraphics g, Font font, String text, float x, float y, float scale, int color) {
+		small(g, font, text, x, y, scale, color);
 	}
 
 	/** Text centred on {@code x} at {@code scale}, its top at {@code y}. */

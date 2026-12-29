@@ -14,7 +14,7 @@ import static com.toast.aurapoints.arena.Arena.FLOOR;
  * The Altar Hall's decor (5.34, re-fitted to the resized hall): an aura wheel and a glowing rune rim in the floor, a
  * two-step plinth, buttresses and a gilded cornice outside, thirteen lancet windows, a glowing frieze belt and a lantern
  * crown over the oculus. The hall: inner radius {@code r} (Arena.ROOM_R 26), walls Arena.HALL_WALL_H (14) tall under a
- * stepped terrace ceiling that rises to the flat ceiling at Arena.HALL_CEIL_H (18), where the ten pillars (on the gilded
+ * stepped terrace ceiling that rises to the flat ceiling at Arena.HALL_CEIL_H (18), where the eight pillars (on the gilded
  * floor ring at Arena.PILLAR_RING) meet it. Everything is round the hall's centre {@code cx} and stays inside the
  * hall's own cleared square (|dx|, |dz| &lt;= R + 3), so no new chunks are touched. The preview spec
  * (tools/hall_decor_spec.py) uses the same formulas: keep them in sync.
@@ -58,7 +58,7 @@ final class HallDecor {
 	}
 
 	/**
-	 * The aura wheel: ten spokes between the pillars (they stand at (i + 0.5) * 36 degrees) running from the hub to the
+	 * The aura wheel: eight spokes between the pillars (they stand at (i + 0.5) * 45 degrees) running from the hub to the
 	 * rim, two chiseled rings round the hub, and an outer rim of chiseled rings round a glowing rune ring.
 	 */
 	private static void floorInlay(ServerLevel level, int cx, int r, int t) {
@@ -85,8 +85,8 @@ final class HallDecor {
 			}
 		}
 		// spokes: an amethyst core with chiseled flanks, gilded at both ends
-		for (int i = 0; i < 10; i++) {
-			double a = Math.toRadians(i * 36), ca = Math.cos(a), sa = Math.sin(a);
+		for (int i = 0; i < Arena.PILLARS; i++) {
+			double a = Math.toRadians(i * 360.0 / Arena.PILLARS), ca = Math.cos(a), sa = Math.sin(a);
 			for (int x = -r; x <= r; x++) {
 				for (int z = -r; z <= r; z++) {
 					double s = x * ca + z * sa, tau = Math.abs(-x * sa + z * ca);

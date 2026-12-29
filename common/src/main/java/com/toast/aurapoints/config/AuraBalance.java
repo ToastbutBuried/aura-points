@@ -59,7 +59,7 @@ public final class AuraBalance {
 	private static final java.util.Set<String> RETIRED = java.util.Set.of("WAVES_TWIST_NO_COOLDOWN_HEALTH"); // 5.88.0
 
 	/** The five files, in order: general first, then one per aura. */
-	private static final List<String> SECTIONS = List.of("general", "shadow", "water", "fire", "wind", "frost", "verdant", "thunder", "resonance", "earth", "light", "blood", "mage", "fate", "sand", "void", "handhelds", "arena", "ultimates", "reactions", "combos", "touched", "weekly", "weather");
+	private static final List<String> SECTIONS = List.of("general", "shadow", "water", "fire", "wind", "frost", "verdant", "thunder", "resonance", "earth", "light", "blood", "mage", "fate", "sand", "spirit", "void", "handhelds", "arena", "ultimates", "reactions", "combos", "touched", "weekly", "weather");
 
 	/** Field name prefix -> section. Anything not listed is general. */
 	private static final Map<String, String> PREFIXES = new LinkedHashMap<>();
@@ -73,6 +73,7 @@ public final class AuraBalance {
 		for (String p : List.of("FROST_", "ICE_SHELL_", "SHATTER_", "ICE_SPIKE_", "BRITTLE_", "BLUE_BELL_")) PREFIXES.put(p, "frost");
 		PREFIXES.put("FATE_", "fate");
 		PREFIXES.put("SAND_", "sand");
+		PREFIXES.put("SPIRIT_", "spirit");
 		for (String p : List.of("VERDANT_", "VINE_HOOK_", "BLOOM_", "VIRULENCE_", "GREEN_THUMB_", "WELL_FED_", "THORNLESS_", "ENTANGLE_", "VIPER_")) PREFIXES.put(p, "verdant");
 		for (String p : List.of("THUNDER_", "THUNDERBOLT_", "STATIC_CHARGE_", "STORMBORN_", "CHIDORI_", "MJOLNIR_")) PREFIXES.put(p, "thunder");
 		for (String p : List.of("RESONANCE_", "NOISE_", "ECHO_", "BLOSSOM_", "LISTENING_TREE_", "GRASP_")) PREFIXES.put(p, "resonance");
@@ -192,6 +193,7 @@ public final class AuraBalance {
 	private static final List<String> SUBGROUPS = List.of(
 			"SHADOW_NIGHTSTALKER_", "FATE_DRAW_", "FATE_SLEEVE_", "FATE_PICK_", "FATE_HOUSE_", "FATE_ULT_", "FATE_DICE_", "FATE_HAND_", "FATE_CARD_",
 			"SAND_SLIP_", "SAND_BURROW_", "SAND_DEVIL_", "SAND_BLAST_", "SAND_QUICK_", "SAND_SPEAR_", "SAND_WALL_", "SAND_TOMB_", "SAND_DUNE_", "SAND_DESERT_", "SAND_CRUMBLE_", "SAND_STORM_", "SAND_BRANCH_DUNE_", "SAND_BRANCH_GLASS_",
+			"SPIRIT_BODY_", "SPIRIT_COME_", "SPIRIT_CAST_", "SPIRIT_PUNCH_", "SPIRIT_POSSESS_", "SPIRIT_HAUNT_", "SPIRIT_LAST_", "SPIRIT_SEANCE_", "SPIRIT_LANTERN_", "SPIRIT_SIGHT_", "SPIRIT_BUSINESS_", "SPIRIT_HUNT_", "SPIRIT_BRANCH_SHEPHERD_", "SPIRIT_BRANCH_POLTERGEIST_",
 			"EARTH_PILLAR_", "EARTH_BOULDER_", "EARTH_QUAKE_", "EARTH_STONE_SKIN_", "EARTH_GROUNDED_", "EARTH_RIFT_", "EARTH_IRON_",
 			"LIGHT_PULSE_", "LIGHT_FLASH_", "LIGHT_BEAM_", "LIGHT_INCANDESCENT_", "LIGHT_INCANDESCENT_ULT_", "THUNDER_FLASH_", "THUNDER_FLASH_ULT_", "VERDANT_SPORE_", "VERDANT_SPORE_ULT_", "FIRE_TRIGGER_", "FIRE_TRIGGER_ULT_", "LIGHT_HALO_", "LIGHT_LUMINOUS_", "LIGHT_SUN_", "LIGHT_UNDEAD_",
 			"BLOOD_HEMO_", "BLOOD_BLEED_", "BLOOD_TETHER_", "BLOOD_SACRIFICE_", "BLOOD_LUST_", "BLOOD_THIN_", "BLOOD_MOON_",
@@ -228,6 +230,12 @@ public final class AuraBalance {
 			Map.entry("SAND_SPEAR_", new String[]{"SAND_BLAST_", "Glass Spear (charged cast)"}),
 			Map.entry("SAND_TOMB_", new String[]{"SAND_WALL_", "Tomb (sneak cast)"}),
 			Map.entry("SAND_DUNE_", new String[]{"SAND_WALL_", "Dune Wave (charged cast)"}),
+			Map.entry("SPIRIT_COME_", new String[]{"SPIRIT_BODY_", "Come Here (sneak cast)"}),
+			Map.entry("SPIRIT_CAST_", new String[]{"SPIRIT_BODY_", "Soul Cast (charged cast)"}),
+			Map.entry("SPIRIT_POSSESS_", new String[]{"SPIRIT_PUNCH_", "Possess (sneak cast)"}),
+			Map.entry("SPIRIT_HAUNT_", new String[]{"SPIRIT_PUNCH_", "Haunt (charged cast)"}),
+			Map.entry("SPIRIT_SEANCE_", new String[]{"SPIRIT_LAST_", "Seance (sneak cast)"}),
+			Map.entry("SPIRIT_LANTERN_", new String[]{"SPIRIT_LAST_", "Soul Lantern (charged cast)"}),
 			Map.entry("MAGE_LEVEL_", new String[]{"MAGE_XP_", null}),
 			Map.entry("MAGE_CAST_", new String[]{"MAGE_STAFF_", null}));
 
@@ -257,7 +265,9 @@ public final class AuraBalance {
 			Map.entry("TEMPEST", "ULT_TEMPEST_"), Map.entry("PERMAFROST", "ULT_PERMAFROST_"), Map.entry("OVERGROWTH", "ULT_OVERGROWTH_"),
 			Map.entry("JUDGEMENT", "ULT_JUDGEMENT_"), Map.entry("AVALANCHE", "FROST_SKATER_ULT_"), Map.entry("NOTHING_BUT_LIGHT", "LIGHT_INCANDESCENT_ULT_"), Map.entry("EVERYWHERE_AT_ONCE", "THUNDER_FLASH_ULT_"), Map.entry("SHROOM_TITAN", "VERDANT_SPORE_ULT_"), Map.entry("ONE_MORE_TIME", "FIRE_TRIGGER_ULT_"),
 			Map.entry("DRAW", "FATE_DRAW_"), Map.entry("SLEEVE", "FATE_SLEEVE_"), Map.entry("PICK_A_CARD", "FATE_PICK_"), Map.entry("LOADED_DICE", "FATE_DICE_"), Map.entry("BAD_HAND", "FATE_HAND_"), Map.entry("HOUSE_RULES", "FATE_ULT_"),
-			Map.entry("DESERT_BORN", "SAND_DESERT_"), Map.entry("CRUMBLE", "SAND_CRUMBLE_"), Map.entry("SANDSTORM", "SAND_STORM_"));
+			Map.entry("DESERT_BORN", "SAND_DESERT_"), Map.entry("CRUMBLE", "SAND_CRUMBLE_"), Map.entry("SANDSTORM", "SAND_STORM_"),
+			Map.entry("LEAVE_BODY", "SPIRIT_BODY_"), Map.entry("SOUL_PUNCH", "SPIRIT_PUNCH_"), Map.entry("LAST_KILL", "SPIRIT_LAST_"), Map.entry("SECOND_SIGHT", "SPIRIT_SIGHT_"),
+			Map.entry("UNFINISHED_BUSINESS", "SPIRIT_BUSINESS_"), Map.entry("WILD_HUNT", "SPIRIT_HUNT_"));
 
 	/** Groups that are no single ability, with a name for the tome. */
 	private static final Map<String, String> GROUP_TITLES = Map.ofEntries(

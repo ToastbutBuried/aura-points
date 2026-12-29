@@ -37,6 +37,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
@@ -52,10 +55,10 @@ import java.util.HashMap;
 import java.util.UUID;
 
 /**
- * The awakening altar (5.26): an island east of the arena lobby (ArenaBuilder.buildAltar) with a pillar per aura. An
+ * The awakening altar (5.26): an island east of the arena lobby (ArenaBuilder.buildAltar) with a crystal per aura. An
  * aura's Awakening quest unlocks its ritual ({@link #unlock}); the ritual ({@link #begin}) asks for ULT_ALTAR_COST
  * Aura and ULT_ALTAR_MASTERY of the aura held, awakens it at once (saved before the show, so a disconnect loses
- * nothing) and plays about 20 s: the player is held on the dais, the pillars pour their light in, the aura shows
+ * nothing) and plays about 20 s: the player is held on the dais, the crystals leave their plinths and circle them, the aura shows
  * itself, the player rises into a beam, then the reveal. The ritual's player watches it through a cinematic camera
  * (FxPacket.RITUAL -> client/RitualCutscene); everyone near sees the world side. One ritual at a time.
  *
@@ -69,19 +72,38 @@ public final class AltarRitual {
 
 	public static final int GATHER = 60, VISION = 160, ASCEND = 260, REVEAL = 340, END = 400;
 
-	/** The auras with a pillar (every aura that has an Ultimate, but no secret one, and no Sand: it gets its pillar with the next hall), in pillar order. The hall is built once per ArenaBuilder.MAP_VERSION: one more aura here needs a new one. */
+	/** The auras with a crystal in the hall, in order: every aura that has an Ultimate and can be rolled, no secret one. One more here is laid out by {@link #arrange}, without a new map. */
 	public static List<AuraType> auras() {
 		List<AuraType> out = new ArrayList<>();
-		for (AuraType a : AuraType.open()) if (Ultimates.of(a) != null && a != AuraType.SAND) out.add(a);
+		for (AuraType a : AuraType.open()) if (Ultimates.of(a) != null) out.add(a);
 		return out;
 	}
 
-	/** Where pillar {@code i} of {@code n} stands (block centre, floor level), in a ring round the dais. */
-	public static Vec3 pillar(int i, int n) {
-		// half a step off the axes: the way in from the bridge (west) runs between two pillars
-		double a = 2 * Math.PI * (i + 0.5) / n;
-		// 3x3 pillars stand on a block centre; rounded away from zero (Math.round takes -5.5 to -5 but 5.5 to 6): mirror-symmetric on both axes
-		return new Vec3(Arena.ALTAR_X + 0.5 + away(Math.cos(a) * Arena.PILLAR_RING), Arena.FLOOR + 1, 0.5 + away(Math.sin(a) * Arena.PILLAR_RING));
+	/** Where great pillar {@code i} of the Arena.PILLARS stands (block centre, floor level), in a ring round the dais. */
+	public static Vec3 pillar(int i) {
+		// half a step off the axes: the way in from the door (west) runs between two pillars
+		return onRing(pillarAngle(i), Arena.PILLAR_RING);
+	}
+
+	private static double pillarAngle(int i) {
+		return 2 * Math.PI * (i + 0.5) / Arena.PILLARS;
+	}
+
+	/** Left free on both sides of the door (radians): the way in, the exit portal and the keeper. */
+	private static final double DOOR_GAP = 0.4;
+
+	/** Where the plinth of crystal {@code i} of {@code n} stands (block centre, floor level): evenly along the windows, from the door's left round to its right. */
+	public static Vec3 crystal(int i, int n) {
+		return onRing(crystalAngle(i, n), Arena.CRYSTAL_RING);
+	}
+
+	private static double crystalAngle(int i, int n) {
+		return Math.PI + DOOR_GAP + (n < 2 ? 0.5 : i / (n - 1.0)) * 2 * (Math.PI - DOOR_GAP);
+	}
+
+	/** On a block centre, rounded away from zero (Math.round takes -5.5 to -5 but 5.5 to 6): mirror-symmetric. */
+	private static Vec3 onRing(double angle, double radius) {
+		return new Vec3(Arena.ALTAR_X + 0.5 + away(Math.cos(angle) * radius), Arena.FLOOR + 1, 0.5 + away(Math.sin(angle) * radius));
 	}
 
 	private static long away(double v) {
@@ -94,9 +116,8 @@ public final class AltarRitual {
 		final boolean replay;
 		int t;
 		Display.ItemDisplay sigil, core;
-		Display.ItemDisplay[] caps;
-		/** The hall's own vein sections (not ours to remove), [pillar][section]. */
-		Display.ItemDisplay[][] veins;
+		/** The hall's own crystals and glowing veins: borrowed for the show, not ours to remove. */
+		Hall hall;
 		double sigilYaw, coreYaw;
 
 		Run(UUID id, AuraType aura, boolean replay) {
@@ -155,12 +176,12 @@ public final class AltarRitual {
 		if (server == null) return;
 		AuraPlayerData data = AuraState.get(server).getOrCreate(player.getUUID());
 		player.sendSystemMessage(Component.literal("━━━━━ ✦ AWAKENING ALTAR ✦ ━━━━━").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-		// the keeper's stories, one per pillar
+		// the keeper's stories, one per aura
 		MutableComponent lore = Component.literal("  Hear of: ").withStyle(ChatFormatting.GRAY);
 		for (AuraType a : auras()) {
 			lore.append(Component.literal("[" + a.displayName + "] ").withStyle(st -> st.withColor(net.minecraft.network.chat.TextColor.fromRgb(a.rgb))
 					.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/aura altar lore " + a.id()))
-					.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("The keeper's story of the " + a.displayName + " pillar")))));
+					.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("The keeper's story of the " + a.displayName + " crystal")))));
 		}
 		player.sendSystemMessage(lore);
 		AuraType aura = data.aura;
@@ -328,8 +349,8 @@ public final class AltarRitual {
 	private static void show(ServerLevel level, ServerPlayer p, Run r, int t) {
 		AuraType aura = r.aura;
 		List<AuraType> auras = auras();
-		// Sand has no pillar yet: Earth's stands in for it
-		int n = auras.size(), own = Math.max(0, auras.indexOf(aura == AuraType.SAND ? AuraType.EARTH : aura));
+		// an aura without a crystal (not rollable yet, or secret) starts with the first one
+		int n = auras.size(), own = Math.max(0, auras.indexOf(aura));
 		Vec3 c = Arena.ALTAR;
 		ParticleOptions dust = AuraFx.dust(aura.rgb, 1.5f), gold = AuraFx.dust(0xFFC83D, 1.2f), mote = mote(aura);
 		Vec3 chest = p.position().add(0, 1.1, 0);
@@ -349,24 +370,22 @@ public final class AltarRitual {
 			if (t == 30) sound(level, c, AuraSounds.RESPAWN_ANCHOR_CHARGE.value(), 1.4f, 0.6f);
 		}
 
-		// GATHER: the aura's pillar ignites, then every pillar pours its light into the player; rune rings rise
+		// GATHER: the aura's crystal wakes, then all of them come over and pour their light into the player; rune rings rise
 		if (t >= GATHER && t < ASCEND) {
-			Vec3 mine = pillar(own, n).add(0, PILLAR_TOP, 0);
+			Vec3 mine = capHome(own, n);
 			if (t == GATHER) {
 				sound(level, mine, AuraSounds.BEACON_POWER_SELECT.value(), 2.0f, 0.8f);
 				sound(level, mine, AuraSounds.FIRECHARGE_USE.value(), 1.5f, 0.7f);
 				AuraFx.burst(level, mine.x, mine.y, mine.z, dust, 60, 0.5, 0.2);
 			}
-			if (t % 2 == 0) for (int y = 0; y < 14; y++) AuraFx.particles(level, dust, mine.x, mine.y + y * 0.9, mine.z, 1, 0.1, 0.3, 0.1, 0);
-			if (t >= GATHER + 20 && t < VISION + 40) {
-				// one pillar after the other joins in
-				int joined = Math.min(n, (t - GATHER - 20) / 6 + 1);
-				for (int i = 0; i < joined; i++) {
-					AuraType a = auras.get((own + i) % n);
-					Vec3 from = pillar((own + i) % n, n).add(0, PILLAR_TOP, 0);
-					if ((t + i * 3) % 4 == 0) stream(level, from, chest, AuraFx.dust(a.rgb, 1.1f), (t * 0.06 + i) % 1.0);
-					if (t == GATHER + 20 + i * 6) sound(level, from, AuraSounds.AMETHYST_BLOCK_CHIME.value(), 2.0f, 0.6f + i * 0.09f);
-				}
+			if (t % 2 == 0 && t < VISION) for (int y = 0; y < 14; y++) AuraFx.particles(level, dust, mine.x, mine.y + y * 0.9, mine.z, 1, 0.1, 0.3, 0.1, 0);
+			for (int i = 0; i < n; i++) {
+				// one crystal after the other joins in
+				int lit = lit((i - own + n) % n, n);
+				if (t < lit) continue;
+				Vec3 from = flight(i, own, n, t);
+				if ((t + i * 3) % 4 == 0) stream(level, from, chest, AuraFx.dust(auras.get(i).rgb, 1.0f), (t * 0.06 + i) % 1.0);
+				if (t == lit) sound(level, from, AuraSounds.AMETHYST_BLOCK_CHIME.value(), 2.0f, 0.6f + 0.9f * ((i - own + n) % n) / n);
 			}
 			// two rune rings, turning against each other, rising with the phase
 			double rise = Math.min(1.0, (t - GATHER) / 80.0);
@@ -403,7 +422,7 @@ public final class AltarRitual {
 			}
 			if (t % 2 == 0) for (int y = 0; y < 30; y += 2) AuraFx.particles(level, ParticleTypes.END_ROD, c.x, c.y - 1 + y, c.z, 1, 0.2, 0.6, 0.2, 0);
 			if (t % 3 == 0) runeRing(level, p.position().add(0, 0.2, 0), 1.2 + (t - ASCEND) * 0.01, t * 0.2, dust, 12);
-			for (int i = 0; i < n; i++) if ((t + i * 2) % 3 == 0) stream(level, pillar(i, n).add(0, PILLAR_TOP, 0), chest, AuraFx.dust(auras.get(i).rgb, 1.0f), (t * 0.1 + i * 0.1) % 1.0);
+			for (int i = 0; i < n; i++) if ((t + i * 2) % 3 == 0) stream(level, flight(i, own, n, t), chest, AuraFx.dust(auras.get(i).rgb, 1.0f), (t * 0.1 + i * 0.1) % 1.0);
 			if (t % 8 == 0) sound(level, c, AuraSounds.NOTE_BLOCK_CHIME.value(), 2.0f, 0.5f + (t - ASCEND) * 0.018f);
 		}
 
@@ -415,7 +434,7 @@ public final class AltarRitual {
 			AuraFx.burst(level, chest.x, chest.y, chest.z, dust, 120, 1.5, 0.3);
 			AuraFx.burst(level, chest.x, chest.y, chest.z, ParticleTypes.FLASH, 3, 0.1, 0);
 			for (int i = 0; i < n; i++) {
-				Vec3 top = pillar(i, n).add(0, PILLAR_TOP, 0);
+				Vec3 top = flight(i, own, n, t);
 				AuraFx.burst(level, top.x, top.y, top.z, AuraFx.dust(auras.get(i).rgb, 1.6f), 30, 0.4, 0.3);
 			}
 			strike(level, c.add(0, -1, 0));
@@ -491,6 +510,7 @@ public final class AltarRitual {
 			case MAGE -> ParticleTypes.ENCHANT;
 			case FATE -> ParticleTypes.WAX_ON;
 			case SAND -> new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
+			case SPIRIT -> ParticleTypes.SCULK_SOUL;
 			default -> ParticleTypes.ENCHANT;
 		};
 	}
@@ -510,6 +530,7 @@ public final class AltarRitual {
 			case MAGE -> AuraSounds.ILLUSIONER_CAST_SPELL.value();
 			case FATE -> AuraSounds.BOOK_PAGE_TURN.value();
 			case SAND -> AuraSounds.SAND_BREAK.value();
+			case SPIRIT -> AuraSounds.SOUL_ESCAPE.value();
 			default -> AuraSounds.BEACON_AMBIENT.value();
 		};
 	}
@@ -518,19 +539,30 @@ public final class AltarRitual {
 		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
 	}
 
-	// ---- the props: item displays with the altar models (altar_sigil under the player, altar_core over the head,
-	// an altar_cap crystal on each pillar). Spawned with the show, gone when it ends; tagged ones from a crash are dropped on load. ----
+	// ---- the props: item displays with the altar models (altar_sigil under the player, altar_core over the head).
+	// Spawned with the show, gone when it ends; tagged ones from a crash are dropped on load. ----
 
 	private static final String PROP_TAG = "aurapoints_altar_prop";
 	private static final Set<UUID> LIVE = new HashSet<>();
 	/** Where the core hovers over the dais, and where the sigil turns (just over the dais steps). */
 	private static final double CORE_Y = 3.9, SIGIL_Y = -0.35;
-	private static final float CORE_SCALE = 2.2f, SIGIL_SCALE = 7.5f, CAP_SCALE = 2.6f;
-	static final float PILLAR_SX = 4f, PILLAR_SY = (Arena.HALL_CEIL_H - 1 - CAP_SCALE - 0.2f) * 16f / 37.6f;
-	/** Above a pillar's foot: the cradle's top (the model's 29.6 px from its foot at -8, at 1/4 block per px) and where streams leave from. */
-	static final double PILLAR_CRADLE = (29.6 + 8) / 16.0 * PILLAR_SY, PILLAR_TOP = PILLAR_CRADLE + 0.5;
+	private static final float CORE_SCALE = 2.2f, SIGIL_SCALE = 7.5f;
+	/** The great pillars reach the ceiling with their cradle (37.6 px over the foot) and the lantern crystal in it. */
+	private static final float KEYSTONE_SCALE = 2.6f;
+	static final float PILLAR_SX = 4f, PILLAR_SY = (Arena.HALL_CEIL_H - 1 - KEYSTONE_SCALE - 0.2f) * 16f / 37.6f;
+	/** A plinth is the same pillar, small: a good block wide, its cradle over head height; the crystal floats in it. */
+	private static final float PLINTH_SX = 1.75f, PLINTH_SY = 1.05f, CAP_SCALE = 2.4f, CAP_HOVER = 0.2f;
+	/** ... and its size on the way to and round the player. */
+	private static final float FLY_SCALE = 1.2f;
+	/** Where a crystal's middle floats over its plinth's foot: the model's cradle ends 29.6 px up from the foot at -8, the crystal's base is 7.6 px under its middle. */
+	private static final double CAP_Y = (29.6 + 8) / 16.0 * PLINTH_SY + 7.6 / 16.0 * CAP_SCALE + CAP_HOVER;
+
+	private static Vec3 capHome(int i, int n) {
+		return crystal(i, n).add(0, CAP_Y, 0);
+	}
 
 	public static boolean isLeftover(Entity e) {
+		if (e.getTags().contains(CRYSTAL_TAG)) return e.getServer() != null && !e.getTags().contains(layoutTag(serial(AuraState.get(e.getServer()))));
 		return e.getTags().contains(PROP_TAG) && !LIVE.contains(e.getUUID());
 	}
 
@@ -574,44 +606,132 @@ public final class AltarRitual {
 		Vec3 c = Arena.ALTAR;
 		r.sigil = prop(level, c.add(0, SIGIL_Y, 0), new ItemStack(com.toast.aurapoints.AuraPoints.ALTAR_SIGIL.get()));
 		r.core = prop(level, c.add(0, CORE_Y, 0), new ItemStack(com.toast.aurapoints.AuraPoints.ALTAR_CORE.get()));
-		List<AuraType> auras = auras();
-		r.caps = new Display.ItemDisplay[auras.size()];
-		r.veins = veins(level, auras.size());
-		for (int i = 0; i < auras.size(); i++) {
-			ItemStack cap = new ItemStack(com.toast.aurapoints.AuraPoints.ALTAR_CAP.get());
-			cap.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(capModel(auras.get(i))));
-			// in the pillar model's cradle (its top is 18.2 px up = 4.55 blocks at scale 4), the cap's base 0.4 px above its bottom
-			r.caps[i] = prop(level, pillar(i, auras.size()).add(0, PILLAR_CRADLE + (8 - 0.4) / 16.0 * CAP_SCALE, 0), cap);
-		}
+		r.hall = Hall.of(level, auras().size());
 	}
 
-	// ---- the Altar Hall's pillars (5.30): an altar_pillar model (vanilla blackstone textures, not lit up: it sits in the
-	// room's own light) around a barrier column, and on it six altar_vein sections in the aura's colour, bottom to top.
-	// Idle only the lowest section glows (it shows the pillar's aura); in the ritual they light one after the other
-	// as the pillar joins, and go out again from the top after. All are arena build entities (ArenaBuilder.claim). ----
+	// ---- the Altar Hall's glow (5.30, 6.1): eight great pillars (vanilla blackstone textures, not lit up: they sit in the room's
+	// own light) round barrier columns, each with six altar_vein sections, bottom to top; and per aura a small copy of the pillar
+	// as a plinth with its crystal. Idle only the lowest sections glow. The great pillars wear the colour of the last aura awakened
+	// here; in the ritual they light up from the bottom. All are arena build entities (ArenaBuilder.claim); the plinths also
+	// carry the number of their layout, so an older layout goes when it loads. ----
 
 	/** The models are 1 unit = 1/16 block at scale 1; the pillar is 1/4 block per unit across (its 12-unit shaft = the 3x3 barrier) and
-	 * PILLAR_SY/16 block per unit up (5.34: the pillar with the crystal on its cradle meets the hall's ceiling at Arena.HALL_CEIL_H). */
+	 * PILLAR_SY/16 block per unit up (5.34: the pillar meets the hall's ceiling at Arena.HALL_CEIL_H). */
 	static final int VEIN_SECTIONS = 6;
-	private static final String PILLAR_TAG = "aurapoints_altar_pillar", VEIN_TAG = "aurapoints_altar_vein", PORTAL_TAG = "aurapoints_altar_portal";
+	private static final String PILLAR_TAG = "aurapoints_altar_pillar", RIB_TAG = "aurapoints_altar_rib", PORTAL_TAG = "aurapoints_altar_portal",
+			CRYSTAL_TAG = "aurapoints_altar_crystal", VEIN_TAG = "aurapoints_altar_vein", CAP_TAG = "aurapoints_altar_cap";
+	/** The great pillars' colour before the first ritual: Arcane's violet, the hall's own. */
+	private static final AuraType HALL_COLOUR = AuraType.MAGE;
 
-	/** ArenaBuilder.buildAltarHall: the pillar and vein displays (the barrier column inside is ArenaBuilder's). */
+	private static ItemStack model(net.minecraft.world.item.Item item, int number) {
+		ItemStack stack = new ItemStack(item);
+		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(number));
+		return stack;
+	}
+
+	private static ItemStack vein(AuraType aura, int section) {
+		return model(com.toast.aurapoints.AuraPoints.ALTAR_VEIN.get(), (capModel(aura) - 1) * VEIN_SECTIONS + section + 1);
+	}
+
+	/** ArenaBuilder.buildAltarHall: the great pillars and their veins (the barrier column inside is ArenaBuilder's). */
 	static void spawnPillars(ServerLevel level) {
-		List<AuraType> auras = auras();
-		for (int i = 0; i < auras.size(); i++) {
-			// model y -8 = the pillar's foot (floor + 1); the display sits on the model's middle (y 8 = 16 px = 4 blocks up)
-			Vec3 at = pillar(i, auras.size()).add(0, PILLAR_SY, 0);
+		for (int i = 0; i < Arena.PILLARS; i++) {
+			// model y -8 = the pillar's foot (floor + 1); the display sits on the model's middle
+			Vec3 at = pillar(i).add(0, PILLAR_SY, 0);
 			Display.ItemDisplay body = staticDisplay(level, at, new ItemStack(com.toast.aurapoints.AuraPoints.ALTAR_PILLAR.get()), false);
 			poseXyz(body, new Vector3f(PILLAR_SX, PILLAR_SY, PILLAR_SX));
 			body.addTag(PILLAR_TAG);
-			for (int sct = 0; sct < VEIN_SECTIONS; sct++) {
-				ItemStack vein = new ItemStack(com.toast.aurapoints.AuraPoints.ALTAR_VEIN.get());
-				vein.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData((capModel(auras.get(i)) - 1) * VEIN_SECTIONS + sct + 1));
-				Display.ItemDisplay d = staticDisplay(level, at, vein, true);
-				d.addTag(VEIN_TAG);
-				d.addTag(VEIN_TAG + "_" + i + "_" + sct);
-				light(d, sct == 0, 0);
+			for (int k = 0; k < VEIN_SECTIONS; k++) {
+				Display.ItemDisplay d = staticDisplay(level, at, vein(HALL_COLOUR, k), true);
+				d.addTag(RIB_TAG);
+				d.addTag(RIB_TAG + "_" + i + "_" + k);
+				rib(d, k == 0, 0);
 			}
+		}
+	}
+
+	private static int serial(AuraState state) {
+		int cut = state.altarLayout.indexOf('|');
+		return cut < 0 ? 0 : Integer.parseInt(state.altarLayout.substring(0, cut));
+	}
+
+	private static String layoutTag(int serial) {
+		return CRYSTAL_TAG + "_layout_" + serial;
+	}
+
+	/**
+	 * The crystals on their plinths, one per aura. They are no part of the map: when the auras are others than the ones that
+	 * stand there (a new aura, a ..._ROLLABLE switch), only they are laid out again. {@code force}: the hall was just built.
+	 */
+	public static void arrange(ServerLevel level, boolean force) {
+		if (run != null) return;
+		AuraState state = AuraState.get(level.getServer());
+		List<AuraType> auras = auras();
+		String want = String.join(",", auras.stream().map(AuraType::id).toList());
+		if (!force && state.altarLayout.substring(state.altarLayout.indexOf('|') + 1).equals(want)) return;
+		int serial = serial(state) + 1;
+		for (Display.ItemDisplay d : displays(level)) if (d.getTags().contains(CRYSTAL_TAG)) d.discard(); // the unloaded ones: isLeftover
+		state.altarLayout = serial + "|" + want;
+		state.markDirty();
+		// their collision: a barrier post two high (the great pillars' columns are further in)
+		int r = (int) Math.ceil(Arena.CRYSTAL_RING) + 1;
+		for (BlockPos pos : BlockPos.betweenClosed(Arena.ALTAR_X - r, Arena.FLOOR + 1, -r, Arena.ALTAR_X + r, Arena.FLOOR + 2, r)) {
+			double d = Math.hypot(pos.getX() - Arena.ALTAR_X, pos.getZ());
+			if (d > Arena.CRYSTAL_RING - 2 && level.getBlockState(pos).is(Blocks.BARRIER)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
+		int n = auras.size();
+		for (int i = 0; i < n; i++) {
+			Vec3 foot = crystal(i, n);
+			for (int y = 0; y < 2; y++) level.setBlock(BlockPos.containing(foot.x, foot.y + y, foot.z), Blocks.BARRIER.defaultBlockState(), Block.UPDATE_CLIENTS);
+			Vec3 at = foot.add(0, PLINTH_SY, 0);
+			Display.ItemDisplay body = staticDisplay(level, at, new ItemStack(com.toast.aurapoints.AuraPoints.ALTAR_PILLAR.get()), false, CRYSTAL_TAG, layoutTag(serial));
+			poseXyz(body, new Vector3f(PLINTH_SX, PLINTH_SY, PLINTH_SX));
+			for (int k = 0; k < VEIN_SECTIONS; k++) {
+				light(staticDisplay(level, at, vein(auras.get(i), k), true, CRYSTAL_TAG, layoutTag(serial), VEIN_TAG, VEIN_TAG + "_" + i + "_" + k), k < IDLE_VEINS, 0);
+			}
+			Display.ItemDisplay cap = staticDisplay(level, capHome(i, n), model(com.toast.aurapoints.AuraPoints.ALTAR_CAP.get(), capModel(auras.get(i))), true,
+					CRYSTAL_TAG, layoutTag(serial), CAP_TAG, CAP_TAG + "_" + i);
+			((DisplayAccessor) cap).aurapoints$setPosRotInterpolationDuration(3);
+			pose(cap, CAP_SCALE, i, 0);
+		}
+		com.toast.aurapoints.AuraPoints.LOGGER.info("Altar Hall: {} crystals laid out (layout {}).", n, serial);
+	}
+
+	/** This many of a plinth's vein sections glow while nothing happens. */
+	private static final int IDLE_VEINS = 4;
+
+	private static List<Display.ItemDisplay> displays(ServerLevel level) {
+		Vec3 c = Arena.ALTAR;
+		return level.getEntitiesOfClass(Display.ItemDisplay.class, new net.minecraft.world.phys.AABB(c, c).inflate(Arena.ROOM_R, 20, Arena.ROOM_R));
+	}
+
+	/** What glows in the hall, by its tags (loaded ones only, the rest is null): the crystals, their plinths' veins and the great pillars' ribs. */
+	private record Hall(Display.ItemDisplay[] caps, Display.ItemDisplay[][] veins, Display.ItemDisplay[][] ribs) {
+
+		static Hall of(ServerLevel level, int n) {
+			Hall h = new Hall(new Display.ItemDisplay[n], new Display.ItemDisplay[n][VEIN_SECTIONS], new Display.ItemDisplay[Arena.PILLARS][VEIN_SECTIONS]);
+			for (Display.ItemDisplay d : displays(level)) {
+				for (String tag : d.getTags()) {
+					if (tag.startsWith(CAP_TAG + "_")) put(h.caps, d, tag, CAP_TAG);
+					else if (tag.startsWith(VEIN_TAG + "_")) put(h.veins, d, tag, VEIN_TAG);
+					else if (tag.startsWith(RIB_TAG + "_")) put(h.ribs, d, tag, RIB_TAG);
+				}
+			}
+			return h;
+		}
+
+		/** Every crystal is found (what belongs to them loads together with them). */
+		boolean whole() {
+			for (Display.ItemDisplay cap : caps) if (cap == null || cap.isRemoved()) return false;
+			return true;
+		}
+
+		private static void put(Object[] into, Display.ItemDisplay d, String tag, String head) {
+			String[] at = tag.substring(head.length() + 1).split("_");
+			int i = Integer.parseInt(at[0]);
+			if (i >= into.length) return;
+			if (into[i] instanceof Display.ItemDisplay[] col) col[Integer.parseInt(at[1])] = d;
+			else if (into instanceof Display.ItemDisplay[] row) row[i] = d;
 		}
 	}
 
@@ -629,7 +749,7 @@ public final class AltarRitual {
 		spawnPortal(level, foot);
 	}
 
-	private static Display.ItemDisplay staticDisplay(ServerLevel level, Vec3 at, ItemStack stack, boolean glow) {
+	private static Display.ItemDisplay staticDisplay(ServerLevel level, Vec3 at, ItemStack stack, boolean glow, String... tags) {
 		Display.ItemDisplay d = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
 		d.setPos(at.x, at.y, at.z);
 		((ItemDisplayAccessor) d).aurapoints$setItemStack(stack);
@@ -637,84 +757,78 @@ public final class AltarRitual {
 		DisplayAccessor acc = (DisplayAccessor) d;
 		acc.aurapoints$setViewRange(4.0f);
 		if (glow) acc.aurapoints$setBrightnessOverride(new Brightness(15, 15));
+		for (String tag : tags) d.addTag(tag); // before it joins: isLeftover asks for them
 		ArenaBuilder.claim(d);
 		level.addFreshEntity(d);
 		return d;
 	}
 
-	/** A vein section on (full size) or off (shrunk to nothing), easing over {@code ticks}. */
+	/** A plinth's vein section on (full size) or off (shrunk to nothing), easing over {@code ticks}. */
 	static void light(Display.ItemDisplay d, boolean on, int ticks) {
+		shine(d, on ? new Vector3f(PLINTH_SX, PLINTH_SY, PLINTH_SX) : new Vector3f(0.001f), ticks);
+	}
+
+	/** The same for a great pillar's. */
+	private static void rib(Display.ItemDisplay d, boolean on, int ticks) {
+		shine(d, on ? new Vector3f(PILLAR_SX, PILLAR_SY, PILLAR_SX) : new Vector3f(0.001f), ticks);
+	}
+
+	private static void shine(Display.ItemDisplay d, Vector3f scale, int ticks) {
 		if (d == null || d.isRemoved()) return;
 		DisplayAccessor acc = (DisplayAccessor) d;
-		acc.aurapoints$setTransformation(new Transformation(new Vector3f(), new Quaternionf(), on ? new Vector3f(PILLAR_SX, PILLAR_SY, PILLAR_SX) : new Vector3f(0.001f), null));
+		acc.aurapoints$setTransformation(new Transformation(new Vector3f(), new Quaternionf(), scale, null));
 		acc.aurapoints$setInterpolationDuration(ticks);
 		d.getEntityData().set(DisplayAccessor.aurapoints$startDelta(), 0, true);
 	}
 
-	/** The vein sections round the altar, [pillar][section] (loaded ones only). */
-	private static Display.ItemDisplay[][] veins(ServerLevel level, int n) {
-		Display.ItemDisplay[][] out = new Display.ItemDisplay[n][VEIN_SECTIONS];
-		Vec3 c = Arena.ALTAR;
-		for (Display.ItemDisplay d : level.getEntitiesOfClass(Display.ItemDisplay.class, new net.minecraft.world.phys.AABB(c, c).inflate(Arena.PILLAR_RING + 3, 10, Arena.PILLAR_RING + 3),
-				d -> d.getTags().contains(VEIN_TAG))) {
-			for (String tag : d.getTags()) {
-				if (!tag.startsWith(VEIN_TAG + "_")) continue;
-				String[] parts = tag.substring(VEIN_TAG.length() + 1).split("_");
-				try {
-					int i = Integer.parseInt(parts[0]), k = Integer.parseInt(parts[1]);
-					if (i >= 0 && i < n && k >= 0 && k < VEIN_SECTIONS) out[i][k] = d;
-				} catch (NumberFormatException | ArrayIndexOutOfBoundsException ignored) {
-				}
-			}
-		}
-		return out;
-	}
 
-
-	// ---- the keeper's lore (5.31): a few lines per pillar ----
+	// ---- the keeper's lore (5.31): a few lines per aura ----
 
 	private static final Map<AuraType, String[]> LORE = new java.util.EnumMap<>(AuraType.class);
 
 	static {
 		LORE.put(AuraType.SHADOW, new String[]{"Before the first dawn there was only the dark, and it was not empty.",
-				"Shadow is what learned to move in it unseen. Its pillar was raised in a night that never lifted.",
+				"Shadow is what learned to move in it unseen. Its crystal was raised in a night that never lifted.",
 				"Those who wake it learn the dark was never against them."});
 		LORE.put(AuraType.WATER, new String[]{"The deep remembers every shore it ever touched.",
-				"Water's pillar stood under a sea that has long since left, and the veins still run like a tide.",
+				"Water's crystal stood under a sea that has long since left, and the veins still run like a tide.",
 				"It heals as easily as it drowns. The awakened decide which."});
 		LORE.put(AuraType.FIRE, new String[]{"The first flame was stolen, they say, and it has burned angry ever since.",
-				"Fire's pillar is the warmest stone in the hall; keepers once cooked on it.",
+				"Fire's crystal is the warmest stone in the hall; keepers once cooked on it.",
 				"Waking it is easy. Keeping it from waking you is the hard part."});
 		LORE.put(AuraType.WIND, new String[]{"Wind has no home, so it built one out of the space between things.",
-				"Its pillar hums when no one is near, a note too high to hear for long.",
+				"Its crystal hums when no one is near, a note too high to hear for long.",
 				"The awakened stop falling. They only ever land."});
 		LORE.put(AuraType.FROST, new String[]{"Frost is patience made into a weapon.",
-				"Its pillar was cut from a glacier that took ten thousand winters to reach the sea.",
+				"Its crystal was cut from a glacier that took ten thousand winters to reach the sea.",
 				"What it holds, it holds still. Even time, for a breath."});
 		LORE.put(AuraType.VERDANT, new String[]{"Everything that grows is a little bit stubborn.",
-				"Verdant's pillar had roots before the hall had walls; the floor around it is still cracked.",
+				"Verdant's crystal had roots before the hall had walls; the floor around it is still cracked.",
 				"It feeds, it binds, it poisons - and it always comes back."});
 		LORE.put(AuraType.THUNDER, new String[]{"Thunder is the sky losing its temper.",
-				"Its pillar was struck a hundred times on the night it was raised and never fell.",
+				"Its crystal was struck a hundred times on the night it was raised and never fell.",
 				"The awakened move first and explain later."});
 		LORE.put(AuraType.EARTH, new String[]{"Under every island here is older stone, and it is listening.",
-				"Earth's pillar is the only one the hall was built around rather than beside.",
+				"Earth's crystal is the only one the hall was built around rather than beside.",
 				"It asks for nothing but weight. Give it yours."});
 		LORE.put(AuraType.LIGHT, new String[]{"Light does not chase the dark away. It just refuses to leave.",
-				"Its pillar was the last raised, to see the others by.",
+				"Its crystal was the last raised, to see the others by.",
 				"Those who wake it carry a little dawn with them."});
 		LORE.put(AuraType.BLOOD, new String[]{"Every aura costs something. Blood just says so out loud.",
-				"Its pillar was the price of the hall; the keepers do not say whose.",
+				"Its crystal was the price of the hall; the keepers do not say whose.",
 				"The awakened know exactly what they can spare - and spend it."});
 		LORE.put(AuraType.MAGE, new String[]{"Magic was never a gift. It is a muscle, and the mage trains it every day.",
-				"Its pillar was carved by apprentices, one rune per lesson, until it glowed on its own.",
+				"Its crystal was carved by apprentices, one rune per lesson, until it glowed on its own.",
 				"The awakened hold a prism that splits light like a scholar splits hairs."});
 		LORE.put(AuraType.FATE, new String[]{"Fate is not written. It is dealt, face down, by someone who will not say who shuffled.",
-				"It has no pillar here. The keepers lost it in a game, and never told the hall what they had bet.",
+				"It has no crystal here. The keepers lost it in a game, and never told the hall what they had bet.",
 				"The awakened know every card in the deck, and still they gasp at each one."});
 		LORE.put(AuraType.SAND, new String[]{"Every mountain ends as sand, if you wait. Sand is what is left when stone stops being proud.",
-				"Its pillar was raised twice. In the morning there was only a heap, and it looked pleased with itself.",
+				"Its crystal was raised twice. In the morning there was only a heap, and it looked pleased with itself.",
 				"The awakened never hold their ground. They let it go, and see who sinks."});
+		LORE.put(AuraType.SPIRIT, new String[]{"The dead do not leave. They stand a little to the side, and wait to be asked.",
+				"Its crystal went up last. The builders counted the crystals every evening, and always found one too many.",
+				"The awakened call the riders by name. Nobody has ever heard one answer, but they always come."});
 	}
 
 	/** /aura altar lore [aura]: the keeper's story of a pillar (the aura you hold without an argument). */
@@ -724,11 +838,11 @@ public final class AltarRitual {
 			player.sendSystemMessage(Component.literal("The keeper has no story for that.").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		player.sendSystemMessage(Component.literal("✦ The " + aura.displayName + " pillar ✦").withStyle(st -> st.withColor(net.minecraft.network.chat.TextColor.fromRgb(aura.rgb)).withBold(true)));
+		player.sendSystemMessage(Component.literal("✦ The " + aura.displayName + " crystal ✦").withStyle(st -> st.withColor(net.minecraft.network.chat.TextColor.fromRgb(aura.rgb)).withBold(true)));
 		for (String line : LORE.get(aura)) player.sendSystemMessage(Component.literal("  " + line).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 	}
 
-	// ---- the living hall (5.31): your aura's pillar answers you; each pillar murmurs its element ----
+	// ---- the living hall (5.31): the crystals turn on their plinths; your aura's answers you; each murmurs its element ----
 
 	private static final Map<Integer, Long> PULSED = new HashMap<>();
 
@@ -737,26 +851,26 @@ public final class AltarRitual {
 		if (now % 10 != 0 || run != null) return;
 		List<AuraType> auras = auras();
 		int n = auras.size();
-		Display.ItemDisplay[][] veins = null;
+		Hall hall = null;
 		java.util.Set<Integer> heard = new java.util.HashSet<>();
 		for (ServerPlayer p : arena.players()) {
 			if (p.isSpectator() || !Arena.inAltarRoom(p)) continue;
 			AuraType own = AuraState.get(server).getOrCreate(p.getUUID()).aura;
+			if (hall == null) hall = Hall.of(arena, n);
 			for (int i = 0; i < n; i++) {
-				Vec3 at = pillar(i, n);
+				Vec3 at = crystal(i, n);
 				double dx = p.getX() - at.x, dz = p.getZ() - at.z, d2 = dx * dx + dz * dz;
 				// next to a pillar: its name and how to hear its story
 				if (d2 <= 2.5 * 2.5 && now % 20 == 0) {
 					AuraType a = auras.get(i);
-					p.displayClientMessage(Component.literal(a.displayName + " pillar  ·  ").withStyle(st -> st.withColor(net.minecraft.network.chat.TextColor.fromRgb(a.rgb)))
+					p.displayClientMessage(Component.literal(a.displayName + " crystal  ·  ").withStyle(st -> st.withColor(net.minecraft.network.chat.TextColor.fromRgb(a.rgb)))
 							.append(Component.literal("/aura altar lore " + a.id()).withStyle(ChatFormatting.GRAY)), true);
 				}
 				// your own aura's pillar: its veins rise to the top and settle again
 				if (auras.get(i) == own && d2 <= 4 * 4 && now >= PULSED.getOrDefault(i, 0L)) {
 					PULSED.put(i, now + 80);
-					if (veins == null) veins = veins(arena, n);
-					Display.ItemDisplay[] col = veins[i];
-					for (int k = 1; k < VEIN_SECTIONS; k++) {
+					Display.ItemDisplay[] col = hall.veins[i];
+					for (int k = IDLE_VEINS; k < VEIN_SECTIONS; k++) {
 						Display.ItemDisplay d = col[k];
 						int up = k * 3;
 						AuraFx.later(server, up, () -> light(d, true, 3));
@@ -769,11 +883,19 @@ public final class AltarRitual {
 				if (d2 <= 6 * 6) heard.add(i);
 			}
 		}
-		// the murmur: now and then, quietly, from a pillar someone stands near
+		if (hall != null && now % 40 == 0) {
+			for (int i = 0; i < n; i++) {
+				Display.ItemDisplay cap = hall.caps[i];
+				if (cap == null) continue;
+				if (cap.position().distanceToSqr(capHome(i, n)) > 0.001) cap.setPos(capHome(i, n)); // a stop in the middle of a ritual left it out
+				pose(cap, CAP_SCALE, i + now / 40 * 0.8, 40);
+			}
+		}
+		// the murmur: now and then, quietly, from a crystal someone stands near
 		if (now % 40 == 0) {
 			for (int i : heard) {
 				if (arena.random.nextInt(3) != 0) continue;
-				Vec3 at = pillar(i, n).add(0, 2, 0);
+				Vec3 at = crystal(i, n).add(0, 2, 0);
 				level(arena, at, murmur(auras.get(i)));
 			}
 		}
@@ -799,6 +921,7 @@ public final class AltarRitual {
 			case MAGE -> AuraSounds.AMETHYST_BLOCK_RESONATE.value();
 			case FATE -> AuraSounds.NOTE_BLOCK_CHIME.value();
 			case SAND -> AuraSounds.SAND_STEP.value();
+			case SPIRIT -> AuraSounds.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS.value();
 			default -> AuraSounds.AMETHYST_BLOCK_CHIME.value();
 		};
 	}
@@ -839,11 +962,20 @@ public final class AltarRitual {
 	// ---- the portal's colour (5.31): it flashes the aura of whoever walks through ----
 
 
-	/** Dev test: stories told, portals flashed for {@code p} walking from the island arch into the hall (count tinted). */
-	public static int devLoreCount() {
-		return LORE.size();
+	/** Dev test: auras in the hall without a story. */
+	public static List<AuraType> devLoreMissing() {
+		return auras().stream().filter(a -> !LORE.containsKey(a)).toList();
 	}
 
+	/** Dev test: crystals more than half a block off their plinth. */
+	public static int devAway(ServerLevel level) {
+		int away = 0, n = auras().size();
+		Display.ItemDisplay[] caps = Hall.of(level, n).caps();
+		for (int i = 0; i < n; i++) if (caps[i] != null && caps[i].position().distanceTo(capHome(i, n)) > 0.5) away++;
+		return away;
+	}
+
+	/** Dev test: portals flashed for {@code p} walking from the island arch into the hall (count tinted). */
 	public static int devFlash(ServerPlayer p) {
 		flashPortals(p, new Vec3(Arena.ISLAND_X + 0.5, Arena.FLOOR + 3.5, 0.5), Arena.ROOM_ENTRY);
 		return IRISES.size();
@@ -952,6 +1084,7 @@ public final class AltarRitual {
 		if (arena == null) return;
 		tickIrises(server, arena);
 		if (arena.players().isEmpty()) return;
+		if (server.getTickCount() % 200 == 0) arrange(arena, false);
 		tickHall(server, arena);
 		long now = server.getTickCount();
 		for (ServerPlayer p : arena.players()) {
@@ -1054,7 +1187,7 @@ public final class AltarRitual {
 		});
 	}
 
-	/** altar_cap's custom_model_data for an aura (1..10, the model's override order). */
+	/** altar_cap's custom_model_data for an aura (the model's override order; the art comes from altar/add_auras.py). An aura without one looks like Arcane. */
 	static int capModel(AuraType aura) {
 		return switch (aura) {
 			case SHADOW -> 1;
@@ -1067,32 +1200,91 @@ public final class AltarRitual {
 			case EARTH -> 8;
 			case LIGHT -> 9;
 			case BLOOD -> 10;
-			default -> 1;
+			case SAND -> 12;
+			case SPIRIT -> 13;
+			default -> 11;
 		};
 	}
 
 	private static void removeProps(Run r) {
 		if (r == null) return;
-		// the veins are the hall's: back to idle, from the top down
-		if (r.veins != null) {
-			for (Display.ItemDisplay[] col : r.veins) for (int k = VEIN_SECTIONS - 1; k >= 1; k--) light(col[k], false, 10 + (VEIN_SECTIONS - k) * 6);
+		// the crystals and veins are the hall's: home, and back to idle, from the top down
+		if (r.hall != null) {
+			int n = r.hall.caps.length;
+			for (int i = 0; i < n; i++) {
+				if (r.hall.caps[i] != null) r.hall.caps[i].setPos(capHome(i, n));
+				pose(r.hall.caps[i], CAP_SCALE, i, 10);
+				for (int k = IDLE_VEINS; k < VEIN_SECTIONS; k++) light(r.hall.veins[i][k], false, 10 + (VEIN_SECTIONS - k) * 6);
+			}
+			for (Display.ItemDisplay[] col : r.hall.ribs) for (int k = 1; k < VEIN_SECTIONS; k++) rib(col[k], false, 10 + (VEIN_SECTIONS - k) * 6);
 		}
-		r.veins = null;
+		r.hall = null;
 		List<Display.ItemDisplay> all = new ArrayList<>();
 		all.add(r.sigil);
 		all.add(r.core);
-		if (r.caps != null) all.addAll(List.of(r.caps));
 		for (Display.ItemDisplay d : all) {
 			if (d == null) continue;
 			LIVE.remove(d.getUUID());
 			d.discard();
 		}
 		r.sigil = r.core = null;
-		r.caps = null;
+	}
+
+	/** When the {@code k}-th crystal to join wakes: the aura's own at GATHER, the last one within 72 ticks after the second, however many there are. */
+	private static int lit(int k, int n) {
+		return k == 0 ? GATHER : GATHER + 20 + (int) (k * Math.min(6.0, 72.0 / n));
+	}
+
+	/**
+	 * Where crystal {@code i} is at tick {@code t} of the show: on its plinth until it wakes, then over to a ring round the
+	 * player, which turns, draws in and climbs with the ascent, bursts outwards at the reveal, and home again.
+	 */
+	private static Vec3 flight(int i, int own, int n, int t) {
+		Vec3 home = capHome(i, n), c = Arena.ALTAR;
+		double u = away(i, own, n, t);
+		if (u <= 0) return home;
+		double up = Math.max(0, Math.min(t, REVEAL) - ASCEND), pull = smooth(up / (REVEAL - ASCEND)), burst = smooth((t - REVEAL) / 12.0);
+		double spin = 0.02 * (Math.min(t, REVEAL) - GATHER) + 0.0006 * up * up;
+		double ring = 4.6 - 2.2 * pull + 5.5 * burst, high = c.y + 2.9 + 0.1 * Math.min(40, up) + 0.3 * Math.sin(t * 0.08 + i * 1.3);
+		double from = Math.atan2(home.z - c.z, home.x - c.x), to = Math.PI + 2 * Math.PI * (i + 0.5) / n + spin;
+		double turn = Math.IEEEremainder(to - from, 2 * Math.PI);
+		double angle = from + turn * u, r = Math.hypot(home.x - c.x, home.z - c.z) * (1 - u) + ring * u;
+		// round the great pillars, not through them
+		double near = Math.max(0, 1 - Math.abs(r - Arena.PILLAR_RING) / 5.0);
+		if (near > 0) {
+			double step = 2 * Math.PI / Arena.PILLARS, off = Math.IEEEremainder(angle - pillarAngle(0), step), clear = 2.8 / r;
+			if (Math.abs(off) < clear) angle += (off < 0 ? -1 : 1) * (clear - Math.abs(off)) * smooth(near * 1.8);
+		}
+		return new Vec3(c.x + Math.cos(angle) * r, home.y + (high - home.y) * u + 1.5 * Math.sin(Math.PI * u), c.z + Math.sin(angle) * r);
+	}
+
+	/** Turned the way it is at tick {@code t}: upright at home, over the player with its tip at them; big again on the way back. */
+	private static void aim(Display.ItemDisplay cap, int i, int own, int n, int t) {
+		if (cap == null || cap.isRemoved()) return;
+		float u = (float) away(i, own, n, t), yaw = i + t * 0.04f;
+		Vec3 to = Arena.ALTAR.add(0, 1.1 + 0.1 * Math.max(0, Math.min(40, t - ASCEND)), 0).subtract(flight(i, own, n, t)).normalize();
+		Quaternionf up = new Quaternionf().rotationY(yaw), at = new Quaternionf().rotationTo(0, 1, 0, (float) to.x, (float) to.y, (float) to.z).rotateY(yaw);
+		float scale = (CAP_SCALE + (FLY_SCALE - CAP_SCALE) * u) * (t >= REVEAL && t < REVEAL + 12 ? 1.5f : 1f);
+		DisplayAccessor acc = (DisplayAccessor) cap;
+		acc.aurapoints$setTransformation(new Transformation(new Vector3f(), up.slerp(at, u), new Vector3f(scale), null));
+		acc.aurapoints$setInterpolationDuration(4);
+		cap.getEntityData().set(DisplayAccessor.aurapoints$startDelta(), 0, true);
+	}
+
+	/** 0 = on its plinth, 1 = in the ring round the player. */
+	private static double away(int i, int own, int n, int t) {
+		return smooth((t - lit((i - own + n) % n, n) - 8) / 34.0) * (1 - smooth((t - REVEAL - 14) / 38.0));
+	}
+
+	private static double smooth(double x) {
+		x = Math.max(0, Math.min(1, x));
+		return x * x * (3 - 2 * x);
 	}
 
 	private static void animateProps(Run r, int t, int own, int n) {
-		if (r.caps == null) return;
+		if (r.hall == null) return;
+		// the hall may have been loading still when the ritual began
+		if (t % 5 == 0 && !r.hall.whole() && r.sigil.level() instanceof ServerLevel level) r.hall = Hall.of(level, r.hall.caps.length);
 		// the sigil: grows out of the dais, turns all the way, faster as the power builds
 		if (t == 2) pose(r.sigil, SIGIL_SCALE, 0, 40);
 		if (t > 2 && t % 10 == 0) {
@@ -1100,17 +1292,24 @@ public final class AltarRitual {
 			r.sigilYaw += speed;
 			pose(r.sigil, t >= REVEAL + 30 ? SIGIL_SCALE * Math.max(0.05f, 1 - (t - REVEAL - 30) / 30f) : SIGIL_SCALE, r.sigilYaw, 10);
 		}
-		// the caps: the aura's own lights first, the rest join one by one with the streams
+		// the crystals: the aura's own wakes first, the rest join one by one; each fills its plinth's veins and comes over (flight)
 		for (int i = 0; i < n; i++) {
-			int k = (i - own + n) % n; // order of joining
-			int lit = k == 0 ? GATHER : GATHER + 20 + k * 6;
-			if (t == lit) pose(r.caps[i], CAP_SCALE * 1.35f, i, 6);
-			// its veins light up from the bottom in the aura's colour, a section every 5 ticks
-			if (r.veins != null && t > lit && t <= lit + VEIN_SECTIONS * 5 && (t - lit) % 5 == 0) light(r.veins[i][(t - lit) / 5 - 1], true, 4);
-			if (t == lit + 6) pose(r.caps[i], CAP_SCALE, i + 0.4, 8);
-			if (t > lit + 6 && t % 20 == (i * 2) % 20) pose(r.caps[i], CAP_SCALE, i + t * 0.04, 20);
-			if (t == REVEAL) pose(r.caps[i], CAP_SCALE * 1.5f, i + t * 0.04, 4);
-			if (t == REVEAL + 8) pose(r.caps[i], CAP_SCALE, i + t * 0.04, 12);
+			Display.ItemDisplay cap = r.hall.caps[i];
+			int lit = lit((i - own + n) % n, n);
+			if (t == lit) pose(cap, CAP_SCALE * 1.25f, i, 6);
+			if (t > lit && t <= lit + VEIN_SECTIONS * 3 && (t - lit) % 3 == 0) light(r.hall.veins[i][(t - lit) / 3 - 1], true, 3);
+			if (t > lit + 6 && t % 4 == 0 || t == REVEAL) aim(cap, i, own, n, t + 4);
+			if (cap != null && t > lit) {
+				Vec3 at = flight(i, own, n, t);
+				cap.setPos(at.x, at.y, at.z);
+			}
+		}
+		// the great pillars take the aura's colour and fill from the bottom, one after the other
+		for (int i = 0; i < Arena.PILLARS; i++) {
+			int since = t - GATHER - i * 8;
+			if (since < 0 || since > VEIN_SECTIONS * 5 || since % 5 != 0) continue;
+			for (int k = 0; since == 0 && k < VEIN_SECTIONS; k++) if (r.hall.ribs[i][k] != null) ((ItemDisplayAccessor) r.hall.ribs[i][k]).aurapoints$setItemStack(vein(r.aura, k));
+			if (since > 0) rib(r.hall.ribs[i][since / 5 - 1], true, 4);
 		}
 		// the core: wakes in the gathering, rises ahead of the ascent, breaks at the reveal
 		if (r.core != null) {

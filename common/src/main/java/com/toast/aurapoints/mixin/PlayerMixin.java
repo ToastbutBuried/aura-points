@@ -25,6 +25,12 @@ public abstract class PlayerMixin {
 		if (com.toast.aurapoints.ability.SkateState.skating((Player) (Object) this)) cir.setReturnValue(false);
 	}
 
+	/** Spirit: a soul or a ghost picks nothing up (items, xp, arrows). */
+	@Inject(method = "touch", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$touchesNothing(net.minecraft.world.entity.Entity thing, CallbackInfo ci) {
+		if (com.toast.aurapoints.ability.Spirit.hollow((Player) (Object) this)) ci.cancel();
+	}
+
 	/** Ice skates (ability/SkateState) make no footsteps: the scrape of their blades is client/Skating's. */
 	@Inject(method = "playStepSound", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$skatesDontStep(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state, CallbackInfo ci) {

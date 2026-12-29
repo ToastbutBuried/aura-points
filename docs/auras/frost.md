@@ -1,7 +1,7 @@
 # Frost
 
 > *"Frost is patience made into a weapon."*
-> *Its pillar was cut from a glacier that took ten thousand winters to reach the sea.*
+> *Its crystal was cut from a glacier that took ten thousand winters to reach the sea.*
 > *What it holds, it holds still. Even time, for a breath.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore frost`)

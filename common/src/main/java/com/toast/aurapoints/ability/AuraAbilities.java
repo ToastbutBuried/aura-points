@@ -816,7 +816,31 @@ public final class AuraAbilities {
 		SANDSTORM("Sandstorm", true, () ->
 				"Press your Ultimate key: a storm " + fmt((float) AuraConfig.SAND_STORM_RADIUS) + " blocks wide goes round you for " + fmt(AuraConfig.SAND_STORM_TICKS / 20f)
 						+ "s and moves with you. Nobody can see you in it. Enemies inside see next to nothing and take " + fmt(AuraConfig.SAND_STORM_DAMAGE) + " damage a second. "
-						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
+						+ AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		// ---- Spirit (ability/Spirit, SpiritDeaths) ----
+		LEAVE_BODY("Leave Body", true, () ->
+				"You walk out of your body as a soul for up to " + fmt(AuraConfig.SPIRIT_BODY_TICKS / 20f) + "s, " + Math.round(AuraConfig.SPIRIT_BODY_SPEED * 100) + "% faster and at most "
+						+ fmt((float) AuraConfig.SPIRIT_BODY_RANGE) + " blocks away. Nothing can hit the soul, but whoever hits the body left behind hits you. A soul can't fight, use or touch anything, "
+						+ "only cast Soul Punch and Last Kill. Press again to snap back; a hit of " + fmt(AuraConfig.SPIRIT_BODY_SNAP_DAMAGE) + " or more pulls you back too. "
+						+ fmt(AuraConfig.SPIRIT_BODY_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		SOUL_PUNCH("Soul Punch", true, () ->
+				"Punch the soul out of an enemy within " + fmt((float) AuraConfig.SPIRIT_PUNCH_RANGE) + " blocks: " + fmt(AuraConfig.SPIRIT_PUNCH_DAMAGE) + " damage, and their body stands limp until it is back, mobs for "
+						+ fmt(AuraConfig.SPIRIT_PUNCH_MOB_TICKS / 20f) + "s, players for " + fmt(AuraConfig.SPIRIT_PUNCH_PLAYER_TICKS / 20f) + "s. Bosses keep their soul. "
+						+ fmt(AuraConfig.SPIRIT_PUNCH_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		LAST_KILL("Last Kill", true, () ->
+				"What you killed last comes back as a ghost and fights for you: up to " + fmt(AuraConfig.SPIRIT_LAST_SMALL_HEALTH) + " health for " + fmt(AuraConfig.SPIRIT_LAST_SMALL_TICKS / 20f) + "s at "
+						+ Math.round(AuraConfig.SPIRIT_LAST_SMALL_DAMAGE * 100) + "% of its damage, up to " + fmt(AuraConfig.SPIRIT_LAST_MEDIUM_HEALTH) + " for " + fmt(AuraConfig.SPIRIT_LAST_MEDIUM_TICKS / 20f) + "s at "
+						+ Math.round(AuraConfig.SPIRIT_LAST_MEDIUM_DAMAGE * 100) + "%. Anything bigger, bosses and players only scare mobs for " + fmt(AuraConfig.SPIRIT_LAST_BIG_TICKS / 20f) + "s. "
+						+ fmt(AuraConfig.SPIRIT_LAST_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		SECOND_SIGHT("Second Sight", false, () ->
+				"Within " + fmt((float) AuraConfig.SPIRIT_SIGHT_RANGE) + " blocks you see invisible enemies, and enemies below " + Math.round(AuraConfig.SPIRIT_SIGHT_HEALTH * 100) + "% health even through walls."),
+		UNFINISHED_BUSINESS("Unfinished Business", false, () ->
+				"When someone kills you, you stay as a ghost for " + fmt(AuraConfig.SPIRIT_BUSINESS_TICKS / 20f) + "s. You can only hurt your killer, for " + Math.round(AuraConfig.SPIRIT_BUSINESS_DAMAGE * 100)
+						+ "% damage. Kill them and you live on with " + Math.round(AuraConfig.SPIRIT_BUSINESS_HEALTH * 100) + "% health, else you die for good. Once every "
+						+ fmt(AuraConfig.SPIRIT_BUSINESS_COOLDOWN_TICKS / 1200f) + " minutes, not in arenas."),
+		WILD_HUNT("Wild Hunt", true, () ->
+				"Press your Ultimate key: for " + fmt(AuraConfig.SPIRIT_HUNT_TICKS / 20f) + "s you ride a ghost horse at the head of six ghost riders. You steer. Everyone in the way takes "
+						+ fmt(AuraConfig.SPIRIT_HUNT_DAMAGE) + " damage and is thrown aside. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
 
 		public final String displayName;
 		public final boolean active;
@@ -898,12 +922,15 @@ public final class AuraAbilities {
 				case SAND_SLIP -> AuraConfig.SAND_SLIP_COOLDOWN_TICKS;
 				case SAND_BLAST -> AuraConfig.SAND_BLAST_COOLDOWN_TICKS;
 				case SAND_WALL -> AuraConfig.SAND_WALL_COOLDOWN_TICKS;
+				case LEAVE_BODY -> AuraConfig.SPIRIT_BODY_COOLDOWN_TICKS;
+				case SOUL_PUNCH -> AuraConfig.SPIRIT_PUNCH_COOLDOWN_TICKS;
+				case LAST_KILL -> AuraConfig.SPIRIT_LAST_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM, EVERYWHERE_AT_ONCE, SHROOM_TITAN, ONE_MORE_TIME ->
+				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM, EVERYWHERE_AT_ONCE, SHROOM_TITAN, ONE_MORE_TIME, WILD_HUNT ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -939,7 +966,8 @@ public final class AuraAbilities {
 					Ability.NO_CLIP, Ability.CHEAT_DEATH, Ability.THEFT, Ability.PAGE_TURN, Ability.KEEP, Ability.CONJURE,
 					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
 					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.KINDLE, Ability.CALL_FIRE, Ability.STREAK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
-					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL, Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT, Ability.PUFFBALL, Ability.HIJACK, Ability.TRAP_CAP, Ability.PRIME, Ability.CLICK, Ability.SEEKER);
+					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL, Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT, Ability.PUFFBALL, Ability.HIJACK, Ability.TRAP_CAP, Ability.PRIME, Ability.CLICK, Ability.SEEKER,
+					Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1184,6 +1212,8 @@ public final class AuraAbilities {
 		if (Entanglement.isEntangled(player)) return false;
 		// Incandescent: burnt out, or too hot to pay for another cast
 		if (Incandescent.refuses(player, ability)) return false;
+		// Spirit: out of the body, a ghost, or at the head of the hunt
+		if (Spirit.refuses(player, ability)) return false;
 		// a mastered aura's abilities go off with more particles
 		float boost = AuraFx.boost;
 		AuraFx.boost = Mastery.particleBoost(player);
@@ -1360,6 +1390,9 @@ public final class AuraAbilities {
 			case SAND_SLIP -> Sand.slip(player, now, CastMode.TAP);
 			case SAND_BLAST -> Sand.blast(player, now, CastMode.TAP);
 			case SAND_WALL -> Sand.wall(player, now, CastMode.TAP);
+			case LEAVE_BODY -> Spirit.leaveBody(player, now, CastMode.TAP);
+			case SOUL_PUNCH -> Spirit.soulPunch(player, now, CastMode.TAP);
+			case LAST_KILL -> Spirit.lastKill(player, now, CastMode.TAP);
 			default -> false;
 		};
 	}
@@ -1591,7 +1624,7 @@ public final class AuraAbilities {
 
 	/** vsMob's multipliers without marking the hit (for a bonus added onto a melee hit already under way). */
 	public static float scaled(net.minecraft.world.entity.Entity target, float damage) {
-		if (target instanceof net.minecraft.world.entity.player.Player) return damage * Math.max(0f, AuraConfig.ABILITY_PLAYER_DAMAGE_MULTIPLIER);
+		if (target instanceof net.minecraft.world.entity.player.Player || target instanceof com.toast.aurapoints.entity.SpiritBody) return damage * Math.max(0f, AuraConfig.ABILITY_PLAYER_DAMAGE_MULTIPLIER);
 		if (target.getType().is(com.toast.aurapoints.AuraTags.EASY_MOBS)) damage *= AuraConfig.EASY_MOB_DAMAGE_MULTIPLIER;
 		if (!target.getType().is(com.toast.aurapoints.AuraTags.BOSS)) damage *= Math.max(0f, AuraConfig.ABILITY_PVE_DAMAGE_MULTIPLIER);
 		return damage;
@@ -1616,6 +1649,12 @@ public final class AuraAbilities {
 		if (abilityHitTarget != victim || victim.level().getGameTime() != abilityHitTick) return false;
 		abilityHitTarget = null;
 		return true;
+	}
+
+	/** The hit on {@code from} goes on to {@code to} (a Spirit's body to its player), and so does its mark. */
+	static void passAbilityHit(net.minecraft.world.entity.Entity from, net.minecraft.world.entity.Entity to) {
+		if (abilityHitTarget == from) abilityHitTarget = to;
+		if (abilityStruck == from) abilityStruck = to;
 	}
 
 	/** Living things within {@code r} blocks that an area ability should hit. */

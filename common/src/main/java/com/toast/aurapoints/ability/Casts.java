@@ -252,6 +252,9 @@ public final class Casts {
 			case SAND_SLIP -> Sand.slip(player, now, mode);
 			case SAND_BLAST -> Sand.blast(player, now, mode);
 			case SAND_WALL -> Sand.wall(player, now, mode);
+			case LEAVE_BODY -> Spirit.leaveBody(player, now, mode);
+			case SOUL_PUNCH -> Spirit.soulPunch(player, now, mode);
+			case LAST_KILL -> Spirit.lastKill(player, now, mode);
 			case HEMORRHAGE -> sneak ? transfusion(player, now) : Blood.hemorrhage(player, now, mode);
 			case BLOOD_TETHER -> sneak ? lifeline(player, now) : Blood.tether(player, now, mode);
 			case CRIMSON_SACRIFICE -> Blood.sacrifice(player, now, mode);
@@ -1109,6 +1112,7 @@ public final class Casts {
 					|| ability == Ability.PILLAR_LIFT || ability == Ability.BOULDER_TOSS || ability == Ability.QUAKE || ability == Ability.RADIANT_PULSE || ability == Ability.SOLAR_FLASH || ability == Ability.PRISM_BEAM
 					|| ability == Ability.HEMORRHAGE || ability == Ability.BLOOD_TETHER || ability == Ability.CRIMSON_SACRIFICE || ability == Ability.RIFT_STEP
 					|| ability == Ability.METAL_CABLE || ability == Ability.SHARD_VOLLEY || ability == Ability.IRON_GRIP || ability == Ability.GLIDE || ability == Ability.SAND_SLIP
+					|| ability == Ability.LEAVE_BODY || ability == Ability.SOUL_PUNCH || ability == Ability.LAST_KILL
 					|| ability == Ability.MARKED_KNIFE || ability == Ability.FLASH || ability == Ability.DIVERT
 					|| ability == Ability.PUFFBALL || ability == Ability.HIJACK || ability == Ability.TRAP_CAP
 					|| ability == Ability.PRIME || ability == Ability.CLICK || ability == Ability.SEEKER;
@@ -1118,6 +1122,7 @@ public final class Casts {
 		if (charged != null) {
 			out.add("Hold the key (Mastery " + Mastery.roman(AuraConfig.CAST_CHARGED_MASTERY) + "): " + charged
 					+ (AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR != 1.0 && ability != Ability.SHARD_VOLLEY && ability != Ability.GLIDE
+					&& ability != Ability.LEAVE_BODY && ability != Ability.SOUL_PUNCH && ability != Ability.LAST_KILL
 					&& ability != Ability.MARKED_KNIFE && ability != Ability.FLASH && ability != Ability.DIVERT
 					&& ability != Ability.PUFFBALL && ability != Ability.HIJACK && ability != Ability.TRAP_CAP && ability != Ability.PRIME && ability != Ability.SEEKER ? " " + pct(AuraConfig.CAST_CHARGED_COOLDOWN_FACTOR) + "% cooldown." : ""));
 		}
@@ -1192,6 +1197,12 @@ public final class Casts {
 					+ "% faster. Press again to burst out: " + AuraAbilities.fmt(AuraConfig.SAND_BURROW_DAMAGE) + " damage around you. " + pct(AuraConfig.SAND_BURROW_COOLDOWN_FACTOR) + "% cooldown.";
 			case SAND_BLAST -> "Quicksand - the ground at your crosshair turns soft for " + secs(AuraConfig.SAND_QUICK_TICKS) + ". Enemies in it are slow and can't jump. Whoever struggles sinks deeper; "
 					+ "whoever walks calmly gets out.";
+			case LEAVE_BODY -> "Come Here - only while you are out: your body jumps to you, wherever your soul is and has room to stand. " + pct(AuraConfig.SPIRIT_COME_COOLDOWN_FACTOR) + "% cooldown.";
+			case SOUL_PUNCH -> "Possess - you slip into the mob you look at (up to " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_POSSESS_RANGE) + " blocks away) and steer it for up to " + secs(AuraConfig.SPIRIT_POSSESS_TICKS)
+					+ ": your movement keys move it, your attack is its attack. Your body stays behind. Press again to get out. Not bosses, others' pets or mobs over "
+					+ AuraAbilities.fmt(AuraConfig.SPIRIT_POSSESS_MAX_HEALTH) + " health; players only stumble. " + pct(AuraConfig.SPIRIT_POSSESS_COOLDOWN_FACTOR) + "% cooldown.";
+			case LAST_KILL -> "Seance - the nearest death within " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_SEANCE_RADIUS) + " blocks (up to " + (AuraConfig.SPIRIT_SEANCE_MEMORY_TICKS / 1200)
+					+ " minutes ago) plays again as ghosts: its last " + secs(AuraConfig.SPIRIT_SEANCE_LENGTH_TICKS) + ", with the killer. " + secs(AuraConfig.SPIRIT_SEANCE_COOLDOWN_TICKS) + " cooldown.";
 			case SAND_WALL -> "Tomb - a hand of sand closes round the enemy in your sights (up to " + AuraAbilities.fmt((float) AuraConfig.SAND_TOMB_RANGE) + " blocks) for " + secs(AuraConfig.SAND_TOMB_TICKS)
 					+ " (players " + secs(AuraConfig.SAND_TOMB_PLAYER_TICKS) + "). They can't do anything, but take only " + pct(AuraConfig.SAND_TOMB_DAMAGE_TAKEN) + "% damage. A Glass Spear breaks it open.";
 			case SLEEVE -> "Turn Over - the card in your hand does its opposite. Throw it at a friend and they get the good side, play it and the nearest enemy gets the bad one.";
@@ -1279,6 +1290,13 @@ public final class Casts {
 			case SAND_SLIP -> "Dust Devil - a whirl of sand carries you up and forward for " + secs(AuraConfig.SAND_DEVIL_TICKS) + " and throws up whoever stands at its foot ("
 					+ AuraAbilities.fmt(AuraConfig.SAND_DEVIL_DAMAGE) + " damage). You land softly.";
 			case SAND_BLAST -> "Glass Spear - you melt sand into a spear and throw it: " + AuraAbilities.fmt(AuraConfig.SAND_SPEAR_DAMAGE) + " damage. It breaks a Tomb open and hits at full strength.";
+			case LEAVE_BODY -> "Soul Cast - your soul shoots " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_CAST_RANGE) + " blocks forward, through walls. Enemies within " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_CAST_RADIUS)
+					+ " blocks of its way glow for you, and only you, for " + secs(AuraConfig.SPIRIT_CAST_GLOW_TICKS) + ". " + pct(AuraConfig.SPIRIT_CAST_COOLDOWN_FACTOR) + "% cooldown.";
+			case SOUL_PUNCH -> "Haunt - the enemy you look at (up to " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_HAUNT_RANGE) + " blocks away) is haunted for " + secs(AuraConfig.SPIRIT_HAUNT_TICKS)
+					+ ": players hear steps and see you where you are not, mobs go for a you that isn't there. " + pct(AuraConfig.SPIRIT_HAUNT_COOLDOWN_FACTOR) + "% cooldown.";
+			case LAST_KILL -> "Soul Lantern - a lantern for " + secs(AuraConfig.SPIRIT_LANTERN_TICKS) + ". A friend who would die within " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_LANTERN_RADIUS)
+					+ " blocks of it becomes a soul instead and has " + secs(AuraConfig.SPIRIT_LANTERN_SOUL_TICKS) + " to touch it: then they live on with " + pct(AuraConfig.SPIRIT_LANTERN_HEALTH)
+					+ "% health. Not for yourself. " + pct(AuraConfig.SPIRIT_LANTERN_COOLDOWN_FACTOR) + "% cooldown.";
 			case SAND_WALL -> "Dune Wave - a wave of sand rolls " + AuraAbilities.fmt((float) AuraConfig.SAND_DUNE_RANGE) + " blocks forward, hits for " + AuraAbilities.fmt(AuraConfig.SAND_DUNE_DAMAGE) + " and carries enemies along.";
 			case SLEEVE -> "Marked Deck - you see the next three cards. Scroll to one and press " + "Ability 1 to take it. " + secs(AuraConfig.FATE_SLEEVE_MARKED_COOLDOWN_TICKS) + " cooldown.";
 			case PICK_A_CARD -> "House of Cards - a wall of cards for " + secs(AuraConfig.FATE_HOUSE_TICKS) + ". It stops " + AuraConfig.FATE_HOUSE_CARDS + " hits, and each one sets off a small random card on whoever it came from. " + secs(AuraConfig.FATE_HOUSE_COOLDOWN_TICKS) + " cooldown.";

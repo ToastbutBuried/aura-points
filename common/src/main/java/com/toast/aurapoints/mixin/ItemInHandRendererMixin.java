@@ -20,8 +20,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
 
-	@Inject(method = "renderHandsWithItems", at = @At("HEAD"))
+	@Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$recoil(float partialTick, PoseStack pose, MultiBufferSource.BufferSource buffers, LocalPlayer player, int light, CallbackInfo ci) {
+		// your eyes are in a mob: these are not its hands
+		if (com.toast.aurapoints.client.SpiritView.noHands()) {
+			ci.cancel();
+			return;
+		}
 		ImpactFx.applyHand(pose);
 		com.toast.aurapoints.client.FateFx.renderHand(pose, buffers, player, light, partialTick);
 	}
@@ -39,10 +44,10 @@ public abstract class ItemInHandRendererMixin {
 		com.toast.aurapoints.client.WhiteFire.onItem(entity, stack, how, left, pose, buffers);
 	}
 
-	/** Nothing but light: your view shows the bare arm, whatever you hold. */
+	/** Nothing but light, or a soul out of its body: your view shows the bare arm, whatever you hold. */
 	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true)
 	private net.minecraft.world.item.ItemStack aurapoints$bareHand(net.minecraft.world.item.ItemStack stack) {
-		return com.toast.aurapoints.client.WhiteFire.isLight(net.minecraft.client.Minecraft.getInstance().player) ? net.minecraft.world.item.ItemStack.EMPTY : stack;
+		return com.toast.aurapoints.client.WhiteFire.isLight(net.minecraft.client.Minecraft.getInstance().player) || com.toast.aurapoints.client.SpiritView.bareHands() ? net.minecraft.world.item.ItemStack.EMPTY : stack;
 	}
 
 	/** On ice skates your real arms swing in the view (client/SkateView): the empty hand steps aside. */

@@ -343,7 +343,20 @@ public enum Branch {
 					"Glass Spear hits " + Math.round((AuraConfig.SAND_BRANCH_GLASS_SPEAR - 1) * 100) + "% harder.",
 					"It bursts into splinters that hit everyone within " + AuraAbilities.fmt((float) AuraConfig.SAND_BRANCH_GLASS_RADIUS) + " blocks for "
 							+ Math.round(AuraConfig.SAND_BRANCH_GLASS_SPLINTERS * 100) + "% of its damage.",
-					"Price: Crumble only takes " + Math.round(AuraConfig.SAND_BRANCH_GLASS_CRUMBLE * 100) + "% off a heavy hit (was " + Math.round(AuraConfig.SAND_CRUMBLE_REDUCTION * 100) + "%)."));
+					"Price: Crumble only takes " + Math.round(AuraConfig.SAND_BRANCH_GLASS_CRUMBLE * 100) + "% off a heavy hit (was " + Math.round(AuraConfig.SAND_CRUMBLE_REDUCTION * 100) + "%).")),
+
+	SHEPHERD(AuraType.SPIRIT, "Shepherd", ChatFormatting.AQUA, "Team", Items.SOUL_LANTERN,
+			() -> List.of(
+					"Soul Lantern shines " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_BRANCH_SHEPHERD_LANTERN_RADIUS) + " blocks far (was " + AuraAbilities.fmt((float) AuraConfig.SPIRIT_LANTERN_RADIUS)
+							+ ") for " + AuraAbilities.fmt(AuraConfig.SPIRIT_BRANCH_SHEPHERD_LANTERN_TICKS / 20f) + "s (was " + AuraAbilities.fmt(AuraConfig.SPIRIT_LANTERN_TICKS / 20f) + "s).",
+					"Friends it saves live on with " + Math.round(AuraConfig.SPIRIT_BRANCH_SHEPHERD_LANTERN_HEALTH * 100) + "% health (was " + Math.round(AuraConfig.SPIRIT_LANTERN_HEALTH * 100) + "%).",
+					"Price: Soul Punch deals " + Math.round((1 - AuraConfig.SPIRIT_BRANCH_SHEPHERD_PUNCH) * 100) + "% less damage.")),
+
+	POLTERGEIST(AuraType.SPIRIT, "Poltergeist", ChatFormatting.LIGHT_PURPLE, "Damage", Items.JACK_O_LANTERN,
+			() -> List.of(
+					"Haunt throws loose things at them too: every " + AuraAbilities.fmt(AuraConfig.SPIRIT_BRANCH_POLTERGEIST_THROW_EVERY_TICKS / 20f) + "s one, for "
+							+ AuraAbilities.fmt(AuraConfig.SPIRIT_BRANCH_POLTERGEIST_THROW_DAMAGE) + " damage.",
+					"Price: you can only leave your body for " + AuraAbilities.fmt(AuraConfig.SPIRIT_BRANCH_POLTERGEIST_BODY_TICKS / 20f) + "s (was " + AuraAbilities.fmt(AuraConfig.SPIRIT_BODY_TICKS / 20f) + "s)."));
 
 	public final AuraType aura;
 	public final String displayName;
@@ -402,6 +415,8 @@ public enum Branch {
 			case SPORE -> List.of("VERDANT_SPORE_");
 			case DUNE -> List.of("SAND_BRANCH_DUNE_");
 			case GLASS -> List.of("SAND_BRANCH_GLASS_");
+			case SHEPHERD -> List.of("SPIRIT_BRANCH_SHEPHERD_");
+			case POLTERGEIST -> List.of("SPIRIT_BRANCH_POLTERGEIST_");
 			case RADIANT -> List.of("LIGHT_RADIANT_");
 			case PRISMATIC -> List.of("LIGHT_PRISM_");
 			case INCANDESCENT -> List.of("LIGHT_INCANDESCENT_");
@@ -630,7 +645,7 @@ public enum Branch {
 			case DIRGE -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_DIRGE_GRASP_COOLDOWN_TICKS : ticks;
 			case CHORUS -> ability == AuraAbilities.Ability.ABYSSAL_GRASP ? AuraConfig.RESONANCE_CHORUS_GRASP_COOLDOWN_TICKS : ticks;
 			case VENOMWEAVER -> ability == AuraAbilities.Ability.VERDANT_VIPER ? AuraConfig.VERDANT_VENOM_VIPER_COOLDOWN_TICKS : ticks;
-			case DARK, IRONBOUND, SKATER, INCANDESCENT, FLASH, SPORE, TRIGGER, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN, DUNE, GLASS -> ticks;
+			case DARK, IRONBOUND, SKATER, INCANDESCENT, FLASH, SPORE, TRIGGER, HEALER, CHRONOMANCER, WARDEN, BLACK_MAGE, ELEMENTALIST, SUMMONER, BLOOD_MAGE, GLACIAL, FROSTBITE, GROVE_WARDEN, BULWARK, TECTONIC, PRISMATIC, SANGUINE, SACRIFICIAL, LEVIATHAN, DUNE, GLASS, SHEPHERD, POLTERGEIST -> ticks;
 		};
 	}
 

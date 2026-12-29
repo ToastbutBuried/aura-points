@@ -1,7 +1,7 @@
 # Light
 
 > *"Light does not chase the dark away. It just refuses to leave."*
-> *Its pillar was the last raised, to see the others by.*
+> *Its crystal was the last raised, to see the others by.*
 > *Those who wake it carry a little dawn with them.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore light`)

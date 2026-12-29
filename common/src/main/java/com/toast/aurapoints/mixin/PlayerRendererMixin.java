@@ -30,10 +30,10 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
 		addLayer(new com.toast.aurapoints.client.TriggerThumb(this));
 	}
 
-	/** Root Network: down into the ground and out of it again (client/SporeFx). */
+	/** Root Network: down into the ground and out of it again (client/SporeFx). The Wild Hunt: up on the horse (client/SpiritHunt). */
 	@Inject(method = "getRenderOffset(Lnet/minecraft/client/player/AbstractClientPlayer;F)Lnet/minecraft/world/phys/Vec3;", at = @At("RETURN"), cancellable = true)
 	private void aurapoints$sunk(AbstractClientPlayer player, float partial, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.world.phys.Vec3> cir) {
-		double down = com.toast.aurapoints.client.SporeFx.sunk(player, partial);
+		double down = com.toast.aurapoints.client.SporeFx.sunk(player, partial) + com.toast.aurapoints.client.SpiritHunt.lift(player, partial);
 		if (down != 0) cir.setReturnValue(cir.getReturnValue().add(0, down, 0));
 	}
 
@@ -63,7 +63,7 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
 
 	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderHand", at = @At("HEAD"), argsOnly = true)
 	private MultiBufferSource aurapoints$unshadedHand(MultiBufferSource buffers, PoseStack pose, MultiBufferSource same, int light, AbstractClientPlayer player) {
-		return com.toast.aurapoints.client.WhiteFire.isLight(player) ? com.toast.aurapoints.client.Unshaded.of(buffers) : buffers;
+		return com.toast.aurapoints.client.WhiteFire.isLight(player) ? com.toast.aurapoints.client.Unshaded.of(buffers) : com.toast.aurapoints.client.SpiritView.hand(buffers);
 	}
 
 	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderHand", at = @At("HEAD"), argsOnly = true)

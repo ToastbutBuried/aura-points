@@ -245,6 +245,7 @@ public final class AuraBook {
 			case MAGE -> Items.AMETHYST_SHARD;
 			case FATE -> Items.PAPER;
 			case SAND -> Items.SAND;
+			case SPIRIT -> Items.SOUL_LANTERN;
 		};
 	}
 

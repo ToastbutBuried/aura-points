@@ -116,6 +116,11 @@ public final class CameraFx {
 			case BendingAnimPacket.GESTURE_CHIDORI -> cast(1, 0.35f, 0.09f);
 			case BendingAnimPacket.GESTURE_STORM_EYE -> cast(4, 0.25f, 0.02f);
 			case BendingAnimPacket.GESTURE_ICE_SPIKE -> cast(2, 0.2f, 0.02f);
+			case BendingAnimPacket.GESTURE_SPIRIT -> {
+				if (variant == BendingAnimPacket.SPIRIT_PUNCH) cast(3, 0.3f, 0.03f);
+				else if (variant == BendingAnimPacket.SPIRIT_CAST) cast(4, 0.12f, 0.02f);
+				else if (variant == BendingAnimPacket.SPIRIT_LANTERN) cast(6, 0.2f, 0);
+			}
 			case BendingAnimPacket.GESTURE_LIGHT -> cast(variant == 0 ? 6 : 4, 0.15f, 0.02f);
 			case BendingAnimPacket.GESTURE_BLOOD -> cast(variant == 0 ? 4 : 3, variant == 0 ? 0.25f : 0.12f, variant == 0 ? 0.04f : 0.01f);
 			case BendingAnimPacket.GESTURE_VOID -> cast(variant == 1 ? 2 : 6, 0.2f, 0.02f);

@@ -24,9 +24,11 @@ final class CardArt {
 			case "black_mage": return Scene.SHADOW;
 			case "blood_mage": return Scene.BLOOD;
 			case "dune": case "glass": return Scene.EARTH;
+			case "shepherd": case "poltergeist": return Scene.BONES;
 			default:
 		}
 		if ("sand".equalsIgnoreCase(aura)) return Scene.EARTH; // the same strata, in its own colors
+		if ("spirit".equalsIgnoreCase(aura)) return Scene.BONES; // the graveyard, in its own colors
 		for (Scene s : Scene.values()) if (s.name().equalsIgnoreCase(aura)) return s;
 		return Scene.MAGE;
 	}

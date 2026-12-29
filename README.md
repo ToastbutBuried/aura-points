@@ -18,7 +18,7 @@ Roll an aura, buy its abilities, master it, awaken its Ultimate and test yoursel
 ---
 
 ## The auras
-Twelve auras can be rolled (Resonance is retired). Every one has its own keys, passives, extra casts, chains, an Ultimate and two branches, and its own story told by the Keeper of the Awakening Altar.
+Thirteen auras can be rolled (Resonance is retired). Every one has its own keys, passives, extra casts, chains, an Ultimate and two branches, and its own story told by the Keeper of the Awakening Altar.
 
 | | Aura | Role | Keys | Ultimate |
 |---|---|---|---|---|
@@ -33,10 +33,11 @@ Twelve auras can be rolled (Resonance is retired). Every one has its own keys, p
 | | [Light](docs/auras/light.md) | healer, blinder | Radiant Pulse, Solar Flash, Prism Beam | Sunburst |
 | | [Blood](docs/auras/blood.md) | duelist | Hemorrhage, Blood Tether, Crimson Sacrifice | Blood Moon |
 | | [Arcane](docs/auras/arcane.md) | spellcaster: mana instead of cooldowns | Arcane Ray, Arcane Barrier, Arcane Orb | Last Prism |
-| | [Sand](docs/auras/sand.md) *(new)* | trickster, control, at home in deserts | Sand Slip, Sand Blast, Sand Wall | Sandstorm |
+| | [Sand](docs/auras/sand.md) | trickster, control, at home in deserts | Sand Slip, Sand Blast, Sand Wall | Sandstorm |
+| | [Spirit](docs/auras/spirit.md) *(new)* | trickster, rescuer, friend of the dead | Leave Body, Soul Punch, Last Kill | Wild Hunt |
 
 At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branches.md) that bend its kit (Fire: Blue Flame or Magma, Shadow: Phantom or Dark, and so on). Arcane has two branches with kits of their own, the [Healer](docs/auras/arcane.md#healer-branch) and the [Chronomancer](docs/auras/arcane.md#chronomancer-branch), and can go back to its own spells.
-> *"Frost is patience made into a weapon."* Each aura page opens with the Keeper's story of its pillar.
+> *"Frost is patience made into a weapon."* Each aura page opens with the Keeper's story of its crystal.
 
 ## How it plays
 1. **Roll** an aura (the first is free) and open the **Aura Book** to buy its abilities.
@@ -55,7 +56,7 @@ At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branc
 | **[Elemental reactions](docs/features/reactions.md)** | Wet, Burning, Chilled, Poisoned, Charged marks and eight reactions (Freeze, Conduct, Steam, Melt ...) |
 | **[Team combos](docs/features/team-combos.md)** | an ally's ability through your zone: Fire Tornado, Electrified Bubble, Glacier and more |
 | **[Mastery and branches](docs/features/mastery-and-branches.md)** | five levels per aura, two branches each, every branch with a strength and a price |
-| **[Awakening Altar](docs/features/awakening-altar.md)** | an island with one pillar per aura, a Keeper who tells their stories, and the Ultimate rituals |
+| **[Awakening Altar](docs/features/awakening-altar.md)** | a hall with a crystal for every aura, a Keeper who tells their stories, and the Ultimate rituals |
 | **[Aura Trial](docs/features/aura-trial.md)** | a checklist of everything your aura can do, with the whole kit lent to you |
 | **[Aura Arena](docs/features/arena.md)** | duels, team matches, free-for-all, King of the Hill, Wave Survival with twist votes and Hold the Crystal |
 | **[Training Hall](docs/features/training-hall.md)** | dummies, a DPS challenge, a spar pit, a shooting range and a live combo trainer |

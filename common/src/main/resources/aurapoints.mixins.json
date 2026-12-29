@@ -44,7 +44,10 @@
     "ItemInHandRendererMixin",
     "DeathScreenMixin",
     "BossHealthOverlayAccessor",
-    "AbstractClientPlayerMixin"
+    "AbstractClientPlayerMixin",
+    "EntityRenderDispatcherMixin",
+    "LivingEntityRendererMixin",
+    "EntityOutlineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

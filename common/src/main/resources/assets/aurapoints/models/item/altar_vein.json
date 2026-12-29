@@ -4426,6 +4426,114 @@
     "custom_model_data": 60
    },
    "model": "aurapoints:item/altar_vein_blood_5"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 61
+   },
+   "model": "aurapoints:item/altar_vein_mage_0"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 62
+   },
+   "model": "aurapoints:item/altar_vein_mage_1"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 63
+   },
+   "model": "aurapoints:item/altar_vein_mage_2"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 64
+   },
+   "model": "aurapoints:item/altar_vein_mage_3"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 65
+   },
+   "model": "aurapoints:item/altar_vein_mage_4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 66
+   },
+   "model": "aurapoints:item/altar_vein_mage_5"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 67
+   },
+   "model": "aurapoints:item/altar_vein_sand_0"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 68
+   },
+   "model": "aurapoints:item/altar_vein_sand_1"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 69
+   },
+   "model": "aurapoints:item/altar_vein_sand_2"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 70
+   },
+   "model": "aurapoints:item/altar_vein_sand_3"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 71
+   },
+   "model": "aurapoints:item/altar_vein_sand_4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 72
+   },
+   "model": "aurapoints:item/altar_vein_sand_5"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 73
+   },
+   "model": "aurapoints:item/altar_vein_spirit_0"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 74
+   },
+   "model": "aurapoints:item/altar_vein_spirit_1"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 75
+   },
+   "model": "aurapoints:item/altar_vein_spirit_2"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 76
+   },
+   "model": "aurapoints:item/altar_vein_spirit_3"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 77
+   },
+   "model": "aurapoints:item/altar_vein_spirit_4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 78
+   },
+   "model": "aurapoints:item/altar_vein_spirit_5"
   }
  ]
 }

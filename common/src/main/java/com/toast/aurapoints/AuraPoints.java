@@ -156,6 +156,15 @@ public class AuraPoints {
 			ENTITY_TYPES.register("wave_reaper", () -> net.minecraft.world.entity.EntityType.Builder
 					.<com.toast.aurapoints.arena.ReaperBoss>of(com.toast.aurapoints.arena.ReaperBoss::new, net.minecraft.world.entity.MobCategory.MONSTER)
 					.sized(1.0f, 2.6f).noSave().fireImmune().clientTrackingRange(10).updateInterval(1).build("wave_reaper"));
+	/** Spirit: the body somebody's soul has left, hittable and drawn as nothing (entity/SpiritBody); a ghost horse with its rider, which only clients make (geo/GhostRider). */
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.entity.SpiritBody>> SPIRIT_BODY =
+			ENTITY_TYPES.register("spirit_body", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.entity.SpiritBody>of(com.toast.aurapoints.entity.SpiritBody::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(0.6f, 1.8f).eyeHeight(1.62f).noSave().noSummon().clientTrackingRange(10).updateInterval(2).build("spirit_body"));
+	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.geo.GhostRider>> GHOST_RIDER =
+			ENTITY_TYPES.register("ghost_rider", () -> net.minecraft.world.entity.EntityType.Builder
+					.<com.toast.aurapoints.geo.GhostRider>of(com.toast.aurapoints.geo.GhostRider::new, net.minecraft.world.entity.MobCategory.MISC)
+					.sized(1.1f, 2.6f).noSave().noSummon().fireImmune().clientTrackingRange(10).updateInterval(1).build("ghost_rider"));
 	/** Umbral Ambush's shadow clone, the Thorn Sentinel's tree and Maelstrom's tentacles, drawn by GeckoLib (geo/). */
 	public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<com.toast.aurapoints.geo.ShadowClone>> SHADOW_CLONE =
 			ENTITY_TYPES.register("shadow_clone", () -> net.minecraft.world.entity.EntityType.Builder
@@ -322,6 +331,7 @@ public class AuraPoints {
 			event.put(WAVE_EVOKER.get(), com.toast.aurapoints.arena.WaveBoss.createAttributes().build());
 			event.put(WAVE_REAPER.get(), com.toast.aurapoints.arena.WaveBoss.createAttributes().build());
 			event.put(SHROOM_TITAN.get(), com.toast.aurapoints.geo.ShroomTitan.createAttributes().build());
+			event.put(SPIRIT_BODY.get(), com.toast.aurapoints.entity.SpiritBody.createAttributes().build());
 			event.put(FROST_BEAR.get(), com.toast.aurapoints.geo.FrostBear.createAttributes().build());
 			event.put(RELIC_WARDEN.get(), com.toast.aurapoints.rift.RelicWarden.createAttributes().build());
 			event.put(SUMMON_ZOMBIE.get(), com.toast.aurapoints.entity.SummonZombie.createAttributes().build());
@@ -448,6 +458,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Flash.tickAll(server);
 			com.toast.aurapoints.ability.Spore.tickAll(server);
 			com.toast.aurapoints.ability.Trigger.tickAll(server);
+			com.toast.aurapoints.ability.Spirit.tickAll(server);
 			com.toast.aurapoints.ability.Blood.tickAll(server);
 			com.toast.aurapoints.ability.Mage.tickAll(server);
 			com.toast.aurapoints.ability.VoidAura.tickAll(server);
@@ -472,6 +483,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Ironbound.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Skater.tickPassives(player, data);
 				com.toast.aurapoints.ability.Trigger.tickPassives(player, data);
+				com.toast.aurapoints.ability.Spirit.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Incandescent.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Sand.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Relics.tick(player, server.getTickCount());
@@ -500,6 +512,13 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+			// Spirit: a soul can't be hit (its body can), nor a ghost; ghosts, steered mobs and the raised hit only whom they may
+			float spirited = com.toast.aurapoints.ability.Spirit.onIncoming(event.getEntity(), event.getSource(), event.getAmount());
+			if (spirited < 0) {
+				event.setCanceled(true);
+				return;
+			}
+			if (spirited != event.getAmount()) event.setAmount(spirited);
 			// steering a Verdant Viper: nothing can hurt you (the void and /kill excepted)
 			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity())
 					&& !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
@@ -820,6 +839,12 @@ public class AuraPoints {
 		@SubscribeEvent
 		public static void onAttack(com.toast.aurapoints.shim.neoforge.event.entity.player.AttackEntityEvent event) {
 			if (!(event.getEntity() instanceof ServerPlayer player)) return;
+			// Spirit: a soul has no hands; steering a mob, the click is the mob's
+			if (com.toast.aurapoints.ability.Spirit.noHands(player)) {
+				com.toast.aurapoints.ability.Spirit.strike(player);
+				event.setCanceled(true);
+				return;
+			}
 			// a Black Mage's Ghost (No-clip) can't strike from inside a wall
 			if (com.toast.aurapoints.ability.BlackMage.ghosted(player)) {
 				event.setCanceled(true);
@@ -859,6 +884,11 @@ public class AuraPoints {
 		/** Hitting a block breaks the Shatter combo (a swing at nothing is reported by the client). Frozen players can't break blocks. */
 		@SubscribeEvent
 		public static void onLeftClickBlock(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
+			if (com.toast.aurapoints.ability.Spirit.hollow(event.getEntity())) {
+				if (event.getEntity() instanceof ServerPlayer soul) com.toast.aurapoints.ability.Spirit.strike(soul);
+				event.setCanceled(true);
+				return;
+			}
 			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity())
 					|| (event.getEntity() instanceof ServerPlayer flyer && com.toast.aurapoints.ability.Mjolnir.isFlying(flyer))) {
 				// (also while flying with Mjölnir: the held left mouse must not dig up what you are looking at)
@@ -884,7 +914,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onRightClickItem(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem event) {
-			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.Spirit.noHands(event.getEntity())) event.setCanceled(true);
 			// the wave twist vote items (hotbar mode)
 			else if (event.getEntity() instanceof ServerPlayer sp && com.toast.aurapoints.arena.WaveTwists.onUse(sp, sp.getItemInHand(event.getHand()))) event.setCanceled(true);
 			// an arch stone aimed at its slot in a rift (5.52)
@@ -893,7 +923,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onRightClickBlock(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
-			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity())) {
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity()) || com.toast.aurapoints.ability.Spirit.hollow(event.getEntity())) {
 				event.setCanceled(true);
 				return;
 			}
@@ -946,7 +976,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onEntityInteract(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
-			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity()) || com.toast.aurapoints.ability.Spirit.hollow(event.getEntity())) event.setCanceled(true);
 			// Summoner: sneak + empty hand on your own minion sends it away (5.84.2)
 			else if (event.getEntity() instanceof ServerPlayer player && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
 					&& com.toast.aurapoints.ability.Summoner.dismiss(player, event.getTarget())) event.setCanceled(true);
@@ -969,7 +999,8 @@ public class AuraPoints {
 					|| com.toast.aurapoints.ability.Earth.isLeftover(event.getEntity())
 					|| com.toast.aurapoints.ability.Mage.isLeftover(event.getEntity())
 					|| com.toast.aurapoints.ability.Summoner.isLeftover(event.getEntity())
-					|| com.toast.aurapoints.ability.FateCards.isLeftover(event.getEntity()))) event.setCanceled(true);
+					|| com.toast.aurapoints.ability.FateCards.isLeftover(event.getEntity())
+					|| com.toast.aurapoints.ability.Spirit.isLeftover(event.getEntity()))) event.setCanceled(true);
 			// a shard in the hand can't be dropped: it goes back to its owner (Ironbound.tickHand)
 			if (!event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().is(IRON_SHARD.get())) event.setCanceled(true);
 		}
@@ -987,12 +1018,12 @@ public class AuraPoints {
 		/** Steering a Verdant Viper: no knockback, no healing, no eating or drinking. */
 		@SubscribeEvent
 		public static void onKnockback(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingKnockBackEvent event) {
-			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity()) || com.toast.aurapoints.ability.Spirit.hollow(event.getEntity())) event.setCanceled(true);
 		}
 
 		@SubscribeEvent
 		public static void onHeal(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingHealEvent event) {
-			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity())) {
+			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity()) || com.toast.aurapoints.ability.SpiritState.isGhost(event.getEntity())) {
 				event.setCanceled(true);
 				return;
 			}
@@ -1007,11 +1038,13 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onUseItemStart(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingEntityUseItemEvent.Start event) {
-			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity()) || com.toast.aurapoints.ability.Spirit.noHands(event.getEntity())) event.setCanceled(true);
 		}
 
 		@SubscribeEvent
 		public static void onServerStopping(com.toast.aurapoints.shim.neoforge.event.server.ServerStoppingEvent event) {
+			// souls back into their bodies, ghosts to their real death, before anybody is saved
+			com.toast.aurapoints.ability.Spirit.clearAll(event.getServer());
 			com.toast.aurapoints.ability.VineRoots.clearAll();
 			com.toast.aurapoints.ability.Entanglement.clearAll();
 			com.toast.aurapoints.ability.VerdantViper.clearAll();
@@ -1106,7 +1139,7 @@ public class AuraPoints {
 		@SubscribeEvent
 		public static void onDrops(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingDropsEvent event) {
 			// a Summoner's raised mob drops nothing a second time
-			if (com.toast.aurapoints.ability.Summoner.isMinion(event.getEntity()) || com.toast.aurapoints.ability.FateCards.isDelivered(event.getEntity())) event.getDrops().clear();
+			if (com.toast.aurapoints.ability.Summoner.isMinion(event.getEntity()) || com.toast.aurapoints.ability.FateCards.isDelivered(event.getEntity()) || com.toast.aurapoints.ability.Spirit.isRaised(event.getEntity())) event.getDrops().clear();
 			if (event.getEntity() instanceof ServerPlayer player) {
 				AccessorySlots.onDrops(player, event.getDrops());
 				// the owner's Mjölnir stays out of the drops (and a grave): it stands up next to the death point
@@ -1134,6 +1167,8 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+			// first: a soul goes home before anything else looks at where the player is, and a ghost dies its death
+			if (event.getEntity() instanceof ServerPlayer soul) com.toast.aurapoints.ability.Spirit.logout(soul);
 			DeathRecap.forget(event.getEntity().getUUID());
 			if (event.getEntity() instanceof ServerPlayer player) {
 				Changelog.onLogout(player);
@@ -1241,6 +1276,11 @@ public class AuraPoints {
 		/** The Aura Arena: a hit that would kill a dueller is a knockout instead (last, after every other change to the damage). */
 		@SubscribeEvent(priority = com.toast.aurapoints.shim.bus.api.EventPriority.LOWEST)
 		public static void onDamageLethal(LivingDamageEvent.Pre event) {
+			// Spirit: a soul about to fall does so in its body; a raised ghost only fades
+			if (event.getNewDamage() > 0 && com.toast.aurapoints.ability.Spirit.lethal(event.getEntity(), event.getNewDamage())) {
+				event.setNewDamage(0);
+				return;
+			}
 			if (event.getNewDamage() > 0 && (com.toast.aurapoints.arena.Arena.catchLethal(event.getEntity(), event.getSource(), event.getNewDamage())
 					|| com.toast.aurapoints.rift.Rifts.catchLethal(event.getEntity(), event.getNewDamage()))) {
 				event.setNewDamage(0);
@@ -1250,7 +1290,10 @@ public class AuraPoints {
 		/** Nobody dies in the Aura Arena (before anything else hears of the death: no drops, no gravestone). */
 		@SubscribeEvent(priority = com.toast.aurapoints.shim.bus.api.EventPriority.HIGHEST)
 		public static void onArenaDeath(LivingDeathEvent event) {
+			com.toast.aurapoints.ability.Spirit.beforeDeath(event.getEntity());
 			if (com.toast.aurapoints.arena.Arena.catchDeath(event.getEntity(), event.getSource()) || com.toast.aurapoints.rift.Rifts.catchDeath(event.getEntity())) event.setCanceled(true);
+			// Spirit: a Soul Lantern, then Unfinished Business (a totem and everything that lowers the damage had its chance before)
+			else if (com.toast.aurapoints.ability.Spirit.holdsBack(event.getEntity(), event.getSource())) event.setCanceled(true);
 		}
 
 		/** Arena entities from an older build of the map (or stray damage numbers) don't come back when their chunk loads; the animated ones start moving. */
@@ -1280,13 +1323,13 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onWaveXp(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingExperienceDropEvent event) {
-			if (com.toast.aurapoints.arena.Waves.isWaveMob(event.getEntity()) || com.toast.aurapoints.rift.Rifts.isRiftMob(event.getEntity()) || com.toast.aurapoints.ability.FateCards.isDelivered(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.arena.Waves.isWaveMob(event.getEntity()) || com.toast.aurapoints.rift.Rifts.isRiftMob(event.getEntity()) || com.toast.aurapoints.ability.FateCards.isDelivered(event.getEntity()) || com.toast.aurapoints.ability.Spirit.isRaised(event.getEntity())) event.setCanceled(true);
 		}
 
 		/** Nothing in the Aura Arena breaks or sets fire to the map: creepers, blazes, ravagers, evokers. */
 		@SubscribeEvent
 		public static void onArenaGrief(com.toast.aurapoints.shim.neoforge.event.entity.EntityMobGriefingEvent event) {
-			if (event.getEntity() != null && com.toast.aurapoints.arena.Arena.in(event.getEntity())) event.setCanGrief(false);
+			if (event.getEntity() != null && (com.toast.aurapoints.arena.Arena.in(event.getEntity()) || com.toast.aurapoints.ability.Spirit.tame(event.getEntity()))) event.setCanGrief(false);
 		}
 
 		/** Titles (cosmetic): in front of the name in chat and in the tab list. */
@@ -1326,6 +1369,13 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onTravelToDimension(com.toast.aurapoints.shim.neoforge.event.entity.EntityTravelToDimensionEvent event) {
+			if (event.getEntity() instanceof ServerPlayer soul) {
+				// the dead go nowhere; a soul is back in its body before the arena remembers where they were
+				if (!com.toast.aurapoints.ability.Spirit.mayTravel(soul, event.getDimension() == com.toast.aurapoints.arena.Arena.KEY)) {
+					event.setCanceled(true);
+					return;
+				}
+			}
 			// into the arena by any route: remember where they came from, for /aura leave
 			if (event.getEntity() instanceof ServerPlayer player && event.getDimension() == com.toast.aurapoints.arena.Arena.KEY) {
 				com.toast.aurapoints.arena.Arena.rememberReturn(player);
@@ -1346,6 +1396,7 @@ public class AuraPoints {
 		public static void onPostDamage(LivingDamageEvent.Post event) {
 			// the death recap keeps a player's last hits (before the hit confirm uses up the ability mark)
 			if (event.getEntity() instanceof ServerPlayer recapVictim) DeathRecap.onHurt(recapVictim, event.getSource(), event.getNewDamage());
+			com.toast.aurapoints.ability.Spirit.fought(event.getEntity(), event.getSource().getEntity());
 			com.toast.aurapoints.arena.TrainingDummy.onDamaged(event.getEntity(), event.getSource(), event.getNewDamage());
 			if (event.getSource().getEntity() instanceof ServerPlayer duelHitter) com.toast.aurapoints.arena.Duel.onDamage(duelHitter, event.getEntity(), event.getNewDamage());
 			// a hit breaks an Ice Spike freeze, whoever dealt it (even one an Ice Shell soaked up)
@@ -1543,6 +1594,7 @@ public class AuraPoints {
 			com.toast.aurapoints.arena.Arena.onLogin(player);
 			com.toast.aurapoints.rift.Rifts.onLogin(player);
 			com.toast.aurapoints.ability.Ultimates.onLogin(player);
+			com.toast.aurapoints.ability.Spirit.login(player);
 			try {
 				Tickets.onLogin(player);
 			} catch (Exception e) {

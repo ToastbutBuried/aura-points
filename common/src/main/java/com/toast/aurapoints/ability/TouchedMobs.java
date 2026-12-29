@@ -288,6 +288,13 @@ public final class TouchedMobs {
 				AuraFx.line(level, c, tc, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()), (int) (dist * 5));
 				AuraFx.sound(level, mob, AuraSounds.SAND_BREAK.value(), 1.2f, 0.8f);
 			}
+			case SPIRIT -> { // Grave chill: a cold hand reaches out of the dark, it hurts and makes slow
+				if (dist > 9) return false;
+				t.hurt(src, dmg * 0.75f);
+				t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1), mob);
+				AuraFx.line(level, c, tc, ParticleTypes.SCULK_SOUL, (int) (dist * 2));
+				AuraFx.sound(level, mob, AuraSounds.SOUL_ESCAPE.value(), 1.6f, 0.7f);
+			}
 			case FATE -> { // Coin toss: a hard hit, or it hurts itself
 				if (dist > 8) return false;
 				boolean heads = mob.getRandom().nextInt(3) > 0;

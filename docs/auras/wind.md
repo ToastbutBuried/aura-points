@@ -1,7 +1,7 @@
 # Wind
 
 > *"Wind has no home, so it built one out of the space between things."*
-> *Its pillar hums when no one is near, a note too high to hear for long.*
+> *Its crystal hums when no one is near, a note too high to hear for long.*
 > *The awakened stop falling. They only ever land.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore wind`)

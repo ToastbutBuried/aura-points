@@ -54,11 +54,11 @@ public final class Chains {
 	}
 
 	public enum Effect {
-		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM, ACE, FALLS, FORGE, SHATTER, RAIN, BURST, COIN, LURE;
+		NONE, IGNITE, CHILL, WET, CHARGED, POISON, SLOW, WEAKEN, KNOCKUP, LIFESTEAL, REFUND, SPEED, HEAL, SWEEP, SLAM, ACE, FALLS, FORGE, SHATTER, RAIN, BURST, COIN, LURE, SCARE;
 
 		/** Fires when the chain is made, not on a hit. */
 		boolean onCast() {
-			return this == REFUND || this == SPEED || this == HEAL || this == SLAM || this == ACE || this == FALLS || this == FORGE || this == RAIN || this == BURST || this == COIN || this == LURE;
+			return this == REFUND || this == SPEED || this == HEAL || this == SLAM || this == ACE || this == FALLS || this == FORGE || this == RAIN || this == BURST || this == COIN || this == LURE || this == SCARE;
 		}
 
 		String text(double power) {
@@ -84,6 +84,7 @@ public final class Chains {
 				case BURST -> "+" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage from every burst";
 				case COIN -> "does +" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage in a wider blast while the coin is still in the air";
 				case LURE -> "goes off faster and hits +" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% harder";
+				case SCARE -> "the ghost hits +" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% harder";
 				case FALLS -> "every card left in your House hits for " + fmt(power);
 				case SHATTER -> "+" + pct(Math.min(power, AuraConfig.CHAINS_MAX_BONUS)) + "% damage when your Glass Spear breaks a Tomb";
 			};
@@ -252,6 +253,7 @@ public final class Chains {
 			case BURST -> Spore.harvest(player, Math.min(link.power, AuraConfig.CHAINS_MAX_BONUS));
 			case COIN -> Trigger.exactChange(player, link.power);
 			case LURE -> Trigger.lookOverHere(player, link.power);
+			case SCARE -> Spirit.jumpScare(player, Math.min(link.power, AuraConfig.CHAINS_MAX_BONUS));
 			case REFUND -> {
 				// the cooldown runs already (most abilities), or starts when the ability ends: then the refund waits for it
 				if (AuraAbilities.cooldownTicksLeft(player, ability, now) > 0) refund(player, ability, link.power);
@@ -483,7 +485,7 @@ public final class Chains {
 				+ "ace (Fate: a second card behind the thrown one, power = its strength), falls (Fate: the House of Cards comes down, power = damage per card), "
 				+ "forge (Incandescent: the caught fire goes into Kindle, power = damage per fire), "
 				+ "shatter (Sand: power = extra damage when a Glass Spear breaks a Tomb). "
-				+ "rain (Spore: thrown in the air, power = how much wider the cloud), burst (Spore: power = extra damage of every Pop). "
+				+ "rain (Spore: thrown in the air, power = how much wider the cloud), burst (Spore: power = extra damage of every Pop), scare (Spirit: power = extra damage of the ghost). "
 				+ "power is seconds for the timed effects. Optional per link: window (seconds you have for the second ability) and lasts (seconds the bonus stays). "
 				+ "A use is the key press.  Keys are aura ids, 'shadow:dark' for the Dark branch's kit. Edit, then /aura reload.");
 		add(json, "shadow", "vanish", "dash", "Shade Step", 0.30, "speed", 3);
@@ -512,6 +514,10 @@ public final class Chains {
 		add(json, "sand", "sand_wall:sneak", "sand_blast:charged", "Shatterglass", 0.0, "shatter", 0.50).addProperty("window", 6);
 		// the pit lies for 8 s
 		add(json, "sand", "sand_blast:sneak", "sand_wall:charged", "Landslide", 0.25, "slow", 3).addProperty("window", 6);
+		// the whole time out of the body
+		add(json, "spirit", "leave_body:tap", "soul_punch:tap", "Out of Body", 0.30, "none", 0).addProperty("window", 10);
+		// a Haunt lasts 6 s
+		add(json, "spirit", "soul_punch:charged", "last_kill:tap", "Jump Scare", 0.0, "scare", 0.40).addProperty("window", 6);
 		add(json, "verdant", "vine_hook", "entanglement", "Snare", 0.25, "slow", 3);
 		add(json, "verdant", "entanglement", "verdant_viper", "Ambush Bite", 0.35, "poison", 4).addProperty("lasts", 8);
 		// the whole flight up from a Bounce Cap

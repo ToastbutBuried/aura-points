@@ -1,7 +1,7 @@
 # Fire
 
 > *"The first flame was stolen, they say, and it has burned angry ever since."*
-> *Fire's pillar is the warmest stone in the hall; keepers once cooked on it.*
+> *Fire's crystal is the warmest stone in the hall; keepers once cooked on it.*
 > *Waking it is easy. Keeping it from waking you is the hard part.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore fire`)

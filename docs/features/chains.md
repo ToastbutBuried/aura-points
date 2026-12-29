@@ -40,6 +40,8 @@ Use one ability, then a second one soon after, and the second **hits harder and 
 | Blood | Open Vein | Hemorrhage > Blood Tether | weaken |
 | Sand | Shatterglass | Tomb > Glass Spear | the spear breaks the Tomb and hits much harder |
 | Sand | Landslide | Quicksand > Dune Wave | slow |
+| Spirit | Out of Body | Leave Body > Soul Punch | the punch hits harder |
+| Spirit | Jump Scare | Haunt > Last Kill | the ghost hits harder |
 | Resonance | Echo Crush | Sonic Blossom > Abyssal Grasp | weaken |
 | Resonance | Attuned | Listening Tree > Sonic Blossom | cooldown refund |
 

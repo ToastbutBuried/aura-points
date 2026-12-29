@@ -45,6 +45,8 @@ public class AuraState extends SavedData {
 
 	/** The arena map version built into the arena dimension (0 = not built yet); see arena/ArenaBuilder. */
 	public int arenaMapVersion = 0;
+	/** The Altar Hall's crystals as they stand: "serial|aura,aura,..." (AltarRitual.arrange lays them out again when the auras differ). */
+	public String altarLayout = "";
 	/** Local storms (5.39.0): overworld game time the next one may form (0 = pick one). The storms themselves are weather/Storms. */
 	public long nextStormAt = 0;
 
@@ -95,6 +97,7 @@ public class AuraState extends SavedData {
 		state.cooldownsDisabled = tag.getBoolean("cooldownsDisabled");
 		state.allLocked = tag.getBoolean("allLocked");
 		state.arenaMapVersion = tag.getInt("arenaMapVersion");
+		state.altarLayout = tag.getString("altarLayout");
 		state.nextStormAt = tag.getLong("nextStormAt");
 		guard("storms", () -> com.toast.aurapoints.weather.Storms.read(tag, "storms"));
 		guard("shrines", () -> com.toast.aurapoints.shrine.Shrines.read(tag));
@@ -254,6 +257,7 @@ public class AuraState extends SavedData {
 		tag.putBoolean("cooldownsDisabled", cooldownsDisabled);
 		tag.putBoolean("allLocked", allLocked);
 		tag.putInt("arenaMapVersion", arenaMapVersion);
+		tag.putString("altarLayout", altarLayout);
 		tag.putLong("nextStormAt", nextStormAt);
 		guard("saving storms", () -> tag.put("storms", com.toast.aurapoints.weather.Storms.write()));
 		guard("saving shrines", () -> com.toast.aurapoints.shrine.Shrines.write(tag));

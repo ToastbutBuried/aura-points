@@ -1118,6 +1118,24 @@
     "custom_model_data": 10
    },
    "model": "aurapoints:item/altar_cap_blood"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 11
+   },
+   "model": "aurapoints:item/altar_cap_mage"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 12
+   },
+   "model": "aurapoints:item/altar_cap_sand"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 13
+   },
+   "model": "aurapoints:item/altar_cap_spirit"
   }
  ]
 }

@@ -68,7 +68,7 @@ public final class ArenaBuilder {
 	}
 
 	/** Raise when the layout changes: every server rebuilds the map on its next start. */
-	public static final int MAP_VERSION = 17;
+	public static final int MAP_VERSION = 18;
 
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Barrier walls and roof of the ring go up to here. */
@@ -101,7 +101,10 @@ public final class ArenaBuilder {
 			return;
 		}
 		AuraState state = AuraState.get(server);
-		if (state.arenaMapVersion >= MAP_VERSION) return;
+		if (state.arenaMapVersion >= MAP_VERSION) {
+			AltarRitual.arrange(level, false); // a new aura since the last start: only the crystals move
+			return;
+		}
 		build(level);
 		state.arenaMapVersion = MAP_VERSION;
 		state.markDirty();
@@ -238,9 +241,9 @@ public final class ArenaBuilder {
 	 * island and its bridge, and each other. Four kinds: grass and flowers, a crystal islet, a small ruin with a broken
 	 * column and a lantern, a mossy pond. Same scatter on every build (fixed seed); ArenaBuilder.clear covers the area.
 	 */
-	private static int lobbyIsletsMade;
+	private static int lobbyIsletsMade = -1;
 
-	/** Dev test: how many all-round lobby islets the last build placed. */
+	/** Dev test: how many all-round lobby islets the last build placed, -1 = no build since this server started. */
 	public static int lobbyIsletsMade() {
 		return lobbyIsletsMade;
 	}
@@ -1085,8 +1088,9 @@ public final class ArenaBuilder {
 	/**
 	 * The Altar Hall (Arena.ALTAR_X): an offering temple. A closed round hall of inner radius ROOM_R under a stepped dome
 	 * with a glass oculus; in the middle a stepped podium (PODIUM_TIERS tiers, stairs on all four sides) with the dais on
-	 * top, where the ritual's player stands (Arena.ALTAR). Round it the ten great pillars (2x2 barrier columns inside the
-	 * altar_pillar models, AltarRitual.spawnPillars), buttresses along the wall with lanterns, offering fires and pots on
+	 * top, where the ritual's player stands (Arena.ALTAR). Round it the eight great pillars (3x3 barrier columns inside the
+	 * altar_pillar models, AltarRitual.spawnPillars), along the windows a crystal on a plinth per aura (AltarRitual.arrange:
+	 * not part of the map, so one more aura needs no new MAP_VERSION), buttresses along the wall with lanterns, offering fires and pots on
 	 * the podium, a carpet from the door, and the exit portal in the west wall.
 	 */
 	private static void buildAltarHall(ServerLevel level) {
@@ -1179,6 +1183,7 @@ public final class ArenaBuilder {
 		// carpets from the door (west) and its mirror (east) to the stairs
 		for (int d = T + 3; d <= R - 1; d++) {
 			for (int sx : new int[]{-1, 1}) for (int z = -1; z <= 1; z++) {
+				if (sx > 0 && d > 19) continue; // a crystal may stand at its end
 				set(level, cx + sx * d, FLOOR + 1, z, z == 0 ? Blocks.PURPLE_CARPET : Blocks.BLACK_CARPET);
 			}
 		}
@@ -1194,13 +1199,13 @@ public final class ArenaBuilder {
 		}
 		HallDecor.build(level, cx, R, T); // floor inlay, plinth, buttresses, cornice, lancet windows, frieze, lantern crown (5.34)
 		// the great pillars: a 3x3 barrier column (collision) inside each altar_pillar model
-		java.util.List<com.toast.aurapoints.ability.AuraType> auras = AltarRitual.auras();
-		for (int i = 0; i < auras.size(); i++) {
-			Vec3 p = AltarRitual.pillar(i, auras.size());
+		for (int i = 0; i < Arena.PILLARS; i++) {
+			Vec3 p = AltarRitual.pillar(i);
 			int px = (int) Math.floor(p.x), pz = (int) Math.floor(p.z);
 			for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int y = 1; y < Arena.HALL_CEIL_H; y++) set(level, px + dx, FLOOR + y, pz + dz, Blocks.BARRIER);
 		}
 		AltarRitual.spawnPillars(level);
+		AltarRitual.arrange(level, true);
 		// the exit: an arch in the west wall, its portal back to the island
 		int doorX = cx - R - 1;
 		portalArch(level, doorX, 0);

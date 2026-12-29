@@ -1,7 +1,7 @@
 # Shadow
 
 > *"Before the first dawn there was only the dark, and it was not empty."*
-> *Shadow is what learned to move in it unseen. Its pillar was raised in a night that never lifted.*
+> *Shadow is what learned to move in it unseen. Its crystal was raised in a night that never lifted.*
 > *Those who wake it learn the dark was never against them.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore shadow`)

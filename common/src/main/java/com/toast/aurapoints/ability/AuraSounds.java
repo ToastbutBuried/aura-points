@@ -287,6 +287,7 @@ public final class AuraSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_MAGE = register("ui.ready.mage");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_FATE = register("ui.ready.fate");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_SAND = register("ui.ready.sand");
+	public static final DeferredHolder<SoundEvent, SoundEvent> UI_READY_SPIRIT = register("ui.ready.spirit");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_NOT_READY = register("ui.not_ready");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_ALMOST_READY = register("ui.almost_ready");
 	public static final DeferredHolder<SoundEvent, SoundEvent> UI_HIT = register("ui.hit");
@@ -515,6 +516,34 @@ public final class AuraSounds {
 
 	// Trigger (Fire branch, ability/Trigger): own oggs
 	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_PRIME = register("trigger.prime");
+	// Spirit (ability/Spirit, SpiritDeaths)
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_LEAVE = register("spirit.leave");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_SOUL_LOOP = register("spirit.soul_loop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_THREAD_PULL = register("spirit.thread_pull");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_SNAP_BACK = register("spirit.snap_back");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_COME_HERE = register("spirit.come_here");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_CAST = register("spirit.cast");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_PUNCH = register("spirit.punch");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_SOUL_RETURN = register("spirit.soul_return");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_POSSESS_IN = register("spirit.possess_in");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_POSSESS_OUT = register("spirit.possess_out");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HAUNT_STEP = register("spirit.haunt_step");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HAUNT_WHISPER = register("spirit.haunt_whisper");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HAUNT_THROW = register("spirit.haunt_throw");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_LAST_RISE = register("spirit.last_rise");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_LAST_FADE = register("spirit.last_fade");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_SEANCE_OPEN = register("spirit.seance_open");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_SEANCE_LOOP = register("spirit.seance_loop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_LANTERN_PLACE = register("spirit.lantern_place");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_LANTERN_LOOP = register("spirit.lantern_loop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_LANTERN_SAVE = register("spirit.lantern_save");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_LANTERN_OUT = register("spirit.lantern_out");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_BUSINESS = register("spirit.business");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_BUSINESS_WON = register("spirit.business_won");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HUNT_CALL = register("spirit.hunt_call");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HUNT_GALLOP = register("spirit.hunt_gallop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HUNT_TRAMPLE = register("spirit.hunt_trample");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HUNT_END = register("spirit.hunt_end");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_COIN = register("trigger.coin");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_ARM = register("trigger.arm");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TRIGGER_CLICK = register("trigger.click");

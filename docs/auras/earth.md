@@ -1,7 +1,7 @@
 # Earth
 
 > *"Under every island here is older stone, and it is listening."*
-> *Earth's pillar is the only one the hall was built around rather than beside.*
+> *Earth's crystal is the only one the hall was built around rather than beside.*
 > *It asks for nothing but weight. Give it yours.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore earth`)

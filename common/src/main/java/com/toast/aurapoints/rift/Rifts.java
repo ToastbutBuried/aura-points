@@ -360,7 +360,7 @@ public final class Rifts {
 	static void enter(MinecraftServer server, ServerPlayer player) {
 		ServerLevel rift = level(server);
 		if (rift == null || tear == null) return;
-		if (com.toast.aurapoints.arena.Arena.in(player) || com.toast.aurapoints.arena.Match.signedUp(player)) return;
+		if (com.toast.aurapoints.arena.Arena.in(player) || com.toast.aurapoints.arena.Match.signedUp(player) || com.toast.aurapoints.ability.SpiritState.isGhost(player)) return;
 		if (tear.job == null) tear.job = Monument.start(rift, tear.runId % 16, tear.aura);
 		Trials.preload(rift, tear.runId % 16, tear.aura, true);
 		if (!tear.job.done()) tear.job.finish(); // dev tests and commands don't wait for the gate

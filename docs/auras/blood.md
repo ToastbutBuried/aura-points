@@ -1,7 +1,7 @@
 # Blood
 
 > *"Every aura costs something. Blood just says so out loud."*
-> *Its pillar was the price of the hall; the keepers do not say whose.*
+> *Its crystal was the price of the hall; the keepers do not say whose.*
 > *The awakened know exactly what they can spare - and spend it.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore blood`)

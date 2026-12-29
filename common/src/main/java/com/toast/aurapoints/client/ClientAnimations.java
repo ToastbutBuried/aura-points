@@ -73,6 +73,9 @@ public final class ClientAnimations {
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.WAVE_RAVAGER.get(), c -> new WaveBossRenderer<>(c, "wave_ravager", 1.2f));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.WAVE_EVOKER.get(), c -> new WaveBossRenderer<>(c, "wave_evoker", 0.5f));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.WAVE_REAPER.get(), c -> new WaveBossRenderer<>(c, "wave_reaper", 0f));
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SPIRIT_BODY.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+		// (the Wild Hunt draws its riders without entities, client/SpiritHunt)
+		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.GHOST_RIDER.get(), ctx -> new com.toast.aurapoints.geo.TurningGeoRenderer<>(ctx, "ghost_rider", true));
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.SHROOM_TITAN.get(), ShroomTitanRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.FROST_BEAR.get(), FrostBearRenderer::new);
 		event.registerEntityRenderer(com.toast.aurapoints.AuraPoints.RELIC_WARDEN.get(), RelicWardenRenderer::new);

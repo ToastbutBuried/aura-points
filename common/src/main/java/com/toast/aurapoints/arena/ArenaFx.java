@@ -249,6 +249,7 @@ public final class ArenaFx {
 			case MAGE -> -1;
 			case FATE -> -1;
 			case SAND -> -1;
+			case SPIRIT -> -1;
 		};
 	}
 

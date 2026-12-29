@@ -28,7 +28,7 @@ public final class NetworkHandler {
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar("62");
+		PayloadRegistrar registrar = event.registrar("63");
 		registrar.playToServer(
 				AbilityKeyPacket.TYPE,
 				AbilityKeyPacket.STREAM_CODEC,
@@ -47,6 +47,7 @@ public final class NetworkHandler {
 					// at most one a tick per player: a tampered client can't flood the M1 hook (it runs datapack functions)
 					if (context.player() instanceof ServerPlayer player && player.getServer() != null
 							&& !Long.valueOf(player.getServer().getTickCount()).equals(LAST_SWING.put(player.getUUID(), (long) player.getServer().getTickCount()))) {
+						if (com.toast.aurapoints.ability.Spirit.strike(player)) return;
 						com.toast.aurapoints.AuraHooks.m1(player);
 						if (!com.toast.aurapoints.ability.Mjolnir.onLeftClick(player)) com.toast.aurapoints.ability.Shatter.reset(player);
 					}
@@ -175,6 +176,7 @@ public final class NetworkHandler {
 						com.toast.aurapoints.ability.MoveKeys.set(player, packet.value());
 						com.toast.aurapoints.ability.Avalanche.keys(player, packet.value());
 						com.toast.aurapoints.ability.Sand.keys(player, packet.value());
+						com.toast.aurapoints.ability.Spirit.keys(player, packet.value());
 						return;
 					}
 					if (!com.toast.aurapoints.rift.Rifts.in(player)) return;
@@ -610,6 +612,10 @@ public final class NetworkHandler {
 				com.toast.aurapoints.ability.Ironbound.pressPulling(player, now);
 			} else if (packet.down() && data.aura == com.toast.aurapoints.ability.AuraType.SAND && com.toast.aurapoints.ability.Sand.surfaced(player)) {
 				// under the ground (Burrow) every Sand key means: come up, right on the press
+				return;
+			} else if (packet.down() && data.aura == com.toast.aurapoints.ability.AuraType.SPIRIT && com.toast.aurapoints.ability.Spirit.pressed(player, ability,
+					sneak && com.toast.aurapoints.ability.CastMode.unlocked(player, ability, com.toast.aurapoints.ability.CastMode.SNEAK))) {
+				// a soul out of its body: back into it, right on the press (as a steered mob is let go)
 				return;
 			} else if (packet.down()) {
 				// sneak + key = the sneak cast; an ability with a charged cast fires on the release (Casts says tap or charge); else the normal cast now

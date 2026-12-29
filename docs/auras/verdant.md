@@ -1,7 +1,7 @@
 # Verdant
 
 > *"Everything that grows is a little bit stubborn."*
-> *Verdant's pillar had roots before the hall had walls; the floor around it is still cracked.*
+> *Verdant's crystal had roots before the hall had walls; the floor around it is still cracked.*
 > *It feeds, it binds, it poisons - and it always comes back.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore verdant`)

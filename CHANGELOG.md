@@ -1,10 +1,18 @@
-# Aura Points – Changelog (4.10 → 6.0.2)
+# Aura Points – Changelog (4.10 → 6.1.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 6.1.0
+- New aura: Spirit. Walk out of your body, knock the soul out of an enemy, slip into a mob and steer it, or bring back what you killed last. Its Ultimate is the Wild Hunt, its branches are Shepherd and Poltergeist. Nothing of it hurts your party.
+- New Altar Hall: eight great pillars, and a crystal of its own for every aura. In the ritual the crystals fly to you and circle you.
+- Fixed: a pillar stood right in front of the altar hall's entrance, and Arcane's pillar wore Shadow's crystal.
+- Every player has to update to join a server with this version.
+- Working on now: impact frames, a short black-and-white freeze for the biggest moments (Ultimates, big explosions, finishing blows).
+- Next release: the Redstone aura. You wear the machine: piston boots, a piston fist and a dispenser pack, and an Ultimate that lays rails to your enemy and sends a TNT minecart down them.
 
 ## 6.0.2
 - Fixed: the Thorn Sentinel and the tentacles of Maelstrom always faced the same way too. Now the sentinel turns to its target and the tentacles to the middle of the whirlpool.

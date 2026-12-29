@@ -79,7 +79,7 @@ public final class Handhelds {
 			return false;
 		}
 		// the usual locks: frozen, stunned, winding up, entangled, steering a viper
-		if (IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player) || VerdantViper.isSteering(player)) return false;
+		if (IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player) || VerdantViper.isSteering(player) || Spirit.refuses(player, ability)) return false;
 		long now = server.getTickCount();
 		if (!AuraAbilities.checkCooldown(player, ability, ability.cooldownTicks(), now)) return false;
 		boolean fired;
@@ -123,9 +123,23 @@ public final class Handhelds {
 
 	/** A mob or player the owner's ability may hit (not themselves, their mount or pets, creative players or armor stands). */
 	static boolean enemy(ServerPlayer owner, Entity e) {
+		return enemy(owner, e, false);
+	}
+
+	/** {@code body}: it is about the player themselves, wherever their soul is. */
+	private static boolean enemy(ServerPlayer owner, Entity e, boolean body) {
 		if (!(e instanceof LivingEntity) || e == owner || !e.isAlive() || e.isSpectator() || e instanceof ArmorStand) return false;
 		if (e instanceof Player p && p.getAbilities().invulnerable) return false;
 		if (e instanceof LivingEntity l && VerdantViper.isSteering(l)) return false;
+		// Spirit: a ghost has one enemy left; nobody hits a soul or a ghost, but the body a soul has left is as much an enemy as they are
+		if (SpiritState.isGhost(owner)) return SpiritDeaths.mayAim(owner, e) && e instanceof LivingEntity l && l.isAlive() && !(e instanceof Player t && (t.isCreative() || t.isSpectator()));
+		if (e instanceof com.toast.aurapoints.entity.SpiritBody left) {
+			ServerPlayer soul = left.bait() ? null : Spirit.ownerOf(left);
+			return soul != null && soul != owner && enemy(owner, soul, true);
+		}
+		if (!body && SpiritState.isSoul(e) || SpiritState.isGhost(e)) return false;
+		SpiritKill raised = SpiritKill.of(e);
+		if (raised != null && (raised.owner == owner || !enemy(owner, raised.owner, true))) return false;
 		if (AuraConfig.COMBO_PARTY_PROTECTION && e instanceof ServerPlayer p && Allies.party(owner, p)) return false;
 		// the same side of an arena match (Team Battle, Wave Survival): never a target
 		if (e instanceof ServerPlayer mate && com.toast.aurapoints.arena.Match.teammates(owner, mate)) return false;
@@ -140,7 +154,7 @@ public final class Handhelds {
 		}
 		// a Summoner's minions (5.84.0): never your own, nor a friend's
 		ServerPlayer minionOwner = Summoner.ownerOf(e);
-		if (minionOwner != null && (minionOwner == owner || !enemy(owner, minionOwner))) return false;
+		if (minionOwner != null && (minionOwner == owner || !enemy(owner, minionOwner, true))) return false;
 		return e.getRootVehicle() != owner.getRootVehicle()
 				&& !(e instanceof OwnableEntity pet && owner.getUUID().equals(pet.getOwnerUUID()));
 	}

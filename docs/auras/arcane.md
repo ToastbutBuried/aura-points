@@ -3,7 +3,7 @@
 *Called Mage until 5.94.0. Commands, scoreboards and datapacks still use the id `mage`; commands take `arcane` too.*
 
 > *"Magic was never a gift. It is a muscle, and the mage trains it every day."*
-> *Its pillar was carved by apprentices, one rune per lesson, until it glowed on its own.*
+> *Its crystal was carved by apprentices, one rune per lesson, until it glowed on its own.*
 > *The awakened hold a prism that splits light like a scholar splits hairs.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore mage`)

@@ -702,6 +702,30 @@
   },
   {
    "predicate": {
+    "custom_model_data": 117
+   },
+   "model": "aurapoints:item/ability_icon/leave_body"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 118
+   },
+   "model": "aurapoints:item/ability_icon/soul_punch"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 119
+   },
+   "model": "aurapoints:item/ability_icon/last_kill"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 120
+   },
+   "model": "aurapoints:item/ability_icon/wild_hunt"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -2446,6 +2470,34 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/one_more_time"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2117,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/leave_body"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2118,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/soul_punch"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2119,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/last_kill"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2120,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/wild_hunt"
   }
  ]
 }

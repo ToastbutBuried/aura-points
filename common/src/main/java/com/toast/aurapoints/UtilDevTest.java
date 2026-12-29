@@ -28,6 +28,7 @@ import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -73,6 +74,9 @@ public final class UtilDevTest {
 			ServerPlayer thunder = fake(state, level, 2, "UtilThunder", AuraType.THUNDER);
 			Minecart cart = new Minecart(level, thunder.getX(), thunder.getY(), thunder.getZ());
 			level.addFreshEntity(cart);
+			// no real player near, and 36 blocks out is past the spawn chunks' entity ticking: hold the cart's chunk or it never moves
+			ChunkPos cartChunk = cart.chunkPosition();
+			boolean held = level.setChunkForced(cartChunk.x, cartChunk.z, true);
 			double cartX = cart.getX(), cartZ = cart.getZ();
 			log("Static Rush fired " + AuraAbilities.tryActivate(thunder, Ability.THUNDERBOLT, now, CastMode.SNEAK) + " (must be true)");
 			// a fake player can't ride: the rush's vehicle tick is run on the cart by hand for 20 ticks
@@ -122,6 +126,7 @@ public final class UtilDevTest {
 				for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, fire.getBoundingBox().inflate(6))) i.discard();
 				level.setBlockAndUpdate(flame, Blocks.AIR.defaultBlockState());
 				cart.discard();
+				if (held) level.setChunkForced(cartChunk.x, cartChunk.z, false);
 				wolf.discard();
 				darkData.branches.remove(AuraType.SHADOW);
 				for (ServerPlayer p : new ServerPlayer[]{fire, frost, thunder, blood, dark}) {

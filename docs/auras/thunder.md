@@ -1,7 +1,7 @@
 # Thunder
 
 > *"Thunder is the sky losing its temper."*
-> *Its pillar was struck a hundred times on the night it was raised and never fell.*
+> *Its crystal was struck a hundred times on the night it was raised and never fell.*
 > *The awakened move first and explain later.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore thunder`)

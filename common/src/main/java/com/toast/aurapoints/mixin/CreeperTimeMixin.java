@@ -21,6 +21,7 @@ public abstract class CreeperTimeMixin {
 	@ModifyArg(method = "explodeCreeper", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFLnet/minecraft/world/level/Level$ExplosionInteraction;)Lnet/minecraft/world/level/Explosion;"))
 	private Level.ExplosionInteraction aurapoints$tameBlast(Level.ExplosionInteraction how) {
-		return com.toast.aurapoints.ability.Spore.tamesBlast((Creeper) (Object) this) ? Level.ExplosionInteraction.NONE : how;
+		return com.toast.aurapoints.ability.Spore.tamesBlast((Creeper) (Object) this)
+				|| com.toast.aurapoints.ability.Spirit.tame((Creeper) (Object) this) ? Level.ExplosionInteraction.NONE : how;
 	}
 }

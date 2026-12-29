@@ -57,6 +57,9 @@ public final class AuraHalo {
 			case SAND -> new Style(0xD9B36A, 0xF2DDA4, null,
 					new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()), 0.3,
 					AuraFx.dust(0xC79A52, 0.6f), 0.1);
+			// Spirit: a cold pale ring, now and then a soul slips off it
+			case SPIRIT -> new Style(0x8FE3CF, 0xE6FFF8, null, ParticleTypes.SCULK_SOUL, 0.05,
+					AuraFx.dust(0xBFF5E6, 0.6f), 0.14);
 		};
 	}
 

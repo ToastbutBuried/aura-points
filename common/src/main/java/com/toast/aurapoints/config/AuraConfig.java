@@ -3644,6 +3644,92 @@ public final class AuraConfig {
 	public static double SAND_BRANCH_GLASS_CRUMBLE = 0.2;
 
 	// ---------------------------------------------------------------
+	// Spirit: aurapoints-spirit.json (ability/Spirit, SpiritDeaths).
+	// ---------------------------------------------------------------
+
+	/** Whether /aura roll can land on Spirit. Off: nothing random shows it either (AuraType.open), only an owner gives it (/aura setaura). */
+	public static boolean SPIRIT_ROLLABLE = true;
+	/** Leave Body: how long you can stay out, how far from the body, how much faster; a hit on the body this hard pulls you back. */
+	public static int SPIRIT_BODY_TICKS = 10 * 20;
+	public static double SPIRIT_BODY_RANGE = 24.0;
+	public static double SPIRIT_BODY_SPEED = 0.25;
+	public static float SPIRIT_BODY_SNAP_DAMAGE = 6.0f;
+	public static int SPIRIT_BODY_COOLDOWN_TICKS = 14 * 20;
+	/** Come Here (sneak): the body comes to the soul. */
+	public static double SPIRIT_COME_COOLDOWN_FACTOR = 1.5;
+	/** Soul Cast (hold): how far the soul shoots and how fast (ticks for the whole way), how close to its way enemies are seen, and for how long. */
+	public static double SPIRIT_CAST_RANGE = 40.0;
+	public static int SPIRIT_CAST_TICKS = 16;
+	public static double SPIRIT_CAST_RADIUS = 5.0;
+	public static int SPIRIT_CAST_GLOW_TICKS = 6 * 20;
+	public static double SPIRIT_CAST_COOLDOWN_FACTOR = 0.8;
+	/** Soul Punch: reach, damage, and how long the body stands without its soul (bosses keep theirs). */
+	public static double SPIRIT_PUNCH_RANGE = 4.0;
+	public static float SPIRIT_PUNCH_DAMAGE = 5.0f;
+	public static int SPIRIT_PUNCH_MOB_TICKS = 3 * 20;
+	public static int SPIRIT_PUNCH_PLAYER_TICKS = 25;
+	public static int SPIRIT_PUNCH_COOLDOWN_TICKS = 11 * 20;
+	/** Possess (sneak): reach, how long you steer the mob, the most health it may have, how fast it goes (1 = its own speed), and how long a player stumbles instead. */
+	public static double SPIRIT_POSSESS_RANGE = 12.0;
+	public static int SPIRIT_POSSESS_TICKS = 8 * 20;
+	public static float SPIRIT_POSSESS_MAX_HEALTH = 100.0f;
+	public static double SPIRIT_POSSESS_SPEED = 1.25;
+	public static int SPIRIT_POSSESS_PLAYER_TICKS = 20;
+	public static double SPIRIT_POSSESS_COOLDOWN_FACTOR = 2.0;
+	/** Haunt (hold): reach and length. */
+	public static double SPIRIT_HAUNT_RANGE = 16.0;
+	public static int SPIRIT_HAUNT_TICKS = 6 * 20;
+	public static double SPIRIT_HAUNT_COOLDOWN_FACTOR = 1.3;
+	/** Last Kill: a small one (up to this max health), a medium one and everything bigger: how long the ghost stays, its share of the mob's damage, and how close mobs go for it. */
+	public static float SPIRIT_LAST_SMALL_HEALTH = 20.0f;
+	public static int SPIRIT_LAST_SMALL_TICKS = 8 * 20;
+	public static double SPIRIT_LAST_SMALL_DAMAGE = 0.6;
+	public static float SPIRIT_LAST_MEDIUM_HEALTH = 50.0f;
+	public static int SPIRIT_LAST_MEDIUM_TICKS = 5 * 20;
+	public static double SPIRIT_LAST_MEDIUM_DAMAGE = 0.4;
+	public static int SPIRIT_LAST_BIG_TICKS = 50;
+	public static double SPIRIT_LAST_SCARE_RADIUS = 12.0;
+	public static int SPIRIT_LAST_COOLDOWN_TICKS = 20 * 20;
+	/** Seance (sneak): how close and how long ago a death may be, how much of it is shown, and how long a mob that fought a player is recorded. */
+	public static double SPIRIT_SEANCE_RADIUS = 16.0;
+	public static int SPIRIT_SEANCE_MEMORY_TICKS = 10 * 60 * 20;
+	public static int SPIRIT_SEANCE_LENGTH_TICKS = 5 * 20;
+	public static int SPIRIT_SEANCE_FIGHT_TICKS = 10 * 20;
+	public static int SPIRIT_SEANCE_COOLDOWN_TICKS = 6 * 20;
+	/** Soul Lantern (hold): how long it burns and how far; a saved friend's time to touch it, the health they come back with, and how often the same friend can be saved. */
+	public static int SPIRIT_LANTERN_TICKS = 15 * 20;
+	public static double SPIRIT_LANTERN_RADIUS = 8.0;
+	public static int SPIRIT_LANTERN_SOUL_TICKS = 5 * 20;
+	public static double SPIRIT_LANTERN_TOUCH = 1.6;
+	public static double SPIRIT_LANTERN_HEALTH = 0.3;
+	public static int SPIRIT_LANTERN_FRIEND_COOLDOWN_TICKS = 2 * 60 * 20;
+	public static double SPIRIT_LANTERN_COOLDOWN_FACTOR = 1.5;
+	/** Second Sight: how far, and below what share of their health enemies show through walls. */
+	public static double SPIRIT_SIGHT_RANGE = 24.0;
+	public static double SPIRIT_SIGHT_HEALTH = 0.25;
+	/** Unfinished Business: how long the ghost stays, its share of your damage, the health you come back with, and how often. */
+	public static int SPIRIT_BUSINESS_TICKS = 6 * 20;
+	public static double SPIRIT_BUSINESS_DAMAGE = 0.6;
+	public static double SPIRIT_BUSINESS_HEALTH = 0.4;
+	public static int SPIRIT_BUSINESS_COOLDOWN_TICKS = 5 * 60 * 20;
+	/** Wild Hunt, the Ultimate: how long, blocks a tick, half the width of the riders, the hit (at most every so many ticks for the same enemy) and the throw. */
+	public static int SPIRIT_HUNT_TICKS = 8 * 20;
+	public static double SPIRIT_HUNT_SPEED = 0.62;
+	public static double SPIRIT_HUNT_WIDTH = 2.6;
+	public static float SPIRIT_HUNT_DAMAGE = 7.0f;
+	public static int SPIRIT_HUNT_HIT_EVERY_TICKS = 20;
+	public static double SPIRIT_HUNT_THROW = 0.9;
+	/** Shepherd branch: a bigger, longer Soul Lantern that gives back more; Soul Punch does this share of its damage. */
+	public static double SPIRIT_BRANCH_SHEPHERD_LANTERN_RADIUS = 12.0;
+	public static int SPIRIT_BRANCH_SHEPHERD_LANTERN_TICKS = 25 * 20;
+	public static double SPIRIT_BRANCH_SHEPHERD_LANTERN_HEALTH = 0.5;
+	public static double SPIRIT_BRANCH_SHEPHERD_PUNCH = 0.7;
+	/** Poltergeist branch: Haunt throws things, one every so many ticks for this much; Leave Body is this short. */
+	public static int SPIRIT_BRANCH_POLTERGEIST_THROW_EVERY_TICKS = 20;
+	public static float SPIRIT_BRANCH_POLTERGEIST_THROW_DAMAGE = 2.0f;
+	public static int SPIRIT_BRANCH_POLTERGEIST_BODY_TICKS = 6 * 20;
+
+	// ---------------------------------------------------------------
 	// Fate: aurapoints-fate.json. The card aura (ability/Fate, FateCards).
 	// ---------------------------------------------------------------
 

@@ -5,12 +5,12 @@ Every aura has an **Ultimate**: a big, rare move on its own key (the Ultimate ke
 ## How to awaken
 1. Reach **Mastery V** with the aura.
 2. Finish the aura's Awakening quest, which opens its ritual at the altar.
-3. Pay **800 Aura** and take part in the ritual, a short cutscene around the aura's pillar.
+3. Pay **800 Aura** and take part in the ritual, a short cutscene: the hall's crystals leave their plinths and circle you.
 
 After it, the Ultimate is yours for that aura for good, with a long cooldown (300 s by default, `ULTIMATE_COOLDOWN_SECONDS`).
 
-## The pillars and the Keeper
-The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/aura altar lore <aura>` (or the clickable names the Keeper shows) tells it. The same story is quoted on every [aura page](../auras/overview.md). The hall is alive: your aura's pillar answers you, and each pillar murmurs its element.
+## The crystals and the Keeper
+Along the altar hall's windows every aura has a **crystal** on a small pillar, and a Keeper knows its story. `/aura altar lore <aura>` (or the clickable names the Keeper shows) tells it. The same story is quoted on every [aura page](../auras/overview.md). The hall is alive: your aura's crystal answers you, each one murmurs its element, and the great pillars keep the colour of the last aura awakened.
 
 ## The Ultimates
 | Aura | Ultimate | In one line |
@@ -33,6 +33,7 @@ The altar hall has one **pillar per aura**, and a Keeper who knows its story. `/
 | Light (Incandescent) | Nothing But Light | a figure of white light that floats, burns arrows to ash and eats your health |
 | Blood | Blood Moon | red sky, lifesteal and bleeding for all nearby (needs the blood bar) |
 | Sand | Sandstorm | a storm that moves with you, hides you and wears down every enemy inside |
+| Spirit | Wild Hunt | ride at the head of six ghost riders and trample whoever is in the way |
 | Arcane | Last Prism | six rainbow beams merge into one |
 | Arcane (Healer) | Sanctum | a dome that heals and shields friends |
 | Arcane (Chronomancer) | Stopped Clock | enemies around you freeze; hits on them land all at once |

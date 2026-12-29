@@ -15,7 +15,7 @@ final class DuelLines {
 	private DuelLines() {
 	}
 
-	enum Kind { FIRE, FROST, WATER, WIND, SHADOW, VERDANT, THUNDER, RESONANCE, EARTH, LIGHT, BLOOD, MAGE, FATE, SAND, VOID, MELEE, BOW, ENVIRONMENT, SELF, GENERIC }
+	enum Kind { FIRE, FROST, WATER, WIND, SHADOW, VERDANT, THUNDER, RESONANCE, EARTH, LIGHT, BLOOD, MAGE, FATE, SAND, SPIRIT, VOID, MELEE, BOW, ENVIRONMENT, SELF, GENERIC }
 
 	private static final Map<Kind, List<String>> LINES = Map.ofEntries(
 			Map.entry(Kind.FIRE, List.of(
@@ -86,6 +86,11 @@ final class DuelLines {
 					"%v still has %k's sand in their shoes",
 					"%v panicked in the quicksand. %k just watched.",
 					"%k drew a line in the sand and %v is under it")),
+			Map.entry(Kind.SPIRIT, List.of(
+					"%k knocked the soul out of %v and kept the change",
+					"%v is a ghost of their former self, thanks to %k",
+					"%k sent %v to the other side, one way",
+					"%v had unfinished business. %k finished it.")),
 			Map.entry(Kind.FATE, List.of(
 					"%k had the better hand, %v had a piano on theirs",
 					"%v read %k's cards. They were not good.",
@@ -141,6 +146,7 @@ final class DuelLines {
 			case MAGE -> Kind.MAGE;
 			case FATE -> Kind.FATE;
 			case SAND -> Kind.SAND;
+			case SPIRIT -> Kind.SPIRIT;
 		};
 	}
 

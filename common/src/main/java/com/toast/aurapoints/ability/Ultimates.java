@@ -58,7 +58,7 @@ public final class Ultimates {
 
 	/** In gesture-variant order (BendingAnimPacket.GESTURE_ULTIMATE). */
 	public static final Ability[] ORDER = {Ability.ECLIPSE, Ability.TIDAL_ASCENSION, Ability.PHOENIX, Ability.TEMPEST,
-			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM, Ability.EVERYWHERE_AT_ONCE, Ability.SHROOM_TITAN, Ability.ONE_MORE_TIME};
+			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM, Ability.EVERYWHERE_AT_ONCE, Ability.SHROOM_TITAN, Ability.ONE_MORE_TIME, Ability.WILD_HUNT};
 
 	public static Ability of(AuraType aura) {
 		if (aura == null) return null;
@@ -76,6 +76,7 @@ public final class Ultimates {
 			case MAGE -> Ability.LAST_PRISM;
 			case FATE -> Ability.HOUSE_RULES;
 			case SAND -> Ability.SANDSTORM;
+			case SPIRIT -> Ability.WILD_HUNT;
 			default -> null;
 		};
 	}
@@ -151,7 +152,7 @@ public final class Ultimates {
 		}
 		if (!AuraAbilities.hasAbility(data, ult) || RUNS.containsKey(player.getUUID())) return;
 		if (player.isSpectator() || IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player)
-				|| com.toast.aurapoints.arena.Duel.holdsStill(player)) return;
+				|| com.toast.aurapoints.arena.Duel.holdsStill(player) || Spirit.refuses(player, ult)) return;
 		// Trigger's One More Time: the second press goes back, whatever the cooldown says
 		if (ult == Ability.ONE_MORE_TIME && Trigger.planted(player)) {
 			Trigger.goBackNow(player, now);
@@ -270,6 +271,15 @@ public final class Ultimates {
 		// Fate's House Rules: FateRules keeps the table itself, no timed Run (the caster plays along)
 		if (ult == Ability.HOUSE_RULES) {
 			if (FateRules.start(player, now)) {
+				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
+				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
+				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
+			}
+			return;
+		}
+		// Spirit's Wild Hunt: Spirit keeps the ride itself, no timed Run (the player steers it)
+		if (ult == Ability.WILD_HUNT) {
+			if (Spirit.wildHunt(player, now)) {
 				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);

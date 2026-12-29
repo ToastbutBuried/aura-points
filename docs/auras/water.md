@@ -1,7 +1,7 @@
 # Water
 
 > *"The deep remembers every shore it ever touched."*
-> *Water's pillar stood under a sea that has long since left, and the veins still run like a tide.*
+> *Water's crystal stood under a sea that has long since left, and the veins still run like a tide.*
 > *It heals as easily as it drowns. The awakened decide which.*
 >
 > The keeper of the Awakening Altar (`/aura altar lore water`)

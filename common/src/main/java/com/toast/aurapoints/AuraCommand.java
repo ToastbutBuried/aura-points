@@ -479,6 +479,7 @@ public final class AuraCommand {
 			case MAGE -> "Spellcraft: no cooldowns, only mana. Train your pool with every spell, focus to refill it, and pick a path of magic later.";
 			case FATE -> "Gambler: draw a card out of thin air and throw it at someone, or play it on yourself. Anything can happen.";
 			case SAND -> "Trickster: fall apart into sand, blind them, and let the ground swallow whoever panics. Strongest in the desert.";
+			case SPIRIT -> "Medium: walk out of your own body, knock souls loose, and send the dead back in to fight.";
 		};
 	}
 
@@ -1235,7 +1236,7 @@ public final class AuraCommand {
 			case FROST -> com.toast.aurapoints.AuraPoints.ABSOLUTE_ZERO;
 			case VERDANT -> com.toast.aurapoints.AuraPoints.WORLD_TREE_BOW;
 			case THUNDER -> com.toast.aurapoints.AuraPoints.ZEUS_GAUNTLETS;
-			case RESONANCE, EARTH, LIGHT, BLOOD, MAGE, FATE, SAND -> null;
+			case RESONANCE, EARTH, LIGHT, BLOOD, MAGE, FATE, SAND, SPIRIT -> null;
 		});
 	}
 

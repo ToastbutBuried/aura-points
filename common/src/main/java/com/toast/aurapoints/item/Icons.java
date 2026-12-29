@@ -138,7 +138,9 @@ public final class Icons {
 			// Spore (Verdant branch): 109-111, its Ultimate 112
 			Ability.PUFFBALL, Ability.HIJACK, Ability.TRAP_CAP, Ability.SHROOM_TITAN,
 			// Trigger (Fire branch), one block of four: 113-115, its Ultimate 116
-			Ability.PRIME, Ability.CLICK, Ability.SEEKER, Ability.ONE_MORE_TIME);
+			Ability.PRIME, Ability.CLICK, Ability.SEEKER, Ability.ONE_MORE_TIME,
+			// Spirit: 117-119, its Ultimate 120
+			Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL, Ability.WILD_HUNT);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;

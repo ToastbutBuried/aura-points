@@ -86,6 +86,7 @@ public final class Stun {
 		Trigger.breakHolds(player);
 		Fate.breakHolds(player);
 		Sand.breakHolds(player);
+		Spirit.breakHolds(player);
 		Resonance.dropGrasp(player);
 		Mage.dropHeld(player);
 	}
