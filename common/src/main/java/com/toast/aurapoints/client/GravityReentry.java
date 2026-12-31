@@ -626,15 +626,15 @@ public final class GravityReentry {
 			Matrix4f whole = place(d, now, pose, cam);
 			if (!model.move(whole, clip, t, "whole")) continue;
 			for (String part : AIR) {
-				// shader packs get more of it: their bloom and fog swallow the thin parts
+				// shader packs get more of it, and pinker: their bloom and fog swallow the thin parts
 				boolean wide = shaders && (part.equals("haze") || part.equals("veil"));
 				Matrix4f m = new Matrix4f(whole);
-				if (model.move(m, clip, t, part, wide ? 1.25f : 1, wide ? part.equals("veil") ? 2 : 1.25f : 1)) model.air(part, m, to, -1);
+				if (model.move(m, clip, t, part, wide ? 1.25f : 1, wide ? part.equals("veil") ? 2 : 1.25f : 1)) model.air(part, m, to, wide ? 0xFFFFC4DA : -1);
 			}
 			if (shaders && clip.equals("breaks") && t > 18) {
-				// a third ring behind the two
+				// a third, smaller ring behind the two
 				Matrix4f m = new Matrix4f(whole);
-				if (model.move(m, clip, t - 6, "wave", 1.5f, 1)) model.air("wave", m, to, 0xC0FFFFFF);
+				if (model.move(m, clip, t - 6, "wave", 0.6f, 1)) model.air("wave", m, to, 0xC0FFFFFF);
 			}
 		}
 		GravityAir.close();
