@@ -145,6 +145,44 @@ public final class DevGravityClient {
 		else say("%s", s);
 	}
 
+	private static void tap(int key, boolean down) {
+		com.toast.aurapoints.network.ClientKeyHandler.KEYS[key].setDown(down);
+	}
+
+	private static void cast(String move) {
+		command("auradev gravitycast " + move);
+	}
+
+	/** With the real rules, on the film's own server (needs -Paurapoints.devtest=true): one's own eyes, and from behind from {@code behind} on. */
+	private static Scene real(String name, int length, int behind, IntConsumer run, int... shots) {
+		return new Scene(name, EYES, length, t -> {
+			var o = Minecraft.getInstance().options;
+			if (t == 0) {
+				put(0, -30, 0);
+				for (String c : List.of("gamemode survival", "kill @e[type=!player]", "fill -14 -60 -14 14 -50 44 air", "gamerule doImmediateRespawn true", "gamerule fallDamage true", "effect give @s minecraft:instant_health 1 5", "auradev gravityset")) command(c);
+				command(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f 0 0", STAGE.x, STAGE.y, STAGE.z));
+			}
+			if (t == behind) o.setCameraType(CameraType.THIRD_PERSON_BACK);
+			run.accept(t);
+			if (t == length - 1) {
+				keys(false, false);
+				o.keyJump.setDown(false);
+			}
+		}, shots);
+	}
+
+	private static void look(float yaw, float pitch) {
+		me().setYRot(yaw);
+		me().setXRot(pitch);
+	}
+
+	private static void health(String name) {
+		StringBuilder all = new StringBuilder();
+		for (Entity e : Minecraft.getInstance().level.entitiesForRendering())
+			if (e instanceof LivingEntity l && !(e instanceof net.minecraft.world.entity.player.Player)) all.append(String.format(Locale.ROOT, " %.0f@%.1f/%.1f/%.1f", l.getHealth(), e.getX() - STAGE.x, e.getY() - STAGE.y, e.getZ() - STAGE.z));
+		film(name, "you %.1f, they%s", me().getHealth(), all);
+	}
+
 	private static long nanos, worst;
 	private static int frames;
 
@@ -395,7 +433,95 @@ public final class DevGravityClient {
 					keys(t > 18 && t < 34, false);
 					if (t == 50) own("fall,%s,32,6", at(stage(0, 7)));
 					if (t == 82) own("over");
-				}, 10, 16, 30, 45, 60, 70, 80, 84, 89));
+				}, 10, 16, 30, 45, 60, 70, 80, 84, 89),
+				// from here on with the real rules
+				real("realshift", 90, 30, t -> {
+					if (t == 4) look(0, -35);
+					if (t == 12 || t == 13) tap(0, t == 12);
+					if (t == 26 || t == 27) tap(0, t == 26);
+					if (t == 50 || t == 51) tap(0, t == 50);
+					if (t > 10 && t % 3 == 0) where("realshift");
+				}, 16, 22, 28, 34, 54, 60, 66, 80),
+				real("realwall", 80, 200, t -> {
+					if (t == 1) command("fill -6 -60 34 8 -50 34 stone");
+					if (t == 12) cast("shift");
+					if (t > 10 && t % 4 == 0) where("realwall");
+				}, 20, 30, 50),
+				real("realslam", 60, 200, t -> {
+					if (t == 1) command("summon zombie 0.5 -60 14.5 {Silent:1b,Rotation:[180f,0f]}");
+					if (t == 12) cast("shift");
+					if (t > 10 && t % 3 == 0) health("realslam");
+				}, 18, 22, 24, 26, 30),
+				real("realanchor", 110, 24, t -> {
+					if (t == 4) look(0, -80);
+					if (t == 12) cast("shift");
+					if (t == 20) cast("anchor");
+					if (t == 40) command("damage @s 1");
+					keys(t > 24 && t < 90, false);
+					if (t > 10 && t % 6 == 0) where("realanchor");
+				}, 18, 23, 30, 41, 44, 60, 104),
+				real("realwalk", 200, 60, t -> {
+					if (t == 1) command("summon zombie 2.5 -60 9.5 {Silent:1b,NoAI:1b}");
+					if (t == 12) cast("walk");
+					keys(t > 16 && t < 60, false);
+					Minecraft.getInstance().options.keyJump.setDown(t % 60 == 20 || t % 60 == 21);
+					if (t > 10 && t % 5 == 0) where("realwalk");
+					if (t % 40 == 0) health("realwalk");
+				}, 14, 26, 36, 52, 58, 60, 62, 90, 110),
+				real("realwrong", 80, 200, t -> {
+					if (t == 1) {
+						command("summon zombie 0.5 -60 8.5 {Silent:1b}");
+						command("fill 9 -60 0 9 -52 20 stone");
+					}
+					if (t == 12) cast("wrong");
+					if (t >= 14 && t < 18) me().setYRot(me().getYRot() - 9);
+					if (t > 10 && t % 3 == 0) health("realwrong");
+				}, 11, 14, 17, 20, 23, 26, 29, 32, 36),
+				real("realcatch", 150, 70, t -> {
+					if (t == 1) command("summon zombie 0.5 -60 14.5 {Silent:1b,NoAI:1b}");
+					if (t == 12) cast("catch");
+					if (t > 16 && t < 40 && t % 4 == 0) command("summon arrow " + (0.1 + t % 3 * 0.4) + " -58.4 12.5 {Motion:[0.0,0.0,-1.6]}");
+					if (t == 90) Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+					if (t == 100) cast("return");
+					if (t % 10 == 0) health("realcatch");
+				}, 16, 22, 28, 34, 44, 76, 84, 102, 108, 114, 118, 122, 128),
+				real("realmoon", 220, 200, t -> {
+					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon zombie %.1f -60 %.1f {Silent:1b}", 2.5 - 2 * i, 11.5 + i));
+					if (t == 4) look(0, -12);
+					if (t == 12) cast("moon");
+					if (t > 40 && t < 60 && t % 6 == 0) command("summon arrow 6.5 -57 9.5 {Motion:[-1.2,0.1,0.0]}");
+					if (t == 90) cast("flyby");
+					if (t > 88 && t < 112) where("realmoon");
+					if (t % 15 == 0) health("realmoon");
+				}, 20, 30, 40, 50, 60, 75, 92, 95, 98, 101, 104, 110, 130, 172, 176),
+				real("realroll", 100, 200, t -> {
+					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon zombie %.1f -60 %.1f {Silent:1b,NoAI:1b}", 1.5 - i, 9.5 + 4 * i));
+					if (t == 12) cast("roll");
+					if (t % 8 == 0) health("realroll");
+				}, 14, 18, 24, 30, 36, 44, 52, 56, 60, 70, 80),
+				real("realreentry", 220, 200, t -> {
+					var o = Minecraft.getInstance().options;
+					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon zombie %.1f -60 %.1f {Silent:1b,NoAI:1b}", 3.5 - 2 * i, 15.5 + i));
+					if (t == 12) cast("reentry");
+					keys(t > 30 && t < 55, false);
+					o.keyAttack.setDown(t == 80 || t == 81);
+					if (t % 10 == 0) {
+						where("realreentry");
+						health("realreentry");
+					}
+				}, 14, 18, 24, 40, 60, 78, 90, 96, 100, 104, 108, 112, 114, 116, 118, 122, 130),
+				// the camera is back however it ends
+				real("realdeath", 90, 200, t -> {
+					if (t == 12) cast("reentry");
+					if (t == 40) command("kill @s");
+					if (t % 6 == 0) film("realdeath", "camera away %s, hands hidden %s, health %.0f", GravityReentry.pose(1) != null, GravityReentry.noHands(), me().getHealth());
+				}, 38, 44, 60),
+				real("realnether", 120, 200, t -> {
+					if (t == 12) cast("reentry");
+					if (t == 40) command("execute in minecraft:the_nether run tp @s 0 100 0");
+					if (t % 6 == 0) film("realnether", "camera away %s, hands hidden %s, in %s", GravityReentry.pose(1) != null, GravityReentry.noHands(), Minecraft.getInstance().level.dimension().location());
+					if (t == 90) command("execute in minecraft:overworld run tp @s 0.5 -60 0.5");
+				}, 38, 60, 110));
 	}
 
 	private static List<Scene> scenes;
@@ -451,7 +577,7 @@ public final class DevGravityClient {
 			at = 0;
 			mc.options.setCameraType(CameraType.FIRST_PERSON);
 			// your own eyes as wide as people play
-			mc.options.fov().set(scenes.get(scene).name.startsWith("own") ? 90 : 70);
+			mc.options.fov().set(scenes.get(scene).view == null ? 90 : 70);
 			mc.options.hideGui = scenes.get(scene).view != null;
 			// nothing is left of the one before
 			GravityFx.clear();
