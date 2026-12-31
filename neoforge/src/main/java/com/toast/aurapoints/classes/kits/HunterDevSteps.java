@@ -143,7 +143,7 @@ final class HunterDevSteps {
 	ServerPlayer join0(String who) {
 		ServerPlayer old = server.getPlayerList().getPlayerByName(who);
 		if (old != null) quit(old);
-		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "heistdev bot " + who);
+		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "classdev bot " + who);
 		ServerPlayer p = server.getPlayerList().getPlayerByName(who);
 		p.setGameMode(GameType.SURVIVAL);
 		return p;

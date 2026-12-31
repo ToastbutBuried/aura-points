@@ -4070,8 +4070,10 @@ public final class AuraConfig {
 
 	/** The whole addon: the six classes (/class) and the bare hands. Off by default: nothing of it is there for anybody. */
 	public static boolean CLASSES_ENABLED = false;
-	/** With the addon on: punches, guard, grabbing and throwing with an empty hand, for everybody (/hands). Off = only the classes. */
-	public static boolean CLASSES_BARE_HANDS = true;
+	/** Extra, off by default: punches, guard, grabbing and throwing with an empty hand, for everybody (/hands). Off = only the classes. */
+	public static boolean CLASSES_BARE_HANDS = false;
+	/** Damage of a class's finisher on a staggered enemy, the same for every class. It also ends the stagger. */
+	public static float CLASSES_FINISHER_DAMAGE = 7f;
 
 	// ---- bare hands: damage (half hearts) and knockback
 	public static float MOVES_JAB_DAMAGE = 2f, MOVES_CROSS_DAMAGE = 2.5f, MOVES_HEAVY_DAMAGE = 4.5f, MOVES_FLYING_DAMAGE = 4f,

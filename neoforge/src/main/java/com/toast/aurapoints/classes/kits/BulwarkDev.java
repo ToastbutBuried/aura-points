@@ -90,7 +90,7 @@ final class BulwarkDev {
 
 	private static ServerPlayer join(String name) {
 		MinecraftServer s = level.getServer();
-		if (s.getPlayerList().getPlayerByName(name) == null) s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "heistdev bot " + name);
+		if (s.getPlayerList().getPlayerByName(name) == null) s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "classdev bot " + name);
 		ServerPlayer p = s.getPlayerList().getPlayerByName(name);
 		// the last test left them dead
 		if (p != null && p.isDeadOrDying() && kit(p) == null && p.tickCount < 2) p.setHealth(20);

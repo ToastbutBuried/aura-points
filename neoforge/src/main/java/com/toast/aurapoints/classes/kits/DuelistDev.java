@@ -111,7 +111,7 @@ final class DuelistDev {
 
 	private static ServerPlayer join(String name) {
 		MinecraftServer s = level.getServer();
-		if (s.getPlayerList().getPlayerByName(name) == null) s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "heistdev bot " + name);
+		if (s.getPlayerList().getPlayerByName(name) == null) s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "classdev bot " + name);
 		ServerPlayer p = s.getPlayerList().getPlayerByName(name);
 		if (p != null && !p.isAlive()) {
 			// saved dead by the last run

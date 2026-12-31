@@ -1,13 +1,20 @@
 package com.toast.aurapoints.classes.kits;
 
+import com.toast.aurapoints.classes.core.Aura;
 import com.toast.aurapoints.classes.core.MovesApi;
+import com.toast.aurapoints.config.AuraConfig;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 /**
@@ -54,6 +61,40 @@ public abstract class ClassKit {
 	}
 
 	protected void fall(LivingFallEvent event) {
+	}
+
+	/** Could this class finish a staggered enemy right now (the right thing in the hand, nothing else going on)? Also decides about the hint on the HUD. */
+	protected boolean canFinish(LivingEntity e) {
+		return false;
+	}
+
+	/** This class's finisher on a staggered enemy: show the move, and at its contact call {@link #finisherHit}. Only called after {@link #canFinish}. */
+	protected void finish(LivingEntity e) {
+	}
+
+	/**
+	 * Any click of this player on somebody. True = it became the finisher and nothing else may happen. Clicks on an enemy in
+	 * vanilla's reach come here by themselves; a kit that takes clicks on the client calls it first in its own input.
+	 */
+	protected final boolean tryFinish(@Nullable LivingEntity e) {
+		if (e == null || now() < finishReady || !e.isAlive() || !MovesApi.impl.staggered(e) || !Aura.enemy(player, e) || !MovesApi.impl.able(player)
+				|| MovesApi.impl.carried(player) != null || player.distanceToSqr(e) > 36 || !player.hasLineOfSight(e) || !canFinish(e)) return false;
+		finishReady = now() + 10;
+		finish(e);
+		return true;
+	}
+
+	private long finishReady;
+
+	/** The finisher lands: the stagger is used up, the same damage for every class, a crack everybody hears. Pushes and extras are the kit's own. False = it missed. */
+	protected final boolean finisherHit(LivingEntity e) {
+		if (!e.isAlive() || e.level() != player.level() || player.distanceToSqr(e) > 49) return false;
+		MovesApi.impl.endStagger(e);
+		if (!MovesApi.impl.hit(player, e, MovesApi.Kind.CLASS, AuraConfig.CLASSES_FINISHER_DAMAGE, 0)) return false;
+		Vec3 c = e.getBoundingBox().getCenter();
+		player.serverLevel().playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1, 0.7f);
+		Aura.particles(player.serverLevel(), ParticleTypes.CRIT, c.x, c.y, c.z, 18, 0.15, 0.2, 0.15, 0.7);
+		return true;
 	}
 
 	/** Lines "keys|what it does|level" for the /class menu, in the order to learn them. */

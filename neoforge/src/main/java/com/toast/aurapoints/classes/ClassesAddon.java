@@ -68,6 +68,11 @@ public final class ClassesAddon {
 		return on() || heistMod() && !oldHeist;
 	}
 
+	/** The bare hands work somewhere: everywhere, or at least in the heist. */
+	public static boolean handsAnywhere() {
+		return hands() || heistMod() && !oldHeist;
+	}
+
 	public static boolean heist(Entity e) {
 		return e.level().dimension().location().getNamespace().equals(HEIST);
 	}

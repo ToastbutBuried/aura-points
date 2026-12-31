@@ -67,6 +67,7 @@ final class Strikes {
 		else {
 			LivingEntity e = aimed != null ? aimed : find(p);
 			if (e != null && Balance.staggered(e) && Aura.enemy(p, e)) {
+				for (var h : MovesApi.HOOKS) if (h.finisher(p, e)) return;
 				f.finisherFlip = !f.finisherFlip;
 				move = wish == Move.UPPERCUT || wish == Move.SPIN_KICK ? wish : f.finisherFlip ? Move.UPPERCUT : Move.SPIN_KICK;
 				aimed = e;

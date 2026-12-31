@@ -36,6 +36,8 @@ public final class ClientClasses {
 	static int level, have, goal;
 	static float bar = -1;
 	static String feat = "";
+	/** A staggered enemy is right in front: a click finishes it. */
+	static boolean finish;
 	/** Ticks since the feat line changed. */
 	static int featAge = 1000;
 
@@ -54,6 +56,7 @@ public final class ClientClasses {
 				featAge = 0;
 			}
 			level = t.getInt("lv");
+			finish = t.getBoolean("fin");
 			bar = t.contains("r") ? t.getFloat("r") : -1;
 			if (!feat.equals(t.getString("feat")) || have != t.getInt("have")) featAge = 0;
 			feat = t.getString("feat");
@@ -109,6 +112,7 @@ public final class ClientClasses {
 		clear();
 		AROUND.clear();
 		mine = null;
+		finish = false;
 		bar = -1;
 		feat = "";
 	}

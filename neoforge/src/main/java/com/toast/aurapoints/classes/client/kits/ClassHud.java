@@ -1,5 +1,6 @@
 package com.toast.aurapoints.classes.client.kits;
 
+import com.toast.aurapoints.classes.client.moves.MovesHud;
 import com.toast.aurapoints.classes.kits.PlayerClass;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -31,7 +32,7 @@ public final class ClassHud {
 			g.fill(x - 1, y - 1, x + W + 1, y + 3, 0x96000000);
 			g.fill(x, y, x + Math.round(W * Mth.clamp(v, 0, 1)), y + 2, 0xFF000000 | c.color);
 		}
-		Component line = k.hint(p);
+		Component line = ClientClasses.finish ? MovesHud.key(MovesHud.name(mc.options.keyAttack)).append(Component.literal("  Finisher!").withStyle(s -> s.withColor(0xFFC83D))) : k.hint(p);
 		if (line == null && ClientClasses.featAge < 80 && !ClientClasses.feat.isEmpty())
 			line = Component.literal(ClientClasses.feat + (ClientClasses.goal > 1 ? "  " + ClientClasses.have + "/" + ClientClasses.goal : "")).withStyle(s -> s.withColor(c.color));
 		if (line != null) {

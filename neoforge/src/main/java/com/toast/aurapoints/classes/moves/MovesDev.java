@@ -19,7 +19,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Locale;
 
-/** /heistdev moves ...: only on dev servers (system property aurapoints.devtest). */
+/** /classdev moves ...: only on dev servers (system property aurapoints.devtest). */
 @EventBusSubscriber(modid = ClassesAddon.ID)
 final class MovesDev {
 	private MovesDev() {
@@ -29,7 +29,7 @@ final class MovesDev {
 	public static void register(RegisterCommandsEvent event) {
 		if (!Boolean.getBoolean("aurapoints.devtest")) return;
 		var who = Commands.argument("player", EntityArgument.player());
-		event.getDispatcher().register(Commands.literal("heistdev").requires(s -> s.hasPermission(2)).then(Commands.literal("moves")
+		event.getDispatcher().register(Commands.literal("classdev").requires(s -> s.hasPermission(2)).then(Commands.literal("moves")
 				.then(Commands.literal("do").then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("input", StringArgumentType.greedyString()).executes(c -> {
 					ServerPlayer p = EntityArgument.getPlayer(c, "player");
 					MovesApi.impl.perform(p, StringArgumentType.getString(c, "input"));

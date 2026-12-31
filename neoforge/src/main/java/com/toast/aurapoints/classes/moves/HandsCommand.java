@@ -22,7 +22,7 @@ public final class HandsCommand {
 
 	@SubscribeEvent
 	public static void register(RegisterCommandsEvent event) {
-		event.getDispatcher().register(Commands.literal("hands").requires(s -> ClassesAddon.awake())
+		event.getDispatcher().register(Commands.literal("hands").requires(s -> ClassesAddon.handsAnywhere())
 				.executes(c -> list(c.getSource()))
 				.then(Commands.literal("on").executes(c -> hands(c.getSource().getPlayerOrException(), true)))
 				.then(Commands.literal("off").executes(c -> hands(c.getSource().getPlayerOrException(), false)))

@@ -62,6 +62,11 @@ public final class Net {
 		});
 	}
 
+	/** Dev tests: as if this player's client had sent it. */
+	public static void asIf(ServerPlayer p, String kind, CompoundTag t) {
+		SERVER.get(kind).accept(p, t);
+	}
+
 	/** Server handler for a kind the client sends. Never trust the data: check range, cooldown and state on the server. */
 	public static void onServer(String kind, BiConsumer<ServerPlayer, CompoundTag> handler) {
 		if (SERVER.put(kind, handler) != null) throw new IllegalStateException("[classes] two server handlers for " + kind);

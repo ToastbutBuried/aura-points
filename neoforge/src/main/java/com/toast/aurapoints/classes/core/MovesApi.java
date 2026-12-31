@@ -77,6 +77,16 @@ public final class MovesApi {
 		default void trip(LivingEntity e, @Nullable ServerPlayer by, int ticks) {
 		}
 
+		/** Their stagger is over (a finisher used it up). */
+		default void endStagger(LivingEntity e) {
+		}
+
+		/** The enemy or friend in front of this player, within arm's reach and a bit; null = nobody. */
+		@Nullable
+		default LivingEntity aimed(ServerPlayer p) {
+			return null;
+		}
+
 		/** Shows a move on this player's body, for everybody around. */
 		default void showMove(ServerPlayer p, com.toast.aurapoints.classes.moves.Move move, @Nullable Entity target) {
 		}
@@ -115,6 +125,11 @@ public final class MovesApi {
 		/** Just before a hit's damage; return the damage to deal (0 = Balance only). */
 		default float damage(ServerPlayer p, LivingEntity e, Kind kind, float damage) {
 			return damage;
+		}
+
+		/** A click on a staggered enemy, before the bare hands do their own finisher. True = dealt with. */
+		default boolean finisher(ServerPlayer p, LivingEntity e) {
+			return false;
 		}
 
 		/** After a hit landed. */

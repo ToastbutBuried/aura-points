@@ -23,6 +23,11 @@ final class ClassCommand {
 			ClassMenu.open(c.getSource().getPlayerOrException());
 			return 1;
 		}));
+		// /class duelist: picked at once, without the menu; /class none puts it down
+		var direct = Commands.literal("class").requires(s -> ClassesAddon.on());
+		for (PlayerClass k : PlayerClass.values()) direct.then(Commands.literal(k.name().toLowerCase(java.util.Locale.ROOT)).executes(c -> choose(c.getSource().getPlayerOrException(), k)));
+		direct.then(Commands.literal("none").executes(c -> choose(c.getSource().getPlayerOrException(), null)));
+		event.getDispatcher().register(direct);
 		if (!Boolean.getBoolean("aurapoints.devtest")) return;
 		event.getDispatcher().register(Commands.literal("classdev").requires(s -> s.hasPermission(2))
 				// /classdev set <player> <class|none> <level>
@@ -49,5 +54,15 @@ final class ClassCommand {
 					c.getSource().sendSuccess(() -> Component.literal(p.getScoreboardName() + ": " + Classes.of(p) + " level " + Classes.level(p) + ", " + (k == null ? "resting" : "bar " + k.resource() + ", " + k.state())), false);
 					return 1;
 				}))));
+	}
+
+	private static int choose(ServerPlayer p, PlayerClass k) {
+		String no = Classes.of(p) == k ? k == null ? "You have no class." : "You are a " + k.label + " already." : Classes.locked(p);
+		if (no != null) {
+			p.sendSystemMessage(Component.literal(no).withStyle(s -> s.withColor(0xFF6B5E)));
+			return 0;
+		}
+		Classes.pick(p, k);
+		return 1;
 	}
 }

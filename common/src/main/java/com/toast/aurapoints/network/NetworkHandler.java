@@ -263,6 +263,8 @@ public final class NetworkHandler {
 		// (their HUD reads their Mastery from it for the sneak/charged cast cues, even with nametags off)
 		PacketDistributor.sendToPlayersTrackingEntity(player, new PlayerAuraPacket(player.getId(), labelOf(data)));
 		PacketDistributor.sendToPlayer(player, new PlayerAuraPacket(player.getId(), ownLabel(data)));
+		// the Ultimate of the new aura is part of the owned list: without it a switch or a roll showed no Ultimate icon until the next login
+		syncOwned(player, data);
 	}
 
 	/** {@code target}'s aura label to one player who just started seeing them. */

@@ -22,7 +22,14 @@ public enum Move {
 	PICKPOCKET(0, 60, 0), CAUGHT(0, 16, 8), SLAP(1, 10, 8),
 	SWORD_PARRY(0, 9, 2), PARRY_MISS(0, 14, 14), RIPOSTE(2, 12, 9), DRAW_CUT(3, 14, 12),
 	/** Duelist: the tap itself, blade up; SWORD_PARRY is the clash. */
-	SWORD_READY(0, 10, 0);
+	SWORD_READY(0, 10, 0),
+	// ---- 6.5.0: finishers on a staggered enemy, one per class, and each class's new moves. Everybody tunes only their own lines.
+	FINISH_CUT(2, 18, 12), RIPOSTE_PASS(1, 13, 9), RIPOSTE_FALL(1, 14, 10),
+	FINISH_SHIELD(3, 18, 12), BASH_WIDE(2, 14, 10),
+	FINISH_KICKOFF(1, 16, 10), STEP_DASH(0, 8, 5), FLOW_KICK(2, 15, 11),
+	FINISH_CLEAVE(3, 18, 13), BOW_POWER(0, 12, 6),
+	FINISH_PAN(2, 17, 12), PAN_UP(0, 10, 0), PAN_CLANG(0, 9, 2),
+	FINISH_SWIPE(2, 16, 11), DISARM(1, 12, 8), TRINKET_TOSS(1, 11, 8);
 
 	/** When it hits, how long it shows, when the next move may start. */
 	public final int contact, length, cooldown;

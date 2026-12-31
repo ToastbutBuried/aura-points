@@ -19,6 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -59,6 +60,12 @@ public final class Classes {
 			public void onHit(ServerPlayer p, LivingEntity e, MovesApi.Kind kind) {
 				ClassKit k = kit(p);
 				if (k != null) k.landed(e, kind);
+			}
+
+			@Override
+			public boolean finisher(ServerPlayer p, LivingEntity e) {
+				ClassKit k = kit(p);
+				return k != null && k.tryFinish(e);
 			}
 		});
 	}
@@ -181,6 +188,8 @@ public final class Classes {
 		CompoundTag t = look(p);
 		if (c != null) {
 			t.putFloat("r", Math.round(k.resource() * 100) / 100f);
+			LivingEntity e = MovesApi.impl.able(p) ? MovesApi.impl.aimed(p) : null;
+			if (e != null && MovesApi.impl.staggered(e) && Aura.enemy(p, e) && k.canFinish(e)) t.putBoolean("fin", true);
 			PlayerClass.Feat f = next(p, c);
 			if (f != null) {
 				t.putString("feat", f.text());
@@ -232,6 +241,14 @@ public final class Classes {
 			if (k != null) k.tick();
 			if (p.server.getTickCount() % 2 == 0) tell(p);
 		}
+	}
+
+	/** A plain click on a staggered enemy. Before the kits' own listeners and vanilla's hit. */
+	@SubscribeEvent(priority = EventPriority.HIGH)
+	public static void onAttack(AttackEntityEvent event) {
+		if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof LivingEntity e)) return;
+		ClassKit k = kit(p);
+		if (k != null && k.tryFinish(e)) event.setCanceled(true);
 	}
 
 	private static void fought(Entity e) {

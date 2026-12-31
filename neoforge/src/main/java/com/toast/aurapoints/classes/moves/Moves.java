@@ -642,6 +642,16 @@ public final class Moves implements MovesApi.Impl {
 	}
 
 	@Override
+	public void endStagger(LivingEntity e) {
+		Balance.end(e);
+	}
+
+	@Override
+	public LivingEntity aimed(ServerPlayer p) {
+		return Strikes.find(p);
+	}
+
+	@Override
 	public void trip(LivingEntity e, @Nullable ServerPlayer by, int ticks) {
 		if (e.isAlive() && !e.getTags().contains(MovesApi.TAG_UNBEATABLE) && !e.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES)) Balance.stagger(e, by, ticks, true);
 	}

@@ -127,7 +127,7 @@ final class RunnerBench {
 	}
 
 	ServerPlayer join(String n) {
-		if (player(n) == null) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "heistdev bot " + n);
+		if (player(n) == null) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "classdev bot " + n);
 		ServerPlayer p = player(n);
 		if (!bots.contains(n)) bots.add(n);
 		p.setGameMode(GameType.SURVIVAL);
