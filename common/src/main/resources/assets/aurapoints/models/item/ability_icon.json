@@ -1218,14 +1218,14 @@
    "predicate": {
     "custom_model_data": 1035
    },
-   "model": "minecraft:item/shulker_shell"
+   "model": "aurapoints:item/gravity_emblem"
   },
   {
    "predicate": {
     "custom_model_data": 1035,
     "aurapoints:reworked": 1
    },
-   "model": "minecraft:item/shulker_shell"
+   "model": "aurapoints:item/gravity_emblem"
   },
   {
    "predicate": {

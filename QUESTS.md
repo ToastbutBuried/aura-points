@@ -1,6 +1,6 @@
 # How to earn Aura
 
-_371 quests, generated from the live quest book._
+_387 quests, generated from the live quest book._
 
 Aura is the currency on the `aura_points` scoreboard. Spend it on abilities, rerolls, skill points and cosmetics.
 
@@ -220,7 +220,7 @@ Master your aura's abilities.
 | Long Shot | Kill a mob with an arrow, trident or other projectile from 100+ blocks away. | 35 Aura | once |
 | Arbalistic | Kill five different kinds of mobs with a single piercing crossbow shot. | 35 Aura | once |
 
-### Aura Mastery (89)
+### Aura Mastery (95)
 
 Master your aura, level by level.
 
@@ -286,6 +286,10 @@ Master your aura, level by level.
 | Redstone Mastery II | Earn 300 Redstone mastery XP (use your aura - /aura mastery shows it). | Redstone Mastery II, 10 Aura | once |
 | Redstone Mastery III | Earn 750 Redstone mastery XP (use your aura - /aura mastery shows it). | Redstone Mastery III, 20 Aura | once |
 | Redstone Mastery IV | Earn 1500 Redstone mastery XP (use your aura - /aura mastery shows it). | Redstone Mastery IV, 35 Aura | once |
+| Gravity Mastery I | Earn 100 Gravity mastery XP (use your aura - /aura mastery shows it). | Gravity Mastery I, 10 Aura | once |
+| Gravity Mastery II | Earn 300 Gravity mastery XP (use your aura - /aura mastery shows it). | Gravity Mastery II, 10 Aura | once |
+| Gravity Mastery III | Earn 750 Gravity mastery XP (use your aura - /aura mastery shows it). | Gravity Mastery III, 20 Aura | once |
+| Gravity Mastery IV | Earn 1500 Gravity mastery XP (use your aura - /aura mastery shows it). | Gravity Mastery IV, 35 Aura | once |
 | Shadow Mastery V | Earn 3000 Shadow mastery XP (use your aura - /aura mastery shows it). | Shadow Mastery V, 50 Aura | once |
 | Water Mastery V | Earn 3000 Water mastery XP (use your aura - /aura mastery shows it). | Water Mastery V, 50 Aura | once |
 | Fire Mastery V | Earn 3000 Fire mastery XP (use your aura - /aura mastery shows it). | Fire Mastery V, 50 Aura | once |
@@ -301,6 +305,7 @@ Master your aura, level by level.
 | Sand Mastery V | Earn 3000 Sand mastery XP (use your aura - /aura mastery shows it). | Sand Mastery V, 50 Aura | once |
 | Spirit Mastery V | Earn 3000 Spirit mastery XP (use your aura - /aura mastery shows it). | Spirit Mastery V, 50 Aura | once |
 | Redstone Mastery V | Earn 3000 Redstone mastery XP (use your aura - /aura mastery shows it). | Redstone Mastery V, 50 Aura | once |
+| Gravity Mastery V | Earn 3000 Gravity mastery XP (use your aura - /aura mastery shows it). | Gravity Mastery V, 50 Aura | once |
 | Shadow Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Shadow ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Water Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Water ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Fire Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Fire ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
@@ -315,8 +320,9 @@ Master your aura, level by level.
 | Sand Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Sand ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Spirit Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Spirit ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 | Redstone Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Redstone ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
+| Gravity Awakening | Defeat 3 bosses and win 5 duels in the Aura Arena (in total). | Opens the Gravity ritual at the Awakening Altar (800 Aura + Mastery V awaken the Ultimate), 50 Aura | once |
 
-### Aura Trials II (109)
+### Aura Trials II (119)
 
 Trials for the newer auras.
 
@@ -421,6 +427,15 @@ Trials for the newer auras.
 | Volleys I | Volley Uses: 15 | 10 Aura | once |
 | Volleys II | Volley Uses: 45 | 20 Aura | once |
 | Volleys III | Volley Uses: 120 | 35 Aura | once |
+| Falls I | Shift Uses: 20 | 10 Aura | once |
+| Falls II | Shift Uses: 60 | 20 Aura | once |
+| Falls III | Shift Uses: 160 | 35 Aura | once |
+| Wrong Ways I | Wrong Way Uses: 20 | 10 Aura | once |
+| Wrong Ways II | Wrong Way Uses: 60 | 20 Aura | once |
+| Wrong Ways III | Wrong Way Uses: 160 | 35 Aura | once |
+| Moons I | Moon Uses: 15 | 10 Aura | once |
+| Moons II | Moon Uses: 45 | 20 Aura | once |
+| Moons III | Moon Uses: 120 | 35 Aura | once |
 | Frost Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Verdant Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Thunder Trial Master | Kill 1 Zombie | 50 Aura | once |
@@ -431,3 +446,4 @@ Trials for the newer auras.
 | Sand Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Spirit Trial Master | Kill 1 Zombie | 50 Aura | once |
 | Redstone Trial Master | Kill 1 Zombie | 50 Aura | once |
+| Gravity Trial Master | Kill 1 Zombie | 50 Aura | once |

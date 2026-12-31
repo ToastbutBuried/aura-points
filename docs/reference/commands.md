@@ -32,7 +32,7 @@ All under `/aura` unless noted. Tab completion shows everything your permission 
 |---|---|
 | `/aura reload` | reload every config file |
 | `/aura platform ...` | spawn and set up collision platforms (permission level 2, see [Collision platform](collision-platform.md)) |
-| `/aura give`, `/aura set`, `/aura setaura` | give Aura, set someone's Aura balance outright, set an aura |
+| `/aura give`, `/aura set`, `/aura setaura` | give Aura, set someone's Aura balance outright, set an aura (with Mastery V and its Ultimate) |
 | `/aura mana give\|set <players> level\|xp <n>` | Arcane mana level and mana XP (xp = progress inside the current level; give level may be negative) |
 | `/aura mastery set ...` | set Mastery levels |
 | `/aura resetprogress` | reset parts of a player's progress |

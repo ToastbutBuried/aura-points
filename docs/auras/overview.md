@@ -18,6 +18,7 @@ Thirteen auras can be rolled. Each has a Keeper's story told at the [Awakening A
 | [Sand](sand.md) | trickster, control | Sand Slip, Sand Blast, Sand Wall | Sandstorm | Dune / Glass |
 | [Spirit](spirit.md) *(new)* | trickster, rescuer | Leave Body, Soul Punch, Last Kill | Wild Hunt | Shepherd / Poltergeist |
 | [Redstone](redstone.md) *(new)* | brawler, machine | Kick-Off, Piston Fist, Volley | Last Stop | none yet |
+| [Gravity](gravity.md) *(new)* | mover, control | Shift, Wrong Way, Moon | Re-entry | none yet |
 | [Resonance](resonance.md) *(retired)* | sound hunter | Abyssal Grasp, Listening Tree, Sonic Blossom | none | Dirge / Chorus |
 
 Every aura also has **Vein of Aura**: you heal a share of the damage you deal to mobs (not players).
@@ -34,7 +35,7 @@ In player-versus-player fights, an attacker whose aura is *strong against* the v
 | Earth | Thunder | none |
 | Light | Shadow | none |
 | Blood | Verdant | none |
-| Shadow, Wind, Frost, Sand, Spirit, Redstone | none | Shadow: Light, Frost: Fire |
+| Shadow, Wind, Frost, Sand, Spirit, Redstone, Gravity | none | Shadow: Light, Frost: Fire |
 | Shadow **Dark** branch | Light, Wind | none (it is a full kit swap, so Light's edge does not reach it) |
 
 The multiplier is `AURA_EFFECTIVE_MULTIPLIER` in `aurapoints-general.json`.
@@ -43,6 +44,6 @@ The multiplier is `AURA_EFFECTIVE_MULTIPLIER` in `aurapoints-general.json`.
 Water, Fire, Frost, Verdant and Thunder leave a *mark* on what they hit (Wet, Burning, Chilled, Poisoned, Charged); the next hit of the right element sets off a [reaction](../features/reactions.md). Wind leaves no mark but sets off reactions.
 
 ## Aura IDs
-For commands and scoreboards: `shadow water fire wind frost verdant thunder resonance earth light blood mage sand spirit redstone`. The scoreboard `aura_type` is 1 + the place in that list, except Arcane = 13, Sand = 15, Spirit = 16 and Redstone = 17 (12 was Void's). See [datapack reference](../reference/datapacks.md).
+For commands and scoreboards: `shadow water fire wind frost verdant thunder resonance earth light blood mage sand spirit redstone gravity`. The scoreboard `aura_type` is 1 + the place in that list, except Arcane = 13, Sand = 15, Spirit = 16, Redstone = 17 and Gravity = 18 (12 was Void's). See [datapack reference](../reference/datapacks.md).
 
 [← back to the docs index](../README.md)

@@ -45,7 +45,7 @@ import java.util.Random;
  * /aura redeem [n]               - buy n skill points for the Aura tree
  * /aura redeem pvp [n]           - buy n skill points for the PvP tree (once unlocked)
  * /aura give <players> <n>       - admin: add Aura (testing / events)
- * /aura setaura <players> <aura> - admin: set an aura without a roll; the secret ones only the owner
+ * /aura setaura <players> <aura> - admin: set an aura without a roll, with full Mastery and its Ultimate; the secret ones only the owner
  * /aura selfhide                 - toggle: hide yourself in third person while Shadow-cloaked
  * /aura cooldowns [on|off]       - admin: switch every ability cooldown off/on for everyone
  * /aura reload                   - admin: re-read config/aurapoints-*.json (all balance numbers)
@@ -1366,6 +1366,9 @@ public final class AuraCommand {
 			data.rolled.add(type);
 			data.freeRollUsed = true;
 			for (AuraAbilities.Ability a : type.abilities) if (a.active) data.owned.add(a); // admin tool: no shopping
+			// ... and no waiting: full Mastery (every cast) and the Ultimate, without the ceremony
+			data.mastery.merge(type, com.toast.aurapoints.ability.Mastery.MAX, Math::max);
+			if (com.toast.aurapoints.ability.Ultimates.of(type) != null) data.awakened.add(type);
 			com.toast.aurapoints.network.NetworkHandler.syncOwned(target, data);
 			AuraAbilities.refreshBerserkerModifier(target, AuraAbilities.hasAbility(data, AuraAbilities.Ability.BERSERKER));
 			AuraStats.grantAuraAdvancement(target, data);
@@ -1373,7 +1376,7 @@ public final class AuraCommand {
 		}
 		state.markDirty();
 		ctx.getSource().sendSuccess(() -> Component.literal(
-				"Set the " + type.displayName + " aura for " + targets.size() + " player(s)."), true);
+				"Set the " + type.displayName + " aura (Mastery V" + (com.toast.aurapoints.ability.Ultimates.of(type) != null ? ", Ultimate awakened" : "") + ") for " + targets.size() + " player(s)."), true);
 		return targets.size();
 	}
 }

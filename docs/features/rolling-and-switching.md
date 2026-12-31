@@ -10,6 +10,6 @@
 - When you get a new aura, the [Aura Trial](aura-trial.md) is offered.
 - Resonance is retired and cannot be rolled any more.
 
-An aura can also be set by an admin: `/aura setaura`.
+An aura can also be set by an admin: `/aura setaura`. That gives it with Mastery V and its Ultimate awakened.
 
 [← docs index](../README.md)

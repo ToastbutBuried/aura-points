@@ -27,6 +27,7 @@ At Mastery V you pick one of two branches of the aura you hold (`/aura branch`, 
 | Sand | Dune (control) | Glass (damage) |
 | Spirit | Shepherd (team) | Poltergeist (damage) |
 | Redstone | none yet | none yet |
+| Gravity | none yet | none yet |
 | Arcane | [Healer](../auras/arcane.md#healer-branch) (support, its own kit) | [Chronomancer](../auras/arcane.md#chronomancer-branch) (control, its own kit) |
 
 An Arcane player can also return to its own spells with `/aura branch default`, at the price of a switch.

@@ -44,6 +44,8 @@ Use one ability, then a second one soon after, and the second **hits harder and 
 | Spirit | Jump Scare | Haunt > Last Kill | the ghost hits harder |
 | Redstone | Running Start | Kick-Off > Piston Fist | the punch hits harder |
 | Redstone | Scrapyard | Sticky Fist > Volley | the bolts hit harder |
+| Gravity | Drop Shot | Shift > Wrong Way | the fall hits harder |
+| Gravity | Full Orbit | Flyby > Return | the shots hit harder |
 | Resonance | Echo Crush | Sonic Blossom > Abyssal Grasp | weaken |
 | Resonance | Attuned | Listening Tree > Sonic Blossom | cooldown refund |
 

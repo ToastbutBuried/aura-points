@@ -749,6 +749,6 @@
   "subtitles.aurapoints.gravity.moon_loop": "A moon hums",
   "subtitles.aurapoints.gravity.roll_loop": "A moon rolls",
   "subtitles.aurapoints.gravity.fall_loop": "Something big falls",
-  "aurapoints.gravity.aim": "Move the shadow - attack to drop",
+  "aurapoints.gravity.aim": "Movement keys: shadow - mouse: look - attack: drop",
   "aurapoints.gravity.caught": "%s caught"
 }

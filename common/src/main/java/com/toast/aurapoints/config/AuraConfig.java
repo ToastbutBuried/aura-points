@@ -3807,7 +3807,7 @@ public final class AuraConfig {
 	// ---------------------------------------------------------------
 
 	/** Whether /aura roll can land on Gravity. Off: nothing random shows it either (AuraType.open), only an owner gives it (/aura setaura). Before it goes on: cosmetic/Weekly.GRAVITY_WEEK, and the altar hall's map version. */
-	public static boolean GRAVITY_ROLLABLE = false;
+	public static boolean GRAVITY_ROLLABLE = true;
 	/** Key 1, Shift: how long and how far you fall at most (how fast: Gravity.shiftSpeed, the client moves by it too), and how long you hang after a stop. */
 	public static int GRAVITY_SHIFT_COOLDOWN_TICKS = 9 * 20;
 	public static int GRAVITY_SHIFT_TICKS = 50;

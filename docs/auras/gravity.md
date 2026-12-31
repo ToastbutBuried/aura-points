@@ -1,7 +1,5 @@
 # Gravity
 
-> **Not out yet.** Nobody can roll it. An owner can give it to somebody for a test: `/aura setaura <player> gravity`.
-
 **Role:** a fighter who decides where down is, for everybody.
 
 | | |
@@ -36,7 +34,7 @@ Nothing of Gravity moves a boss, breaks a block or eats an item: tridents drop t
 - **Full Orbit**: Flyby, then Return: the shots hit harder.
 
 ## Ultimate: Re-entry
-You shoot up into the sky. Nobody can see or hurt you there, and you can't act. You look down on the fight and steer a shadow over the ground. Attack or press the Ultimate key to come down at once, or wait until the time is up. Everybody sees the shadow before you hit. You land as a meteor: the closer to the middle, the harder it hits, and everybody is thrown out.
+You shoot up into the sky. Nobody can see or hurt you there, and you can't act. You look down on the fight and steer a shadow over the ground with your movement keys. The mouse looks round, slowly. Attack or press the Ultimate key to come down at once, or wait until the time is up. Everybody sees the shadow before you hit. You land as a meteor: the closer to the middle, the harder it hits, and everybody is thrown out.
 
 ---
 [← all auras](overview.md)

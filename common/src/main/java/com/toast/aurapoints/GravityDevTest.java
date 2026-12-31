@@ -1066,13 +1066,16 @@ final class GravityDevTest {
 			}
 			then(5, () -> {
 				clean();
-				// not open yet: nothing random lands on it, an owner's command does
+				// open since 6.4.0; the command gives the whole aura
 				is("open", List.of(AuraType.open()).contains(AuraType.GRAVITY) + " " + AuraConfig.GRAVITY_ROLLABLE, AuraConfig.GRAVITY_ROLLABLE + " " + AuraConfig.GRAVITY_ROLLABLE);
 				AuraState.get(server).getOrCreate(p().getUUID()).aura = AuraType.FIRE;
+				AuraState.get(server).getOrCreate(p().getUUID()).mastery.remove(AuraType.GRAVITY);
+				AuraState.get(server).getOrCreate(p().getUUID()).awakened.remove(AuraType.GRAVITY);
 				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "aura setaura GravityTest gravity");
 			});
 			then(5, () -> {
 				is("/aura setaura gravity", AuraState.get(server).getOrCreate(p().getUUID()).aura, AuraType.GRAVITY);
+				is("... Mastery and Ultimate", AuraState.get(server).getOrCreate(p().getUUID()).mastery.get(AuraType.GRAVITY) + " " + AuraState.get(server).getOrCreate(p().getUUID()).awakened.contains(AuraType.GRAVITY), "5 true");
 				is("... keys", com.toast.aurapoints.ability.Loadouts.keySlots(AuraState.get(server).getOrCreate(p().getUUID())), List.of(Ability.SHIFT, Ability.WRONG_WAY, Ability.MOON));
 				clean();
 				is("no block has changed", print() == blocks, true);

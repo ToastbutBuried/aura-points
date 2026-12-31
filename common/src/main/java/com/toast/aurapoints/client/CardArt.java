@@ -11,7 +11,7 @@ final class CardArt {
 	}
 
 	/** The pictures. The last three belong to branches that look nothing like their aura. */
-	enum Scene { SHADOW, WATER, FIRE, WIND, FROST, VERDANT, THUNDER, RESONANCE, EARTH, LIGHT, BLOOD, MAGE, CLOCK, BONES, ELEMENTS }
+	enum Scene { SHADOW, WATER, FIRE, WIND, FROST, VERDANT, THUNDER, RESONANCE, EARTH, LIGHT, BLOOD, MAGE, GRAVITY, CLOCK, BONES, ELEMENTS }
 
 	/** The scene for an aura id and a branch id ("" = none). */
 	static Scene scene(String aura, String branch) {
@@ -124,6 +124,7 @@ final class CardArt {
 			case LIGHT -> new int[]{mix(rgb, 0x8A4A2A, 0.75f), mix(rgb, 0xA85E2C, 0.7f), mix(rgb, 0xC8782E, 0.7f), mix(rgb, 0xE8963A, 0.7f), mix(rgb, 0xF2B04E, 0.6f), rgb, 0xFFF6D6, 0xFFFFFF};
 			case BLOOD -> new int[]{dark(rgb, 0.86f), dark(rgb, 0.72f), dark(rgb, 0.58f), dark(rgb, 0.42f), dark(rgb, 0.24f), rgb, mix(rgb, 0xFF3A3A, 0.6f), 0xFF7A5A, 0xFFC0B0};
 			case MAGE -> new int[]{0x0C0A2A, 0x171344, dark(rgb, 0.68f), dark(rgb, 0.54f), dark(rgb, 0.4f), dark(rgb, 0.24f), 0x7A3A9A, rgb, hot, 0xFFFFFF, 0x7FE8FF, 0xFF8AE0, 0xFFE27A};
+			case GRAVITY -> new int[]{0x0B0716, 0x160E28, 0x24163C, 0x3A1F52, 0x5E2A66, 0x4A4560, 0x6E6884, 0x9A93AC, 0xC9C2D4, 0xB8246E, rgb, mix(rgb, 0xFFFFFF, 0.5f), 0xFFF4F2};
 			case BONES -> new int[]{0x050C0A, 0x0B1914, 0x13271F, dark(rgb, 0.62f), dark(rgb, 0.45f), 0x2F443B, 0x4A6257, mix(rgb, 0x8AFFC8, 0.3f), mix(rgb, 0x8AFFC8, 0.65f), 0xC8EBD6, 0xF4FFF9};
 			case ELEMENTS -> new int[]{rgb};
 		};
@@ -138,6 +139,7 @@ final class CardArt {
 			case FROST -> frost(p, rgb, x, y, w, h, t, px);
 			case VERDANT -> verdant(p, rgb, x, y, w, h, t, px);
 			case THUNDER -> thunder(p, rgb, x, y, w, h, t, px, calm);
+			case GRAVITY -> gravity(p, rgb, x, y, w, h, t, px);
 			case RESONANCE -> resonance(p, rgb, x, y, w, h, t, px);
 			case EARTH -> earth(p, rgb, x, y, w, h, t, px);
 			case LIGHT -> light(p, rgb, x, y, w, h, t, px);
@@ -651,6 +653,76 @@ final class CardArt {
 		}
 		p.ring(cx, cy, r * 0.83f, 0.5f * px, argb(1, light));
 		p.disc(cx, cy, r * 0.1f, argb(1, edge), argb(1, edge));
+	}
+
+	/** Craters of the small moon: place on it (-1..1), size. */
+	private static final float[][] HOLES = {{-0.45f, -0.3f, 0.24f}, {0.25f, -0.55f, 0.15f}, {0.5f, 0.05f, 0.2f}, {-0.1f, 0.48f, 0.27f}, {-0.68f, 0.28f, 0.13f}, {0.05f, -0.08f, 0.1f}};
+	private static final String[] FALLER = {"..aa.....", ".aaaa..b.", "..aabbbb.", ".bbbbbb..", "b..bbbccc", "....cc...", "...cc...."};
+
+	/** A small cracked moon, the ground coming loose under it, somebody falling the wrong way, and a meteor now and then. */
+	private static void gravity(PixelCanvas p, int rgb, float x, float y, float w, float h, float t, float px) {
+		p.grad(x, y, w, h, 0xFF0B0716, 0xFF5E2A66);
+		for (int i = 0; i < 26; i++) {
+			float a = 0.35f + 0.65f * clamp(0.5f + 0.5f * sin(t * (0.8f + rnd(i, 1)) + i));
+			p.rect(x + w * rnd(i, 2), y + h * 0.8f * rnd(i, 3), px, px, argb(a, i % 4 == 0 ? rgb : 0xC9C2D4));
+		}
+		// the meteor, every seven seconds: down behind the moon, the glowing air in front of it
+		float fall = frac(t / 7) * 7;
+		if (fall < 1.5f) {
+			float u = fall / 1.5f, mx = x + w * (0.02f + 0.42f * u), my = y + h * (-0.15f + 1.1f * u * u), dx = -w * 0.17f, dy = -h * (0.12f + 0.3f * u);
+			p.line(mx, my, mx + dx, my + dy, 7 * px, px, argb(0.9f, rgb), argb(0, 0xB8246E));
+			p.line(mx, my, mx + dx * 0.6f, my + dy * 0.6f, 3 * px, px, 0xFFFFF4F2, argb(0, rgb));
+			p.disc(mx + px, my + px, 5 * px, argb(0.9f, 0xFFF4F2), argb(0.2f, rgb));
+			p.disc(mx - px, my - px, 3 * px, 0xFF24163C, 0xFF3A1F52);
+		}
+		float mx = x + w * 0.71f, my = y + h * 0.4f + 1.5f * px * sin(t * 0.8f), r = Math.min(w, h * 1.25f) * 0.27f, beat = 0.55f + 0.45f * sin(t * 2.1f);
+		p.disc(mx, my, r * (1.75f + 0.08f * beat), argb(0.55f, rgb), argb(0, 0xB8246E));
+		// what circles it: the half behind, the moon, the half in front
+		for (int side = 0; side < 2; side++) {
+			for (int i = 0; i < 16; i++) {
+				float a = TAU * i / 16 + t * 0.7f + rnd(i, 4), deep = sin(a);
+				if (deep < 0 != (side == 0)) continue;
+				float far = 1.42f + 0.22f * rnd(i, 5), rx = mx + cos(a) * r * far, ry = my + deep * r * 0.34f - cos(a) * r * 0.3f, s = (1 + 2 * rnd(i, 6)) * px;
+				p.rect(rx - s, ry - s, 2 * s, 2 * s, argb(1, deep < 0 ? 0x3A1F52 : 0x4A4560));
+				p.rect(rx - s, ry - s, 2 * s - px, px, argb(1, deep < 0 ? 0x4A4560 : i % 5 == 0 ? rgb : 0xC9C2D4));
+			}
+			if (side == 1) break;
+			p.disc(mx, my, r, 0xFF4A4560, 0xFF4A4560);
+			p.disc(mx - r * 0.12f, my - r * 0.12f, r * 0.87f, 0xFF6E6884, 0xFF6E6884);
+			p.disc(mx - r * 0.27f, my - r * 0.27f, r * 0.66f, 0xFF9A93AC, 0xFF9A93AC);
+			for (float[] c : HOLES) {
+				float cx = mx + c[0] * r, cy = my + c[1] * r, cr = c[2] * r;
+				p.disc(cx + px * 0.6f, cy + px * 0.6f, cr, 0xFFC9C2D4, 0xFFC9C2D4);
+				p.disc(cx, cy, cr, 0xFF4A4560, 0xFF4A4560);
+			}
+			// the cracks glow
+			float lx = mx - r * 0.15f, ly = my - r * 0.96f;
+			for (int k = 1; k <= 7; k++) {
+				float nx = mx + r * (0.02f + 0.36f * (rnd(k, 8) - 0.5f) + 0.05f * k), ny = my + r * (-0.96f + 0.25f * k);
+				p.line(lx, ly, nx, ny, 3 * px, argb(1, 0xB8246E), argb(1, 0xB8246E));
+				p.line(lx, ly, nx, ny, (0.8f + beat) * px, argb(1, beat > 0.6f ? 0xFFF4F2 : rgb), argb(1, rgb));
+				if (k == 3 || k == 5) p.line(nx, ny, nx + (k == 3 ? 0.5f : -0.5f) * r, ny + 0.14f * r, 1.6f * px, argb(1, rgb), argb(1, 0xB8246E));
+				lx = nx;
+				ly = ny;
+			}
+		}
+		// the ground comes loose and falls up
+		for (int i = 0; i < 9; i++) {
+			float u = frac(rnd(i, 11) + t * (0.07f + 0.05f * rnd(i, 12))), bx = x + w * (0.04f + 0.92f * rnd(i, 13)) + 2 * px * sin(t + i), by = y + h * (0.98f - 0.85f * u), s = (1.5f + 3 * rnd(i, 14)) * px * (1 - 0.6f * u), a = clamp((1 - u) * 5);
+			p.rect(bx - s, by - s, 2 * s, 2 * s, argb(a, 0x24163C));
+			p.rect(bx - s, by - s, 2 * s - px, 2 * s - px, argb(a, 0x4A4560));
+			p.rect(bx - s, by - s, 2 * s - px, px, argb(a, 0x9A93AC));
+			p.rect(bx - px * 0.5f, by + s, px, (3 + 5 * rnd(i, 15)) * px, argb(0.5f * a, rgb));
+		}
+		for (int i = 0; i < 14; i++) {
+			float gx = x + w * i / 13, top = h * (0.07f + 0.09f * rnd(i, 16));
+			p.rect(gx - w * 0.05f, y + h - top, w * 0.1f, top + px, 0xFF160E28);
+			p.rect(gx - w * 0.05f, y + h - top, w * 0.1f, px, i % 3 == 0 ? argb(1, 0xB8246E) : 0xFF3A1F52);
+		}
+		// somebody falls sideways into the picture
+		float go = frac(t / 5.2f), fx = x + w * (-0.12f + 0.52f * smooth(go * 1.3f)), fy = y + h * (0.62f + 0.03f * sin(t * 3)), seen = 1 - clamp((go - 0.86f) * 8);
+		for (int k = 0; k < 4; k++) p.rect(fx - (12 + 5 * rnd(k, 17)) * px - 3 * px * k, fy + (k * 2 - 3) * px, (5 + 4 * rnd(k, 18)) * px, px, argb(0.8f * seen, k % 2 == 0 ? rgb : 0xFFF4F2));
+		p.sprite(fx, fy, FALLER, big(p, px), true, seen, 0xFFF4F2, rgb, 0xB8246E);
 	}
 
 	private static final String[] SKULL = {".aaaaa.", "aaaaaaa", "accacca", "accacca", "aaacaab", ".aaaab.", ".cacac."};

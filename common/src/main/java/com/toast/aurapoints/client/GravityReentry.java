@@ -297,7 +297,9 @@ public final class GravityReentry {
 
 	private static final class View {
 		Vec3 at, atO, home;
-		float yaw, pitch, pitchO, homePitch;
+		float yaw, yawO, pitch, pitchO, homePitch;
+		/** The mouse looks round slowly: how fast it turns now, and how far the look is tipped up or down from the shadow. */
+		float turn, tip, tipO, tipping;
 		int born = GravityFx.clock, back = -1;
 		int sentX, sentZ, sentAt, still;
 		boolean attack = true, dropped;
@@ -308,12 +310,14 @@ public final class GravityReentry {
 	/** How far the shadow may go, the server's number (it comes right before the start). */
 	private static double range = AuraConfig.GRAVITY_REENTRY_RANGE;
 	private static final int HOME = 6;
+	/** Degrees a tick the look may turn (60 a second), and how far it may tip away from the shadow. */
+	private static final float TURN = 3, TIP = 22;
 
 	private static void startView(Drop d) {
 		LocalPlayer me = Minecraft.getInstance().player;
 		view = new View();
 		view.at = view.atO = view.home = me.getEyePosition();
-		view.yaw = me.getYRot();
+		view.yaw = view.yawO = me.getYRot();
 		view.pitch = view.pitchO = view.homePitch = me.getXRot();
 		Vec3 low = d.from.add(0, me.getBbHeight() * 0.9, 0);
 		view.top = d.from.y + Math.max(4, AuraConfig.GRAVITY_REENTRY_HEIGHT);
@@ -400,6 +404,8 @@ public final class GravityReentry {
 		}
 		v.atO = v.at;
 		v.pitchO = v.pitch;
+		v.yawO = v.yaw;
+		v.tipO = v.tip;
 		if (v.back >= 0) {
 			if (GravityFx.clock - v.back >= HOME || v.at.distanceToSqr(me.getEyePosition()) > 48 * 48) view = null;
 			return;
@@ -412,6 +418,7 @@ public final class GravityReentry {
 		int age = GravityFx.clock - v.born;
 		d.spotO = d.spot;
 		if (d.fall < 0) steer(mc, me, v, d, age);
+		else v.tip *= 0.8f;
 		Vec3 to = above(d.spot, v.yaw), at = d.spot, side = d.fall >= 0 && !AuraClientConfig.calm() ? beside(d, v.yaw) : null;
 		if (side != null) {
 			// locked: back and down, to see the sky it comes from and the ground it hits
@@ -443,10 +450,14 @@ public final class GravityReentry {
 				right *= pace / l;
 			}
 		}
-		// the mouse pushes it as well; your head stays as it was
+		// the mouse looks round, but slowly: seeing everything at once from up there would be too much
 		if (age > 1) {
-			right += Mth.clamp(Mth.wrapDegrees(me.getYRot() - v.yaw) * 0.09, -2, 2);
-			ahead -= Mth.clamp((me.getXRot() - v.homePitch) * 0.09, -2, 2);
+			v.turn = Mth.lerp(0.4f, v.turn, Mth.clamp(Mth.wrapDegrees(me.getYRot() - v.yaw) * 0.35f, -TURN, TURN));
+			v.tipping = Mth.lerp(0.4f, v.tipping, Mth.clamp((me.getXRot() - v.homePitch) * 0.35f, -TURN * 0.7f, TURN * 0.7f));
+			if (Math.abs(v.turn) < 0.02f) v.turn = 0;
+			if (Math.abs(v.tipping) < 0.02f) v.tipping = 0;
+			v.yaw += v.turn;
+			v.tip = Mth.clamp(v.tip + v.tipping, -TIP, TIP);
 		}
 		me.setYRot(v.yaw);
 		me.setXRot(v.homePitch);
@@ -507,7 +518,7 @@ public final class GravityReentry {
 		if (v == null || me == null || Minecraft.getInstance().getCameraEntity() != me) return null;
 		Drop d = own();
 		Vec3 at = v.atO.lerp(v.at, partial);
-		float pitch = Mth.lerp(partial, v.pitchO, v.pitch), yaw = v.yaw;
+		float pitch = Mth.clamp(Mth.lerp(partial, v.pitchO, v.pitch) + Mth.lerp(partial, v.tipO, v.tip), -90, 90), yaw = Mth.rotLerp(partial, v.yawO, v.yaw);
 		if (v.back >= 0) {
 			float t = SpiritDraw.ease((GravityFx.clock - v.back + partial) / HOME);
 			at = v.at.lerp(me.getEyePosition(partial), t);
@@ -515,7 +526,7 @@ public final class GravityReentry {
 		}
 		if (d != null) {
 			float x = SpiritDraw.ease((GravityFx.clock + partial - v.born) / Math.max(1, d.rises));
-			yaw = Mth.rotLerp(x, v.yaw, yawTo(at, d.spotO.lerp(d.spot, partial), v.yaw));
+			yaw = Mth.rotLerp(x, yaw, yawTo(at, d.spotO.lerp(d.spot, partial), yaw));
 		}
 		return new double[]{at.x, at.y, at.z, yaw, pitch};
 	}

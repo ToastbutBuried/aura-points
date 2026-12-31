@@ -506,12 +506,21 @@ public final class DevGravityClient {
 					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon husk %.1f -60 %.1f {Silent:1b,NoAI:1b}", 3.5 - 2 * i, 15.5 + i));
 					if (t == 12) cast("reentry");
 					keys(t > 30 && t < 55, false);
+					// the mouse: hard to the right, then down
+					if (t > 40 && t < 58) me().turn(400, 0);
+					if (t > 58 && t < 68) me().turn(0, 300);
 					o.keyAttack.setDown(t == 80 || t == 81);
+					if (t % 4 == 0 && t < 80 && GravityReentry.pose(1) != null) film("realreentry", "look yaw %.1f pitch %.1f", GravityReentry.pose(1)[3], GravityReentry.pose(1)[4]);
 					if (t % 10 == 0) {
 						where("realreentry");
 						health("realreentry");
 					}
 				}, 14, 18, 24, 40, 60, 78, 90, 96, 100, 104, 108, 112, 114, 116, 118, 122, 130),
+				real("realcard", 90, 200, t -> {
+					if (t == 2) command("aura setaura @s gravity");
+					if (t == 12) command("aura switch");
+					if (t == 85) Minecraft.getInstance().setScreen(null);
+				}, 40, 60, 80),
 				// the camera is back however it ends
 				real("realdeath", 90, 200, t -> {
 					if (t == 12) cast("reentry");
@@ -568,7 +577,7 @@ public final class DevGravityClient {
 			mc.level.addEntity(other);
 		}
 		if (scene < 0 && RATE > 0) command("tick rate " + RATE);
-		if (mc.screen != null) mc.setScreen(null);
+		if (mc.screen != null && (scene < 0 || !scenes.get(scene).name.equals("realcard"))) mc.setScreen(null);
 		if (scene < 0 || ++at >= scenes.get(scene).length) {
 			do scene++;
 			while (scene < scenes.size() && !ONLY.isEmpty() && !("," + ONLY + ",").contains("," + scenes.get(scene).name + ","));

@@ -18,7 +18,7 @@ Roll an aura, buy its abilities, master it, awaken its Ultimate and test yoursel
 ---
 
 ## The auras
-Fourteen auras can be rolled (Resonance is retired). Every one has its own keys, passives, extra casts, chains, an Ultimate and two branches, and its own story told by the Keeper of the Awakening Altar.
+Fifteen auras can be rolled (Resonance is retired). Every one has its own keys, passives, extra casts, chains, an Ultimate and two branches, and its own story told by the Keeper of the Awakening Altar.
 
 | | Aura | Role | Keys | Ultimate |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@ Fourteen auras can be rolled (Resonance is retired). Every one has its own keys,
 | | [Sand](docs/auras/sand.md) | trickster, control, at home in deserts | Sand Slip, Sand Blast, Sand Wall | Sandstorm |
 | | [Spirit](docs/auras/spirit.md) *(new)* | trickster, rescuer, friend of the dead | Leave Body, Soul Punch, Last Kill | Wild Hunt |
 | | [Redstone](docs/auras/redstone.md) *(new)* | brawler who wears the machine | Kick-Off, Piston Fist, Volley | Last Stop |
+| | [Gravity](docs/auras/gravity.md) *(new)* | mover who decides where down is | Shift, Wrong Way, Moon | Re-entry |
 
 At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branches.md) that bend its kit (Fire: Blue Flame or Magma, Shadow: Phantom or Dark, and so on). Arcane has two branches with kits of their own, the [Healer](docs/auras/arcane.md#healer-branch) and the [Chronomancer](docs/auras/arcane.md#chronomancer-branch), and can go back to its own spells.
 > *"Frost is patience made into a weapon."* Each aura page opens with the Keeper's story of its crystal.
