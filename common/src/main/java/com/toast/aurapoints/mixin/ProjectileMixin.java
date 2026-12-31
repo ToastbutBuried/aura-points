@@ -12,6 +12,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Projectile.class)
 public abstract class ProjectileMixin {
 
+	/** Gravity: a shot the moon let go of, or a trident out of the Catch, only falls down. */
+	@Inject(method = "canHitEntity", at = @At("HEAD"), cancellable = true)
+	private void aurapoints$onlyFalls(Entity target, CallbackInfoReturnable<Boolean> cir) {
+		if (com.toast.aurapoints.ability.GravityShots.harmless((Projectile) (Object) this)) cir.setReturnValue(false);
+	}
+
 	@Inject(method = "deflect", at = @At("HEAD"))
 	private void aurapoints$deflectRealSpeed(ProjectileDeflection deflection, Entity by, Entity owner, boolean fromAttack, CallbackInfoReturnable<Boolean> cir) {
 		com.toast.aurapoints.ability.TimeScale.beforeDeflect((Projectile) (Object) this);

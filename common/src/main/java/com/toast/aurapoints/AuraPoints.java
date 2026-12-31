@@ -754,6 +754,9 @@ public class AuraPoints {
 			// Flash (Thunder branch): the first hit after a teleport
 			event.setAmount(com.toast.aurapoints.ability.Flash.onHit(attacker, victim, event.getAmount()));
 
+			// Inertia (Gravity): what they fell or flew goes into the blow
+			event.setAmount(com.toast.aurapoints.ability.Gravity.onHit(attacker, event.getAmount(), melee && !abilityHit));
+
 			// Trigger (Fire branch): the first hit out of a New Face
 			event.setAmount(com.toast.aurapoints.ability.Trigger.onHit(attacker, victim, event.getAmount()));
 
@@ -859,6 +862,11 @@ public class AuraPoints {
 				event.setCanceled(true);
 				return;
 			}
+			// Gravity: up in the sky the click is the way down (Re-entry)
+			if (com.toast.aurapoints.ability.Gravity.drop(player)) {
+				event.setCanceled(true);
+				return;
+			}
 			// a Black Mage's Ghost (No-clip) can't strike from inside a wall
 			if (com.toast.aurapoints.ability.BlackMage.ghosted(player)) {
 				event.setCanceled(true);
@@ -903,6 +911,11 @@ public class AuraPoints {
 				event.setCanceled(true);
 				return;
 			}
+			if (com.toast.aurapoints.ability.Gravity.gone(event.getEntity())) {
+				if (event.getEntity() instanceof ServerPlayer up) com.toast.aurapoints.ability.Gravity.drop(up);
+				event.setCanceled(true);
+				return;
+			}
 			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity())
 					|| (event.getEntity() instanceof ServerPlayer flyer && com.toast.aurapoints.ability.Mjolnir.isFlying(flyer))) {
 				// (also while flying with Mjölnir: the held left mouse must not dig up what you are looking at)
@@ -928,7 +941,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onRightClickItem(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem event) {
-			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.Spirit.noHands(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.Spirit.noHands(event.getEntity()) || com.toast.aurapoints.ability.Gravity.gone(event.getEntity())) event.setCanceled(true);
 			// the wave twist vote items (hotbar mode)
 			else if (event.getEntity() instanceof ServerPlayer sp && com.toast.aurapoints.arena.WaveTwists.onUse(sp, sp.getItemInHand(event.getHand()))) event.setCanceled(true);
 			// an arch stone aimed at its slot in a rift (5.52)
@@ -937,7 +950,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onRightClickBlock(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
-			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity()) || com.toast.aurapoints.ability.Spirit.hollow(event.getEntity())) {
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity()) || com.toast.aurapoints.ability.Spirit.hollow(event.getEntity()) || com.toast.aurapoints.ability.Gravity.gone(event.getEntity())) {
 				event.setCanceled(true);
 				return;
 			}
@@ -990,7 +1003,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onEntityInteract(com.toast.aurapoints.shim.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
-			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity()) || com.toast.aurapoints.ability.Spirit.hollow(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.IceSpike.isFrozen(event.getEntity()) || com.toast.aurapoints.ability.BlackMage.ghosted(event.getEntity()) || com.toast.aurapoints.ability.Spirit.hollow(event.getEntity()) || com.toast.aurapoints.ability.Gravity.gone(event.getEntity())) event.setCanceled(true);
 			// Summoner: sneak + empty hand on your own minion sends it away (5.84.2)
 			else if (event.getEntity() instanceof ServerPlayer player && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
 					&& com.toast.aurapoints.ability.Summoner.dismiss(player, event.getTarget())) event.setCanceled(true);
@@ -1032,7 +1045,8 @@ public class AuraPoints {
 		/** Steering a Verdant Viper: no knockback, no healing, no eating or drinking. */
 		@SubscribeEvent
 		public static void onKnockback(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingKnockBackEvent event) {
-			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity()) || com.toast.aurapoints.ability.Spirit.hollow(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity()) || com.toast.aurapoints.ability.Spirit.hollow(event.getEntity())
+					|| com.toast.aurapoints.ability.Gravity.anchored(event.getEntity()) || com.toast.aurapoints.ability.Gravity.gone(event.getEntity())) event.setCanceled(true);
 		}
 
 		@SubscribeEvent
@@ -1052,7 +1066,7 @@ public class AuraPoints {
 
 		@SubscribeEvent
 		public static void onUseItemStart(com.toast.aurapoints.shim.neoforge.event.entity.living.LivingEntityUseItemEvent.Start event) {
-			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity()) || com.toast.aurapoints.ability.Spirit.noHands(event.getEntity())) event.setCanceled(true);
+			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity()) || com.toast.aurapoints.ability.Spirit.noHands(event.getEntity()) || com.toast.aurapoints.ability.Gravity.gone(event.getEntity())) event.setCanceled(true);
 		}
 
 		@SubscribeEvent
@@ -1209,7 +1223,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Spore.logout(player);
 				com.toast.aurapoints.ability.Trigger.forget(player);
 				com.toast.aurapoints.ability.Redstone.forget(player);
-				com.toast.aurapoints.ability.Gravity.forget(player);
+				com.toast.aurapoints.ability.Gravity.logout(player);
 				com.toast.aurapoints.ability.SkateMoves.forget(player);
 				com.toast.aurapoints.ability.Avalanche.forget(player);
 				com.toast.aurapoints.ability.Fate.forget(player);

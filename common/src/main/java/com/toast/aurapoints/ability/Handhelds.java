@@ -79,7 +79,7 @@ public final class Handhelds {
 			return false;
 		}
 		// the usual locks: frozen, stunned, winding up, entangled, steering a viper
-		if (IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player) || VerdantViper.isSteering(player) || Spirit.refuses(player, ability)) return false;
+		if (IceSpike.isFrozen(player) || Stun.isBusy(player) || Entanglement.isEntangled(player) || VerdantViper.isSteering(player) || Spirit.refuses(player, ability) || Gravity.gone(player)) return false;
 		long now = server.getTickCount();
 		if (!AuraAbilities.checkCooldown(player, ability, ability.cooldownTicks(), now)) return false;
 		boolean fired;
@@ -130,7 +130,7 @@ public final class Handhelds {
 	private static boolean enemy(ServerPlayer owner, Entity e, boolean body) {
 		if (!(e instanceof LivingEntity) || e == owner || !e.isAlive() || e.isSpectator() || e instanceof ArmorStand) return false;
 		if (e instanceof Player p && p.getAbilities().invulnerable) return false;
-		if (e instanceof LivingEntity l && VerdantViper.isSteering(l)) return false;
+		if (e instanceof LivingEntity l && VerdantViper.isSteering(l) || Gravity.gone(e)) return false;
 		// Spirit: a ghost has one enemy left; nobody hits a soul or a ghost, but the body a soul has left is as much an enemy as they are
 		if (SpiritState.isGhost(owner)) return SpiritDeaths.mayAim(owner, e) && e instanceof LivingEntity l && l.isAlive() && !(e instanceof Player t && (t.isCreative() || t.isSpectator()));
 		if (e instanceof com.toast.aurapoints.entity.SpiritBody left) {

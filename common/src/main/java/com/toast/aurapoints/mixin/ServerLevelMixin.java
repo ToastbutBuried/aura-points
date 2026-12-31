@@ -13,6 +13,6 @@ public abstract class ServerLevelMixin {
 
 	@Inject(method = "tickNonPassenger", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$stoppedProjectile(Entity entity, CallbackInfo ci) {
-		if (com.toast.aurapoints.ability.TimeScale.skipTick(entity)) ci.cancel();
+		if (com.toast.aurapoints.ability.TimeScale.skipTick(entity) || com.toast.aurapoints.ability.GravityShots.holds(entity)) ci.cancel();
 	}
 }

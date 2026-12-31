@@ -36,7 +36,7 @@ public final class ShadowCloak {
 	private static final Map<UUID, Vec3> LAST_POS = new HashMap<>();
 
 	public static boolean shouldCloak(ServerPlayer player, AuraPlayerData data) {
-		return (data.aura == AuraType.SHADOW || Sand.hidden(player)) && player.hasEffect(MobEffects.INVISIBILITY) && !player.isSpectator();
+		return (data.aura == AuraType.SHADOW || Sand.hidden(player) || Gravity.gone(player)) && player.hasEffect(MobEffects.INVISIBILITY) && !player.isSpectator();
 	}
 
 	public static boolean isCloaked(ServerPlayer player) {

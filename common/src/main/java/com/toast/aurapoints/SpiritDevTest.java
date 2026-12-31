@@ -196,7 +196,7 @@ final class SpiritDevTest {
 
 		void read() {
 			for (Object o; (o = channel.readOutbound()) != null; ) {
-				if (o instanceof ClientboundCustomPayloadPacket c && c.payload() instanceof FxPacket x && (x.kind() == FxPacket.SPIRIT || x.kind() == FxPacket.REDSTONE || x.kind() == FxPacket.IMPACT)) fx.add(x.text());
+				if (o instanceof ClientboundCustomPayloadPacket c && c.payload() instanceof FxPacket x && (x.kind() == FxPacket.SPIRIT || x.kind() == FxPacket.REDSTONE || x.kind() == FxPacket.GRAVITY || x.kind() == FxPacket.IMPACT)) fx.add(x.text());
 				if (o instanceof ClientboundPlayerCombatKillPacket k) deaths.add(k.message().getString());
 			}
 		}
