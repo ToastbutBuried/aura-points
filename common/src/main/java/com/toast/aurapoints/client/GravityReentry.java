@@ -26,10 +26,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -59,7 +61,7 @@ public final class GravityReentry {
 		int aimEnd = -1, aimTotal = 1;
 		/** Locked: the meteor comes. */
 		int fall = -1, ticks = 32, hit = -1;
-		double radius = 6, high = 70;
+		double radius = 6, high = 48;
 		Vec3 slant = Vec3.ZERO;
 		/** The ground under the shadow, a height for each block column round {@link #groundAt}; NaN = nothing there. */
 		final float[] ground = new float[SPAN * SPAN];
@@ -161,11 +163,11 @@ public final class GravityReentry {
 				d.live = clock + d.ticks + 30;
 				var level = Minecraft.getInstance().level;
 				Vec3 low = at.add(0, 0.5, 0);
-				var roof = level.clip(new ClipContext(low, at.add(0, 72, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, Minecraft.getInstance().player));
-				d.high = roof.getType() == HitResult.Type.MISS ? 70 : Math.max(3, roof.getLocation().y - at.y - 1);
+				var roof = level.clip(new ClipContext(low, at.add(0, SKY + 2, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, Minecraft.getInstance().player));
+				d.high = roof.getType() == HitResult.Type.MISS ? SKY : Math.max(3, roof.getLocation().y - at.y - 1);
 				// past the camera, never through it
-				double a = mine && view != null ? Math.toRadians(view.yaw + 55) : (at.x * 0.7 + at.z * 1.3) % (Math.PI * 2);
-				d.slant = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(d.high >= 40 ? 0.32 : 0.05);
+				double a = mine && view != null ? Math.toRadians(view.yaw + 75) : (at.x * 0.7 + at.z * 1.3) % (Math.PI * 2);
+				d.slant = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(d.high >= SKY ? 0.3 : 0.05);
 				level.playLocalSound(at.x, at.y, at.z, AuraSounds.GRAVITY_ATMOSPHERE.value(), SoundSource.PLAYERS, 3, 1, false);
 				if (mine || near(at, 40)) CameraFx.add(breaks(d), 0.25f, 0.02f);
 			}
@@ -266,7 +268,11 @@ public final class GravityReentry {
 					return new float[]{0.3f + 0.7f * now, 1.1f - 0.25f * now};
 				});
 				Vec3 at = meteor(d, t);
-				if (x < 0.98f && world().random.nextFloat() < AuraClientConfig.effectKeep()) world().addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, at.x, at.y + 5, at.z, 0, 0.02, 0);
+				Vec3 was = meteor(d, t - 1);
+				for (int i = 0; i < 4 && x < 0.98f; i++) if (world().random.nextFloat() < AuraClientConfig.effectKeep()) {
+					Vec3 p = was.lerp(at, i / 4.0);
+					world().addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, p.x + world().random.nextGaussian() * 0.4, p.y + low(d) * 1.6, p.z + world().random.nextGaussian() * 0.4, 0, 0.02, 0);
+				}
 				// the wind of it, on the ground
 				if (x > 0.45f && t % 2 == 0) SpiritDraw.ring(ParticleTypes.CLOUD, d.spot.add(0, 0.15, 0), 7, d.radius * 0.4, 0.2 * x);
 			}
@@ -291,8 +297,8 @@ public final class GravityReentry {
 		float yaw, pitch, pitchO, homePitch;
 		int born = GravityFx.clock, back = -1;
 		int sentX, sentZ, sentAt, still;
-		boolean attack = true, dropped, sky;
-		double range = AuraConfig.GRAVITY_REENTRY_RANGE;
+		boolean attack = true, dropped;
+		double range = AuraConfig.GRAVITY_REENTRY_RANGE, top;
 	}
 
 	private static View view;
@@ -304,7 +310,10 @@ public final class GravityReentry {
 		view.at = view.atO = view.home = me.getEyePosition();
 		view.yaw = me.getYRot();
 		view.pitch = view.pitchO = view.homePitch = me.getXRot();
-		view.sky = me.level().canSeeSky(BlockPos.containing(me.getEyePosition()));
+		Vec3 low = d.from.add(0, me.getBbHeight() * 0.9, 0);
+		view.top = d.from.y + Math.max(4, AuraConfig.GRAVITY_REENTRY_HEIGHT);
+		var roof = clip(low, new Vec3(low.x, view.top, low.z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
+		if (roof.getType() != HitResult.Type.MISS) view.top = Math.max(low.y, roof.getLocation().y - 0.3);
 	}
 
 	/** Down again. It flies home if that is short and free, else it is simply there. */
@@ -321,7 +330,11 @@ public final class GravityReentry {
 	}
 
 	private static HitResult clip(Vec3 a, Vec3 b) {
-		return world().clip(new ClipContext(a, b, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, Minecraft.getInstance().player));
+		return clip(a, b, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE);
+	}
+
+	private static BlockHitResult clip(Vec3 a, Vec3 b, ClipContext.Block blocks, ClipContext.Fluid fluids) {
+		return world().clip(new ClipContext(a, b, blocks, fluids, Minecraft.getInstance().player));
 	}
 
 	/** Where the camera belongs over this spot: as high as the option says, lower under a roof or a tree, always with a free look at the ground. */
@@ -349,10 +362,21 @@ public final class GravityReentry {
 		return best;
 	}
 
+	/** From the side, with the sky over the spot free as well; null = there is no room for that. */
+	private static Vec3 beside(Drop d, float yaw) {
+		if (d.high < SKY) return null;
+		Vec3 low = d.spot.add(0, 0.6, 0), sky = d.spot.add(d.slant.x * 34, 34, d.slant.z * 34), way = Vec3.directionFromRotation(0, yaw).scale(-26);
+		for (int turn : new int[]{0, 35, -35}) {
+			Vec3 to = low.add(way.yRot((float) Math.toRadians(turn))).add(0, 16, 0);
+			if (clip(low, to).getType() == HitResult.Type.MISS && clip(sky, to).getType() == HitResult.Type.MISS) return to;
+		}
+		return null;
+	}
+
 	/** The way it looks to have the spot a little under the middle. */
 	private static float down(Vec3 at, Vec3 spot) {
 		Vec3 to = spot.subtract(at);
-		return (float) Mth.clamp(Math.toDegrees(Math.atan2(-to.y, Math.max(0.01, to.horizontalDistance()))), 5, 89);
+		return (float) Mth.clamp(Math.toDegrees(Math.atan2(-to.y, Math.max(0.01, to.horizontalDistance()))), -10, 89);
 	}
 
 	private static float yawTo(Vec3 at, Vec3 spot, float usual) {
@@ -383,17 +407,22 @@ public final class GravityReentry {
 		int age = GravityFx.clock - v.born;
 		d.spotO = d.spot;
 		if (d.fall < 0) steer(mc, me, v, d, age);
-		Vec3 to = above(d.spot, v.yaw);
-		float pitch = down(to, d.spot);
+		Vec3 to = above(d.spot, v.yaw), at = d.spot, side = d.fall >= 0 && !AuraClientConfig.calm() ? beside(d, v.yaw) : null;
+		if (side != null) {
+			// locked: back and down, to see the sky it comes from and the ground it hits
+			to = side;
+			at = d.spot.add(0, 13, 0);
+		}
+		float pitch = down(to, at);
 		if (age <= d.rises) {
 			float x = SpiritDraw.ease(age / (float) Math.max(1, d.rises));
 			v.at = v.home.lerp(to, x);
 			v.pitch = Mth.lerp(x, v.homePitch, pitch);
 		} else {
-			v.at = v.at.lerp(to, 0.3);
+			v.at = v.at.lerp(to, side != null ? 0.2 : 0.3);
 			// something got between it and the ground on the way there
 			if (clip(d.spot.add(0, 0.6, 0), v.at).getType() != HitResult.Type.MISS) v.at = to;
-			v.pitch = down(v.at, d.spot);
+			v.pitch = Mth.lerp(side != null ? 0.25f : 1, v.pitch, down(v.at, at));
 		}
 	}
 
@@ -449,12 +478,11 @@ public final class GravityReentry {
 			x = d.from.x + rx * v.range / far;
 			z = d.from.z + rz * v.range / far;
 		}
-		// down a cliff, up a step; under the open sky also up a hill
-		for (double up : v.sky ? new double[]{1.6, 5, 12, 30, 60} : new double[]{1.6, 4}) {
-			Vec3 g = SpiritDraw.ground(new Vec3(x, d.spot.y, z), up, 60);
-			if (g != null) return g;
-		}
-		return null;
+		// looked for from above as the server does (ability/GravityFlight.below): a wall of the room stops it, water carries it, lava does not
+		if (clip(new Vec3(d.spot.x, v.top, d.spot.z), new Vec3(x, v.top, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE).getType() != HitResult.Type.MISS) return null;
+		var hit = clip(new Vec3(x, v.top, z), new Vec3(x, v.top - Math.max(4, AuraConfig.GRAVITY_REENTRY_HEIGHT) - 40, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY);
+		if (hit.getType() == HitResult.Type.MISS || hit.isInside() || world().getFluidState(BlockPos.containing(hit.getLocation().add(0, -0.1, 0))).is(FluidTags.LAVA)) return null;
+		return hit.getLocation();
 	}
 
 	/** The server has the last word on where it is, once you hold still (it knows the ring you may not leave). */
@@ -503,7 +531,7 @@ public final class GravityReentry {
 	// Drawing
 	// ---------------------------------------------------------------
 
-	private static final double SIZE = 3;
+	private static final double SIZE = 3, SKY = 48;
 	private static final String[] ROCK = {"rock", "inner", "tail", "crumbs"}, AIR = {"shock", "haze", "veil", "flare", "wave", "burst"};
 	private static final Vector3f UP = new Vector3f(0, 1, 0);
 
@@ -519,14 +547,19 @@ public final class GravityReentry {
 
 	/** Bigger far away, or nobody would see the best of it. */
 	private static double size(Drop d, float t) {
-		return SIZE * Mth.lerp(SpiritDraw.ease(t / d.ticks), d.high >= 40 ? 2.1 : 1, 1);
+		return low(d) * Mth.lerp(SpiritDraw.ease(t / d.ticks), d.high >= SKY ? 1.7 : 1, 1);
+	}
+
+	/** Smaller under a low roof, or it would be nothing but fire in there. */
+	private static double low(Drop d) {
+		return SIZE * Mth.clamp(d.high / 14, 0.4, 1);
 	}
 
 	private static Matrix4f place(Drop d, float now, PoseStack pose, Vec3 cam) {
 		float t = d.hit >= 0 ? d.ticks : now - d.fall;
 		Vec3 way = new Vec3(-d.slant.x, -1, -d.slant.z).normalize();
 		if (d.hit >= 0) way = new Vec3(0, -1, 0);
-		return GravityFx.base(pose, d.hit >= 0 ? d.spot : meteor(d, t), cam, d.hit >= 0 ? SIZE : size(d, t)).rotate(new Quaternionf().rotationTo(UP, way.toVector3f())).translate(-8, -26, -8);
+		return GravityFx.base(pose, d.hit >= 0 ? d.spot : meteor(d, t), cam, d.hit >= 0 ? low(d) : size(d, t)).rotate(new Quaternionf().rotationTo(UP, way.toVector3f())).translate(-8, -26, -8);
 	}
 
 	/** {clip, its tick}. */

@@ -96,7 +96,8 @@ public final class GravityMove {
 	static void hang(int ticks) {
 		shiftEnd = -1;
 		ended = true;
-		hangEnd = clock() + Math.max(hangEnd > clock() ? hangEnd - clock() : 0, Math.min(ticks, 40));
+		// (you may have stopped yourself already, the server's word comes later)
+		if (hangEnd <= clock()) hangEnd = clock() + Math.min(ticks, 40);
 	}
 
 	/** You fell against somebody. */
@@ -195,7 +196,11 @@ public final class GravityMove {
 		}
 		before = me.position();
 		if (anchorEnd > clock()) me.setDeltaMovement(Vec3.ZERO);
-		else if (flyEnd > clock()) me.setDeltaMovement(swing(clock() - flyBorn + 1).subtract(before.add(0, me.getBbHeight() * 0.5, 0)));
+		else if (flyEnd > clock()) {
+			Vec3 v = swing(clock() - flyBorn + 1).subtract(before.add(0, me.getBbHeight() * 0.5, 0));
+			// (from far away the first steps are long: never as far in a tick as a server takes for cheating)
+			me.setDeltaMovement(v.length() > 6 ? v.normalize().scale(6) : v);
+		}
 		else if (shifting()) {
 			Vec3 v = way.scale(Gravity.shiftSpeed(clock() - shiftBorn));
 			me.setDeltaMovement(lift > 0 ? v.add(0, lift, 0) : v);
@@ -210,9 +215,9 @@ public final class GravityMove {
 		me.fallDistance = 0;
 	}
 
-	/** Where the swing round the moon has you after {@code t} ticks (your middle). */
+	/** Where the swing round the moon (it takes you in slowly, then faster) has you after {@code t} ticks (your middle). */
 	private static Vec3 swing(int t) {
-		double x = Math.min(1, t / (double) flyTicks), in = SpiritDraw.ease((float) (x * 2.2)), a = flyTurn * x, r = Mth.lerp(in, flyFrom, flyNear);
+		double x = Math.min(1, t / (double) flyTicks), in = SpiritDraw.ease((float) (x * 2.2)), a = flyTurn * Math.pow(x, 1.5), r = Mth.lerp(in, flyFrom, flyNear);
 		return moon.add(e1.scale(Math.cos(a) * r)).add(e2.scale(Math.sin(a) * r));
 	}
 
@@ -253,7 +258,7 @@ public final class GravityMove {
 		double pull = me.getGravity(), soft = pull * AuraConfig.GRAVITY_WALK_GRAVITY;
 		if (wantsJump && !me.onGround() && v.y > 0.2) {
 			hop = true;
-			me.setDeltaMovement(v.x, Math.sqrt(2 * soft * AuraConfig.GRAVITY_WALK_HEIGHT) * 1.06, v.z);
+			me.setDeltaMovement(v.x, Math.sqrt(2 * soft * Math.max(0.5, AuraConfig.GRAVITY_WALK_HEIGHT - 0.7)), v.z);
 			return;
 		}
 		if (!hop) return;

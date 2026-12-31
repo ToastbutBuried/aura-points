@@ -25,7 +25,7 @@ public final class GravityHud {
 	}
 
 	private static float inertia;
-	private static int inertiaAt = -100, aimed = -1;
+	private static int aimed = -1;
 	private static final int PINK = 0xFFFFB4D3;
 
 	static void clear() {
@@ -39,7 +39,6 @@ public final class GravityHud {
 
 	static void inertia(float damage) {
 		inertia = damage;
-		inertiaAt = GravityFx.clock;
 	}
 
 	@SubscribeEvent
@@ -51,8 +50,6 @@ public final class GravityHud {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null || mc.options.hideGui) return;
 		float partial = delta.getGameTimeDeltaPartialTick(false);
-		// the server says it again while it lasts
-		if (GravityFx.clock - inertiaAt > 60) inertia = 0;
 		float[] aim = GravityReentry.aiming(partial);
 		GravityFx.Rig rig = GravityFx.RIGS.get(mc.player.getId());
 		int caught = rig == null ? 0 : rig.shots.size();

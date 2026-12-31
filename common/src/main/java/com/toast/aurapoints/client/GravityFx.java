@@ -653,8 +653,8 @@ public final class GravityFx {
 			if (e == null || GravityReentry.away(a.entity)) return;
 			// under their feet as they lie in the air; from your own eyes further down and ahead, so they never cover what you fall towards
 			if (ownEyes(a.entity)) {
-				at = e.getPosition(partial).add(0, -0.25, 0).add(a.way.scale(2.3));
-				size = 0.55;
+				at = e.getPosition(partial).add(0, 0.3, 0).add(a.way.scale(3.3));
+				size = 0.5;
 			} else {
 				size = Mth.clamp(e.getBbHeight() * 0.42, 0.45, 1.6);
 				at = middle(e, partial).add(a.way.scale(e.getBbHeight() * 0.55 + size * 0.95));
@@ -682,8 +682,8 @@ public final class GravityFx {
 		boolean open = r.catching();
 		float gone = now - r.catchGone;
 		boolean eyes = ownEyes(id);
-		Vec3 look = e.getViewVector(partial), at = e.getEyePosition(partial).add(look.scale(eyes ? 2.1 : 1.5));
-		double size = eyes ? 1.45 : 1.6;
+		Vec3 look = e.getViewVector(partial), at = e.getEyePosition(partial).add(look.scale(eyes ? 2.2 : 1.5));
+		double size = eyes ? 1.25 : 1.6;
 		if (open || gone < 6) {
 			GravityModel model = GravityModel.of("catch");
 			float age = now - r.catchBorn;
@@ -785,6 +785,8 @@ public final class GravityFx {
 				double out = eyes ? 1.7 + 1.8 * hash(i, 4) : fat * (0.55 + 0.75 * hash(i, 4)), along = eyes ? 9 - 12 * run : 1.6 - 5 * run, length = 0.7 + 1.5 * hash(i, 5);
 				Vec3 a = mid.add(side.scale(out)).add(f.way.scale(along));
 				float shown = k * Math.min(1, Math.min(run, 1 - run) * 5) * (eyes ? 0.5f : 0.75f);
+				// right at the camera (your own back) they would be planks
+				if (!eyes) shown *= (float) Mth.clamp(a.length() / 2 - 1, 0, 1);
 				GravityAir.streak(to, a, a.add(f.way.scale(-length)), eyes ? 0.022 : 0.05, GravityAir.argb(shown, i % 3 == 0 ? WHITE : HOT), GravityAir.argb(0, PINK));
 			}
 		});
@@ -801,7 +803,7 @@ public final class GravityFx {
 
 	/** A flat ring of blocky pieces. */
 	static void ring(BufferBuilder to, Vec3 at, double radius, double wide, int argb) {
-		int n = Mth.clamp((int) (radius * 9), 12, 72);
+		int n = Mth.clamp((int) (radius * Math.PI * 2 / wide * 0.9), 12, 150);
 		for (int i = 0; i < n; i++) {
 			double a = Math.PI * 2 * i / n;
 			GravityAir.tile(to, at.x + Math.cos(a) * radius - wide / 2, at.y, at.z + Math.sin(a) * radius - wide / 2, wide, argb);
@@ -818,7 +820,7 @@ public final class GravityFx {
 		for (int i = 0; i < n; i++) {
 			double a = Math.PI * 2 * i / n + now * 0.06, b = a + 0.05 + 0.07 * hash(i, 6), up = Math.sin(a * 2 + now * 0.03) * 0.12;
 			double far = r + (hash(i, 7) - 0.5) * 0.35;
-			GravityAir.streak(to, at.add(Math.cos(a) * far, up, Math.sin(a) * far), at.add(Math.cos(b) * far, up, Math.sin(b) * far), 0.05, GravityAir.argb(0.1f * show, PINK), GravityAir.argb(0.6f * show, i % 4 == 0 ? WHITE : HOT));
+			GravityAir.streak(to, at.add(Math.cos(a) * far, up, Math.sin(a) * far), at.add(Math.cos(b) * far, up, Math.sin(b) * far), 0.04, GravityAir.argb(0.1f * show, PINK), GravityAir.argb(0.6f * show, i % 4 == 0 ? WHITE : HOT));
 		}
 		for (int i = 0; i < n / 2; i++) {
 			float run = (now * 0.022f + hash(i, 8)) % 1;
