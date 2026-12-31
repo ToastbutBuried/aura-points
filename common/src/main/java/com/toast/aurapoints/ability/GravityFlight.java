@@ -58,6 +58,7 @@ final class GravityFlight {
 		f.unseen = p.hasEffect(MobEffects.INVISIBILITY);
 		vanish(p, f);
 		Gravity.floats(p, s);
+		Gravity.own(p, "range," + Spirit.num(Math.max(0, AuraConfig.GRAVITY_REENTRY_RANGE)));
 		Gravity.tell(p, "up," + Gravity.xyz(f.start) + "," + UP_TICKS);
 		NetworkHandler.sendGesture(p, BendingAnimPacket.GESTURE_ULTIMATE, Ultimates.variant(Ability.RE_ENTRY));
 		NetworkHandler.sendTitle(p, Component.empty(), Component.literal("✦ " + Ability.RE_ENTRY.displayName + " ✦").withStyle(x -> x.withColor(AuraType.GRAVITY.rgb).withBold(true)), 3, 26, 8);

@@ -917,6 +917,7 @@ final class GravityDevTest {
 			});
 			then(10, () -> {
 				near("stays where they were", p().position().distanceTo(spot), 0, 0.1);
+				is("told how far it goes", me.got("range"), "1x range,24.00");
 				is("told where the shadow is", me.got("aim").contains("aim," + f(home.x + 10)), true);
 				is("others are not", other.got("aim"), "0x ");
 				put(o(), 0, -13);
@@ -1051,6 +1052,15 @@ final class GravityDevTest {
 				});
 			}
 			then(5, () -> {
+				clean();
+				// not open yet: nothing random lands on it, an owner's command does
+				is("open", List.of(AuraType.open()).contains(AuraType.GRAVITY) + " " + AuraConfig.GRAVITY_ROLLABLE, AuraConfig.GRAVITY_ROLLABLE + " " + AuraConfig.GRAVITY_ROLLABLE);
+				AuraState.get(server).getOrCreate(p().getUUID()).aura = AuraType.FIRE;
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "aura setaura GravityTest gravity");
+			});
+			then(5, () -> {
+				is("/aura setaura gravity", AuraState.get(server).getOrCreate(p().getUUID()).aura, AuraType.GRAVITY);
+				is("... keys", com.toast.aurapoints.ability.Loadouts.keySlots(AuraState.get(server).getOrCreate(p().getUUID())), List.of(Ability.SHIFT, Ability.WRONG_WAY, Ability.MOON));
 				clean();
 				is("no block has changed", print() == blocks, true);
 				over = true;
