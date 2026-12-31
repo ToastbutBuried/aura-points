@@ -218,7 +218,7 @@ public final class GravityShots {
 
 	/** Everything caught is gone; the arrows that were somebody's items lie at their feet. {@code p} may be null. */
 	static void letGo(ServerPlayer p, Gravity.State s) {
-		Vec3 at = p != null && p.serverLevel() == s.level ? p.position() : s.at;
+		Vec3 at = p == s.who && p.serverLevel() == s.level ? p.position() : s.at;
 		for (Shot c : s.caught) give(s.level, at, c.item);
 		s.caught.clear();
 		for (Rain r : s.rains) for (int i = r.done; i < r.shots.size(); i++) give(s.level, r.at, r.shots.get(i).item);

@@ -273,6 +273,13 @@ final class GravityDevTest {
 			most = 0;
 		}
 
+		/** The "respawn" button: the connection is told by whoever calls respawn, or teleports go to the dead one. */
+		void back() {
+			me.p = server.getPlayerList().respawn(p(), false, Entity.RemovalReason.KILLED);
+			me.p.connection.player = me.p;
+			me.p.connection.resetPosition();
+		}
+
 		/** +x is where the test player looks. */
 		void put(ServerPlayer x, double ahead, double right) {
 			x.teleportTo(level, home.x + ahead, home.y, home.z + right, -90, 0);
@@ -1011,7 +1018,7 @@ final class GravityDevTest {
 		}
 
 		void ends() {
-			for (String how : List.of("another aura", "a match begins", "another dimension", "death")) for (boolean high : new boolean[]{false, true}) {
+			for (String how : List.of("another aura", "a match begins", "another dimension", "death", "death, back at once")) for (boolean high : new boolean[]{false, true}) {
 				String name = how + (high ? ", in the sky" : "");
 				then(3, () -> {
 					clean();
@@ -1032,7 +1039,14 @@ final class GravityDevTest {
 						case "another aura" -> AuraState.get(server).getOrCreate(p().getUUID()).aura = AuraType.FIRE;
 						case "a match begins" -> Arena.resetCooldowns(p());
 						case "another dimension" -> p().teleportTo(server.getLevel(Level.NETHER), 0, 200, 0, 0, 0);
-						default -> p().hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+						default -> {
+							p().hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+							is(name + ": they died", p().isAlive(), false);
+							if (!how.equals("death")) {
+								back();
+								is(name + ": alive again in the same tick", p().isAlive(), true);
+							}
+						}
 					}
 				});
 				then(3, () -> {
@@ -1043,12 +1057,11 @@ final class GravityDevTest {
 						is(name + ": the caught arrow is an item", items(Items.ARROW) + p().getInventory().countItem(Items.ARROW), 1);
 					}
 					if (how.equals("death")) {
-						is(name + ": they died", p().isAlive(), false);
-						me.p = server.getPlayerList().respawn(p(), false, Entity.RemovalReason.KILLED);
+						back();
 					}
 					if (p().level() != level) p().teleportTo(level, home.x, home.y, home.z, -90, 0);
 				});
-				then(how.equals("death") ? 65 : 5, () -> {
+				then(how.startsWith("death") ? 65 : 5, () -> {
 				});
 			}
 			then(5, () -> {

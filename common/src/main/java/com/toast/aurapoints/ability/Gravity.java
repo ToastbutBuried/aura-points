@@ -89,6 +89,8 @@ public final class Gravity {
 	}
 
 	static final class State {
+		/** Dead and back within one tick is another player object: nothing of it goes on for that one. */
+		final ServerPlayer who;
 		final ServerLevel level;
 		final boolean duel;
 		/** The aura they had when it began (a Black Mage can borrow a move). */
@@ -112,6 +114,7 @@ public final class Gravity {
 		GravityFlight.Flight flight;
 
 		State(ServerPlayer p) {
+			who = p;
 			level = p.serverLevel();
 			duel = Duel.isIn(p);
 			aura = AuraState.get(p.getServer()).getOrCreate(p.getUUID()).aura;
@@ -790,7 +793,7 @@ public final class Gravity {
 			ServerPlayer p = Handhelds.player(server, id);
 			try {
 				AuraPlayerData data = AuraState.get(server).getOrCreate(id);
-				if (p == null || p.isRemoved() || !p.isAlive() || p.serverLevel() != s.level || Duel.isIn(p) != s.duel || data.aura != s.aura || data.locked
+				if (p == null || p != s.who || p.isRemoved() || !p.isAlive() || p.serverLevel() != s.level || Duel.isIn(p) != s.duel || data.aura != s.aura || data.locked
 						|| AuraAbilities.allLocked || p.isSpectator()) drop(p, id, s, true);
 				else tick(p, s, now);
 			} catch (Exception e) {
