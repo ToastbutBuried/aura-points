@@ -36,7 +36,7 @@ import java.util.function.IntConsumer;
 /**
  * DEV ONLY (system property aurapoints.gravitytest = ticks to wait in the world): every picture of the Gravity aura in turn, from packets made up
  * here, so it needs no server side: a flat world of its own, another player who is not there, some mobs. run/screenshots/gravity_*.png.
- * aurapoints.gravityonly = some of the scenes: shift,moon
+ * aurapoints.gravityonly = some of the scenes: shift,moon. aurapoints.gravityrate = ticks a second
  */
 @EventBusSubscriber(modid = "aurapoints", value = Dist.CLIENT)
 public final class DevGravityClient {
@@ -46,6 +46,8 @@ public final class DevGravityClient {
 
 	private static final int WAIT = Integer.getInteger("aurapoints.gravitytest", -1);
 	private static final String ONLY = System.getProperty("aurapoints.gravityonly", "");
+	/** Ticks a second, for a machine that draws slowly (shader packs without a graphics card); 0 = as always. */
+	private static final int RATE = Integer.getInteger("aurapoints.gravityrate", 0);
 
 	/** Where the camera stands and what it looks at, from the middle of the stage; null = your own eyes. */
 	private record View(double x, double y, double z, double tx, double ty, double tz) {
@@ -565,6 +567,7 @@ public final class DevGravityClient {
 			put(0, 0, 0);
 			mc.level.addEntity(other);
 		}
+		if (scene < 0 && RATE > 0) command("tick rate " + RATE);
 		if (mc.screen != null) mc.setScreen(null);
 		if (scene < 0 || ++at >= scenes.get(scene).length) {
 			do scene++;
