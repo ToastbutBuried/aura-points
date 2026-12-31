@@ -108,6 +108,11 @@ final class GravityFlight {
 		p.invulnerableTime = 0;
 		p.setAirSupply(p.getMaxAirSupply());
 		if (p.isPassenger()) p.stopRiding();
+		// somebody teleported them (a match is over, /tp): it ends where they are now
+		if (p.position().distanceTo(f.start) > 10) {
+			end(p, s);
+			return;
+		}
 		Gravity.hold(p, f.start, f.t);
 		if (f.t % 10 == 0) vanish(p, f);
 		if (f.lock < 0) {
@@ -164,7 +169,7 @@ final class GravityFlight {
 		Gravity.tell(p, s.level, at, "impact," + Gravity.xyz(at) + "," + Spirit.num(r));
 		ImpactFeel.frame(p, at, 32, AuraType.GRAVITY.rgb, 0);
 		Gravity.sound(s.level, at, AuraSounds.GRAVITY_IMPACT.value(), 3f, 1f);
-		Spirit.move(p, stand(p, at, f.start));
+		Gravity.place(p, stand(p, at, f.start));
 		end(p, s);
 	}
 

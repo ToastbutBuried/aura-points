@@ -21,6 +21,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -400,7 +401,18 @@ public final class Gravity {
 	static void hold(ServerPlayer p, Vec3 at, int t) {
 		p.setDeltaMovement(Vec3.ZERO);
 		double off = p.position().distanceTo(at);
-		if (off > (driven(p) ? 0.01 : 0.6) && (driven(p) || t % 4 == 0)) Spirit.move(p, at);
+		if (off > (driven(p) ? 0.01 : 0.6) && (driven(p) || t % 4 == 0)) place(p, at);
+	}
+
+	/** Somewhere else in the same world, their view untouched. */
+	static void place(ServerPlayer p, Vec3 at) {
+		if (driven(p)) {
+			Spirit.move(p, at);
+			return;
+		}
+		p.stopRiding();
+		p.connection.teleport(at.x, at.y, at.z, p.getYRot(), p.getXRot(), java.util.EnumSet.of(RelativeMovement.X_ROT, RelativeMovement.Y_ROT));
+		p.setDeltaMovement(Vec3.ZERO);
 	}
 
 	private static boolean walk(ServerPlayer p, long now) {

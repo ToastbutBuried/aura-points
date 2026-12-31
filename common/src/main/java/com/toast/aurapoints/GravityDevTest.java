@@ -13,6 +13,7 @@ import com.toast.aurapoints.ability.GravityShots;
 import com.toast.aurapoints.ability.Mastery;
 import com.toast.aurapoints.ability.Stun;
 import com.toast.aurapoints.ability.Ultimates;
+import com.toast.aurapoints.arena.Arena;
 import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.data.AuraPlayerData;
 import com.toast.aurapoints.data.AuraState;
@@ -976,7 +977,35 @@ final class GravityDevTest {
 			then(12, () -> Gravity.drop(p()));
 			then(50, () -> {
 				near("... lands below: height", up(p()), 0, 0.02);
+				clean();
+				Ultimates.press(p(), server.getTickCount());
+			});
+			then(5, () -> lift(p(), 30, 0, 5));
+			then(3, () -> {
+				is("teleported away meanwhile: over", Gravity.devState(p()) + " " + p().hasEffect(MobEffects.INVISIBILITY), " false");
+				near("... and stays there", ahead(p()), 29.9, 30.1);
+				clean();
 				is("no block has changed", print() == blocks, true);
+				// the arena's ring: nobody lands outside its wall
+				ServerLevel arena = server.getLevel(Arena.KEY);
+				arena.getChunk(BlockPos.containing(Arena.PAD_A));
+				p().teleportTo(arena, Arena.PAD_A.x, Arena.PAD_A.y, Arena.PAD_A.z, 0, 0);
+			});
+			then(20, () -> {
+				kit(p());
+				for (int x = -2; x <= 1; x++) for (int z = -17; z <= -12; z++) p().serverLevel().getChunk(x, z);
+				Ultimates.press(p(), server.getTickCount());
+				is("in the ring", Gravity.gone(p()), true);
+				Gravity.aim(p(), 0, -24);
+			});
+			then(14, () -> Gravity.drop(p()));
+			then(36, () -> {
+				double far = p().position().subtract(0.5, 0, Arena.RING_Z + 0.5).horizontalDistance();
+				near("... lands inside, blocks from the middle", far, 24, Arena.RING_R - 0.9);
+				near("... on the floor", p().getY() - Arena.PAD_A.y, -0.5, 1.5);
+				p().teleportTo(level, home.x, home.y, home.z, -90, 0);
+			});
+			then(5, () -> {
 			});
 		}
 
@@ -1000,7 +1029,7 @@ final class GravityDevTest {
 					is(name + ": before", Gravity.devState(p()), high ? "flight" : "anchor ring caught=1 moon");
 					switch (how) {
 						case "another aura" -> AuraState.get(server).getOrCreate(p().getUUID()).aura = AuraType.FIRE;
-						case "a match begins" -> com.toast.aurapoints.arena.Arena.resetCooldowns(p());
+						case "a match begins" -> Arena.resetCooldowns(p());
 						case "another dimension" -> p().teleportTo(server.getLevel(Level.NETHER), 0, 200, 0, 0, 0);
 						default -> p().hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
 					}

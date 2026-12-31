@@ -1,6 +1,7 @@
 package com.toast.aurapoints.ability;
 
 import com.toast.aurapoints.ability.AuraAbilities.Ability;
+import com.toast.aurapoints.arena.AuraTrial;
 import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.mixin.AbstractArrowAccessor;
 import com.toast.aurapoints.network.BendingAnimPacket;
@@ -130,6 +131,12 @@ public final class GravityShots {
 		if (s.ring != null) return false;
 		s.ring = new Ring();
 		s.ring.left = s.ring.total = Math.max(5, AuraConfig.GRAVITY_CATCH_TICKS);
+		// nobody shoots in the Training Hall: the Aura Trial hands out arrows, or there would be nothing to return
+		if (AuraTrial.running(p) && s.caught.isEmpty()) {
+			for (int i = 0; i < 3; i++) s.caught.add(new Shot("minecraft:arrow", null));
+			s.keepUntil = now + Math.max(20, AuraConfig.GRAVITY_CATCH_KEEP_TICKS);
+			tellCaught(p, s);
+		}
 		tellRing(p, s);
 		Gravity.gesture(p, BendingAnimPacket.GRAVITY_CATCH);
 		Gravity.sound(s.level, p.position(), AuraSounds.GRAVITY_CATCH_OPEN.value(), 1f, 1f);

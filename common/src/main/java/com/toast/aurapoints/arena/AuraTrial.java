@@ -118,6 +118,9 @@ public final class AuraTrial {
 		if (a == Ability.HIJACK && m == CastMode.TAP) return " aimed at an infected dummy (Puffball first)";
 		if (a == Ability.HIJACK) return " with a dummy infected (Puffball first)";
 		if (a == Ability.PUFFBALL && m == CastMode.CHARGED) return " with a mushroom of yours standing (Bounce Cap)";
+		if (a == Ability.WRONG_WAY && m == CastMode.TAP) return " aimed at a dummy";
+		if (a == Ability.WRONG_WAY && m == CastMode.SNEAK) return " after a Catch (here you get three arrows with it)";
+		if (a == Ability.MOON && m == CastMode.SNEAK) return " while your moon is up";
 		return "";
 	}
 
