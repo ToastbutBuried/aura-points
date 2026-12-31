@@ -250,6 +250,9 @@ public final class GravityReentry {
 				Vec3 at = d.from.add((world().random.nextDouble() - 0.5) * 0.8, rise(d, age) - i, (world().random.nextDouble() - 0.5) * 0.8);
 				SpiritDraw.mote(i % 2 == 0 ? GravityFx.DUST : ParticleTypes.CLOUD, at.x, at.y, at.z, 0, 0.1, 0);
 			}
+			// up there, for the caster only
+			View v = view;
+			if (v != null && v.back < 0 && d.fall < 0 && d == own()) SpiritSounds.loop(v, AuraSounds.GRAVITY_ORBIT_LOOP.value(), 0.7f, 6, 8, () -> view == v && v.back < 0 && d.fall < 0 ? v.at : null, null);
 			if (!d.falling()) continue;
 			int t = clock - d.fall;
 			int crack = breaks(d);
@@ -298,10 +301,12 @@ public final class GravityReentry {
 		int born = GravityFx.clock, back = -1;
 		int sentX, sentZ, sentAt, still;
 		boolean attack = true, dropped;
-		double range = AuraConfig.GRAVITY_REENTRY_RANGE, top;
+		double top;
 	}
 
 	private static View view;
+	/** How far the shadow may go, the server's number (it comes right before the start). */
+	private static double range = AuraConfig.GRAVITY_REENTRY_RANGE;
 	private static final int HOME = 6;
 
 	private static void startView(Drop d) {
@@ -324,9 +329,9 @@ public final class GravityReentry {
 		else view.back = GravityFx.clock;
 	}
 
-	/** How far the shadow may go (FxPacket.GRAVITY range). */
+	/** FxPacket.GRAVITY range. */
 	static void range(double blocks) {
-		if (view != null) view.range = blocks;
+		range = Math.max(0, blocks);
 	}
 
 	private static HitResult clip(Vec3 a, Vec3 b) {
@@ -474,9 +479,9 @@ public final class GravityReentry {
 	/** One step of the shadow, or null: too far, or into the rock. */
 	private static Vec3 walk(View v, Drop d, double dx, double dz) {
 		double x = d.spot.x + dx, z = d.spot.z + dz, rx = x - d.from.x, rz = z - d.from.z, far = Math.hypot(rx, rz);
-		if (far > v.range) {
-			x = d.from.x + rx * v.range / far;
-			z = d.from.z + rz * v.range / far;
+		if (far > range) {
+			x = d.from.x + rx * range / far;
+			z = d.from.z + rz * range / far;
 		}
 		// looked for from above as the server does (ability/GravityFlight.below): a wall of the room stops it, water carries it, lava does not
 		if (clip(new Vec3(d.spot.x, v.top, d.spot.z), new Vec3(x, v.top, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE).getType() != HitResult.Type.MISS) return null;

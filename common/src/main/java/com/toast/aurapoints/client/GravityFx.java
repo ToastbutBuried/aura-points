@@ -123,6 +123,7 @@ public final class GravityFx {
 	private static final List<Rain> RAINS = new ArrayList<>();
 	static int clock;
 	private static ClientLevel world;
+	private static Entity self;
 
 	// ---------------------------------------------------------------
 	// Packets
@@ -463,11 +464,12 @@ public final class GravityFx {
 		GravityHud.clear();
 	}
 
-	/** Another world (or none): nothing of the old one is left. */
+	/** Another world (or none), or back from death: nothing of the old one is left. */
 	private static void look() {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == world) return;
+		if (mc.level == world && mc.player == self) return;
 		world = mc.level;
+		self = mc.player;
 		clear();
 	}
 
