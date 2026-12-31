@@ -1,10 +1,17 @@
-# Aura Points – Changelog (4.10 → 6.3.0)
+# Aura Points – Changelog (4.10 → 6.4.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 6.4.0
+- New aura: Gravity. You decide where down is: fall in any direction, make your enemies fall, catch their shots and let them rain down, and hang up a small moon that pulls everybody in. Its Ultimate, Re-entry: you shoot into the sky, steer your shadow over the ground and come down on it as a meteor. You can roll it now.
+- Gravity has its own card, quests, and a crystal in the Altar Hall.
+- Up in the sky you can look round slowly with the mouse. The shadow moves with your movement keys.
+- For admins: /aura setaura now also gives Mastery V and the awakened Ultimate.
+- Every player has to update to join a server with this version.
 
 ## 6.3.0
 - A new aura is being tested. You can't roll it yet; it opens once it is ready.
