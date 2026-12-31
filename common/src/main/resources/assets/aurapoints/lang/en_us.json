@@ -750,5 +750,8 @@
   "subtitles.aurapoints.gravity.roll_loop": "A moon rolls",
   "subtitles.aurapoints.gravity.fall_loop": "Something big falls",
   "aurapoints.gravity.aim": "Movement keys: shadow - mouse: look - attack: drop",
-  "aurapoints.gravity.caught": "%s caught"
+  "aurapoints.gravity.caught": "%s caught",
+  "key.aurapoints.grab": "Grab / Put Down (classes addon)",
+  "subtitles.aurapoints.classes_parry": "Blades clash",
+  "subtitles.aurapoints.classes_parry_perfect": "Blades ring out"
 }

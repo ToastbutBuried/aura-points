@@ -4064,6 +4064,155 @@ public final class AuraConfig {
 	public static double FATE_CARD_SUN_HEAL = 1;
 	public static double FATE_CARD_ENCORE_POWER = 1.3;
 
+	// ---------------------------------------------------------------
+	// Classes addon: aurapoints-classes.json (NeoForge only, package classes/). One file, one switch.
+	// ---------------------------------------------------------------
+
+	/** The whole addon: the six classes (/class) and the bare hands. Off by default: nothing of it is there for anybody. */
+	public static boolean CLASSES_ENABLED = false;
+	/** With the addon on: punches, guard, grabbing and throwing with an empty hand, for everybody (/hands). Off = only the classes. */
+	public static boolean CLASSES_BARE_HANDS = true;
+
+	// ---- bare hands: damage (half hearts) and knockback
+	public static float MOVES_JAB_DAMAGE = 2f, MOVES_CROSS_DAMAGE = 2.5f, MOVES_HEAVY_DAMAGE = 4.5f, MOVES_FLYING_DAMAGE = 4f,
+			MOVES_AXE_DAMAGE = 3f, MOVES_AXE_PER_BLOCK = 1.2f, MOVES_AXE_MAX = 14f, MOVES_FINISHER_DAMAGE = 9f, MOVES_TAKEDOWN_DAMAGE = 16f,
+			MOVES_WALL_DAMAGE = 3.5f, MOVES_PVP_DAMAGE = 0.7f;
+	/** How far a fist reaches past the normal reach, and how wide it looks for somebody (degrees to each side). */
+	public static float MOVES_EXTRA_REACH = 0.4f, MOVES_AIM_DEGREES = 28f;
+	public static float MOVES_FLYING_SPEED = 1.0f;
+	public static int MOVES_FLYING_COOLDOWN = 26, MOVES_AXE_COOLDOWN = 16;
+	// ---- Balance: how much each move fills it (1 = full on somebody with 20 health), and how long full lasts
+	public static float MOVES_BALANCE_JAB = 0.12f, MOVES_BALANCE_CROSS = 0.16f, MOVES_BALANCE_HEAVY = 0.32f, MOVES_BALANCE_KICK = 0.4f,
+			MOVES_BALANCE_BODY = 0.5f, MOVES_BALANCE_DECAY = 0.12f;
+	public static int MOVES_STAGGER_TICKS = 40, MOVES_STAGGER_PLAYER_TICKS = 24, MOVES_STAGGER_REST_TICKS = 50, MOVES_TRIP_TICKS = 24;
+	// ---- guard
+	public static int MOVES_PARRY_TICKS = 7;
+	public static float MOVES_GUARD_KEEPS = 0.4f, MOVES_GUARD_SLOW = 0.45f, MOVES_CATCH_ARROW_DAMAGE = 5f;
+	// ---- carrying and throwing
+	public static float CARRY_REACH = 3.2f, CARRY_MAX_WIDTH = 1.6f, CARRY_MAX_HEIGHT = 3f, CARRY_MAX_HEALTH = 120f, CARRY_SLOW = 0.3f, CARRY_DROP_DAMAGE = 5f;
+	/** A mob that is awake, dangerous and not staggered cannot be picked up (creepers and little ones always can). */
+	public static boolean CARRY_HOSTILE_NEEDS_STAGGER = true;
+	public static int CARRY_MOB_SECONDS = 10, CARRY_FREE_TAPS = 3, CARRY_CHARGE_TICKS = 16;
+	public static float CARRY_THROW_MIN = 0.45f, CARRY_THROW_MAX = 1.35f, CARRY_THROW_LIFT = 0.16f, CARRY_GRAVITY = 0.06f, CARRY_DRAG = 0.98f;
+	/** How much weight takes from a throw: speed = 1 / (1 + this x weight squared). 1.86: weight 0.15 flies 24 blocks at most, 0.5 14, 1 5.6, the bell 2. */
+	public static float CARRY_THROW_HEAVY = 1.86f;
+	/** Heavier than this: no sprinting. */
+	public static float CARRY_SPRINT_WEIGHT = 0.5f;
+	/** A Load is only thrown if the button was held this long; a tap just shakes it. */
+	public static int CARRY_LOAD_HOLD_TICKS = 5;
+	public static float CARRY_BODY_DAMAGE = 5f, CARRY_SLAM_DAMAGE = 5f, CARRY_SLAM_PER_BLOCK = 1.5f, CARRY_SLAM_MAX = 16f, CARRY_SLAM_RADIUS = 2.6f;
+	public static int CARRY_RICOCHETS = 3;
+
+	// ==== classes (/class): shared
+	/** Ticks without a hit given or taken until the class may be changed. */
+	public static int CLASSES_CALM_TICKS = 100;
+
+	// ==== Bulwark: BULWARK_
+	/** "Just in time": the shield went up at most so many ticks before the hit (ping adds up to 3). */
+	public static int BULWARK_JUST_TICKS = 7;
+	/** Grudge (0..1) stored by a block just in time (+ per point of damage), by a normal block, by a hit taken for a friend. */
+	public static float BULWARK_GRUDGE_JUST = 0.22f, BULWARK_GRUDGE_PER_DAMAGE = 0.02f, BULWARK_GRUDGE_BLOCK = 0.06f, BULWARK_GRUDGE_COVER = 0.15f;
+	/** It stays so many ticks, then fades by this much a second; at full you walk this much slower. */
+	public static int BULWARK_GRUDGE_KEEP_TICKS = 100;
+	public static float BULWARK_GRUDGE_FADE = 0.05f, BULWARK_GRUDGE_SLOW = 0.15f;
+	/** Bash: empty bar, and what a full bar adds. */
+	public static float BULWARK_BASH_DAMAGE = 1.5f, BULWARK_BASH_DAMAGE_FULL = 2.5f, BULWARK_BASH_PUSH = 0.45f, BULWARK_BASH_PUSH_FULL = 0.75f,
+			BULWARK_BASH_BALANCE = 0.18f, BULWARK_BASH_BALANCE_FULL = 0.4f, BULWARK_BASH_REACH = 3.2f, BULWARK_BASH_DEGREES = 50f;
+	public static int BULWARK_BASH_REST_TICKS = 16;
+	public static float BULWARK_COVER_RANGE = 8f;
+	public static int BULWARK_COVER_TICKS = 40, BULWARK_COVER_REST_TICKS = 80;
+	public static float BULWARK_THROW_DAMAGE = 3f, BULWARK_THROW_BALANCE = 0.25f, BULWARK_THROW_RANGE = 16f, BULWARK_THROW_HOP = 7f, BULWARK_THROW_SPEED = 1.2f;
+	public static int BULWARK_THROW_HITS = 3, BULWARK_THROW_REST_TICKS = 60;
+	/** Springboard: speed up (1.2 = about 7 blocks) and ahead, the pause per friend, how long the free fall may take. */
+	public static float BULWARK_SPRING_UP = 1.2f, BULWARK_SPRING_AHEAD = 0.3f;
+	public static int BULWARK_SPRING_REST_TICKS = 15, BULWARK_SPRING_FREE_TICKS = 240;
+
+	// ==== Freerunner: RUNNER_
+	/** Slide: how long, how much faster than running at its start; what it does to whoever stands in the way. */
+	public static int RUNNER_SLIDE_TICKS = 18, RUNNER_SLIDE_REST = 10, RUNNER_TRIP_TICKS = 24;
+	public static float RUNNER_SLIDE_BOOST = 1.4f, RUNNER_SLIDE_DAMAGE = 1f, RUNNER_SLIDE_BALANCE = 0.25f, RUNNER_KICK_DAMAGE = 4f, RUNNER_KICK_BALANCE = 0.4f;
+	/** Roll: sneak at most this long before the ground; the share of the fall damage that is left. */
+	public static int RUNNER_ROLL_TICKS = 8;
+	public static float RUNNER_ROLL_KEEPS = 0.3f;
+	/** Wall run: how long one lasts, how many before the feet have to touch the ground again. */
+	public static int RUNNER_WALL_TICKS = 30, RUNNER_WALL_MAX = 4;
+	/** Flow: what a move adds (the same one again: a quarter), lost per second in motion and standing still. */
+	public static float RUNNER_FLOW_MOVE = 0.2f, RUNNER_FLOW_FADE = 0.03f, RUNNER_FLOW_DRAIN = 0.5f;
+
+	// ==== Loot Goblin: GOBLIN_
+	/** Picking a pocket: ticks until the victim hears something, and until it is done (at least 10 later). Quieter Steps makes the first one longer. */
+	public static int GOBLIN_RUSTLE_TICKS = 18, GOBLIN_PICK_TICKS = 34, GOBLIN_QUIET_TICKS = 4;
+	public static float GOBLIN_REACH = 2.6f;
+	/** Caught: how long the thief stumbles; seconds until the same pocket may be tried again. */
+	public static int GOBLIN_STUMBLE_TICKS = 20, GOBLIN_AGAIN_SECONDS = 20;
+	/** Smoke Exit: ticks and strength of the speed. Quieter Steps: from how far (share) mobs see somebody who sneaks. */
+	public static int GOBLIN_SMOKE_TICKS = 40;
+	public static float GOBLIN_SMOKE_SPEED = 0.4f, GOBLIN_QUIET_SIGHT = 0.5f;
+	/** The stash: how far from the victim it must be, seconds between two moves of it, minutes until the owner gets a new trinket. */
+	public static float GOBLIN_STASH_FAR = 24f;
+	public static int GOBLIN_STASH_MOVE_SECONDS = 300, GOBLIN_NEW_MINUTES = 10, GOBLIN_POINTS_PLAYER = 3, GOBLIN_POINTS_MOB = 1;
+	/** Ticks to sneak at a stash to take your own trinket back; seconds after switching the pockets on until you may steal. */
+	public static int GOBLIN_TAKE_BACK_TICKS = 30, GOBLIN_POCKETS_SECONDS = 60;
+
+	// ==== Monster Hunter: HUNTER_
+	/** Sneak and look at an enemy this long, this near; then its weak spots show this long. The same one again only after the rest. */
+	public static int HUNTER_STUDY_TICKS = 30, HUNTER_STUDY_SECONDS = 20, HUNTER_STUDY_REST_SECONDS = 10;
+	public static float HUNTER_STUDY_RANGE = 24f;
+	/** Sharpness a full hit and a broken spot cost, and below which the weapon is blunt. */
+	public static float HUNTER_WEAR_HIT = 0.1f, HUNTER_WEAR_BREAK = 0.15f, HUNTER_BLUNT = 0.3f;
+	/** How much of a spot (1 = broken) a hit takes: blunt, a fully drawn arrow. */
+	public static float HUNTER_BITE_BLUNT = 0.34f, HUNTER_BITE_ARROW = 0.5f;
+	/** Broken: the head dazes, the arms hit weaker, the legs trip and slow. Ticks; players get the player numbers, bosses the boss numbers. */
+	public static int HUNTER_DAZE_TICKS = 40, HUNTER_DAZE_PLAYER_TICKS = 16, HUNTER_WEAK_TICKS = 160, HUNTER_LEGS_TICKS = 120, HUNTER_TRIP_TICKS = 24, HUNTER_PLAYER_TICKS = 60, HUNTER_BOSS_TICKS = 50;
+	public static float HUNTER_WEAK = 0.35f, HUNTER_SLOW = 0.4f, HUNTER_BOSS_EFFECT = 0.12f;
+	public static int HUNTER_WHET_TICKS = 24;
+	/** Big Swing: ticks until the flash, how long the flash lasts, held longer than this = nothing. */
+	public static int HUNTER_SWING_TICKS = 18, HUNTER_SWING_FLASH = 6, HUNTER_SWING_MAX = 60;
+	public static float HUNTER_SWING_DAMAGE = 7f, HUNTER_SWING_EARLY = 0.5f, HUNTER_SWING_BALANCE = 0.45f, HUNTER_SWING_REACH = 1f, HUNTER_SWING_ANGLE = 75f, HUNTER_SWING_SLOW = 0.35f;
+	/** An enemy with at least this much health is a catch worth a trophy. */
+	public static float HUNTER_TROPHY_HEALTH = 16f;
+
+	// ==== Field Cook: COOK_
+	/** Pieces in one pot; with friends at the fire (level 3); dishes ready at most. */
+	public static int COOK_PIECES = 3, COOK_FEAST_PIECES = 5, COOK_DISHES = 3;
+	/** Ticks without another piece until it is done; the same with friends around at level 3; the last stir. */
+	public static int COOK_PAUSE_TICKS = 50, COOK_FEAST_PAUSE_TICKS = 120, COOK_STIR_TICKS = 14;
+	/** Seconds of the effect for each piece: strength, speed, regeneration, jump; the prank. */
+	public static int COOK_MEAT_SECONDS = 20, COOK_FISH_SECONDS = 25, COOK_VEG_SECONDS = 7, COOK_SWEET_SECONDS = 25, COOK_PRANK_SECONDS = 4;
+	/** A feast lasts this much longer; no effect of ours is ever longer than the last number (seconds). */
+	public static float COOK_FEAST_FACTOR = 1.5f;
+	public static int COOK_MAX_SECONDS = 90;
+	public static float COOK_FEAST_RANGE = 8f, COOK_TOSS_RANGE = 16f, COOK_LEAVE_RANGE = 10f;
+	public static float COOK_BONK_DAMAGE = 0.5f, COOK_BONK_BALANCE = 0.1f;
+	public static int COOK_BONK_TICKS = 14, COOK_BONK_REST_TICKS = 120;
+
+	// ==== Duelist: DUELIST_
+	/** A tap parries for this long, a little longer with ping (one tick per 50 ms, at most the second number). */
+	public static int DUELIST_PARRY_TICKS = 7, DUELIST_PARRY_PING = 3;
+	/** After a miss: open for so long, longer for every miss in a row (up to three more), hit harder and slower on foot. */
+	public static int DUELIST_OPEN_TICKS = 14, DUELIST_OPEN_MORE = 6;
+	public static float DUELIST_OPEN_DAMAGE = 1.25f, DUELIST_OPEN_SLOW = 0.3f;
+	/** Balance (1 = full) the parried one loses, and Focus a parry gives. Focus fades after so many seconds without a parry. */
+	public static float DUELIST_PARRY_BALANCE = 0.3f, DUELIST_FOCUS_PARRY = 0.34f;
+	public static int DUELIST_FOCUS_SECONDS = 12;
+	/** A perfect parry: the tap came at most this many ticks before the hit. Its riposte lands without a wind-up; it heals nothing. */
+	public static int DUELIST_PERFECT_TICKS = 2;
+	/** A parry throws the attacker back this hard (blocks a tick), a perfect one harder; the duelist slides back a little. */
+	public static float DUELIST_THROW_BACK = 0.3f, DUELIST_THROW_BACK_PERFECT = 0.42f, DUELIST_SLIDE = 0.2f;
+	/** Deflect: how fast a parried arrow flies back at the shooter (a full bow shoots at 3), after standing still for so long. */
+	public static float DUELIST_ARROW_SPEED = 3f;
+	public static int DUELIST_ARROW_REST = 2;
+	/** Impact frames (Aura Points 6.2+), for parried bosses and the riposte with full Focus: seconds between two of one duelist. */
+	public static int DUELIST_FRAME_REST = 6;
+	/** Riposte: how long after a parry, from how far, x what the sword does, and Balance. */
+	public static int DUELIST_RIPOSTE_TICKS = 26;
+	public static float DUELIST_RIPOSTE_RANGE = 4.5f, DUELIST_RIPOSTE_DAMAGE = 1.3f, DUELIST_RIPOSTE_BALANCE = 0.3f;
+	/** Draw Cut: ticks without an attack or a parry, range, x what the sword does, and Balance. */
+	public static int DUELIST_DRAW_TICKS = 30;
+	public static float DUELIST_DRAW_RANGE = 6f, DUELIST_DRAW_DAMAGE = 1.2f, DUELIST_DRAW_BALANCE = 0.3f;
+	/** The glint comes this many ticks before the hit; 0 = no glints. */
+	public static int DUELIST_TELL_TICKS = 10;
+
 	public static final String PUFFISH_CATEGORY_PVP = "aura_pvp";
 
 	/** Overview tree listing the abilities. */

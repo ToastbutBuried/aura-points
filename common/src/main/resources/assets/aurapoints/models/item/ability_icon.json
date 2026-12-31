@@ -1229,6 +1229,19 @@
   },
   {
    "predicate": {
+    "custom_model_data": 1036
+   },
+   "model": "minecraft:item/iron_sword"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1036,
+    "aurapoints:reworked": 1
+   },
+   "model": "minecraft:item/iron_sword"
+  },
+  {
+   "predicate": {
     "custom_model_data": 2001
    },
    "model": "minecraft:item/book"

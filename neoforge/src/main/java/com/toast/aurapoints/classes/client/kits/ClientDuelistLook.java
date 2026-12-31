@@ -1,0 +1,163 @@
+package com.toast.aurapoints.classes.client.kits;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import com.toast.aurapoints.classes.ClassesAddon;
+import com.toast.aurapoints.classes.client.AuraClient;
+import com.toast.aurapoints.classes.client.moves.ClientMoves;
+import com.toast.aurapoints.classes.core.Net;
+import com.toast.aurapoints.classes.moves.Move;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** CLIENT ONLY. The Duelist's own sword in first person, and the glint on whoever is about to hit them. */
+@EventBusSubscriber(modid = ClassesAddon.ID, value = Dist.CLIENT)
+final class ClientDuelistLook {
+	private ClientDuelistLook() {
+	}
+
+	/** Entity -> age of its glint in ticks. */
+	private static final Map<Integer, Integer> GLINTS = new HashMap<>();
+	private static final int LIFE = 7;
+
+	static void init() {
+	}
+
+	static {
+		Net.onClient("dueltell", t -> {
+			GLINTS.put(t.getInt("id"), 0);
+			var level = Minecraft.getInstance().level;
+			Entity e = level == null ? null : level.getEntity(t.getInt("id"));
+			// from where it is: the ear knows the side, too
+			if (e != null) level.playLocalSound(e.getX(), e.getEyeY(), e.getZ(), SoundEvents.AMETHYST_CLUSTER_HIT, SoundSource.PLAYERS, 0.55f, 2f, false);
+		});
+	}
+
+	static void tick() {
+		if (GLINTS.isEmpty()) return;
+		GLINTS.replaceAll((k, v) -> v + 1);
+		GLINTS.values().removeIf(v -> v > LIFE);
+	}
+
+	// ---- the glint: a star with four thin points
+
+	@SubscribeEvent
+	public static void onRender(RenderLevelStageEvent event) {
+		if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || GLINTS.isEmpty() || !(ClientClasses.kit() instanceof ClientDuelist)) return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null) return;
+		float t = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+		Vec3 cam = event.getCamera().getPosition();
+		var buffers = mc.renderBuffers().bufferSource();
+		VertexConsumer to = buffers.getBuffer(RenderType.lightning());
+		for (var g : GLINTS.entrySet()) {
+			Entity e = mc.level.getEntity(g.getKey());
+			if (e == null) continue;
+			float age = Math.max(0, g.getValue() - 1 + t), u = age / LIFE;
+			if (u >= 1) continue;
+			// there at once, gone softly
+			float size = age < 1 ? 0.4f + 0.6f * age : 1 - Mth.square((age - 1) / (LIFE - 1));
+			Vec3 at = e.getPosition(t).add(0, e instanceof AbstractArrow ? 0.05 : e.getEyeHeight() + 0.05, 0);
+			Vec3 look = cam.subtract(at);
+			double far = look.length();
+			// in front of the face, not inside it
+			if (!(e instanceof AbstractArrow)) at = at.add(look.normalize().scale(Math.min(far * 0.4, e.getBbWidth() * 0.5 + 0.3)));
+			float big = size * (0.42f + 0.045f * (float) Math.min(far, 24));
+			PoseStack pose = new PoseStack();
+			pose.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
+			pose.mulPose(event.getCamera().rotation());
+			pose.mulPose(Axis.ZP.rotationDegrees(12 + 30 * u));
+			Matrix4f m = pose.last().pose();
+			star(to, m, big, big * 0.085f, 0xFF, 0xC8, 0x7A, 170);
+			star(to, m, big * 0.72f, big * 0.05f, 0xFF, 0xFF, 0xFF, 255);
+			pose.mulPose(Axis.ZP.rotationDegrees(45));
+			star(to, pose.last().pose(), big * 0.4f, big * 0.05f, 0xFF, 0xE6, 0xC0, 200);
+		}
+		buffers.endBatch(RenderType.lightning());
+	}
+
+	private static void star(VertexConsumer to, Matrix4f m, float r, float w, int red, int green, int blue, int alpha) {
+		for (int i = 0; i < 4; i++) {
+			float x = i == 0 ? 1 : i == 2 ? -1 : 0, y = i == 1 ? 1 : i == 3 ? -1 : 0;
+			// from the middle to a thin point; both sides, whichever way round it is seen
+			for (int side = 0; side < 2; side++) {
+				float s = side == 0 ? 1 : -1;
+				to.addVertex(m, -y * w * s, x * w * s, 0).setColor(red, green, blue, alpha);
+				to.addVertex(m, x * r, y * r, 0).setColor(red, green, blue, 0);
+				to.addVertex(m, x * r, y * r, 0).setColor(red, green, blue, 0);
+				to.addVertex(m, y * w * s, -x * w * s, 0).setColor(red, green, blue, alpha);
+			}
+		}
+	}
+
+	// ---- first person: when, then x to the side of the hand, y up, z back, then turns about x, y, z and round the blade itself
+
+	private static final float[] REST = {0.56f, -0.52f, -0.72f, 0, 0, 0, 0};
+	/** Blade across the view, point up to the left, its flat side to the eye. */
+	private static final float[] ACROSS = {0.42f, -0.5f, -0.8f, 0, 0, 52, 80};
+	private static final float[][] READY = {k(0, REST), k(1.2f, ACROSS), k(8, ACROSS), k(10, REST)},
+			PARRY = {k(0, ACROSS), {1, 0.6f, -0.42f, -0.72f, 0, 0, -16, 80}, {3.5f, 0.58f, -0.45f, -0.72f, 0, 0, -12, 74}, k(9, REST)},
+			MISS = {k(0, ACROSS), {2.4f, 0.5f, -0.56f, -0.78f, -10, 0, -64, 80}, {9, 0.5f, -0.6f, -0.78f, -10, 0, -58, 80}, k(14, REST)},
+			RIPOSTE = {{0, 0.6f, -0.5f, -0.4f, -50, 6, 0, 0}, {1.8f, 0.34f, -0.4f, -1.05f, -62, 14, 0, 0}, {4.5f, 0.34f, -0.41f, -1.0f, -60, 14, 0, 0}, k(12, REST)},
+			DRAW = {{0, 0.1f, -0.62f, -0.7f, 0, 0, 78, 80}, {1.6f, -0.1f, -0.5f, -0.7f, -10, 0, 86, 80}, {3, 0.42f, -0.36f, -0.85f, -20, 0, -34, 80}, {6, 0.56f, -0.42f, -0.8f, -20, 0, -52, 80}, k(14, REST)};
+
+	private static float[] k(float when, float[] at) {
+		return new float[]{when, at[0], at[1], at[2], at[3], at[4], at[5], at[6]};
+	}
+
+	@SubscribeEvent
+	public static void onHand(RenderHandEvent event) {
+		LocalPlayer p = Minecraft.getInstance().player;
+		if (p == null || event.getHand() != InteractionHand.MAIN_HAND || !AuraClient.firstPerson()) return;
+		float t = event.getPartialTick(), time = -1;
+		float[][] keys = null;
+		for (Move m : new Move[]{Move.SWORD_READY, Move.SWORD_PARRY, Move.PARRY_MISS, Move.RIPOSTE, Move.DRAW_CUT}) {
+			time = ClientMoves.time(p.getId(), m, t);
+			if (time < 0) continue;
+			keys = m == Move.SWORD_READY ? READY : m == Move.SWORD_PARRY ? PARRY : m == Move.PARRY_MISS ? MISS : m == Move.RIPOSTE ? RIPOSTE : DRAW;
+			break;
+		}
+		ItemStack item = event.getItemStack();
+		if (keys == null || item.isEmpty()) return;
+		event.setCanceled(true);
+		int i = 0;
+		while (i < keys.length - 2 && time >= keys[i + 1][0]) i++;
+		float u = Mth.clamp((time - keys[i][0]) / (keys[i + 1][0] - keys[i][0]), 0, 1);
+		// out fast, back softly
+		u = i == 0 ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u);
+		float[] at = new float[7];
+		for (int n = 0; n < 7; n++) at[n] = Mth.lerp(u, keys[i][n + 1], keys[i + 1][n + 1]);
+		int side = p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+		PoseStack pose = event.getPoseStack();
+		pose.pushPose();
+		pose.translate(side * at[0], at[1], at[2]);
+		pose.mulPose(Axis.YP.rotationDegrees(side * at[4]));
+		pose.mulPose(Axis.ZP.rotationDegrees(side * at[5]));
+		pose.mulPose(Axis.XP.rotationDegrees(at[3]));
+		pose.mulPose(Axis.YP.rotationDegrees(side * at[6]));
+		Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(p, item, side > 0 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, side < 0, pose,
+				event.getMultiBufferSource(), event.getPackedLight());
+		pose.popPose();
+	}
+}

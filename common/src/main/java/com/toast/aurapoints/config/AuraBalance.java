@@ -59,7 +59,7 @@ public final class AuraBalance {
 	private static final java.util.Set<String> RETIRED = java.util.Set.of("WAVES_TWIST_NO_COOLDOWN_HEALTH"); // 5.88.0
 
 	/** The five files, in order: general first, then one per aura. */
-	private static final List<String> SECTIONS = List.of("general", "shadow", "water", "fire", "wind", "frost", "verdant", "thunder", "resonance", "earth", "light", "blood", "mage", "fate", "sand", "spirit", "redstone", "gravity", "void", "handhelds", "arena", "ultimates", "reactions", "combos", "touched", "weekly", "weather");
+	private static final List<String> SECTIONS = List.of("general", "shadow", "water", "fire", "wind", "frost", "verdant", "thunder", "resonance", "earth", "light", "blood", "mage", "fate", "sand", "spirit", "redstone", "gravity", "void", "handhelds", "arena", "ultimates", "reactions", "combos", "touched", "weekly", "weather", "classes");
 
 	/** Field name prefix -> section. Anything not listed is general. */
 	private static final Map<String, String> PREFIXES = new LinkedHashMap<>();
@@ -94,6 +94,7 @@ public final class AuraBalance {
 		PREFIXES.put("TOUCHED_", "touched");
 		PREFIXES.put("STORM_", "weather");
 		for (String p : List.of("WEEKLY_", "COSMETIC")) PREFIXES.put(p, "weekly");
+		for (String p : List.of("CLASSES_", "MOVES_", "CARRY_", "BULWARK_", "RUNNER_", "HUNTER_", "COOK_", "GOBLIN_", "DUELIST_")) PREFIXES.put(p, "classes");
 	}
 
 	/** Each value as the code sets it, before any file is read: what the editor's reset goes back to. */
@@ -310,7 +311,8 @@ public final class AuraBalance {
 			Map.entry("COMBO_SHOCK_", "Electrified Bubble (Bubble + Thunder)"), Map.entry("COMBO_GALE_", "Toxic Gale (Poison cloud + Wind)"),
 			Map.entry("COMBO_GLACIER_", "Glacier (Bubble + Frost)"), Map.entry("COMBO_MAGMA_", "Magma Field (Fire + Earth)"),
 			Map.entry("COMBO_BOIL_", "Boiling Bubble (Bubble + Fire)"), Map.entry("COMBO_PRISM_", "Prism Burst (Bubble + Light)"),
-			Map.entry("WEEKLY_", "Weekly Challenges"), Map.entry("MAGE_MANA_", "Mana Pool"), Map.entry("MAGE_REGEN_", "Mana Regen"),
+			Map.entry("WEEKLY_", "Weekly Challenges"), Map.entry("CLASSES_", "Addon On / Off"), Map.entry("MOVES_", "Bare Hands"), Map.entry("CARRY_", "Grabbing and Throwing"), Map.entry("RUNNER_", "Freerunner"),
+			Map.entry("HUNTER_", "Monster Hunter"), Map.entry("COOK_", "Field Cook"), Map.entry("GOBLIN_", "Loot Goblin"), Map.entry("MAGE_MANA_", "Mana Pool"), Map.entry("MAGE_REGEN_", "Mana Regen"),
 			Map.entry("MAGE_XP_", "Mana Levels (XP)"), Map.entry("MAGE_WISP_", "Mana Wisps"), Map.entry("COSMETIC", "Cosmetics"), Map.entry("BRANCH_", "Branches (all auras)"));
 
 	/** The Ultimates kept in their aura's file: shown on the Ultimates page anyway. */
@@ -659,6 +661,8 @@ public final class AuraBalance {
 				? "Aura Points - team combos: an ally's ability passing through a zone you left (fire, bubble, poison cloud) sets off a combo. "
 				: section.equals("reactions")
 				? "Aura Points - elemental reactions: a hit leaves its element on the target, a matching element sets off a reaction. "
+				: section.equals("classes")
+				? "Aura Points - the classes addon: six classes (/class) and the bare hands (/hands). CLASSES_ENABLED turns all of it on or off. NeoForge only. "
 				: section.equals("general")
 				? "Aura Points - general balance: economy, bosses, Rokaka Fruit, and abilities several auras share (Dash, Lifesteal). "
 				: "Aura Points - " + section.substring(0, 1).toUpperCase(Locale.ROOT) + section.substring(1) + " aura balance. ";
