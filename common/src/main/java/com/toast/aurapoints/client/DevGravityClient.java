@@ -161,7 +161,7 @@ public final class DevGravityClient {
 			var o = Minecraft.getInstance().options;
 			if (t == 0) {
 				put(0, -30, 0);
-				for (String c : List.of("gamemode survival", "kill @e[type=!player]", "fill -14 -60 -14 14 -50 44 air", "gamerule doImmediateRespawn true", "gamerule fallDamage true", "effect give @s minecraft:instant_health 1 5", "auradev gravityset")) command(c);
+				for (String c : List.of("gamerule sendCommandFeedback false", "gamemode survival", "kill @e[type=!player]", "fill -14 -60 -14 14 -50 44 air", "gamerule doImmediateRespawn true", "gamerule fallDamage true", "effect give @s minecraft:instant_health 1 5", "auradev gravityset")) command(c);
 				command(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f 0 0", STAGE.x, STAGE.y, STAGE.z));
 			}
 			if (t == behind) o.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -450,7 +450,7 @@ public final class DevGravityClient {
 					if (t > 10 && t % 4 == 0) where("realwall");
 				}, 20, 30, 50),
 				real("realslam", 60, 200, t -> {
-					if (t == 1) command("summon zombie 0.5 -60 14.5 {Silent:1b,Rotation:[180f,0f]}");
+					if (t == 1) command("summon husk 0.5 -60 14.5 {Silent:1b,Rotation:[180f,0f]}");
 					if (t == 12) cast("shift");
 					if (t > 10 && t % 3 == 0) health("realslam");
 				}, 18, 22, 24, 26, 30),
@@ -463,7 +463,7 @@ public final class DevGravityClient {
 					if (t > 10 && t % 6 == 0) where("realanchor");
 				}, 18, 23, 30, 41, 44, 60, 104),
 				real("realwalk", 200, 60, t -> {
-					if (t == 1) command("summon zombie 2.5 -60 9.5 {Silent:1b,NoAI:1b}");
+					if (t == 1) command("summon husk 2.5 -60 9.5 {Silent:1b,NoAI:1b}");
 					if (t == 12) cast("walk");
 					keys(t > 16 && t < 60, false);
 					Minecraft.getInstance().options.keyJump.setDown(t % 60 == 20 || t % 60 == 21);
@@ -472,7 +472,7 @@ public final class DevGravityClient {
 				}, 14, 26, 36, 52, 58, 60, 62, 90, 110),
 				real("realwrong", 80, 200, t -> {
 					if (t == 1) {
-						command("summon zombie 0.5 -60 8.5 {Silent:1b}");
+						command("summon husk 0.5 -60 8.5 {Silent:1b}");
 						command("fill 9 -60 0 9 -52 20 stone");
 					}
 					if (t == 12) cast("wrong");
@@ -480,7 +480,7 @@ public final class DevGravityClient {
 					if (t > 10 && t % 3 == 0) health("realwrong");
 				}, 11, 14, 17, 20, 23, 26, 29, 32, 36),
 				real("realcatch", 150, 70, t -> {
-					if (t == 1) command("summon zombie 0.5 -60 14.5 {Silent:1b,NoAI:1b}");
+					if (t == 1) command("summon husk 0.5 -60 14.5 {Silent:1b,NoAI:1b}");
 					if (t == 12) cast("catch");
 					if (t > 16 && t < 40 && t % 4 == 0) command("summon arrow " + (0.1 + t % 3 * 0.4) + " -58.4 12.5 {Motion:[0.0,0.0,-1.6]}");
 					if (t == 90) Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
@@ -488,7 +488,7 @@ public final class DevGravityClient {
 					if (t % 10 == 0) health("realcatch");
 				}, 16, 22, 28, 34, 44, 76, 84, 102, 108, 114, 118, 122, 128),
 				real("realmoon", 220, 200, t -> {
-					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon zombie %.1f -60 %.1f {Silent:1b}", 2.5 - 2 * i, 11.5 + i));
+					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon husk %.1f -60 %.1f {Silent:1b}", 2.5 - 2 * i, 11.5 + i));
 					if (t == 4) look(0, -12);
 					if (t == 12) cast("moon");
 					if (t > 40 && t < 60 && t % 6 == 0) command("summon arrow 6.5 -57 9.5 {Motion:[-1.2,0.1,0.0]}");
@@ -497,13 +497,13 @@ public final class DevGravityClient {
 					if (t % 15 == 0) health("realmoon");
 				}, 20, 30, 40, 50, 60, 75, 92, 95, 98, 101, 104, 110, 130, 172, 176),
 				real("realroll", 100, 200, t -> {
-					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon zombie %.1f -60 %.1f {Silent:1b,NoAI:1b}", 1.5 - i, 9.5 + 4 * i));
+					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon husk %.1f -60 %.1f {Silent:1b,NoAI:1b}", 1.5 - i, 9.5 + 4 * i));
 					if (t == 12) cast("roll");
 					if (t % 8 == 0) health("realroll");
 				}, 14, 18, 24, 30, 36, 44, 52, 56, 60, 70, 80),
 				real("realreentry", 220, 200, t -> {
 					var o = Minecraft.getInstance().options;
-					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon zombie %.1f -60 %.1f {Silent:1b,NoAI:1b}", 3.5 - 2 * i, 15.5 + i));
+					if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon husk %.1f -60 %.1f {Silent:1b,NoAI:1b}", 3.5 - 2 * i, 15.5 + i));
 					if (t == 12) cast("reentry");
 					keys(t > 30 && t < 55, false);
 					o.keyAttack.setDown(t == 80 || t == 81);
