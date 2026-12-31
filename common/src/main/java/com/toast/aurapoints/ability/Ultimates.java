@@ -58,7 +58,7 @@ public final class Ultimates {
 
 	/** In gesture-variant order (BendingAnimPacket.GESTURE_ULTIMATE). */
 	public static final Ability[] ORDER = {Ability.ECLIPSE, Ability.TIDAL_ASCENSION, Ability.PHOENIX, Ability.TEMPEST,
-			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM, Ability.EVERYWHERE_AT_ONCE, Ability.SHROOM_TITAN, Ability.ONE_MORE_TIME, Ability.WILD_HUNT, Ability.LAST_STOP};
+			Ability.PERMAFROST, Ability.OVERGROWTH, Ability.JUDGEMENT, Ability.TECTONIC_RIFT, Ability.SUNBURST, Ability.BLOOD_MOON, Ability.SINGULARITY, Ability.LAST_PRISM, Ability.SANCTUM, Ability.STOPPED_CLOCK, Ability.AEGIS, Ability.FORBIDDEN_RITE, Ability.WILD_ROLL, Ability.SOUL_RITUAL, Ability.BORROWED_TIME, Ability.THOUSAND_BLADES, Ability.AVALANCHE, Ability.HOUSE_RULES, Ability.NOTHING_BUT_LIGHT, Ability.SANDSTORM, Ability.EVERYWHERE_AT_ONCE, Ability.SHROOM_TITAN, Ability.ONE_MORE_TIME, Ability.WILD_HUNT, Ability.LAST_STOP, Ability.RE_ENTRY};
 
 	public static Ability of(AuraType aura) {
 		if (aura == null) return null;
@@ -78,6 +78,7 @@ public final class Ultimates {
 			case SAND -> Ability.SANDSTORM;
 			case SPIRIT -> Ability.WILD_HUNT;
 			case REDSTONE -> Ability.LAST_STOP;
+			case GRAVITY -> Ability.RE_ENTRY;
 			default -> null;
 		};
 	}
@@ -159,6 +160,8 @@ public final class Ultimates {
 			Trigger.goBackNow(player, now);
 			return;
 		}
+		// Gravity's Re-entry: up there the key drops you, whatever the cooldown says
+		if (ult == Ability.RE_ENTRY && Gravity.drop(player)) return;
 		if (!AuraAbilities.checkCooldown(player, ult, ult.cooldownTicks(), now)) return;
 		// the Mage's Last Prism is a held channel paid in mana (Mage), not a timed Run
 		if (ult == Ability.LAST_PRISM) {
@@ -281,6 +284,15 @@ public final class Ultimates {
 		// Redstone's Last Stop: the track lays itself, you fight on meanwhile
 		if (ult == Ability.LAST_STOP) {
 			if (Redstone.lastStop(player, now)) {
+				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
+				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
+				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);
+			}
+			return;
+		}
+		// Gravity's Re-entry: Gravity keeps the flight itself, no timed Run (the player steers their shadow)
+		if (ult == Ability.RE_ENTRY) {
+			if (Gravity.reEntry(player, now)) {
 				com.toast.aurapoints.AuraPoints.LOGGER.info("[ultimate] {} used {}", player.getGameProfile().getName(), ult.displayName);
 				com.toast.aurapoints.arena.AuraTrial.onPressed(player, ult, CastMode.TAP);
 				com.toast.aurapoints.arena.ComboTrainer.onCast(player, ult, CastMode.TAP);

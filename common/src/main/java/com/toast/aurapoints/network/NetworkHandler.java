@@ -28,7 +28,7 @@ public final class NetworkHandler {
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar("64");
+		PayloadRegistrar registrar = event.registrar("65");
 		registrar.playToServer(
 				AbilityKeyPacket.TYPE,
 				AbilityKeyPacket.STREAM_CODEC,
@@ -177,6 +177,14 @@ public final class NetworkHandler {
 						com.toast.aurapoints.ability.Avalanche.keys(player, packet.value());
 						com.toast.aurapoints.ability.Sand.keys(player, packet.value());
 						com.toast.aurapoints.ability.Spirit.keys(player, packet.value());
+						return;
+					}
+					if (packet.kind() == RiftInputPacket.GRAVITY_AIM) {
+						com.toast.aurapoints.ability.Gravity.aim(player, packet.id() / 16.0, packet.value() / 16.0);
+						return;
+					}
+					if (packet.kind() == RiftInputPacket.GRAVITY_DROP) {
+						com.toast.aurapoints.ability.Gravity.drop(player);
 						return;
 					}
 					if (!com.toast.aurapoints.rift.Rifts.in(player)) return;
@@ -612,6 +620,10 @@ public final class NetworkHandler {
 				com.toast.aurapoints.ability.Ironbound.pressPulling(player, now);
 			} else if (packet.down() && data.aura == com.toast.aurapoints.ability.AuraType.SAND && com.toast.aurapoints.ability.Sand.surfaced(player)) {
 				// under the ground (Burrow) every Sand key means: come up, right on the press
+				return;
+			} else if (packet.down() && com.toast.aurapoints.ability.Gravity.pressed(player, ability,
+					sneak && com.toast.aurapoints.ability.CastMode.unlocked(player, ability, com.toast.aurapoints.ability.CastMode.SNEAK))) {
+				// falling (Shift): stopped in the air, right on the press; anchored: let go
 				return;
 			} else if (packet.down() && data.aura == com.toast.aurapoints.ability.AuraType.SPIRIT && com.toast.aurapoints.ability.Spirit.pressed(player, ability,
 					sneak && com.toast.aurapoints.ability.CastMode.unlocked(player, ability, com.toast.aurapoints.ability.CastMode.SNEAK))) {

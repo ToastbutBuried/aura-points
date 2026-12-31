@@ -172,6 +172,7 @@ public final class ScreenFx {
 			case FxPacket.IMPACT -> ImpactFrame.onPacket(p.value(), p.text());
 			case FxPacket.SPIRIT -> SpiritFx.onPacket(p.value(), p.text());
 			case FxPacket.REDSTONE -> RedstoneFx.onPacket(p.value(), p.text());
+			case FxPacket.GRAVITY -> GravityFx.onPacket(p.value(), p.text());
 			case FxPacket.FATE -> FateFx.onPacket(p.value(), p.text());
 			case FxPacket.CHOICE -> ChoiceScreen.onPacket(p.text());
 			case FxPacket.WILD_MAGIC -> WildMagicSpinner.onPacket(p.text());

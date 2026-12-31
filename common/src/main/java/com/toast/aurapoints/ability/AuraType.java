@@ -54,7 +54,10 @@ public enum AuraType {
 			Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL, Ability.SECOND_SIGHT, Ability.UNFINISHED_BUSINESS),
 	// you wear the machine (ability/Redstone); no branches yet
 	REDSTONE("Redstone", ChatFormatting.RED, 0xFF3A22,
-			Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY, Ability.SPARE_PARTS, Ability.SHOCK_ABSORBERS);
+			Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY, Ability.SPARE_PARTS, Ability.SHOCK_ABSORBERS),
+	// down is wherever you say it is (ability/Gravity); no branches yet
+	GRAVITY("Gravity", ChatFormatting.LIGHT_PURPLE, 0xFF7DB4,
+			Ability.SHIFT, Ability.WRONG_WAY, Ability.MOON, Ability.SOFT_LANDING, Ability.INERTIA);
 	// Void was an aura until 5.10.0: it is Shadow's Dark branch now (ability/Branch.DARK); old saves are migrated on load
 
 	/** Abilities every aura has. */
@@ -123,6 +126,7 @@ public enum AuraType {
 			case SAND -> java.util.List.of(Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL);
 			case SPIRIT -> java.util.List.of(Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL);
 			case REDSTONE -> java.util.List.of(Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY);
+			case GRAVITY -> java.util.List.of(Ability.SHIFT, Ability.WRONG_WAY, Ability.MOON);
 		};
 	}
 
@@ -201,6 +205,7 @@ public enum AuraType {
 			case SAND -> com.toast.aurapoints.config.AuraConfig.SAND_ROLLABLE;
 			case SPIRIT -> com.toast.aurapoints.config.AuraConfig.SPIRIT_ROLLABLE;
 			case REDSTONE -> com.toast.aurapoints.config.AuraConfig.REDSTONE_ROLLABLE;
+			case GRAVITY -> com.toast.aurapoints.config.AuraConfig.GRAVITY_ROLLABLE;
 		};
 	}
 
@@ -211,6 +216,11 @@ public enum AuraType {
 		return this == FATE;
 	}
 
+	/** {@link #secret}, or not out yet (Gravity while GRAVITY_ROLLABLE is off): only owners see its name in suggestions and lists. */
+	public boolean hidden() {
+		return secret() || this == GRAVITY && !rollable();
+	}
+
 	private static final AuraType[] OPEN = java.util.Arrays.stream(values()).filter(a -> !a.secret()).toArray(AuraType[]::new);
 
 	private static AuraType[] openBut(AuraType... out) {
@@ -218,14 +228,14 @@ public enum AuraType {
 	}
 
 	private static AuraType[] rollableBut(AuraType... out) {
-		return java.util.Arrays.stream(openBut(out)).filter(a -> a != SAND && a != SPIRIT && a != REDSTONE || a.rollable()).toArray(AuraType[]::new);
+		return java.util.Arrays.stream(openBut(out)).filter(a -> a != SAND && a != SPIRIT && a != REDSTONE && a != GRAVITY || a.rollable()).toArray(AuraType[]::new);
 	}
 
-	private static final AuraType[] WITHOUT_SAND = openBut(SAND, SPIRIT, REDSTONE);
+	private static final AuraType[] WITHOUT_SAND = openBut(SAND, SPIRIT, REDSTONE, GRAVITY);
 
-	/** Every aura but the secret ones (and Sand, Spirit and Redstone while their ..._ROLLABLE is off): for lists players see and for random picks (touched mobs, bosses, weekly challenges). */
+	/** Every aura but the secret ones (and Sand, Spirit, Redstone and Gravity while their ..._ROLLABLE is off): for lists players see and for random picks (touched mobs, bosses, weekly challenges). */
 	public static AuraType[] open() {
-		return SAND.rollable() && SPIRIT.rollable() && REDSTONE.rollable() ? OPEN : rollableBut();
+		return SAND.rollable() && SPIRIT.rollable() && REDSTONE.rollable() && GRAVITY.rollable() ? OPEN : rollableBut();
 	}
 
 	/** {@link #open} as it was before Sand (cosmetic/Weekly keeps the rolls of the weeks before it). */
@@ -235,12 +245,17 @@ public enum AuraType {
 
 	/** {@link #open} without Spirit and what came after it, whatever their switches say (cosmetic/Weekly: the week's rolls must not change when one opens). */
 	public static AuraType[] withoutSpirit() {
-		return rollableBut(SPIRIT, REDSTONE);
+		return rollableBut(SPIRIT, REDSTONE, GRAVITY);
 	}
 
-	/** {@link #open} without Redstone, whatever its switch says. */
+	/** {@link #open} without Redstone and Gravity, whatever their switches say. */
 	public static AuraType[] withoutRedstone() {
-		return rollableBut(REDSTONE);
+		return rollableBut(REDSTONE, GRAVITY);
+	}
+
+	/** {@link #open} without Gravity, whatever its switch says. */
+	public static AuraType[] withoutGravity() {
+		return rollableBut(GRAVITY);
 	}
 
 	/** What commands suggest for it: the name players know. {@link #byId} takes this and the id. */

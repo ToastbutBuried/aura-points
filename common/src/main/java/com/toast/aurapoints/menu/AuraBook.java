@@ -247,6 +247,7 @@ public final class AuraBook {
 			case SAND -> Items.SAND;
 			case SPIRIT -> Items.SOUL_LANTERN;
 			case REDSTONE -> Items.PISTON;
+			case GRAVITY -> Items.SHULKER_SHELL;
 		};
 	}
 

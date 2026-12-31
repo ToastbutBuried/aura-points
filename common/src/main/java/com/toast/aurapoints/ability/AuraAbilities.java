@@ -860,7 +860,27 @@ public final class AuraAbilities {
 		LAST_STOP("Last Stop", true, () ->
 				"Press your Ultimate key looking at an enemy up to " + fmt((float) AuraConfig.REDSTONE_LAST_RANGE) + " blocks away: you throw a bundle of rails, and it lays a track to them, piece by piece. "
 						+ "Then a cart full of TNT comes down it. " + fmt(AuraConfig.REDSTONE_LAST_DAMAGE) + " damage where it ends, less further out, " + fmt(AuraConfig.REDSTONE_LAST_TRACK_DAMAGE)
-						+ " to everyone it runs over. The track stops following once it is laid, so they can still run. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
+						+ " to everyone it runs over. The track stops following once it is laid, so they can still run. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown."),
+		// ---- Gravity (ability/Gravity) ----
+		SHIFT("Shift", true, () ->
+				"You fall to where you look, up or sideways too: for up to " + fmt(AuraConfig.GRAVITY_SHIFT_TICKS / 20f) + "s or " + fmt((float) AuraConfig.GRAVITY_SHIFT_RANGE) + " blocks, faster and faster. "
+						+ "Press again to stop dead in the air. Fall into an enemy: " + fmt(AuraConfig.GRAVITY_SHIFT_SLAM_DAMAGE) + " damage and they fly off. " + fmt(AuraConfig.GRAVITY_SHIFT_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		WRONG_WAY("Wrong Way", true, () ->
+				"The enemy you look at (up to " + fmt((float) AuraConfig.GRAVITY_WRONG_RANGE) + " blocks away) is grabbed: flick your view, and they fall that way. If a block stops them, " + fmt(AuraConfig.GRAVITY_WRONG_DAMAGE) + " damage and "
+						+ fmt(AuraConfig.GRAVITY_WRONG_BLOCK_DAMAGE) + " more a block they fell, up to " + fmt(AuraConfig.GRAVITY_WRONG_MAX_DAMAGE) + ". If they hit somebody, both take it. Bosses don't move and take "
+						+ fmt(AuraConfig.GRAVITY_WRONG_BOSS_DAMAGE) + ". " + fmt(AuraConfig.GRAVITY_WRONG_COOLDOWN_TICKS / 20f) + "s cooldown."),
+		MOON("Moon", true, () ->
+				"A small moon hangs where you look for " + fmt(AuraConfig.GRAVITY_MOON_TICKS / 20f) + "s. Enemies within " + fmt((float) AuraConfig.GRAVITY_MOON_RADIUS) + " blocks are pulled round it, take " + fmt(AuraConfig.GRAVITY_MOON_DAMAGE)
+						+ " damage again and again and are flung away. Enemy arrows circle it and fall down. " + fmt(AuraConfig.GRAVITY_MOON_COOLDOWN_TICKS / 20f) + "s cooldown once it is gone."),
+		SOFT_LANDING("Soft Landing", false, () ->
+				(AuraConfig.GRAVITY_SOFT_FALL_REDUCTION >= 1 ? "You take no fall damage" : "You take " + Math.round(AuraConfig.GRAVITY_SOFT_FALL_REDUCTION * 100) + "% less fall damage") + ", and flying into a wall doesn't hurt you."),
+		INERTIA("Inertia", false, () ->
+				"The blocks you fell or flew in the last " + fmt(AuraConfig.GRAVITY_INERTIA_TICKS / 20f) + "s go into your next melee hit: +" + fmt(AuraConfig.GRAVITY_INERTIA_DAMAGE) + " damage a block, up to +" + fmt(AuraConfig.GRAVITY_INERTIA_MAX)
+						+ ". A number near your crosshair shows it."),
+		RE_ENTRY("Re-entry", true, () ->
+				"Press your Ultimate key: you shoot up into the sky, where nothing can touch you. Move your shadow over the ground for up to " + fmt(AuraConfig.GRAVITY_REENTRY_STEER_TICKS / 20f) + "s, " + fmt((float) AuraConfig.GRAVITY_REENTRY_RANGE)
+						+ " blocks far, then attack or press again to come down as a meteor: " + fmt(AuraConfig.GRAVITY_REENTRY_DAMAGE) + " damage in the middle, " + fmt(AuraConfig.GRAVITY_REENTRY_EDGE_DAMAGE) + " at the edge ("
+						+ fmt((float) AuraConfig.GRAVITY_REENTRY_RADIUS) + " blocks). Everybody sees where it will hit. " + AuraConfig.ULTIMATE_COOLDOWN_SECONDS + "s cooldown.");
 
 		public final String displayName;
 		public final boolean active;
@@ -948,12 +968,15 @@ public final class AuraAbilities {
 				case KICK_OFF -> AuraConfig.REDSTONE_BOOTS_COOLDOWN_TICKS;
 				case PISTON_FIST -> AuraConfig.REDSTONE_FIST_COOLDOWN_TICKS;
 				case VOLLEY -> AuraConfig.REDSTONE_PACK_COOLDOWN_TICKS;
+				case SHIFT -> AuraConfig.GRAVITY_SHIFT_COOLDOWN_TICKS;
+				case WRONG_WAY -> AuraConfig.GRAVITY_WRONG_COOLDOWN_TICKS;
+				case MOON -> AuraConfig.GRAVITY_MOON_COOLDOWN_TICKS;
 				// Mage spells have no cooldown: Mage gates them with mana and MAGE_CAST_DELAY_TICKS
 				case ARCANE_BOLT, ARCANE_RAY, ARCANE_BARRIER, ARCANE_ORB, LAST_PRISM, MENDING_BOLT, PURIFY, SPIRIT_TETHER, BLOOM_ORB,
 						CHRONO_BOLT, TIME_SKIP, DELAY, TEMPO_FIELD, RUNE_WHIP, WAR_CRY, RUNE_WALL, RUNE_BOULDER, HEX_BOLT, NO_CLIP, CHEAT_DEATH, THEFT, ELEMENT_BOLT, PAGE_TURN, KEEP, CONJURE,
 						SOUL_BOLT, POUNCE, BONE_WARD, RAISE,
 						BLOOD_LANCE, BLOOD_BOIL, BLOOD_WARD, BLOOD_PACT -> 0;
-				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM, EVERYWHERE_AT_ONCE, SHROOM_TITAN, ONE_MORE_TIME, WILD_HUNT, LAST_STOP ->
+				case NOTHING_BUT_LIGHT, ECLIPSE, TIDAL_ASCENSION, PHOENIX, TEMPEST, PERMAFROST, OVERGROWTH, JUDGEMENT, TECTONIC_RIFT, SUNBURST, BLOOD_MOON, SINGULARITY, SANCTUM, STOPPED_CLOCK, AEGIS, FORBIDDEN_RITE, WILD_ROLL, SOUL_RITUAL, BORROWED_TIME, THOUSAND_BLADES, AVALANCHE, HOUSE_RULES, SANDSTORM, EVERYWHERE_AT_ONCE, SHROOM_TITAN, ONE_MORE_TIME, WILD_HUNT, LAST_STOP, RE_ENTRY ->
 						AuraConfig.ULTIMATE_COOLDOWN_SECONDS * 20;
 				default -> 0;
 			};
@@ -990,7 +1013,7 @@ public final class AuraAbilities {
 					Ability.POUNCE, Ability.BONE_WARD, Ability.RAISE, Ability.BLOOD_BOIL, Ability.BLOOD_WARD, Ability.BLOOD_PACT,
 					Ability.METAL_CABLE, Ability.SHARD_VOLLEY, Ability.IRON_GRIP, Ability.GLIDE, Ability.SKATE_SLASH, Ability.SLICK, Ability.KINDLE, Ability.CALL_FIRE, Ability.STREAK, Ability.DRAW, Ability.SLEEVE, Ability.PICK_A_CARD,
 					Ability.SAND_SLIP, Ability.SAND_BLAST, Ability.SAND_WALL, Ability.MARKED_KNIFE, Ability.FLASH, Ability.DIVERT, Ability.PUFFBALL, Ability.HIJACK, Ability.TRAP_CAP, Ability.PRIME, Ability.CLICK, Ability.SEEKER,
-					Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL, Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY);
+					Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL, Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY, Ability.SHIFT, Ability.WRONG_WAY, Ability.MOON);
 
 	/** /aura lock all is on (mirror of AuraState.allLocked, set on server start and by the command). */
 	public static boolean allLocked = false;
@@ -1239,6 +1262,8 @@ public final class AuraAbilities {
 		if (Spirit.refuses(player, ability)) return false;
 		// Redstone: the part it comes from was knocked off
 		if (Redstone.refuses(player, ability)) return false;
+		// Gravity: nobody casts from up in the sky
+		if (Gravity.refuses(player)) return false;
 		// a mastered aura's abilities go off with more particles
 		float boost = AuraFx.boost;
 		AuraFx.boost = Mastery.particleBoost(player);
@@ -1421,6 +1446,9 @@ public final class AuraAbilities {
 			case KICK_OFF -> Redstone.boots(player, now, CastMode.TAP);
 			case PISTON_FIST -> Redstone.fist(player, now, CastMode.TAP);
 			case VOLLEY -> Redstone.pack(player, now, CastMode.TAP);
+			case SHIFT -> Gravity.shift(player, now, CastMode.TAP);
+			case WRONG_WAY -> Gravity.wrongWay(player, now, CastMode.TAP);
+			case MOON -> Gravity.moon(player, now, CastMode.TAP);
 			default -> false;
 		};
 	}

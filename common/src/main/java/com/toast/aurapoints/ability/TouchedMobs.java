@@ -302,6 +302,14 @@ public final class TouchedMobs {
 				AuraFx.line(level, c, tc, AuraFx.dust(0xFF3A22, 1.0f), (int) (dist * 4));
 				AuraFx.sound(level, mob, AuraSounds.REDSTONE_FIST.value(), 1.0f, 0.8f);
 			}
+			case GRAVITY -> { // Wrong way up: they fall upwards for a moment
+				if (dist > 8) return false;
+				t.hurt(src, dmg * 0.6f);
+				t.setDeltaMovement(t.getDeltaMovement().x, 0.85, t.getDeltaMovement().z);
+				t.hurtMarked = true;
+				AuraFx.line(level, c, tc, AuraFx.dust(0xFF7DB4, 1.0f), (int) (dist * 4));
+				AuraFx.sound(level, mob, AuraSounds.GRAVITY_WRONG.value(), 1.0f, 0.9f);
+			}
 			case FATE -> { // Coin toss: a hard hit, or it hurts itself
 				if (dist > 8) return false;
 				boolean heads = mob.getRandom().nextInt(3) > 0;

@@ -251,6 +251,16 @@ public record FxPacket(byte kind, int value, String text) implements CustomPacke
 	 * Last Stop: "throw,ID,x,y,z" (the first point), "rail,ID,N,x,y,z" (point N), "cart,ID,WAITS,TICKS", "boom,ID".
 	 */
 	public static final byte REDSTONE = 49;
+	/**
+	 * Gravity (ability/Gravity -> client/GravityFx): value = the caster's entity id. What lasts is repeated every second (0 left = over), LEFT/TOTAL in ticks.
+	 * "shift,LEFT,TOTAL,dx,dy,dz" (the caster's own client moves its player by it, as fast as Gravity.shiftSpeed says), "stop,TICKS" (hangs), "slam,ENTITY,x,y,z",
+	 * "anchor,LEFT,TOTAL,x,y,z", "walk,JUMPS,LEFT", "land,x,y,z,RADIUS", "grab,ENTITY" (before the flick), "wrong,ENTITY,LEFT,dx,dy,dz", "crash,ENTITY,x,y,z,BLOCKS",
+	 * "catch,LEFT,TOTAL", "caught,COUNT,KINDS" (";" between entity type ids, the whole state each time), "return,x,y,z,COUNT,TICKS",
+	 * "moon,x,y,z,RADIUS,LEFT,TOTAL", "pull,ENTITY", "moonend,x,y,z", "flyby,x,y,z,TICKS" (the own client moves), "roll,ID,x,y,z,dx,dz,SIZE,LEFT" every 2 ticks, "rollend,ID,x,y,z,SIZE".
+	 * Re-entry: "up,x,y,z,TICKS", "aim,x,y,z,LEFT" (to the caster only until the spot is fixed), "fall,x,y,z,TICKS,RADIUS" (fixed: shadow and meteor), "impact,x,y,z,RADIUS"; "over".
+	 * To the caster only: "range,BLOCKS", "inertia,TENTHS".
+	 */
+	public static final byte GRAVITY = 50;
 
 	public static final Type<FxPacket> TYPE =
 			new Type<>(ResourceLocation.fromNamespaceAndPath("aurapoints", "fx"));

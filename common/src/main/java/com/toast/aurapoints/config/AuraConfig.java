@@ -3803,6 +3803,104 @@ public final class AuraConfig {
 	public static float REDSTONE_LAST_TRACK_DAMAGE = 4.0f;
 
 	// ---------------------------------------------------------------
+	// Gravity: aurapoints-gravity.json (ability/Gravity).
+	// ---------------------------------------------------------------
+
+	/** Whether /aura roll can land on Gravity. Off: nothing random shows it either (AuraType.open), only an owner gives it (/aura setaura). Before it goes on: cosmetic/Weekly.GRAVITY_WEEK, and the altar hall's map version. */
+	public static boolean GRAVITY_ROLLABLE = false;
+	/** Key 1, Shift: how long and how far you fall at most (how fast: Gravity.shiftSpeed, the client moves by it too), and how long you hang after a stop. */
+	public static int GRAVITY_SHIFT_COOLDOWN_TICKS = 9 * 20;
+	public static int GRAVITY_SHIFT_TICKS = 50;
+	public static double GRAVITY_SHIFT_RANGE = 40.0;
+	public static int GRAVITY_SHIFT_HANG_TICKS = 10;
+	/** Falling into an enemy: damage (Inertia comes on top), and how hard they are knocked along (blocks a tick). */
+	public static float GRAVITY_SHIFT_SLAM_DAMAGE = 3.0f;
+	public static double GRAVITY_SHIFT_SLAM_PUSH = 1.0;
+	/** Anchor: how long at most. */
+	public static int GRAVITY_ANCHOR_TICKS = 80;
+	public static double GRAVITY_ANCHOR_COOLDOWN_FACTOR = 0.8;
+	/** Moonwalk: jumps, the time for them, how high (blocks), how much of the normal gravity is left, and each landing: how wide, damage, how hard they pop up. */
+	public static int GRAVITY_WALK_JUMPS = 3;
+	public static int GRAVITY_WALK_TICKS = 12 * 20;
+	public static double GRAVITY_WALK_HEIGHT = 5.0;
+	public static double GRAVITY_WALK_GRAVITY = 0.4;
+	public static double GRAVITY_WALK_RADIUS = 3.0;
+	public static float GRAVITY_WALK_DAMAGE = 3.0f;
+	public static double GRAVITY_WALK_POP = 0.4;
+	public static double GRAVITY_WALK_COOLDOWN_FACTOR = 1.2;
+	/** Key 2, Wrong Way: how far, how long the grab waits for your flick, and how many degrees count as one (less = they fall away from you). */
+	public static int GRAVITY_WRONG_COOLDOWN_TICKS = 11 * 20;
+	public static double GRAVITY_WRONG_RANGE = 20.0;
+	public static int GRAVITY_WRONG_FLICK_TICKS = 6;
+	public static double GRAVITY_WRONG_FLICK_DEGREES = 4.0;
+	/** How long mobs and players fall, and a player's share of the speed. */
+	public static int GRAVITY_WRONG_TICKS = 24;
+	public static int GRAVITY_WRONG_PLAYER_TICKS = 12;
+	public static double GRAVITY_WRONG_PLAYER_SPEED = 0.6;
+	/** A block stops them: damage, more for every block they fell, at most. Bosses are only hurt. */
+	public static float GRAVITY_WRONG_DAMAGE = 2.0f;
+	public static float GRAVITY_WRONG_BLOCK_DAMAGE = 0.35f;
+	public static float GRAVITY_WRONG_MAX_DAMAGE = 9.0f;
+	public static float GRAVITY_WRONG_BOSS_DAMAGE = 4.0f;
+	/** Catch: how long the ring stands, how wide, how many shots at most, and how long you keep them. */
+	public static int GRAVITY_CATCH_TICKS = 60;
+	public static double GRAVITY_CATCH_RADIUS = 2.5;
+	public static int GRAVITY_CATCH_MAX = 12;
+	public static int GRAVITY_CATCH_KEEP_TICKS = 20 * 20;
+	public static double GRAVITY_CATCH_COOLDOWN_FACTOR = 1.0;
+	/** Return: how far away the target may be, from how high the shots fall, damage each, how wide, over how many ticks. */
+	public static double GRAVITY_RETURN_RANGE = 32.0;
+	public static double GRAVITY_RETURN_HEIGHT = 12.0;
+	public static float GRAVITY_RETURN_DAMAGE = 3.0f;
+	public static double GRAVITY_RETURN_RADIUS = 2.5;
+	public static int GRAVITY_RETURN_TICKS = 10;
+	/** Key 3, Moon: the cooldown starts when it is gone; how far away it can hang, how long, how wide it pulls. */
+	public static int GRAVITY_MOON_COOLDOWN_TICKS = 18 * 20;
+	public static double GRAVITY_MOON_RANGE = 16.0;
+	public static int GRAVITY_MOON_TICKS = 8 * 20;
+	public static double GRAVITY_MOON_RADIUS = 6.0;
+	/** Mobs circle it this far out for this long, take damage every so many ticks, and are flung away (blocks a tick). */
+	public static double GRAVITY_MOON_ORBIT = 3.5;
+	public static int GRAVITY_MOON_HOLD_TICKS = 60;
+	public static float GRAVITY_MOON_DAMAGE = 1.0f;
+	public static int GRAVITY_MOON_EVERY_TICKS = 10;
+	public static double GRAVITY_MOON_FLING = 1.1;
+	/** Players only feel a pull: how long, how strong (blocks a tick, added each tick). */
+	public static int GRAVITY_MOON_PLAYER_TICKS = 30;
+	public static double GRAVITY_MOON_PLAYER_PULL = 0.08;
+	/** Flyby: how close to the moon, the turn round it, how fast you are flung, how often a moon, ticks between two. */
+	public static double GRAVITY_FLYBY_RANGE = 24.0;
+	public static int GRAVITY_FLYBY_TICKS = 12;
+	public static double GRAVITY_FLYBY_SPEED = 1.8;
+	public static int GRAVITY_FLYBY_USES = 2;
+	public static int GRAVITY_FLYBY_EVERY_TICKS = 40;
+	/** Rolling Moon: how far, how fast (blocks a tick), its radius at the start and the end, damage at the start and the end, and the burst. */
+	public static double GRAVITY_ROLL_RANGE = 24.0;
+	public static double GRAVITY_ROLL_SPEED = 0.6;
+	public static double GRAVITY_ROLL_SIZE = 1.0;
+	public static double GRAVITY_ROLL_MAX_SIZE = 2.2;
+	public static float GRAVITY_ROLL_DAMAGE = 5.0f;
+	public static float GRAVITY_ROLL_MAX_DAMAGE = 10.0f;
+	public static float GRAVITY_ROLL_BURST_DAMAGE = 4.0f;
+	public static double GRAVITY_ROLL_BURST_RADIUS = 3.0;
+	public static double GRAVITY_ROLL_COOLDOWN_FACTOR = 1.3;
+	/** Soft Landing: less fall damage (1 = none). */
+	public static double GRAVITY_SOFT_FALL_REDUCTION = 1.0;
+	/** Inertia: the blocks of how many ticks count, damage a block, at most. */
+	public static int GRAVITY_INERTIA_TICKS = 40;
+	public static float GRAVITY_INERTIA_DAMAGE = 0.25f;
+	public static float GRAVITY_INERTIA_MAX = 6.0f;
+	/** Re-entry: how long you may steer, how far from where you left, how high the camera hangs, and from when on the spot is fixed (ticks before the hit). */
+	public static int GRAVITY_REENTRY_STEER_TICKS = 6 * 20;
+	public static double GRAVITY_REENTRY_RANGE = 24.0;
+	public static double GRAVITY_REENTRY_HEIGHT = 28.0;
+	public static int GRAVITY_REENTRY_LOCK_TICKS = 32;
+	/** Damage in the middle and at the edge, and how wide. */
+	public static float GRAVITY_REENTRY_DAMAGE = 16.0f;
+	public static float GRAVITY_REENTRY_EDGE_DAMAGE = 6.0f;
+	public static double GRAVITY_REENTRY_RADIUS = 6.0;
+
+	// ---------------------------------------------------------------
 	// Fate: aurapoints-fate.json. The card aura (ability/Fate, FateCards).
 	// ---------------------------------------------------------------
 

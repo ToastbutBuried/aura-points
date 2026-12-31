@@ -35,6 +35,7 @@ public final class AuraLabel {
 			case SAND -> new Look("⌛", 0xB9853E, 0xF6E3B0, 0xE3C07A);
 			case SPIRIT -> new Look("☽", 0x4FA894, 0xE6FFF8, 0x8FE3CF);
 			case REDSTONE -> new Look("⚙", 0x8E1B10, 0xFFB08A, 0xFF3A22);
+			case GRAVITY -> new Look("⬇", 0xB23C78, 0xFFE3F0, 0xFF7DB4);
 		};
 	}
 

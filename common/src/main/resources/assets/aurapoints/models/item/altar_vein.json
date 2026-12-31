@@ -4570,6 +4570,42 @@
     "custom_model_data": 84
    },
    "model": "aurapoints:item/altar_vein_redstone_5"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 85
+   },
+   "model": "aurapoints:item/altar_vein_gravity_0"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 86
+   },
+   "model": "aurapoints:item/altar_vein_gravity_1"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 87
+   },
+   "model": "aurapoints:item/altar_vein_gravity_2"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 88
+   },
+   "model": "aurapoints:item/altar_vein_gravity_3"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 89
+   },
+   "model": "aurapoints:item/altar_vein_gravity_4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 90
+   },
+   "model": "aurapoints:item/altar_vein_gravity_5"
   }
  ]
 }

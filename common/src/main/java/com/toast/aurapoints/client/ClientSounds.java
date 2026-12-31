@@ -109,6 +109,7 @@ public final class ClientSounds {
 			case SAND -> AuraSounds.UI_READY_SAND.value();
 			case SPIRIT -> AuraSounds.UI_READY_SPIRIT.value();
 			case REDSTONE -> AuraSounds.UI_READY_REDSTONE.value();
+			case GRAVITY -> AuraSounds.UI_READY_GRAVITY.value();
 		};
 		if (voice != null) ui(voice, 1.0f, 1.0f);
 	}

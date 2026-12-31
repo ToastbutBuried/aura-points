@@ -750,6 +750,30 @@
   },
   {
    "predicate": {
+    "custom_model_data": 125
+   },
+   "model": "aurapoints:item/ability_icon/shift"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 126
+   },
+   "model": "aurapoints:item/ability_icon/wrong_way"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 127
+   },
+   "model": "aurapoints:item/ability_icon/moon"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 128
+   },
+   "model": "aurapoints:item/ability_icon/re_entry"
+  },
+  {
+   "predicate": {
     "custom_model_data": 1001
    },
    "model": "minecraft:item/blaze_powder"
@@ -1189,6 +1213,19 @@
     "aurapoints:reworked": 1
    },
    "model": "minecraft:item/soul_lantern"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1035
+   },
+   "model": "minecraft:item/shulker_shell"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1035,
+    "aurapoints:reworked": 1
+   },
+   "model": "minecraft:item/shulker_shell"
   },
   {
    "predicate": {
@@ -2602,6 +2639,58 @@
     "aurapoints:reworked": 1
    },
    "model": "aurapoints:item/ability_icon/last_stop"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2125
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2125,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/shift"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2126
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2126,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/wrong_way"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2127
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2127,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/moon"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2128
+   },
+   "model": "minecraft:item/book"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2128,
+    "aurapoints:reworked": 1
+   },
+   "model": "aurapoints:item/ability_icon/re_entry"
   }
  ]
 }

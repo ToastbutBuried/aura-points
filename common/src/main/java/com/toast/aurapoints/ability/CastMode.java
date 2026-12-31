@@ -99,6 +99,10 @@ public enum CastMode {
 		put(Ability.KICK_OFF, SNEAK, CHARGED);
 		put(Ability.PISTON_FIST, SNEAK, CHARGED);
 		put(Ability.VOLLEY, SNEAK, CHARGED);
+		// Gravity
+		put(Ability.SHIFT, SNEAK, CHARGED);
+		put(Ability.WRONG_WAY, SNEAK, CHARGED);
+		put(Ability.MOON, SNEAK, CHARGED);
 	}
 
 	private static void put(Ability ability, CastMode first, CastMode... more) {

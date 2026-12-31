@@ -7601,5 +7601,350 @@
    }
   ],
   "subtitle": "subtitles.aurapoints.redstone.cart_loop"
+ },
+ "gravity.shift": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/shift1"
+   },
+   {
+    "name": "aurapoints:gravity/shift2"
+   },
+   {
+    "name": "aurapoints:gravity/shift3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.shift"
+ },
+ "gravity.stop": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/stop1"
+   },
+   {
+    "name": "aurapoints:gravity/stop2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.stop"
+ },
+ "gravity.slam": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/slam1"
+   },
+   {
+    "name": "aurapoints:gravity/slam2"
+   },
+   {
+    "name": "aurapoints:gravity/slam3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.slam"
+ },
+ "gravity.anchor": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/anchor1"
+   },
+   {
+    "name": "aurapoints:gravity/anchor2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.anchor"
+ },
+ "gravity.anchor_off": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/anchor_off1"
+   },
+   {
+    "name": "aurapoints:gravity/anchor_off2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.anchor_off"
+ },
+ "gravity.walk_jump": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/walk_jump1"
+   },
+   {
+    "name": "aurapoints:gravity/walk_jump2"
+   },
+   {
+    "name": "aurapoints:gravity/walk_jump3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.walk_jump"
+ },
+ "gravity.walk_land": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/walk_land1"
+   },
+   {
+    "name": "aurapoints:gravity/walk_land2"
+   },
+   {
+    "name": "aurapoints:gravity/walk_land3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.walk_land"
+ },
+ "gravity.grab": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/grab1"
+   },
+   {
+    "name": "aurapoints:gravity/grab2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.grab"
+ },
+ "gravity.wrong": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/wrong1"
+   },
+   {
+    "name": "aurapoints:gravity/wrong2"
+   },
+   {
+    "name": "aurapoints:gravity/wrong3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.wrong"
+ },
+ "gravity.crash": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/crash1"
+   },
+   {
+    "name": "aurapoints:gravity/crash2"
+   },
+   {
+    "name": "aurapoints:gravity/crash3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.crash"
+ },
+ "gravity.catch_open": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/catch_open1"
+   },
+   {
+    "name": "aurapoints:gravity/catch_open2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.catch_open"
+ },
+ "gravity.catch_shot": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/catch_shot1"
+   },
+   {
+    "name": "aurapoints:gravity/catch_shot2"
+   },
+   {
+    "name": "aurapoints:gravity/catch_shot3"
+   },
+   {
+    "name": "aurapoints:gravity/catch_shot4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.catch_shot"
+ },
+ "gravity.return": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/return1"
+   },
+   {
+    "name": "aurapoints:gravity/return2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.return"
+ },
+ "gravity.return_hit": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/return_hit1"
+   },
+   {
+    "name": "aurapoints:gravity/return_hit2"
+   },
+   {
+    "name": "aurapoints:gravity/return_hit3"
+   },
+   {
+    "name": "aurapoints:gravity/return_hit4"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.return_hit"
+ },
+ "gravity.moon": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/moon1"
+   },
+   {
+    "name": "aurapoints:gravity/moon2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.moon"
+ },
+ "gravity.pull": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/pull1"
+   },
+   {
+    "name": "aurapoints:gravity/pull2"
+   },
+   {
+    "name": "aurapoints:gravity/pull3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.pull"
+ },
+ "gravity.moon_end": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/moon_end1"
+   },
+   {
+    "name": "aurapoints:gravity/moon_end2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.moon_end"
+ },
+ "gravity.flyby": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/flyby1"
+   },
+   {
+    "name": "aurapoints:gravity/flyby2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.flyby"
+ },
+ "gravity.roll_hit": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/roll_hit1"
+   },
+   {
+    "name": "aurapoints:gravity/roll_hit2"
+   },
+   {
+    "name": "aurapoints:gravity/roll_hit3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.roll_hit"
+ },
+ "gravity.roll_end": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/roll_end1"
+   },
+   {
+    "name": "aurapoints:gravity/roll_end2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.roll_end"
+ },
+ "gravity.leave": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/leave"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.leave"
+ },
+ "gravity.atmosphere": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/atmosphere"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.atmosphere"
+ },
+ "gravity.impact": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/impact1"
+   },
+   {
+    "name": "aurapoints:gravity/impact2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.impact"
+ },
+ "ui.ready.gravity": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/ready"
+   }
+  ]
+ },
+ "gravity.shift_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/shift_loop"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.shift_loop"
+ },
+ "gravity.anchor_hold": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/anchor_hold"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.anchor_hold"
+ },
+ "gravity.catch_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/catch_loop"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.catch_loop"
+ },
+ "gravity.moon_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/moon_loop"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.moon_loop"
+ },
+ "gravity.roll_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/roll_loop"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.roll_loop"
+ },
+ "gravity.orbit_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/orbit_loop"
+   }
+  ]
+ },
+ "gravity.fall_loop": {
+  "sounds": [
+   {
+    "name": "aurapoints:gravity/fall_loop"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.gravity.fall_loop"
  }
 }

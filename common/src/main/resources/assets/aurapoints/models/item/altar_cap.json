@@ -1142,6 +1142,12 @@
     "custom_model_data": 14
    },
    "model": "aurapoints:item/altar_cap_redstone"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 15
+   },
+   "model": "aurapoints:item/altar_cap_gravity"
   }
  ]
 }

@@ -127,6 +127,7 @@ public final class AuraShimmer {
 			case SAND -> new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
 			case SPIRIT -> ParticleTypes.SCULK_SOUL;
 			case REDSTONE -> ParticleTypes.ELECTRIC_SPARK;
+			case GRAVITY -> ParticleTypes.REVERSE_PORTAL;
 		};
 	}
 }

@@ -512,6 +512,7 @@ public final class AltarRitual {
 			case SAND -> new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
 			case SPIRIT -> ParticleTypes.SCULK_SOUL;
 			case REDSTONE -> net.minecraft.core.particles.DustParticleOptions.REDSTONE;
+			case GRAVITY -> ParticleTypes.REVERSE_PORTAL;
 			default -> ParticleTypes.ENCHANT;
 		};
 	}
@@ -533,6 +534,7 @@ public final class AltarRitual {
 			case SAND -> AuraSounds.SAND_BREAK.value();
 			case SPIRIT -> AuraSounds.SOUL_ESCAPE.value();
 			case REDSTONE -> AuraSounds.REDSTONE_UNFOLD.value();
+			case GRAVITY -> AuraSounds.GRAVITY_MOON.value();
 			default -> AuraSounds.BEACON_AMBIENT.value();
 		};
 	}
@@ -834,11 +836,14 @@ public final class AltarRitual {
 		LORE.put(AuraType.REDSTONE, new String[]{"It was no gift. Somebody built it, and the crystal let them.",
 				"Its crystal was still ticking when they carried it in. The builders took it apart to look, and had two parts left over.",
 				"The awakened are never finished. Ask one about the noise in the left boot, and bring a chair."});
+		LORE.put(AuraType.GRAVITY, new String[]{"Everything falls. The only question is where, and this aura asks it out loud.",
+				"The builders hung its crystal up first and built the pillar under it later. It never noticed.",
+				"The awakened leave the ground without saying goodbye. Look up, and then step aside."});
 	}
 
 	/** /aura altar lore [aura]: the keeper's story of a pillar (the aura you hold without an argument). */
 	public static void lore(ServerPlayer player, AuraType aura) {
-		boolean hidden = aura != null && aura.secret() && !com.toast.aurapoints.AuraCommand.isOwner(player) && AuraState.get(player.getServer()).getOrCreate(player.getUUID()).aura != aura;
+		boolean hidden = aura != null && aura.hidden() && !com.toast.aurapoints.AuraCommand.isOwner(player) && AuraState.get(player.getServer()).getOrCreate(player.getUUID()).aura != aura;
 		if (aura == null || hidden || !LORE.containsKey(aura)) {
 			player.sendSystemMessage(Component.literal("The keeper has no story for that.").withStyle(ChatFormatting.GRAY));
 			return;
@@ -928,6 +933,7 @@ public final class AltarRitual {
 			case SAND -> AuraSounds.SAND_STEP.value();
 			case SPIRIT -> AuraSounds.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS.value();
 			case REDSTONE -> AuraSounds.REDSTONE_FOLD.value();
+			case GRAVITY -> AuraSounds.GRAVITY_SHIFT.value();
 			default -> AuraSounds.AMETHYST_BLOCK_CHIME.value();
 		};
 	}
@@ -1209,6 +1215,7 @@ public final class AltarRitual {
 			case SAND -> 12;
 			case SPIRIT -> 13;
 			case REDSTONE -> 14;
+			case GRAVITY -> 15;
 			default -> 11;
 		};
 	}

@@ -142,7 +142,9 @@ public final class Icons {
 			// Spirit: 117-119, its Ultimate 120
 			Ability.LEAVE_BODY, Ability.SOUL_PUNCH, Ability.LAST_KILL, Ability.WILD_HUNT,
 			// Redstone: 121-123, its Ultimate 124
-			Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY, Ability.LAST_STOP);
+			Ability.KICK_OFF, Ability.PISTON_FIST, Ability.VOLLEY, Ability.LAST_STOP,
+			// Gravity: 125-127, its Ultimate 128
+			Ability.SHIFT, Ability.WRONG_WAY, Ability.MOON, Ability.RE_ENTRY);
 
 	/** Wind's Dash (5.46.0): its own model number after the ability icons' placeholder at 44. */
 	public static final int WIND_DASH = 44;
@@ -154,7 +156,7 @@ public final class Icons {
 	public static final List<String> TOME = List.of("fire", "water", "blood", "shadow", "wind", "thunder", "frost", "verdant", "earth", "light",
 			"resonance", "mage", "void", "general", "handhelds", "ultimates", "reactions", "combos", "arena", "weather", "touched", "weekly",
 			"chains", "search", "rifts", "shrines", "relics", "mastery", "loadouts", "branches",
-			"redstone", "fate", "sand", "spirit");
+			"redstone", "fate", "sand", "spirit", "gravity");
 
 	/** The ability's HUD icon, or EMPTY if it has none (passives). */
 	public static ItemStack ability(Ability ability) {

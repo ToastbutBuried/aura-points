@@ -71,7 +71,7 @@ public final class AuraCommand {
 	};
 
 	private static final SuggestionProvider<CommandSourceStack> AURA_SUGGESTIONS = (context, builder) -> {
-		for (AuraType type : AuraType.values()) if (!type.secret() || isOwner(context.getSource())) builder.suggest(type.typed());
+		for (AuraType type : AuraType.values()) if (!type.hidden() || isOwner(context.getSource())) builder.suggest(type.typed());
 		return builder.buildFuture();
 	};
 
@@ -481,6 +481,7 @@ public final class AuraCommand {
 			case SAND -> "Trickster: fall apart into sand, blind them, and let the ground swallow whoever panics. Strongest in the desert.";
 			case SPIRIT -> "Medium: walk out of your own body, knock souls loose, and send the dead back in to fight.";
 			case REDSTONE -> "Medium: a machine of pistons you wear. It kicks, shoves, shoots and comes apart, and it throws a railway.";
+			case GRAVITY -> "Mover: down is wherever you say it is. Fall across the map, make others fall, and come back from the sky as a meteor.";
 		};
 	}
 
@@ -490,7 +491,7 @@ public final class AuraCommand {
 		ServerPlayer player = source.getPlayer();
 		AuraPlayerData data = player == null ? null : AuraState.get(source.getServer()).getOrCreate(player.getUUID());
 		AuraType aura = auraId == null ? (data == null ? null : data.aura) : AuraType.byId(auraId.toLowerCase(java.util.Locale.ROOT));
-		if (auraId != null && (aura == null || aura.secret() && !isOwner(source) && (data == null || data.aura != aura))) {
+		if (auraId != null && (aura == null || aura.hidden() && !isOwner(source) && (data == null || data.aura != aura))) {
 			source.sendFailure(Component.literal("There is no aura called '" + auraId + "'."));
 			return 0;
 		}
@@ -1237,7 +1238,7 @@ public final class AuraCommand {
 			case FROST -> com.toast.aurapoints.AuraPoints.ABSOLUTE_ZERO;
 			case VERDANT -> com.toast.aurapoints.AuraPoints.WORLD_TREE_BOW;
 			case THUNDER -> com.toast.aurapoints.AuraPoints.ZEUS_GAUNTLETS;
-			case RESONANCE, EARTH, LIGHT, BLOOD, MAGE, FATE, SAND, SPIRIT, REDSTONE -> null;
+			case RESONANCE, EARTH, LIGHT, BLOOD, MAGE, FATE, SAND, SPIRIT, REDSTONE, GRAVITY -> null;
 		});
 	}
 

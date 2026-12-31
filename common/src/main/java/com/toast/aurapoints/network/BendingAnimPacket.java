@@ -182,6 +182,9 @@ public record BendingAnimPacket(int entityId, byte state, int windup, int hold) 
 	/** Redstone (client/RedstoneGestures), one per move, all sent by the server. */
 	public static final int GESTURE_REDSTONE = 34;
 	public static final int REDSTONE_KICK = 0, REDSTONE_STILTS = 1, REDSTONE_DOZER = 2, REDSTONE_FIST = 3, REDSTONE_STICKY = 4, REDSTONE_HAMMER = 5, REDSTONE_VOLLEY = 6, REDSTONE_STEAM = 7;
+	/** Gravity (client/GravityGestures). */
+	public static final int GESTURE_GRAVITY = 35;
+	public static final int GRAVITY_SHIFT = 0, GRAVITY_ANCHOR = 1, GRAVITY_WALK = 2, GRAVITY_WRONG = 3, GRAVITY_CATCH = 4, GRAVITY_RETURN = 5, GRAVITY_MOON = 6, GRAVITY_FLYBY = 7, GRAVITY_ROLL = 8;
 
 	/** What an idle needs of the hands. */
 	public enum Hold {

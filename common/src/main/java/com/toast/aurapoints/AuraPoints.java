@@ -460,6 +460,7 @@ public class AuraPoints {
 			com.toast.aurapoints.ability.Trigger.tickAll(server);
 			com.toast.aurapoints.ability.Spirit.tickAll(server);
 			com.toast.aurapoints.ability.Redstone.tickAll(server);
+			com.toast.aurapoints.ability.Gravity.tickAll(server);
 			com.toast.aurapoints.ability.Blood.tickAll(server);
 			com.toast.aurapoints.ability.Mage.tickAll(server);
 			com.toast.aurapoints.ability.VoidAura.tickAll(server);
@@ -486,6 +487,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Trigger.tickPassives(player, data);
 				com.toast.aurapoints.ability.Spirit.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Redstone.tickPassives(player, data, server.getTickCount());
+				com.toast.aurapoints.ability.Gravity.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Incandescent.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Sand.tickPassives(player, data, server.getTickCount());
 				com.toast.aurapoints.ability.Relics.tick(player, server.getTickCount());
@@ -524,6 +526,13 @@ public class AuraPoints {
 			// Redstone: Spare Parts takes half of a hard hit, Shock Absorbers half of a fall
 			float worn = com.toast.aurapoints.ability.Redstone.onIncoming(event.getEntity(), event.getSource(), event.getAmount());
 			if (worn != event.getAmount()) event.setAmount(worn);
+			// Gravity: nothing reaches a player who is up in the sky (Re-entry); no fall damage, and walls don't hurt
+			float fallen = com.toast.aurapoints.ability.Gravity.onIncoming(event.getEntity(), event.getSource(), event.getAmount());
+			if (fallen <= 0 && event.getAmount() > 0) {
+				event.setCanceled(true);
+				return;
+			}
+			if (fallen != event.getAmount()) event.setAmount(fallen);
 			// steering a Verdant Viper: nothing can hurt you (the void and /kill excepted)
 			if (com.toast.aurapoints.ability.VerdantViper.isSteering(event.getEntity())
 					&& !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
@@ -1051,6 +1060,7 @@ public class AuraPoints {
 			// souls back into their bodies, ghosts to their real death, before anybody is saved
 			com.toast.aurapoints.ability.Spirit.clearAll(event.getServer());
 			com.toast.aurapoints.ability.Redstone.clearAll(event.getServer());
+			com.toast.aurapoints.ability.Gravity.clearAll(event.getServer());
 			com.toast.aurapoints.ability.VineRoots.clearAll();
 			com.toast.aurapoints.ability.Entanglement.clearAll();
 			com.toast.aurapoints.ability.VerdantViper.clearAll();
@@ -1199,6 +1209,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Spore.logout(player);
 				com.toast.aurapoints.ability.Trigger.forget(player);
 				com.toast.aurapoints.ability.Redstone.forget(player);
+				com.toast.aurapoints.ability.Gravity.forget(player);
 				com.toast.aurapoints.ability.SkateMoves.forget(player);
 				com.toast.aurapoints.ability.Avalanche.forget(player);
 				com.toast.aurapoints.ability.Fate.forget(player);
@@ -1397,6 +1408,7 @@ public class AuraPoints {
 				com.toast.aurapoints.ability.Summoner.onChangedDimension(player);
 				com.toast.aurapoints.ability.Trigger.forget(player);
 				com.toast.aurapoints.ability.Redstone.forget(player);
+				com.toast.aurapoints.ability.Gravity.forget(player);
 			}
 		}
 

@@ -63,6 +63,9 @@ public final class AuraHalo {
 			// Redstone: a hot red wire, small sparks jump off it
 			case REDSTONE -> new Style(0xE0301E, 0xFFB08A, null, ParticleTypes.ELECTRIC_SPARK, 0.04,
 					AuraFx.dust(0xFF3A22, 0.6f), 0.14);
+			// Gravity: a pink ring, dust drifts up off it
+			case GRAVITY -> new Style(0xFF7DB4, 0xFFE3F0, null, ParticleTypes.REVERSE_PORTAL, 0.05,
+					AuraFx.dust(0xFFA6CC, 0.6f), 0.14);
 		};
 	}
 

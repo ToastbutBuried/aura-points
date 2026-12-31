@@ -53,6 +53,7 @@ final class DevTest {
 		TriggerDevTest.register(dispatcher);
 		SpiritDevTest.register(dispatcher);
 		RedstoneDevTest.register(dispatcher);
+		GravityDevTest.register(dispatcher);
 		ImpactDevTest.register(dispatcher);
 		CastDevTest.register(dispatcher);
 		ChainDevTest.register(dispatcher);
