@@ -306,6 +306,8 @@ public final class Gravity {
 		if (s.shift == null) return;
 		tellShift(p, s, 0);
 		s.shift = null;
+		// (as their client does: half the speed is left)
+		if (driven(p)) p.setDeltaMovement(p.getDeltaMovement().scale(0.5));
 		floats(p, s);
 		if (p.isAlive()) Earth.safeFall(p);
 	}
@@ -313,6 +315,7 @@ public final class Gravity {
 	private static void stop(ServerPlayer p, State s) {
 		endShift(p, s);
 		s.hang = Math.max(1, AuraConfig.GRAVITY_SHIFT_HANG_TICKS);
+		if (driven(p)) p.setDeltaMovement(Vec3.ZERO);
 		floats(p, s);
 		tell(p, "stop," + s.hang);
 		sound(s.level, p.position(), AuraSounds.GRAVITY_STOP.value(), 1f, 1f);

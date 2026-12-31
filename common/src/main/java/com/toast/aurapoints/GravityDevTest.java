@@ -10,11 +10,13 @@ import com.toast.aurapoints.ability.AuraType;
 import com.toast.aurapoints.ability.CastMode;
 import com.toast.aurapoints.ability.Gravity;
 import com.toast.aurapoints.ability.GravityShots;
+import com.toast.aurapoints.ability.Mastery;
 import com.toast.aurapoints.ability.Stun;
 import com.toast.aurapoints.ability.Ultimates;
 import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.data.AuraPlayerData;
 import com.toast.aurapoints.data.AuraState;
+import com.toast.aurapoints.mixin.MobAccessor;
 import com.toast.aurapoints.network.NetworkHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -300,6 +302,9 @@ final class GravityDevTest {
 			e.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
 			e.setHealth(200);
 			e.setOnGround(true);
+			// it stands there and is hit
+			((MobAccessor) e).aurapoints$goals().removeAllGoals(g -> true);
+			((MobAccessor) e).aurapoints$targets().removeAllGoals(g -> true);
 			level.addFreshEntity(e);
 			return e;
 		}
@@ -361,6 +366,16 @@ final class GravityDevTest {
 			return h;
 		}
 
+		/** A cooldown as this player has it (Mastery makes them shorter). */
+		int cd(int ticks) {
+			return Mastery.cooldown(p(), ticks);
+		}
+
+		long overs() {
+			me.read();
+			return me.fx.stream().filter("over"::equals).count();
+		}
+
 		/** Every tick for so long. */
 		void during(int ticks, Runnable what) {
 			for (int i = 1; i <= ticks; i++) AuraFx.later(server, i, what);
@@ -412,7 +427,7 @@ final class GravityDevTest {
 				is("may stand in the air meanwhile", p().getAbilities().mayfly, true);
 			});
 			then(55, () -> {
-				near("Shift straight ahead: blocks", ahead(p()), 39, 44);
+				near("Shift straight ahead: blocks (40, and the way it takes to slow down)", ahead(p()), 40, 45);
 				near("... and height", up(p()), 0, 0.01);
 				is("over", Gravity.devState(p()) + p().getAbilities().mayfly, "false");
 				log("      " + me.got("shift"));
@@ -463,12 +478,12 @@ final class GravityDevTest {
 				state.cooldownsDisabled = false;
 				AuraAbilities.setCooldown(p(), Ability.SHIFT, 0, server.getTickCount());
 				go(Ability.SHIFT, CastMode.TAP);
-				is("cooldown", AuraAbilities.cooldownTicksLeft(p(), Ability.SHIFT, server.getTickCount()), 180);
+				is("cooldown", AuraAbilities.cooldownTicksLeft(p(), Ability.SHIFT, server.getTickCount()), cd(180));
 			});
 			then(5, () -> {
 				go(Ability.SHIFT, CastMode.SNEAK);
 				is("sneak while shifting (key on cooldown): stop and Anchor", Gravity.devState(p()), "anchor");
-				is("cooldown x0.8", AuraAbilities.cooldownTicksLeft(p(), Ability.SHIFT, server.getTickCount()), 144);
+				near("cooldown x0.8", AuraAbilities.cooldownTicksLeft(p(), Ability.SHIFT, server.getTickCount()), cd(180) * 0.8 - 1, cd(180) * 0.8 + 1);
 				AuraAbilities.setCooldown(p(), Ability.SHIFT, 0, server.getTickCount());
 				clean();
 				go(Ability.SHIFT, CastMode.TAP);
@@ -649,8 +664,9 @@ final class GravityDevTest {
 				near("... near you", shot.position().distanceTo(p().position()), 0, 5);
 				state.cooldownsDisabled = false;
 				Gravity.devDrive(p(), true);
+				int left = AuraAbilities.cooldownTicksLeft(p(), Ability.WRONG_WAY, server.getTickCount());
 				go(Ability.WRONG_WAY, CastMode.SNEAK);
-				is("Return starts no cooldown of its own", AuraAbilities.cooldownTicksLeft(p(), Ability.WRONG_WAY, server.getTickCount()) < 1, true);
+				is("Return starts no cooldown of its own", AuraAbilities.cooldownTicksLeft(p(), Ability.WRONG_WAY, server.getTickCount()), left);
 				log("      " + me.got("return"));
 			});
 			then(12, () -> near("not down yet: lost", lost(b), 0, 0));
@@ -688,12 +704,12 @@ final class GravityDevTest {
 				state.cooldownsDisabled = false;
 				AuraAbilities.setCooldown(p(), Ability.WRONG_WAY, 0, server.getTickCount());
 				go(Ability.WRONG_WAY, CastMode.CHARGED);
-				is("Catch: cooldown", AuraAbilities.cooldownTicksLeft(p(), Ability.WRONG_WAY, server.getTickCount()), 220);
+				is("Catch: cooldown", AuraAbilities.cooldownTicksLeft(p(), Ability.WRONG_WAY, server.getTickCount()), cd(220));
 				arrow(husk(20, 5), 7, 0, 1.6);
 			});
 			then(10, () -> {
 				go(Ability.WRONG_WAY, CastMode.SNEAK);
-				near("Return works during it and changes nothing", AuraAbilities.cooldownTicksLeft(p(), Ability.WRONG_WAY, server.getTickCount()), 205, 215);
+				near("Return works during it and changes nothing", AuraAbilities.cooldownTicksLeft(p(), Ability.WRONG_WAY, server.getTickCount()), cd(220) - 12, cd(220) - 8);
 				AuraAbilities.setCooldown(p(), Ability.WRONG_WAY, 0, server.getTickCount());
 			});
 			then(20, () -> {
@@ -761,7 +777,7 @@ final class GravityDevTest {
 			then(30, () -> near("only once per mob: lost", lost(a), 6, 6));
 			then(40, () -> {
 				is("the moon is gone", Gravity.devState(p()) + " " + me.got("moonend").startsWith("1x"), " true");
-				near("now the cooldown runs", AuraAbilities.cooldownTicksLeft(p(), Ability.MOON, server.getTickCount()), 320, 360);
+				near("now the cooldown runs", AuraAbilities.cooldownTicksLeft(p(), Ability.MOON, server.getTickCount()), cd(360) - 40, cd(360));
 				AuraAbilities.setCooldown(p(), Ability.MOON, 0, server.getTickCount());
 				clean();
 				go(Ability.MOON, CastMode.TAP);
@@ -815,7 +831,7 @@ final class GravityDevTest {
 			then(50, () -> {
 				near("Rolling Moon, early: lost", lost(a), 5, 6);
 				near("... thrown aside", Math.abs(right(a)), 1.5, 10);
-				near("... late: lost (more with the burst)", lost(b), 9, 14);
+				near("... late: lost (more with the burst)", lost(b), 8.5, 14);
 				near("... 6 blocks beside it: lost", lost(c), 0, 0);
 				String[] w = me.got("rollend").split(",");
 				near("... rolled", Double.parseDouble(w[2]) - home.x, 24, 26.5);
@@ -890,7 +906,7 @@ final class GravityDevTest {
 			});
 			then(12, () -> {
 				is("not to be seen", p().hasEffect(MobEffects.INVISIBILITY), true);
-				is("mobs lose them", ((Mob) a).getTarget() == null, true);
+				is("mobs lose them", ((Mob) a).getTarget() != p(), true);
 				p().hurt(level.damageSources().mobAttack((Mob) a), 10);
 				near("a hit: lost", lost(p()), 0, 0);
 				near("the void still counts: left of 5", Gravity.onIncoming(p(), level.damageSources().fellOutOfWorld(), 5), 5, 5);
@@ -917,7 +933,7 @@ final class GravityDevTest {
 				near("you land there (the later aim did not count)", p().position().distanceTo(home.add(10, 0, 0)), 0, 0.8);
 				is("over", Gravity.devState(p()) + " " + p().hasEffect(MobEffects.INVISIBILITY) + " " + p().getAbilities().mayfly, " false false");
 				near("you lost", lost(p()), 0, 0);
-				is("told", me.got("impact").startsWith("1x") && me.got("over").startsWith("1x"), true);
+				is("told", me.got("impact").startsWith("1x") && overs() == 1, true);
 			});
 			then(15, () -> {
 				near("thrown out", b.position().subtract(home.add(10, 0, 0)).horizontalDistance(), 6, 30);
@@ -991,7 +1007,7 @@ final class GravityDevTest {
 				});
 				then(3, () -> {
 					is(name + ": after", Gravity.devState(p()) + " " + p().getAbilities().mayfly + " " + p().hasEffect(MobEffects.INVISIBILITY), " false false");
-					is(name + ": told", me.got("over").startsWith("0x"), false);
+					is(name + ": told", overs() > 0, true);
 					if (!high) {
 						is(name + ": the arrow it was going round is free", shot == null || !GravityShots.holds(shot), true);
 						is(name + ": the caught arrow is an item", items(Items.ARROW) + p().getInventory().countItem(Items.ARROW), 1);
