@@ -31,7 +31,7 @@ public final class GravityMove {
 	private static final double BLOCKED = 0.35;
 
 	private static Vec3 way;
-	private static int shiftBorn, shiftEnd = -1, hangEnd = -1;
+	private static int shiftBorn, shiftEnd = -1, hangEnd = -1, hangBorn;
 	/** You ended this one yourself (a wall, the key): the server's repeats of it don't start it again. */
 	private static boolean ended;
 
@@ -97,7 +97,9 @@ public final class GravityMove {
 		shiftEnd = -1;
 		ended = true;
 		// (you may have stopped yourself already, the server's word comes later)
-		if (hangEnd <= clock()) hangEnd = clock() + Math.min(ticks, 40);
+		if (hangEnd > clock()) return;
+		hangBorn = clock();
+		hangEnd = clock() + Math.min(ticks, 40);
 	}
 
 	/** You fell against somebody. */
@@ -156,6 +158,11 @@ public final class GravityMove {
 		hang(AuraConfig.GRAVITY_SHIFT_HANG_TICKS);
 	}
 
+	/** The press means "stop": falling, just stopped by this very press, or at anchor. */
+	static boolean stoppable() {
+		return shifting() || anchorEnd > clock() || hangEnd > clock() && clock() - hangBorn < 2;
+	}
+
 	private static void release(double keep) {
 		shiftEnd = -1;
 		LocalPlayer me = me();
@@ -211,7 +218,10 @@ public final class GravityMove {
 			wantsJump = me.onGround() && jumps > 0 && walkEnd > clock();
 			return;
 		}
-		if (me.getAbilities().flying) me.getAbilities().flying = false;
+		if (me.getAbilities().flying) {
+			me.getAbilities().flying = false;
+			me.onUpdateAbilities();
+		}
 		me.fallDistance = 0;
 	}
 

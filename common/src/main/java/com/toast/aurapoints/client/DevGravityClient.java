@@ -386,14 +386,16 @@ public final class DevGravityClient {
 						command("fill 3 -60 3 4 -56 4 stone");
 						eyes(0, 0, 0, 0);
 						put(0, 7, 180);
+					}
+					if (t == 6) {
 						own("up,%s,10", at(stage(0, 0)));
 						own("range,24");
 					}
-					if (t >= 10 && t < 50 && t % 20 == 10) own("aim,%s,%d", at(stage(0, 0)), 130 - t);
-					keys(t > 14 && t < 30, false);
+					if (t >= 16 && t < 50 && t % 20 == 16) own("aim,%s,%d", at(stage(0, 0)), 130 - t);
+					keys(t > 18 && t < 34, false);
 					if (t == 50) own("fall,%s,32,6", at(stage(0, 7)));
 					if (t == 82) own("over");
-				}, 8, 14, 30, 45, 60, 70, 80, 84, 89));
+				}, 10, 16, 30, 45, 60, 70, 80, 84, 89));
 	}
 
 	private static List<Scene> scenes;

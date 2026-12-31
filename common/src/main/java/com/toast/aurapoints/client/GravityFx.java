@@ -3,6 +3,7 @@ package com.toast.aurapoints.client;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.toast.aurapoints.ability.AuraAbilities.Ability;
 import com.toast.aurapoints.ability.AuraSounds;
 import com.toast.aurapoints.ability.Gravity;
 import com.toast.aurapoints.config.AuraClientConfig;
@@ -142,6 +143,19 @@ public final class GravityFx {
 
 	private static boolean ownEyes(int id) {
 		return own(id) && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+	}
+
+	/** Cooling down, but this press still does something: it stops the fall, lets go of the anchor, gives the shots back, swings round the moon. */
+	static boolean takes(Ability ability) {
+		var me = Minecraft.getInstance().player;
+		if (me == null) return false;
+		Rig r = RIGS.get(me.getId());
+		return switch (ability) {
+			case SHIFT -> GravityMove.stoppable();
+			case WRONG_WAY -> r != null && !r.shots.isEmpty() && me.isShiftKeyDown();
+			case MOON -> r != null && r.moon != null && me.isShiftKeyDown();
+			default -> false;
+		};
 	}
 
 	public static void onPacket(int owner, String text) {
@@ -654,7 +668,7 @@ public final class GravityFx {
 			// under their feet as they lie in the air; from your own eyes further down and ahead, so they never cover what you fall towards
 			if (ownEyes(a.entity)) {
 				at = e.getPosition(partial).add(0, 0.3, 0).add(a.way.scale(3.3));
-				size = 0.5;
+				size = 0.75;
 			} else {
 				size = Mth.clamp(e.getBbHeight() * 0.42, 0.45, 1.6);
 				at = middle(e, partial).add(a.way.scale(e.getBbHeight() * 0.55 + size * 0.95));
