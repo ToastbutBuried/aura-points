@@ -116,6 +116,11 @@ public final class CameraFx {
 			case BendingAnimPacket.GESTURE_CHIDORI -> cast(1, 0.35f, 0.09f);
 			case BendingAnimPacket.GESTURE_STORM_EYE -> cast(4, 0.25f, 0.02f);
 			case BendingAnimPacket.GESTURE_ICE_SPIKE -> cast(2, 0.2f, 0.02f);
+			case BendingAnimPacket.GESTURE_GRAVITY -> {
+				if (variant == BendingAnimPacket.GRAVITY_SHIFT) cast(1, 0.15f, 0.04f);
+				else if (variant == BendingAnimPacket.GRAVITY_ANCHOR) cast(4, 0.2f, 0);
+				else if (variant == BendingAnimPacket.GRAVITY_ROLL) cast(9, 0.25f, 0.02f);
+			}
 			case BendingAnimPacket.GESTURE_REDSTONE -> {
 				if (variant == BendingAnimPacket.REDSTONE_FIST) cast(1, 0.35f, 0.04f);
 				else if (variant == BendingAnimPacket.REDSTONE_KICK) cast(0, 0.3f, 0.05f);

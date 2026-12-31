@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** CLIENT ONLY. The Spirit aura: a body with nobody in it hangs, whoever rides the Wild Hunt sits (client/SpiritPoses). */
+/** CLIENT ONLY. The Spirit aura: a body with nobody in it hangs, whoever rides the Wild Hunt sits (client/SpiritPoses).
+ * The Gravity aura: whoever falls sideways lies in the air that way (client/GravityPoses). */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
 
@@ -23,6 +24,12 @@ public abstract class LivingEntityRendererMixin {
 		SpiritPoses.before(model, entity);
 		original.call(model, entity, walk, speed, age, headYaw, headPitch);
 		SpiritPoses.after(model, entity, age);
+		com.toast.aurapoints.client.GravityPoses.after(model, entity, age);
+	}
+
+	@Inject(method = "setupRotations", at = @At("HEAD"))
+	private void aurapoints$falls(LivingEntity entity, PoseStack pose, float bob, float yBodyRot, float partial, float scale, CallbackInfo ci) {
+		com.toast.aurapoints.client.GravityPoses.turn(entity, pose, partial);
 	}
 
 	@Inject(method = "setupRotations", at = @At("TAIL"))

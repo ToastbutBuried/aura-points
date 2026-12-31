@@ -22,8 +22,8 @@ public abstract class ItemInHandRendererMixin {
 
 	@Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
 	private void aurapoints$recoil(float partialTick, PoseStack pose, MultiBufferSource.BufferSource buffers, LocalPlayer player, int light, CallbackInfo ci) {
-		// your eyes are in a mob: these are not its hands
-		if (com.toast.aurapoints.client.SpiritView.noHands()) {
+		// your eyes are in a mob, or far up in the sky: these are not your hands
+		if (com.toast.aurapoints.client.SpiritView.noHands() || com.toast.aurapoints.client.GravityReentry.noHands()) {
 			ci.cancel();
 			return;
 		}

@@ -78,8 +78,13 @@ final class SpiritSounds {
 
 	/** Also for the other auras that draw their own things (client/RedstoneFx). */
 	static void loop(Object key, SoundEvent what, float volume, int in, int out, Supplier<Vec3> where, Supplier<Float> speed) {
+		loop(key, what, volume, in, out, where, speed, null);
+	}
+
+	/** {@code tune}: how loud (of its volume) and how high it is now, as {loud, pitch}; null = as it is. */
+	static void loop(Object key, SoundEvent what, float volume, int in, int out, Supplier<Vec3> where, Supplier<Float> speed, Supplier<float[]> tune) {
 		if (LOOPS.containsKey(key)) return;
-		Loop loop = new Loop(what, volume, in, out, where, speed);
+		Loop loop = new Loop(what, volume, in, out, where, speed, tune);
 		LOOPS.put(key, loop);
 		Minecraft.getInstance().getSoundManager().play(loop);
 	}
@@ -90,15 +95,17 @@ final class SpiritSounds {
 		private final int in, out;
 		private final Supplier<Vec3> where;
 		private final Supplier<Float> speed;
-		private float shown;
+		private final Supplier<float[]> tune;
+		private float shown, loud = 1;
 
-		Loop(SoundEvent what, float full, int in, int out, Supplier<Vec3> where, Supplier<Float> speed) {
+		Loop(SoundEvent what, float full, int in, int out, Supplier<Vec3> where, Supplier<Float> speed, Supplier<float[]> tune) {
 			super(what, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
 			this.full = full;
 			this.in = in;
 			this.out = out;
 			this.where = where;
 			this.speed = speed;
+			this.tune = tune;
 			looping = true;
 			delay = 0;
 			volume = 0.001f;
@@ -128,10 +135,15 @@ final class SpiritSounds {
 					pitch = Mth.clamp(0.95f + 0.13f * v, 0.95f, 1.08f);
 					on = v > 0.12f;
 				}
+				if (tune != null) {
+					float[] now = tune.get();
+					loud = now[0];
+					pitch = now[1];
+				}
 			}
 			shown = on ? Math.min(1, shown + 1f / in) : Math.max(0, shown - 1f / out);
 			if (at == null && shown <= 0) stop();
-			else volume = Math.max(0.001f, full * shown * (float) (double) AuraClientConfig.ABILITY_VOLUME.get());
+			else volume = Math.max(0.001f, full * loud * shown * (float) (double) AuraClientConfig.ABILITY_VOLUME.get());
 		}
 	}
 }
