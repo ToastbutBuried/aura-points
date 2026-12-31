@@ -1,6 +1,10 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 6.3.0
+- A new aura is being tested. You can't roll it yet; it opens once it is ready.
+- Every player has to update to join a server with this version.
+
 == 6.2.1
 - Redstone's stilts: your legs now line up with them and step slowly, without lifting high.
 - Fixed: the aura cards of Redstone, Fate, Sand and Spirit showed a star instead of their own icon.
