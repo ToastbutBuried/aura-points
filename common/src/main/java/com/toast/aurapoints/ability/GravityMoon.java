@@ -61,7 +61,7 @@ final class GravityMoon {
 	}
 
 	static final class Swing {
-		Vec3 centre, arm;
+		GravitySwing way;
 		int left, total;
 	}
 
@@ -242,6 +242,9 @@ final class GravityMoon {
 	// Flyby
 	// ---------------------------------------------------------------
 
+	/** The arm goes to the moon for this long: from further away only once they are there. */
+	private static final int REACH = 12;
+
 	static boolean flyby(ServerPlayer p, long now) {
 		Gravity.State s = Gravity.has(p);
 		if (s == null || s.moon == null) return Spirit.no(p, "No moon up.");
@@ -255,13 +258,12 @@ final class GravityMoon {
 		m.uses++;
 		m.swung = now;
 		Swing w = s.swing = new Swing();
-		w.centre = m.at;
-		w.arm = p.position().subtract(m.at);
-		w.left = w.total = Math.max(2, AuraConfig.GRAVITY_FLYBY_TICKS);
+		w.way = new GravitySwing(m.at, p.position().add(0, p.getBbHeight() * 0.5, 0), p.getLookAngle());
+		w.left = w.total = w.way.ticks();
 		p.stopFallFlying();
 		Gravity.floats(p, s);
 		Gravity.tell(p, "flyby," + Gravity.xyz(m.at) + "," + w.total);
-		Gravity.gesture(p, BendingAnimPacket.GRAVITY_FLYBY);
+		if (w.total <= REACH + 2) Gravity.gesture(p, BendingAnimPacket.GRAVITY_FLYBY);
 		Gravity.sound(s.level, p.position(), AuraSounds.GRAVITY_FLYBY.value(), 1.2f, 1f);
 		return true;
 	}
@@ -275,10 +277,8 @@ final class GravityMoon {
 			Gravity.endSwing(p, s);
 			return;
 		}
-		if (!Gravity.driven(p)) return;
-		double turn = Math.PI * 2 * (w.total - w.left) / w.total;
-		Vec3 to = w.centre.add(w.arm.yRot((float) turn));
-		p.setDeltaMovement(to.subtract(p.position()));
+		if (w.left == REACH && w.total > REACH + 2) Gravity.gesture(p, BendingAnimPacket.GRAVITY_FLYBY);
+		if (Gravity.driven(p)) p.setDeltaMovement(w.way.step(p.position().add(0, p.getBbHeight() * 0.5, 0), w.total - w.left, w.total));
 	}
 
 	// ---------------------------------------------------------------

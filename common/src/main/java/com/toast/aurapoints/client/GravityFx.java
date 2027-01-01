@@ -268,7 +268,8 @@ public final class GravityFx {
 					Vec3 at = SpiritFx.vec(p, 1);
 					int ticks = SpiritFx.whole(p, 4);
 					Moon m = rig(owner).moon;
-					if (m != null) m.fly = clock;
+					// (from far away the moon turns along once you are there)
+					if (m != null) m.fly = clock + Math.max(0, ticks - 12);
 					Entity e = entity(owner);
 					// feet away from the moon, as on a merry-go-round
 					if (e != null) {
@@ -629,7 +630,7 @@ public final class GravityFx {
 
 	private static void moon(Moon m, GravityModel model, PoseStack pose, MultiBufferSource buffers, Vec3 cam, float now) {
 		float age = now - m.born;
-		String clip = m.gone >= 0 ? "gone" : age < 14 ? "appear" : "idle", over = m.gone >= 0 ? null : now - m.fly < 16 ? "flyby" : now - m.pull < 12 ? "pull" : null;
+		String clip = m.gone >= 0 ? "gone" : age < 14 ? "appear" : "idle", over = m.gone >= 0 ? null : now >= m.fly && now - m.fly < 16 ? "flyby" : now - m.pull < 12 ? "pull" : null;
 		float t = m.gone >= 0 ? now - m.gone : age < 14 ? age : age - 14, t2 = "flyby".equals(over) ? now - m.fly : now - m.pull;
 		int light = SpiritDraw.light(m.at);
 		// it is never quite dark on it
