@@ -129,6 +129,7 @@ final class GoblinDev {
 		skeleton();
 		toss();
 		sweep();
+		withHands();
 		ends();
 		pockets();
 		b.go();
@@ -654,6 +655,14 @@ final class GoblinDev {
 		b.then(() -> mob.discard());
 
 		ducks();
+		b.then(() -> RunnerBench.send(gob(), "toss"));
+		b.wait(4);
+		b.then(() -> Classes.pick(gob(), null));
+		b.wait(40);
+		b.check("the class is over in mid-flight: nothing lands", () -> !GoblinToss.looking(mob));
+		b.then(() -> mob.discard());
+
+		ducks();
 		b.then(() -> {
 			mob.addTag(MovesApi.TAG_UNBEATABLE);
 			RunnerBench.send(gob(), "toss");
@@ -766,6 +775,34 @@ final class GoblinDev {
 		b.then(() -> b.quit("Tim"));
 	}
 
+	/** The same with the bare hands switched on: their clicks come another way. */
+	private static void withHands() {
+		boolean[] was = {false};
+		b.then(() -> {
+			was[0] = AuraConfig.CLASSES_BARE_HANDS;
+			AuraConfig.CLASSES_BARE_HANDS = true;
+		});
+		b.wait(3);
+		facing(EntityType.ZOMBIE, Items.IRON_SWORD);
+		b.then(() -> {
+			gob().setShiftKeyDown(false);
+			MovesApi.impl.stagger(mob, 60);
+			MovesApi.impl.perform(gob(), "attack");
+		});
+		b.wait(5);
+		b.check("bare hands on: a punch at a dazed one is the sweep", () -> kit("Gob").silly() >= 0 && MovesApi.impl.staggered(mob) && mob.getHealth() < mob.getMaxHealth() - 3);
+		b.then(() -> mob.discard());
+		facing(EntityType.ZOMBIE, Items.IRON_SWORD);
+		b.then(() -> reach(mob));
+		b.wait(5);
+		b.check("bare hands on: disarm works", () -> bare() && mob.getHealth() == mob.getMaxHealth());
+		b.then(() -> {
+			mob.discard();
+			AuraConfig.CLASSES_BARE_HANDS = was[0];
+		});
+		b.wait(3);
+	}
+
 	private static void ends() {
 		String[] what = {"death", "logout", "class change", "other dimension"};
 		for (int i = 0; i < what.length; i++) {
@@ -788,6 +825,8 @@ final class GoblinDev {
 			b.wait(1);
 		}
 		for (String dim : new String[]{"aurapoints:arena", "aurapoints:rift", "betaidea:heist"}) {
+			// the heist is only there with its mod
+			if (b.server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dim))) == null) continue;
 			ready(1);
 			b.then(() -> {
 				ServerLevel l = b.server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dim)));
