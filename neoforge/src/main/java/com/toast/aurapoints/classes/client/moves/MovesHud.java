@@ -33,6 +33,11 @@ public final class MovesHud {
 		return ClientMoves.on && ClientMoves.hint.startsWith("finish");
 	}
 
+	/** Sneak and a click would take somebody down from behind right now: a class leaves both to the hands. */
+	public static boolean takingDown() {
+		return ClientMoves.on && (ClientMoves.hint.startsWith("takedown") || ClientMoves.hint.startsWith("sneakdown"));
+	}
+
 	public static void render(GuiGraphics g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer p = mc.player;

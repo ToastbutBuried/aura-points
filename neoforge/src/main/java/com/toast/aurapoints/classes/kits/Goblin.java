@@ -8,6 +8,7 @@ import com.toast.aurapoints.classes.core.Net;
 import com.toast.aurapoints.classes.moves.Move;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -53,11 +54,15 @@ final class Goblin extends ClassKit {
 	private static final Map<String, Integer> COUNTED = new HashMap<>();
 	/** Thief and victim -> tick from which they may try again. Outlives a kit, or changing the class would clear it. */
 	private static final Map<String, Integer> AGAIN = new HashMap<>();
+	/** "disarm goblin", "toss goblin" -> tick from which it goes again. Outlives a kit as well. */
+	private static final Map<String, Integer> REST = new HashMap<>();
 
 	static void forgetAll() {
 		PICKED.clear();
 		COUNTED.clear();
 		AGAIN.clear();
+		REST.clear();
+		GoblinDisarm.forgetAgain();
 	}
 
 	@Nullable
@@ -67,12 +72,24 @@ final class Goblin extends ClassKit {
 	private int silly = -1;
 	private Vec3 takenAt = Vec3.ZERO;
 	private long smokeUntil = -1, saidClose = -1000;
+	/** A move on its way to its contact tick, and whom it is for (nobody: a throw). */
+	private Move pending = Move.NONE;
+	@Nullable
+	private LivingEntity pendingAt;
+	private long pendingTick, ready;
+	/** Swept off their feet by us: they lie there, but not for the next sweep. */
+	@Nullable
+	private LivingEntity swept;
+	private long sweptUntil;
 
 	@Override
 	public List<String> moves() {
 		return List.of(
 				"Sneak behind + hold right click, empty hand|Pick a pocket|1",
 				"Left click a thief|Slap your trinket loose|1",
+				"Left click a dazed enemy, empty hand|Sweep their legs, a mob drops its trinket to you|1",
+				"Sneak + left click an armed mob, empty hand|Take its weapon for a moment|1",
+				"Sneak + left click the air, empty hand|Throw the trinket you carry: mobs go and look|1",
 				"/class stash|Put your stash here|1",
 				"Always|Mobs see you later, pockets rustle later|2",
 				"Caught|Vanish in smoke|3");
@@ -96,6 +113,10 @@ final class Goblin extends ClassKit {
 	protected void stop() {
 		over(true);
 		silly = -1;
+		pending = Move.NONE;
+		pendingAt = swept = null;
+		GoblinDisarm.release(player.getUUID());
+		GoblinToss.end(player);
 		smokeUntil = -1;
 		var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) speed.removeModifier(SMOKE);
@@ -107,6 +128,9 @@ final class Goblin extends ClassKit {
 	@Override
 	protected void input(String action, CompoundTag t) {
 		if (action.equals("unpick")) over(false);
+		else if (action.equals("finish")) tryFinish(MovesApi.impl.aimed(player));
+		else if (action.equals("disarm")) disarm(player.level().getEntity(t.getInt("id")) instanceof LivingEntity e ? e : null);
+		else if (action.equals("toss")) toss();
 		else if (action.equals("pick") && at == null && player.level().getEntity(t.getInt("id")) instanceof LivingEntity e) {
 			String no = refusal(e);
 			if (no != null) {
@@ -179,14 +203,29 @@ final class Goblin extends ClassKit {
 			if (!what.equals(player.getUUID()) && GoblinPockets.carried(player) != null) return "Your hand is full. Bring it to your stash first";
 			return null;
 		}
-		if (!pocket(e)) return "Nothing in there";
+		if (!pocket(e) || ((Mob) e).getTarget() == player) return "Nothing in there";
 		return carries() ? "Your hand is full. Bring it to your stash first" : null;
 	}
 
 	/** A hostile mob nobody picked yet; no bosses, no pets, no friend's minion. */
 	private boolean pocket(LivingEntity e) {
-		return e instanceof Mob m && e instanceof Enemy && !PICKED.contains(e.getUUID()) && !(e instanceof OwnableEntity o && o.getOwnerUUID() != null) && !e.getType().is(Tags.EntityTypes.BOSSES)
-				&& !e.getTags().contains(MovesApi.TAG_UNBEATABLE) && Aura.enemy(player, e) && m.getTarget() != player;
+		return !PICKED.contains(e.getUUID()) && hostile(player, e);
+	}
+
+	private static boolean hostile(ServerPlayer p, LivingEntity e) {
+		return e instanceof Mob && e instanceof Enemy && !(e instanceof OwnableEntity o && o.getOwnerUUID() != null) && !e.getType().is(Tags.EntityTypes.BOSSES)
+				&& !e.getTags().contains(MovesApi.TAG_UNBEATABLE) && Aura.enemy(p, e);
+	}
+
+	/** For the tricks that change what a mob holds or thinks: also no boss of Aura Points, and nothing it or the heist made or marked. */
+	static boolean wild(ServerPlayer p, LivingEntity e) {
+		if (!hostile(p, e) || Aura.boss(e) || ours(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace())) return false;
+		for (String tag : e.getTags()) if (ours(tag)) return false;
+		return true;
+	}
+
+	private static boolean ours(String name) {
+		return name.startsWith("aurapoints") || name.startsWith("betaidea");
 	}
 
 	private int rustleAt() {
@@ -207,6 +246,7 @@ final class Goblin extends ClassKit {
 			if (speed != null) speed.removeModifier(SMOKE);
 		}
 		if (at != null) pick(at);
+		if (pending != Move.NONE && now() >= pendingTick) contact();
 		if (player.server.getTickCount() % 5 == 0) deliver();
 	}
 
@@ -239,15 +279,19 @@ final class Goblin extends ClassKit {
 			return;
 		}
 		if (e instanceof ServerPlayer v) got(v);
-		else {
-			PICKED.add(e.getUUID());
-			told(e, true);
-			silly = GoblinTrinket.other(player.getRandom(), null).ordinal();
-			takenAt = player.position();
-			GoblinPockets.tell(player, "In its pocket: " + GoblinTrinket.of(silly).label + ". Bring it to your stash.", 0xA6D65C);
-			feat("steal", 1);
-			chime();
-		}
+		else loot(e);
+	}
+
+	/** What was in a mob's pocket, once per mob. */
+	private void loot(LivingEntity e) {
+		PICKED.add(e.getUUID());
+		told(e, true);
+		silly = GoblinTrinket.other(player.getRandom(), null).ordinal();
+		takenAt = player.position();
+		GoblinPockets.hurry();
+		GoblinPockets.tell(player, "In its pocket: " + GoblinTrinket.of(silly).label + ". Bring it to your stash.", 0xA6D65C);
+		feat("steal", 1);
+		chime();
 	}
 
 	private void got(ServerPlayer v) {
@@ -327,6 +371,150 @@ final class Goblin extends ClassKit {
 		MovesApi.impl.showMove(player, Move.CAUGHT, owner);
 	}
 
+	// ---- the quick tricks: a sweep, a weapon, a throw
+
+	private boolean idle() {
+		return at == null && pending == Move.NONE && now() >= ready && player.getMainHandItem().isEmpty() && MovesApi.impl.able(player) && MovesApi.impl.carried(player) == null;
+	}
+
+	private void begin(Move m, @Nullable LivingEntity e) {
+		pending = m;
+		pendingAt = e;
+		pendingTick = now() + m.contact;
+		// two ticks of mercy: the client counts its own
+		ready = now() + m.cooldown - 2;
+		MovesApi.impl.showMove(player, m, e);
+		player.serverLevel().playSound(null, player.getX(), player.getY() + 1, player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6f, m == Move.FINISH_SWIPE ? 0.7f : 1.4f);
+	}
+
+	private int rest(String what) {
+		return REST.getOrDefault(what + " " + player.getUUID(), 0) - player.server.getTickCount();
+	}
+
+	private void rested(String what, int ticks) {
+		REST.put(what + " " + player.getUUID(), player.server.getTickCount() + ticks);
+	}
+
+	private void contact() {
+		Move m = pending;
+		LivingEntity e = pendingAt;
+		pending = Move.NONE;
+		pendingAt = null;
+		if (!MovesApi.impl.able(player) || !player.getMainHandItem().isEmpty()) return;
+		switch (m) {
+			case FINISH_SWIPE -> sweep(e);
+			case DISARM -> {
+				if (disarmable(e) == null) grab((Mob) e);
+			}
+			case TRINKET_TOSS -> let();
+			default -> {
+			}
+		}
+	}
+
+	/** Whoever has our own trinket is slapped, and somebody who lies on their back already is not swept again. */
+	@Override
+	protected boolean canFinish(LivingEntity e) {
+		return idle() && !(e == swept && now() < sweptUntil) && !(e instanceof ServerPlayer t && player.getUUID().equals(GoblinPockets.carried(t)));
+	}
+
+	@Override
+	protected void finish(LivingEntity e) {
+		begin(Move.FINISH_SWIPE, e);
+	}
+
+	private void sweep(LivingEntity e) {
+		// asked before: the sweep may be the last thing it feels
+		boolean pocket = pocket(e) && !carries() && !GoblinPockets.closed(player) && GoblinPockets.opening(player) <= 0;
+		if (!finisherHit(e)) return;
+		Vec3 c = e.position();
+		var l = player.serverLevel();
+		l.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7f, 0.8f);
+		l.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_SMALL_FALL, SoundSource.PLAYERS, 1, 0.7f);
+		Aura.particles(l, ParticleTypes.POOF, c.x, c.y + 0.15, c.z, 10, 0.4, 0.05, 0.4, 0.03);
+		if (e.isAlive()) {
+			int ticks = Math.max(1, e instanceof ServerPlayer ? AuraConfig.GOBLIN_SWEEP_PLAYER_TICKS : AuraConfig.GOBLIN_SWEEP_TICKS);
+			if (!Aura.boss(e)) {
+				Vec3 to = c.subtract(player.position()).multiply(1, 0, 1);
+				MovesApi.impl.shove(e, (to.lengthSqr() < 1.0E-4 ? Vec3.ZERO : to.normalize().scale(0.12)).add(0, 0.26, 0));
+				MovesApi.impl.trip(e, player, ticks);
+			}
+			swept = e;
+			sweptUntil = now() + ticks + 2;
+		}
+		if (pocket) loot(e);
+	}
+
+	/** Null = go on, "" = no without a word, else why not. */
+	@Nullable
+	private String disarmable(@Nullable LivingEntity e) {
+		if (e == null || !e.isAlive() || e.level() != player.level() || !player.isShiftKeyDown() || !player.canInteractWithEntity(e, 1) || !player.hasLineOfSight(e)) return "";
+		if (!(e instanceof Mob m) || !hostile(player, e)) return "";
+		return wild(player, e) ? GoblinDisarm.refusal(m) : "This one does not let go";
+	}
+
+	private void disarm(@Nullable LivingEntity e) {
+		if (e == null || !idle() || tryFinish(e)) return;
+		int rest = rest("disarm");
+		String no = rest > 0 ? "Your fingers need a rest: " + (rest / 20 + 1) + " s" : disarmable(e);
+		if (no == null) {
+			begin(Move.DISARM, e);
+			return;
+		}
+		if (!no.isEmpty()) GoblinPockets.bar(player, no, 0xA9B0BC);
+		// the own client stops offering it
+		CompoundTag t = new CompoundTag();
+		t.putInt("id", e.getId());
+		t.putInt("rest", Math.max(0, rest));
+		Net.send(player, "gobno", t);
+	}
+
+	private void grab(Mob m) {
+		String what = GoblinDisarm.word(m.getMainHandItem());
+		if (!GoblinDisarm.take(player, m)) {
+			GoblinPockets.bar(player, "This one does not let go", 0xA9B0BC);
+			return;
+		}
+		rested("disarm", AuraConfig.GOBLIN_DISARM_REST_TICKS);
+		Vec3 c = m.getBoundingBox().getCenter();
+		var l = player.serverLevel();
+		l.playSound(null, c.x, c.y, c.z, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.PLAYERS, 1, 1.2f);
+		l.playSound(null, c.x, c.y, c.z, SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.PLAYERS, 0.8f, 1.4f);
+		l.playSound(null, c.x, c.y, c.z, SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.4f, 1.7f);
+		Aura.particles(l, ParticleTypes.CRIT, c.x, c.y, c.z, 8, 0.2, 0.2, 0.2, 0.3);
+		GoblinPockets.bar(player, "You have its " + what + " for " + Math.max(1, Math.round(AuraConfig.GOBLIN_DISARM_TICKS / 20f)) + " s", 0xA6D65C);
+	}
+
+	private void toss() {
+		// a dazed one right in front goes first, as with every click
+		if (!idle() || tryFinish(MovesApi.impl.aimed(player)) || !carries() || !player.isShiftKeyDown()) return;
+		int rest = rest("toss");
+		if (rest <= 0) {
+			begin(Move.TRINKET_TOSS, null);
+			return;
+		}
+		CompoundTag t = new CompoundTag();
+		t.putInt("id", -1);
+		t.putInt("toss", rest);
+		Net.send(player, "gobno", t);
+	}
+
+	/** Out of the hand. One of a player is home at once: only its picture flies. */
+	private void let() {
+		UUID owner = GoblinPockets.carried(player);
+		GoblinTrinket what;
+		if (owner != null) {
+			what = GoblinPockets.kind(GoblinPockets.record(player.server, owner));
+			GoblinPockets.home(player.server, owner, "Your " + what.label + " is back in your pocket.");
+		} else if (silly >= 0) {
+			what = GoblinTrinket.of(silly);
+			silly = -1;
+			GoblinPockets.hurry();
+		} else return;
+		rested("toss", AuraConfig.GOBLIN_TOSS_REST_TICKS);
+		GoblinToss.go(player, what);
+	}
+
 	// ---- the stash
 
 	/** Too near to where the thing in the hand was taken. */
@@ -383,7 +571,7 @@ final class Goblin extends ClassKit {
 			return;
 		}
 		CompoundTag t = new CompoundTag();
-		if (a.length > 1 && a[0].equals("pick")) {
+		if (a.length > 1 && (a[0].equals("pick") || a[0].equals("disarm"))) {
 			ServerPlayer v = player.server.getPlayerList().getPlayerByName(a[1]);
 			LivingEntity e = v != null ? v : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4), x -> x != player && x.getTags().contains(a[1])).stream().findFirst().orElse(null);
 			if (e != null) t.putInt("id", e.getId());

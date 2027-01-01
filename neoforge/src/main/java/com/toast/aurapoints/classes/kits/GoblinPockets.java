@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -94,6 +95,11 @@ final class GoblinPockets {
 	private static boolean awake;
 	/** Something moved: the clients are told with the next tick, not only every half second. */
 	private static boolean moved;
+
+	/** A mob's trinket was found or thrown: the pictures should not lag behind. */
+	static void hurry() {
+		moved = true;
+	}
 
 	private static void put(CompoundTag r, String at, @Nullable UUID who) {
 		moved = true;
@@ -394,8 +400,8 @@ final class GoblinPockets {
 
 	// ---- slap
 
-	/** Any left click of the owner on whoever has the trinket, with a fist, a sword or no class at all: it comes loose instead of hurting. */
-	@SubscribeEvent
+	/** Any left click of the owner on whoever has the trinket, with a fist, a sword or no class at all: it comes loose instead of hurting. Before any class's finisher. */
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public static void onAttack(AttackEntityEvent event) {
 		if (!ClassesAddon.on() || !(event.getEntity() instanceof ServerPlayer owner) || !(event.getTarget() instanceof ServerPlayer thief)) return;
 		CompoundTag r = record(owner.server, owner.getUUID());
