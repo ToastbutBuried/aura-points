@@ -2,6 +2,7 @@ package com.toast.aurapoints.client;
 
 import com.toast.aurapoints.ability.AuraAbilities.Ability;
 import com.toast.aurapoints.ability.Gravity;
+import com.toast.aurapoints.ability.GravitySwing;
 import com.toast.aurapoints.config.AuraClientConfig;
 import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.network.ClientAuraState;
@@ -14,6 +15,8 @@ import com.toast.aurapoints.shim.neoforge.client.event.ViewportEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -42,9 +45,12 @@ public final class GravityMove {
 	private static boolean hop, wantsJump;
 	private static double lift;
 
-	private static Vec3 moon, e1, e2;
+	private static Vec3 moon;
+	private static GravitySwing swing;
 	private static int flyBorn, flyTicks, flyEnd = -1, stuck;
-	private static double flyFrom, flyTurn, flyNear;
+	/** How far the camera is behind you while you swing (0 your eyes, 1 all of it), a tick ago and now. */
+	private static float back, backO;
+	private static final double BACK = 4, ABOVE = 0.6, CLEAR = GravityFx.MOON_SIZE * 0.6 + 1;
 
 	private static Vec3 before;
 
@@ -57,6 +63,7 @@ public final class GravityMove {
 		way = anchor = before = null;
 		ended = hop = wantsJump = false;
 		jumps = 0;
+		back = backO = 0;
 	}
 
 	private static LocalPlayer me() {
@@ -138,16 +145,11 @@ public final class GravityMove {
 		flyTicks = Math.max(4, ticks);
 		flyEnd = clock() + flyTicks;
 		stuck = 0;
-		Vec3 out = me.position().add(0, me.getBbHeight() * 0.5, 0).subtract(at);
-		flyFrom = Math.max(1, out.length());
-		flyNear = GravityFx.MOON_SIZE * 0.6 + 1.9;
-		e1 = out.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : out.normalize();
-		// the plane of the swing holds you, the moon and the way you look, and it ends with you flying just that way
-		Vec3 look = me.getLookAngle(), side = look.subtract(e1.scale(look.dot(e1)));
-		if (side.lengthSqr() < 0.02) side = e1.cross(new Vec3(0, 1, 0));
-		if (side.lengthSqr() < 0.02) side = new Vec3(1, 0, 0);
-		e2 = side.normalize();
-		flyTurn = Math.PI * 2 + Math.atan2(-look.dot(e1), Math.max(0.05, look.dot(e2)));
+		swing = new GravitySwing(at, middle(me), me.getLookAngle());
+	}
+
+	private static Vec3 middle(LocalPlayer me) {
+		return me.position().add(0, me.getBbHeight() * 0.5, 0);
 	}
 
 	/** The key of Shift went down: you stop at once, the server hears of it a moment later. (network/ClientKeyHandler) */
@@ -204,9 +206,7 @@ public final class GravityMove {
 		before = me.position();
 		if (anchorEnd > clock()) me.setDeltaMovement(Vec3.ZERO);
 		else if (flyEnd > clock()) {
-			Vec3 v = swing(clock() - flyBorn + 1).subtract(before.add(0, me.getBbHeight() * 0.5, 0));
-			// (from far away the first steps are long: never as far in a tick as a server takes for cheating)
-			me.setDeltaMovement(v.length() > 6 ? v.normalize().scale(6) : v);
+			me.setDeltaMovement(swing.step(middle(me), clock() - flyBorn + 1, flyTicks));
 		}
 		else if (shifting()) {
 			Vec3 v = way.scale(Gravity.shiftSpeed(clock() - shiftBorn));
@@ -225,23 +225,55 @@ public final class GravityMove {
 		me.fallDistance = 0;
 	}
 
-	/** Where the swing round the moon (it takes you in slowly, then faster) has you after {@code t} ticks (your middle). */
-	private static Vec3 swing(int t) {
-		double x = Math.min(1, t / (double) flyTicks), in = SpiritDraw.ease((float) (x * 2.2)), a = flyTurn * Math.pow(x, 1.5), r = Mth.lerp(in, flyFrom, flyNear);
-		return moon.add(e1.scale(Math.cos(a) * r)).add(e2.scale(Math.sin(a) * r));
+	/**
+	 * mixin/CameraMixin: while you go round the moon the camera is a few blocks behind your eyes, or half of the time the moon would be behind you. It looks where
+	 * you look and the mouse turns it as always, so where you will be flung stays in the middle; it never goes through a wall, and with reduced motion it stays
+	 * in your eyes. null = the game's own camera.
+	 */
+	public static double[] pose(float partial) {
+		float k = SpiritDraw.ease(Mth.lerp(partial, backO, back));
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer me = mc.player;
+		if (k <= 0 || me == null || moon == null || mc.level == null || mc.getCameraEntity() != me || !mc.options.getCameraType().isFirstPerson()) return null;
+		Vec3 eye = me.getEyePosition(partial), by = me.getViewVector(partial).scale(-BACK * k).add(me.getUpVector(partial).scale(ABOVE * k));
+		// round the moon, not through it
+		Vec3 off = eye.add(by).subtract(moon);
+		if (off.lengthSqr() < CLEAR * CLEAR && off.lengthSqr() > 1.0e-4) by = by.add(off.scale(CLEAR / off.length() - 1).scale(k));
+		double free = 1;
+		// as the game does it for its own camera behind you: the corners must not see into a block either
+		for (int i = 0; i < 8; i++) {
+			Vec3 a = eye.add((i & 1) * 0.2 - 0.1, (i >> 1 & 1) * 0.2 - 0.1, (i >> 2 & 1) * 0.2 - 0.1);
+			var hit = mc.level.clip(new ClipContext(a, a.add(by), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, me));
+			if (hit.getType() != HitResult.Type.MISS) free = Math.min(free, hit.getLocation().distanceTo(a) / by.length());
+		}
+		Vec3 at = eye.add(by.scale(free));
+		return new double[]{at.x, at.y, at.z, me.getViewYRot(partial), me.getViewXRot(partial)};
+	}
+
+	/** You see yourself from behind: no hands in front of the camera. */
+	public static boolean noHands() {
+		return back > 0 && pose(1) != null;
+	}
+
+	/** Out once you are near the moon, and home again as you are let go. */
+	private static void camera(LocalPlayer me) {
+		backO = back;
+		boolean out = flyEnd > clock() + 2 && moon != null && !AuraClientConfig.calm() && middle(me).distanceToSqr(moon) < 121;
+		back = Mth.clamp(back + (out ? 0.25f : -0.17f), 0, 1);
 	}
 
 	/** From GravityFx, after the player has moved. */
 	static void after() {
 		LocalPlayer me = me();
 		if (me == null) return;
+		camera(me);
 		if (before != null) {
 			Vec3 moved = me.position().subtract(before);
 			if (anchorEnd >= clock()) {
 				if (anchor != null && me.position().distanceToSqr(anchor) > 1.0e-6 && me.position().distanceToSqr(anchor) < 1) me.setPos(anchor);
 				me.setDeltaMovement(Vec3.ZERO);
 			} else if (flyEnd >= clock()) {
-				double want = swing(clock() - flyBorn).subtract(before.add(0, me.getBbHeight() * 0.5, 0)).length();
+				double want = swing.step(before.add(0, me.getBbHeight() * 0.5, 0), clock() - flyBorn, flyTicks).length();
 				stuck = moved.length() < want * BLOCKED ? stuck + 1 : 0;
 				// at the end, or against a wall for two ticks: off you go
 				if (clock() >= flyEnd || stuck >= 2) {

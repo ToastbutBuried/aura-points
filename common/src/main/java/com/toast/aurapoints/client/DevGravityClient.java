@@ -2,11 +2,14 @@ package com.toast.aurapoints.client;
 
 import com.mojang.authlib.GameProfile;
 import com.toast.aurapoints.AuraPoints;
+import com.toast.aurapoints.config.AuraClientConfig;
+import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.network.BendingAnimPacket;
 import com.toast.aurapoints.shim.api.distmarker.Dist;
 import com.toast.aurapoints.shim.bus.api.SubscribeEvent;
 import com.toast.aurapoints.shim.fml.common.EventBusSubscriber;
 import com.toast.aurapoints.shim.neoforge.client.event.ClientTickEvent;
+import com.toast.aurapoints.shim.neoforge.client.event.RenderLevelStageEvent;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -188,8 +191,93 @@ public final class DevGravityClient {
 	private static long nanos, worst;
 	private static int frames;
 
+	/** The moon of the swing being measured, its ticks (game time) on and off the screen, and where you were a tick ago. */
+	private static Vec3 round;
+	private static double seen, part, whole, lastFrame;
+	private static Vec3 was;
+	private static int inBlock;
+	private static final StringBuilder steps = new StringBuilder();
+	/** About the moon's radius in the picture. */
+	private static final double DISC = 1.1;
+
+	private static final int GO = 10;
+
+	/** Your own swing from {@code far} blocks away, looking {@code yaw} and {@code pitch} past the moon: how far a tick, how long it is on the screen. */
+	private static Scene swing(String name, double far, int fov, float yaw, float pitch) {
+		return swing(name, far, fov, yaw, pitch, false, false);
+	}
+
+	private static Scene swing(String name, double far, int fov, float yaw, float pitch, boolean calm, boolean wall) {
+		int ticks = swingTicks(far, yaw, pitch);
+		int[] shots = new int[ticks + 4];
+		for (int i = 0; i < shots.length; i++) shots[i] = GO - 1 + i;
+		return new Scene(name, EYES, GO + ticks + 14, t -> {
+			LocalPlayer me = me();
+			if (t < GO) {
+				eyes(0, 0, yaw, pitch);
+				me.setPos(stage(0, 0).add(0, 12, 0));
+				me.setOldPosAndRot();
+			}
+			Vec3 m = stage(0, far).add(0, 12 + me.getBbHeight() * 0.5, 0);
+			if (t == 0) {
+				Minecraft.getInstance().options.fov().set(fov);
+				put(0, -30, 0);
+				moon(true, m, 160);
+				was = null;
+				steps.setLength(0);
+				AuraClientConfig.REDUCED_MOTION.set(calm);
+				if (wall) command(String.format(Locale.ROOT, "fill -12 -60 %1$d 12 -38 %1$d stone", -2));
+			}
+			if (t == GO) {
+				round = m;
+				seen = part = whole = inBlock = 0;
+				lastFrame = -1;
+				was = me.position();
+				own("flyby,%s,%d", at(m), ticks);
+			} else if (was != null) {
+				if (t <= GO + ticks + 2) steps.append(String.format(Locale.ROOT, " %.1f", me.position().distanceTo(was)));
+				was = me.position();
+			}
+			if (t == GO + ticks) {
+				round = null;
+				film(name, "on the screen: middle %.0f%%, any of it %.0f%% of %d ticks", 100 * seen / whole, 100 * part / whole, ticks);
+			}
+			if (t == GO + ticks + 4) film(name, "blocks a tick:%s, pictures from inside a block or the moon: %d", steps, inBlock);
+			if (t == GO + ticks + 13) {
+				AuraClientConfig.REDUCED_MOTION.set(false);
+				if (wall) command("fill -12 -60 -2 12 -38 -2 air");
+			}
+		}, shots);
+	}
+
+	private static int swingTicks(double far, float yaw, float pitch) {
+		return new com.toast.aurapoints.ability.GravitySwing(new Vec3(0, 0, far), Vec3.ZERO, Vec3.directionFromRotation(pitch, yaw)).ticks();
+	}
+
+	/** Every picture of a measured swing counts for the game time since the one before. */
+	@SubscribeEvent
+	public static void onFrame(RenderLevelStageEvent event) {
+		if (round == null || event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+		double now = at + event.getPartialTick().getGameTimeDeltaPartialTick(false), by = lastFrame < 0 ? 0 : Math.max(0, now - lastFrame);
+		lastFrame = now;
+		var cam = event.getCamera();
+		Vec3 to = round.subtract(cam.getPosition());
+		double ahead = to.dot(new Vec3(cam.getLookVector())), up = to.dot(new Vec3(cam.getUpVector())), left = to.dot(new Vec3(cam.getLeftVector())), side = Math.hypot(up, left);
+		if (to.length() < DISC || !Minecraft.getInstance().level.getBlockState(net.minecraft.core.BlockPos.containing(cam.getPosition())).isAir()) inBlock++;
+		// how wide the picture is towards the moon
+		double wide = 1 / event.getProjectionMatrix().m00(), high = 1 / event.getProjectionMatrix().m11();
+		double edge = side < 1.0e-6 ? 1 : Math.atan(Math.min(wide * side / Math.max(1.0e-6, Math.abs(left)), high * side / Math.max(1.0e-6, Math.abs(up)))), off = Math.atan2(side, ahead);
+		whole += by;
+		if (off < edge) seen += by;
+		if (off - Math.asin(Math.min(1, DISC / to.length())) < edge) part += by;
+	}
+
 	private static List<Scene> scenes() {
 		return List.of(
+				swing("swing4", 4, 110, 20, -15), swing("swing12", 12, 110, 20, -15), swing("swing24", 24, 110, 20, -15),
+				swing("swing4n", 4, 70, 20, -15), swing("swing12n", 12, 70, 20, -15), swing("swing24n", 24, 70, 20, -15),
+				swing("swing12side", 12, 110, 60, -10), swing("swing12siden", 12, 70, 60, -10),
+				swing("swing12calm", 12, 110, 20, -15, true, false), swing("swing12calmn", 12, 70, 20, -15, true, false), swing("swing4wall", 4, 110, 20, -15, false, true),
 				new Scene("shift", WIDE, 46, t -> {
 					if (t == 0) put(-6, 0, -90);
 					if (t == 6) gesture(BendingAnimPacket.GRAVITY_SHIFT);

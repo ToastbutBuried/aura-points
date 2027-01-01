@@ -40,6 +40,7 @@ public abstract class CameraMixin {
 		if (pose == null) pose = com.toast.aurapoints.client.DevGravityClient.pose();
 		if (pose == null) pose = com.toast.aurapoints.client.SpiritView.pose(partialTick);
 		if (pose == null) pose = com.toast.aurapoints.client.GravityReentry.pose(partialTick);
+		if (pose == null) pose = com.toast.aurapoints.client.GravityMove.pose(partialTick);
 		if (pose == null) {
 			// on ice skates, steps of the ground come in softly (5.97.0); Root Network takes you down into it, the Wild Hunt up into the saddle
 			float step = com.toast.aurapoints.client.Skating.cameraStep(entity, partialTick) + com.toast.aurapoints.client.SporeFx.cameraStep(entity, partialTick)
