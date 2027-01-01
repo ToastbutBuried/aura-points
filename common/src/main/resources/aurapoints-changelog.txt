@@ -1,6 +1,17 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 6.5.1
+- Every cast, Ultimate and class move now plays in one smooth motion instead of stopping at each pose. Casting during another cast no longer makes your arms jump.
+- Works with the Punchy mod: you no longer see your weapon twice during a parry, bonk, big swing or shield bash.
+- Gravity spares your party: no damage, pushing or pulling for your friends.
+- Gravity, Flyby: the camera moves back a little, so you see the moon you swing round (not with reduced motion). From far away it is a smooth swing and takes a moment longer.
+- Gravity: your arms no longer cover the screen in Rolling Moon, and the Re-entry title no longer covers the ring you aim with.
+- Redstone: walking backwards on stilts no longer drags the standing foot along.
+- Field Cook: the campfire's flames no longer stick out of the pot, the fourth ingredient counts as 4/4, and the smoke of a hot pan rises from the pan.
+- Fixed: an idle animation could start in the middle of a class move such as cooking.
+- Fixed: blocks on the aura cards have their real colours again (Sand looked like gravel).
+
 == 6.5.0
 - New: classes, an addon next to your aura. Your aura is your power, your class is how you fight. Pick one with /class: Bulwark, Freerunner, Monster Hunter, Field Cook, Loot Goblin or Duelist. /class duelist picks one directly.
 - Every class has its own finisher: when an enemy is staggered, click to finish them. A short line under the crosshair shows what you can do right now.

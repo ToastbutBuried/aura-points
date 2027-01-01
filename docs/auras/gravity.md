@@ -29,7 +29,7 @@ Nothing of Gravity moves a boss, breaks a block or eats an item: tridents drop t
 |---|---|---|
 | Shift | **Anchor**: nailed in place, even in the air. Nothing can push or pull you, but you can still fight. Press the key again to let go | **Moonwalk**: your next three jumps go very high and come down slowly. Every landing hits the enemies around you |
 | Wrong Way | **Return**: the shots you caught rain down where you look. It works during the cooldown | **Catch**: a ring in front of you stops enemy shots. You keep them for a while |
-| Moon | **Flyby**: swing once round your moon and be flung where you look. Twice per moon | **Rolling Moon**: the moon rolls ahead of you, grows, and throws enemies aside until it breaks |
+| Moon | **Flyby**: swing once round your moon and be flung where you look. Twice per moon. The camera moves back a little so you see the moon (not with reduced motion) | **Rolling Moon**: the moon rolls ahead of you, grows, and throws enemies aside until it breaks |
 
 ## Chains ([how chains work](../features/chains.md))
 - **Drop Shot**: Shift, then Wrong Way: it hits harder.
