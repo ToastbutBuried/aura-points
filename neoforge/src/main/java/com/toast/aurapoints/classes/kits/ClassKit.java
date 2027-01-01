@@ -81,8 +81,6 @@ public abstract class ClassKit {
 		if (e == null || now() < finishReady || finished(e) || !e.isAlive() || !MovesApi.impl.staggered(e) || !Aura.enemy(player, e) || !MovesApi.impl.able(player)
 				|| MovesApi.impl.carried(player) != null || player.distanceToSqr(e) > 36 || !player.hasLineOfSight(e) || !canFinish(e)) return false;
 		finishReady = now() + 10;
-		lastFinished = e.getUUID();
-		againAt = now() + AuraConfig.CLASSES_FINISHER_AGAIN_TICKS;
 		finish(e);
 		return true;
 	}
@@ -100,6 +98,8 @@ public abstract class ClassKit {
 		if (!e.isAlive() || e.level() != player.level() || player.distanceToSqr(e) > 49) return false;
 		MovesApi.impl.endStagger(e);
 		if (!MovesApi.impl.hit(player, e, MovesApi.Kind.CLASS, AuraConfig.CLASSES_FINISHER_DAMAGE, 0)) return false;
+		lastFinished = e.getUUID();
+		againAt = now() + AuraConfig.CLASSES_FINISHER_AGAIN_TICKS;
 		Vec3 c = e.getBoundingBox().getCenter();
 		player.serverLevel().playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1, 0.7f);
 		Aura.particles(player.serverLevel(), ParticleTypes.CRIT, c.x, c.y, c.z, 18, 0.15, 0.2, 0.15, 0.7);

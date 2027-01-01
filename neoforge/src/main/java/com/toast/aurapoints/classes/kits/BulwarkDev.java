@@ -411,7 +411,7 @@ final class BulwarkDev {
 			check("  ... the bar is empty", kit(a).resource() == 0);
 		});
 		then(29, () -> {
-			check("  ... the others stagger shorter", MovesApi.impl.staggered(h1) && !MovesApi.impl.staggered((LivingEntity) MOBS.get(1)));
+			check("  ... the others just as long", MovesApi.impl.staggered(h1) && MovesApi.impl.staggered((LivingEntity) MOBS.get(1)));
 			clearMobs();
 			put(b, -8, 8, 5, 5);
 			h1 = husk(3.9, 0);

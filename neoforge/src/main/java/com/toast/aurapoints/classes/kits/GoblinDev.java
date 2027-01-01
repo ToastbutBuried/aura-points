@@ -716,7 +716,7 @@ final class GoblinDev {
 		b.check("and its trinket is ours", () -> kit("Gob").silly() >= 0 && Classes.have(gob(), PlayerClass.GOBLIN) == 1);
 		b.wait(14);
 		b.check("no second sweep while it lies there", () -> MovesApi.impl.staggered(mob) && !kit("Gob").canFinish(mob));
-		b.wait(AuraConfig.GOBLIN_SWEEP_TICKS);
+		b.wait(Math.max(AuraConfig.GOBLIN_SWEEP_TICKS, AuraConfig.CLASSES_FINISHER_AGAIN_TICKS));
 		b.then(() -> {
 			kit("Gob").empty();
 			mob.setHealth(mob.getMaxHealth());

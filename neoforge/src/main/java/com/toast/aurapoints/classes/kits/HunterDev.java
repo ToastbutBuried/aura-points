@@ -615,7 +615,7 @@ final class HunterDev {
 		click(HunterSpots.HEAD);
 		T.run(() -> {
 			T.check("the head breaks and dazes", gone(HunterSpots.HEAD) && MovesApi.impl.staggered(z));
-			T.check("but no finisher after a finisher", !kit().canFinish(z));
+			T.check("but no finisher after a finisher", !kit().tryFinish(z));
 		});
 		T.pause(AuraConfig.CLASSES_FINISHER_AGAIN_TICKS);
 		T.run(() -> {
