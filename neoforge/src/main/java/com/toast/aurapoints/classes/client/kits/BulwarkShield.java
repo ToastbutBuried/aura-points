@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.classes.client.moves.ClientMoves;
+import com.toast.aurapoints.classes.client.moves.HandCurve;
+import com.toast.aurapoints.classes.client.moves.MotionBlend;
 import com.toast.aurapoints.classes.core.Net;
 import com.toast.aurapoints.classes.moves.Move;
 import net.minecraft.client.Minecraft;
@@ -199,6 +201,17 @@ public final class BulwarkShield {
 
 	private static final Move[] MOVES = {Move.SHIELD_BASH, Move.SHIELD_THROW, Move.SHIELD_CATCH, Move.COVER_LEAP, Move.SPRING, Move.BASH_WIDE, Move.FINISH_SHIELD};
 
+	private static final MotionBlend BLEND = new MotionBlend();
+
+	/** Is the shield in the own hand moved (or left out) here right now? */
+	static boolean draws(LocalPlayer p) {
+		boolean main = isShield(p.getMainHandItem());
+		if (!main && !isShield(p.getOffhandItem())) return false;
+		if (ALL.containsKey(p.getId())) return true;
+		for (Move m : MOVES) if (ClientMoves.time(p.getId(), m, 0) >= 0) return true;
+		return false;
+	}
+
 	@SubscribeEvent
 	public static void onHand(RenderHandEvent event) {
 		LocalPlayer p = Minecraft.getInstance().player;
@@ -223,19 +236,16 @@ public final class BulwarkShield {
 			before = new Matrix4f(top.pose());
 			beforeNormal = new Matrix3f(top.normal());
 			float[][] k = keys(m);
-			int i = 0;
-			while (i < k.length - 2 && t >= k[i + 1][0]) i++;
-			float u = Mth.clamp((t - k[i][0]) / (k[i + 1][0] - k[i][0]), 0, 1);
-			u = i < 2 ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u);
-			float[] v = new float[7];
-			for (int n = 1; n < 7; n++) v[n] = Mth.lerp(u, k[i][n], k[i + 1][n]);
+			float[] v = new float[6];
+			HandCurve.at(k, t, v);
+			BLEND.apply(m, t, k[1][0], event.getPartialTick(), v);
 			int side = arm == HumanoidArm.RIGHT ? 1 : -1;
 			PoseStack pose = event.getPoseStack();
-			pose.translate(side * v[1], v[2], v[3]);
+			pose.translate(side * v[0], v[1], v[2]);
 			pose.translate(side * 0.56f, -0.52f, -0.72f);
-			pose.mulPose(Axis.YP.rotationDegrees(side * v[4]));
-			pose.mulPose(Axis.XP.rotationDegrees(v[5]));
-			pose.mulPose(Axis.ZP.rotationDegrees(-side * v[6]));
+			pose.mulPose(Axis.YP.rotationDegrees(side * v[3]));
+			pose.mulPose(Axis.XP.rotationDegrees(v[4]));
+			pose.mulPose(Axis.ZP.rotationDegrees(-side * v[5]));
 			pose.translate(-side * 0.56f, 0.52f, 0.72f);
 			return;
 		}
