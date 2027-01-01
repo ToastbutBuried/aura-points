@@ -2,6 +2,11 @@ package com.toast.aurapoints.neoforge;
 
 import com.toast.aurapoints.AuraPoints;
 import com.toast.aurapoints.classes.client.kits.OwnHand;
+import com.toast.aurapoints.client.GravityMove;
+import com.toast.aurapoints.client.GravityReentry;
+import com.toast.aurapoints.client.SkateView;
+import com.toast.aurapoints.client.SpiritView;
+import com.toast.aurapoints.client.WhiteFire;
 import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
 import dev.kosmx.playerAnim.impl.IAnimatedPlayer;
 import net.minecraft.client.Minecraft;
@@ -78,11 +83,14 @@ public final class PunchyCompat {
 		return held || drawing();
 	}
 
-	/** Are the hands in first person drawn by us right now? */
+	/** Are the hands in first person drawn, hidden or shown empty by us right now? (hidden and empty: mixin/ItemInHandRendererMixin) */
 	private static boolean drawing() {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer p = mc.player;
-		if (p == null || !mc.options.getCameraType().isFirstPerson() || mc.getCameraEntity() != p) return false;
+		if (p == null || !mc.options.getCameraType().isFirstPerson()) return false;
+		if (SpiritView.noHands() || GravityReentry.noHands() || GravityMove.noHands()) return true;
+		if (mc.getCameraEntity() != p) return false;
+		if (SpiritView.bareHands() || WhiteFire.isLight(p) || SkateView.ownArms()) return true;
 		return OwnHand.draws(p) || p instanceof IAnimatedPlayer a && a.playerAnimator_getAnimation().getFirstPersonMode() == FirstPersonMode.THIRD_PERSON_MODEL;
 	}
 }
