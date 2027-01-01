@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.classes.client.moves.ClientMoves;
+import com.toast.aurapoints.classes.client.moves.HandCurve;
+import com.toast.aurapoints.classes.client.moves.MotionBlend;
 import com.toast.aurapoints.classes.core.Net;
 import com.toast.aurapoints.classes.kits.HunterGear;
 import com.toast.aurapoints.classes.moves.Move;
@@ -72,13 +74,19 @@ final class ClientHunterLook {
 	/** The bow after the strong shot: from where it was drawn it jumps forward and tips over. */
 	private static final float[][] LOOSED = {{0, 0.28f, -0.34f, -0.58f, -14, -10, -10}, {1.2f, 0.3f, -0.28f, -0.8f, -40, -12, -16}, {4.5f, 0.38f, -0.38f, -0.75f, -24, -8, -11}, {11, 0.56f, -0.52f, -0.72f, 0, 0, 0}};
 
-	private static void along(float[][] keys, float t, float[] at) {
-		int i = 0;
-		while (i < keys.length - 2 && t >= keys[i + 1][0]) i++;
-		float u = Mth.clamp((t - keys[i][0]) / (keys[i + 1][0] - keys[i][0]), 0, 1);
-		// back to rest softly
-		if (i == keys.length - 2) u = ease(u);
-		for (int k = 0; k < 6; k++) at[k] = Mth.lerp(u, keys[i][k + 1], keys[i + 1][k + 1]);
+	private static final MotionBlend BLEND = new MotionBlend();
+
+	private static boolean on(LocalPlayer p, Move m) {
+		return ClientMoves.time(p.getId(), m, 0) >= 0;
+	}
+
+	/** Is the weapon in the own hand drawn here right now? Not for the next draw, or something else in the hand by now: the game's own picture. */
+	static boolean draws(LocalPlayer p) {
+		ItemStack item = p.getMainHandItem();
+		if (item.isEmpty()) return false;
+		if (on(p, Move.BOW_POWER)) return !p.isUsingItem() && HunterGear.longbow(item);
+		if (on(p, Move.FINISH_CLEAVE)) return HunterGear.blade(item);
+		return on(p, Move.BIG_CHARGE) || on(p, Move.BIG_SWING) || on(p, Move.WHET);
 	}
 
 	@SubscribeEvent
@@ -107,11 +115,11 @@ final class ClientHunterLook {
 			at[0] += shake;
 			at[1] += shake;
 		} else if (swing >= 0) {
-			along(SWING, swing, at);
+			HandCurve.at(SWING, swing, at);
 		} else if (cleave >= 0) {
-			along(CLEAVE, cleave, at);
+			HandCurve.at(CLEAVE, cleave, at);
 		} else if (loosed >= 0) {
-			along(LOOSED, loosed, at);
+			HandCurve.at(LOOSED, loosed, at);
 		} else {
 			float a = ease(whet / 3) * (1 - ease((whet - 22) / 4));
 			float[] lie = {0.42f, -0.46f, -0.95f, 0, 24, 52};
@@ -126,6 +134,9 @@ final class ClientHunterLook {
 			mc.getItemRenderer().renderStatic(STONE, ItemDisplayContext.FIXED, event.getPackedLight(), OverlayTexture.NO_OVERLAY, pose, event.getMultiBufferSource(), p.level(), 0);
 			pose.popPose();
 		}
+		if (cleave >= 0) BLEND.apply(Move.FINISH_CLEAVE, cleave, CLEAVE[1][0], t, at);
+		else if (swing >= 0) BLEND.apply(Move.BIG_SWING, swing, SWING[1][0], t, at);
+		else BLEND.apply(charge >= 0 ? Move.BIG_CHARGE : loosed >= 0 ? Move.BOW_POWER : Move.WHET, Math.max(charge, Math.max(loosed, whet)), loosed >= 0 ? LOOSED[1][0] : 0, t, at);
 		PoseStack pose = event.getPoseStack();
 		pose.pushPose();
 		pose.translate(side * at[0], at[1], at[2]);

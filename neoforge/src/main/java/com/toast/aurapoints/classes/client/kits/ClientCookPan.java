@@ -5,6 +5,8 @@ import com.mojang.math.Axis;
 import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.classes.client.AuraClient;
 import com.toast.aurapoints.classes.client.moves.ClientMoves;
+import com.toast.aurapoints.classes.client.moves.HandCurve;
+import com.toast.aurapoints.classes.client.moves.MotionBlend;
 import com.toast.aurapoints.classes.core.Net;
 import com.toast.aurapoints.classes.kits.PlayerClass;
 import com.toast.aurapoints.classes.moves.Move;
@@ -262,29 +264,33 @@ final class ClientCookPan {
 		return new float[]{when, at[0], at[1], at[2], at[3], at[4], at[5]};
 	}
 
+	private static final MotionBlend BLEND = new MotionBlend();
+	private static final Move[] MOVES = {Move.PAN_UP, Move.PAN_CLANG, Move.BONK, Move.FINISH_PAN};
+
+	@Nullable
+	private static Move move(LocalPlayer p) {
+		for (Move m : MOVES) if (ClientMoves.time(p.getId(), m, 0) >= 0) return m;
+		return null;
+	}
+
+	/** Is the pan in the own hand drawn here right now? */
+	static boolean draws(LocalPlayer p) {
+		return AuraClient.firstPerson() && p.getMainHandItem().is(Items.BOWL) && move(p) != null;
+	}
+
 	@SubscribeEvent
 	public static void onHand(RenderHandEvent event) {
 		LocalPlayer p = Minecraft.getInstance().player;
 		ItemStack item = event.getItemStack();
 		if (p == null || event.getHand() != InteractionHand.MAIN_HAND || !item.is(Items.BOWL) || !AuraClient.firstPerson()) return;
-		float t = event.getPartialTick(), time = -1;
-		float[][] keys = null;
-		for (Move m : new Move[]{Move.PAN_UP, Move.PAN_CLANG, Move.BONK, Move.FINISH_PAN}) {
-			time = ClientMoves.time(p.getId(), m, t);
-			if (time < 0) continue;
-			keys = m == Move.PAN_UP ? UP : m == Move.PAN_CLANG ? CLANG : m == Move.BONK ? BONK : FINISH;
-			break;
-		}
-		if (keys == null) return;
+		Move m = move(p);
+		if (m == null) return;
 		event.setCanceled(true);
-		int i = 0;
-		while (i < keys.length - 2 && time >= keys[i + 1][0]) i++;
-		float u = Mth.clamp((time - keys[i][0]) / (keys[i + 1][0] - keys[i][0]), 0, 1);
-		// down fast and to a stop, back softly
-		boolean snap = i == (keys == FINISH ? 1 : 0);
-		u = snap ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u);
+		float t = event.getPartialTick(), time = ClientMoves.time(p.getId(), m, t);
+		float[][] keys = m == Move.PAN_UP ? UP : m == Move.PAN_CLANG ? CLANG : m == Move.BONK ? BONK : FINISH;
 		float[] at = new float[6];
-		for (int n = 0; n < 6; n++) at[n] = Mth.lerp(u, keys[i][n + 1], keys[i + 1][n + 1]);
+		HandCurve.at(keys, time, at);
+		BLEND.apply(m, time, keys[1][0], t, at);
 		int side = p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		PoseStack pose = event.getPoseStack();
 		pose.pushPose();
