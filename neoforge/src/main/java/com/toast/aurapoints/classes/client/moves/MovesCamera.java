@@ -173,8 +173,12 @@ final class MovesCamera {
 			}
 			case RIPOSTE_FALL -> {
 				kick(7, 0, 1);
+				FOV.v -= 3;
+			}
 			case FINISH_CUT -> {
 				kick(-2, -7, -6);
+				FOV.v -= 5;
+			}
 			default -> kick(-2, 0, 0);
 		}
 	}

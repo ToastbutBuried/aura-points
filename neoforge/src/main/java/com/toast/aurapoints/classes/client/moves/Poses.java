@@ -228,18 +228,20 @@ final class Poses {
 	/** {when, x, y, z} in degrees: 0 = the blade stands square to the arm; x to -90 = in line with it, z = tilted to the left. */
 	private static final float[][] W_READY = {{0, 0, 0, 0}, {1.4f, 0, 0, 52}, {8, 0, 0, 52}, {10, 0, 0, 0}}, W_PARRY = {{0, 0, 0, 52}, {1, -10, 0, -36}, {4, -8, 0, -30}, {9, 0, 0, 0}},
 			W_MISS = {{0, 0, 0, 52}, {2.4f, -70, 0, -20}, {9, -64, 0, -16}, {14, 0, 0, 0}}, W_RIPOSTE = {{0, -40, 0, 0}, {1.8f, -84, 0, 0}, {5, -84, 0, 0}, {12, 0, 0, 0}},
-	/** Field Cook: held up, the pan's bottom faces the front; coming down, it lies flat. */
-	private static final float[][] W_PAN_UP = {{0, 0, 0, 0}, {1.3f, 0, -46, 0}, {10, 0, -46, 0}, {14, 0, 0, 0}}, W_PAN_CLANG = {{0, 0, -46, 0}, {1, 8, -60, -14}, {4, 2, -52, 6}, {9, 0, 0, 0}},
-			W_BONK = {{0, 10, 0, 0}, {2, -60, 0, 0}, {4, -58, 0, 0}, {11, 0, 0, 0}}, W_FINISH_PAN = {{0, 0, 0, 0}, {1.6f, 16, 0, 0}, {3, -64, 0, 0}, {5.5f, -66, 0, 0}, {9, -56, 0, 0}, {18, 0, 0, 0}};
 			W_DRAW = {{0, 0, 0, 0}, {1.2f, 150, 0, 0}, {2.2f, 60, 0, 60}, {3, -70, 0, 0}, {7, -74, 0, 0}, {14, 0, 0, 0}}, W_PASS = {{0, -50, 0, 0}, {2, -80, 0, 0}, {8, -84, 0, 0}, {13, 0, 0, 0}},
 			W_FALL = {{0, -10, 0, 0}, {2, -66, 0, 0}, {3.6f, -80, 0, 0}, {8, -80, 0, 0}, {14, 0, 0, 0}}, W_FINISH = {{0, -46, 0, 0}, {2, -84, 0, 0}, {12, -84, 0, 0}, {18, 0, 0, 0}};
 
+	/** Field Cook: held up, the pan's bottom faces the front; coming down, it lies flat. */
+	private static final float[][] W_PAN_UP = {{0, 0, 0, 0}, {1.3f, 0, -46, 0}, {10, 0, -46, 0}, {14, 0, 0, 0}}, W_PAN_CLANG = {{0, 0, -46, 0}, {1, 8, -60, -14}, {4, 2, -52, 6}, {9, 0, 0, 0}},
+			W_BONK = {{0, 10, 0, 0}, {2, -60, 0, 0}, {4, -58, 0, 0}, {11, 0, 0, 0}}, W_FINISH_PAN = {{0, 0, 0, 0}, {1.6f, 16, 0, 0}, {3, -64, 0, 0}, {5.5f, -66, 0, 0}, {9, -56, 0, 0}, {18, 0, 0, 0}};
+
 	/** Monster Hunter: the blade hangs back, then runs on with the arms; a bow stays square. */
 	private static final float[][] W_CLEAVE = {{0, 0, 0, 0}, {2.6f, 24, 0, 0}, {4, -58, 0, 0}, {9, -54, 0, 0}, {20, 0, 0, 0}}, W_BOW = {{0, 0, 0, 0}, {11, 0, 0, 0}};
+
+	/** A move with the sword (or the axe, the bow, the cook's pan) in the main hand: the item stays in view and turns with the wrist. */
 	static boolean sword(Move m) {
 		return switch (m) {
 			case FINISH_CLEAVE, BOW_POWER -> true;
-	/** A move with the sword (or the cook's pan) in the main hand: the item stays in view and turns with the wrist. */
 			case BONK, PAN_UP, PAN_CLANG, FINISH_PAN -> true;
 			case SWORD_READY, SWORD_PARRY, PARRY_MISS, RIPOSTE, RIPOSTE_PASS, RIPOSTE_FALL, FINISH_CUT, DRAW_CUT -> true;
 			default -> false;
