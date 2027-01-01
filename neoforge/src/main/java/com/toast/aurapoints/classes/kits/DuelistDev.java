@@ -3,6 +3,7 @@ package com.toast.aurapoints.classes.kits;
 import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.classes.core.MovesApi;
+import com.toast.aurapoints.classes.moves.Move;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -243,6 +244,8 @@ final class DuelistDev {
 			parry();
 			heavy();
 			riposte();
+			three();
+			finisher();
 			arrows();
 			draw();
 			vanilla();
@@ -391,7 +394,7 @@ final class DuelistDev {
 			check("  ... they are thrown back (" + mem + "), away from the blade", Math.abs(mem - AuraConfig.DUELIST_THROW_BACK) < 0.02 && h1.getDeltaMovement().x > 0);
 			check("  ... the duelist slides back a little (" + a.getDeltaMovement().x + ")", a.getDeltaMovement().x < -0.1 && a.getDeltaMovement().x > -0.3);
 			kit(a).perform("riposte");
-			check("  ... its riposte has its wind-up", kit(a).state().contains("cut RIPOSTE"));
+			check("  ... its riposte has its wind-up", kit(a).state().contains("cut RIPOSTE,"));
 		});
 		then(1, () -> check("  ... still on its way a tick later", lost(h1) == 0));
 		then(20, () -> {
@@ -558,6 +561,242 @@ final class DuelistDev {
 			parried(h1);
 		});
 		then(2, () -> check("three hits in a row are one step for level 3", have(a) == was + 1));
+	}
+
+	/** A parry right now, the riposte is open; {@code step} = so far to the left (they look along +x, so that is -z). */
+	private static void open(double step) {
+		h1.setHealth(100);
+		parried(h1);
+		h1.setDeltaMovement(Vec3.ZERO);
+		a.setPos(O.x, O.y, O.z - step);
+	}
+
+	private static Mob soft() {
+		clear();
+		mark();
+		Mob h = dummy(EntityType.HUSK, 2.4, 0);
+		h.getAttribute(Attributes.ARMOR).setBaseValue(0);
+		return h;
+	}
+
+	private static boolean cuts(Move m) {
+		return kit(a).state().contains("cut " + m + ",");
+	}
+
+	private static void block(int x, int y, int z, net.minecraft.world.level.block.state.BlockState s) {
+		level.setBlock(MID.offset(x, y, z), s, 18);
+	}
+
+	private static boolean room(int side) {
+		return DuelistGear.pass(a, h1, side) != null;
+	}
+
+	private static void three() {
+		then(12, () -> {
+			level(a, 1);
+			sword(a);
+			kit(a).perform("focus 0");
+			h1 = soft();
+		});
+		then(6, () -> {
+			Vec3[] l = DuelistGear.pass(a, h1, 1), r = DuelistGear.pass(a, h1, -1);
+			check("there is a way past them on both sides", l != null && r != null);
+			if (l == null || r == null) return;
+			Vec3 end = l[l.length - 1];
+			check("  ... it ends behind them (" + end + ")", end.x > 1.2 && end.x < 1.6 && Math.abs(end.z) < 0.01);
+			check("  ... left round is left, right round is right, and never through them", l[10].z < -0.6 && r[10].z > 0.6
+					&& java.util.stream.Stream.concat(java.util.Arrays.stream(l), java.util.Arrays.stream(r)).allMatch(v -> Math.abs(v.x) > 0.59 || Math.abs(v.z) > 0.59));
+			block(2, 0, -1, Blocks.STONE.defaultBlockState());
+			check("a block on the left: only the right way is left", !room(1) && room(-1));
+			block(2, 0, -1, Blocks.STONE_SLAB.defaultBlockState());
+			check("a slab there is fine", room(1));
+			block(2, 0, -1, Blocks.SWEET_BERRY_BUSH.defaultBlockState());
+			check("not through thorns", !room(1));
+			var door = Blocks.OAK_DOOR.defaultBlockState();
+			block(2, 0, -1, door);
+			block(2, 1, -1, door.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+			check("not through a closed door", !room(1) && room(-1));
+			block(2, 1, -1, Blocks.AIR.defaultBlockState());
+			block(2, 0, -1, Blocks.AIR.defaultBlockState());
+			wall(4, true);
+			check("a wall behind them: no way", !room(1) && !room(-1));
+			wall(4, false);
+			for (int z = -2; z <= 2; z++) for (int x = 4; x < 6; x++) block(x, -1, z, Blocks.AIR.defaultBlockState());
+			check("a drop behind them: no way", !room(1) && !room(-1));
+			for (int z = -2; z <= 2; z++) for (int x = 4; x < 6; x++) block(x, -1, z, Blocks.WATER.defaultBlockState());
+			check("water behind them: no way", !room(1) && !room(-1));
+			for (int z = -2; z <= 2; z++) for (int x = 4; x < 6; x++) block(x, -1, z, Blocks.SMOOTH_STONE.defaultBlockState());
+			check("(free again)", room(1) && room(-1));
+			open(0);
+			kit(a).perform("riposte " + h1.getId() + " 1");
+			check("only says it moves sideways, but stands: the stab", cuts(Move.RIPOSTE));
+		});
+		then(12, () -> {
+			mem = MovesApi.impl.balance(h1);
+			h1 = soft();
+		});
+		then(6, () -> {
+			open(0.1);
+			kit(a).perform("riposte " + h1.getId() + " -1");
+			check("moves left, says right: the stab", cuts(Move.RIPOSTE));
+			h1 = soft();
+		});
+		then(12, () -> {
+			open(0.1);
+			kit(a).perform("riposte " + h1.getId() + " 1");
+			check("a step to the left: cuts past them", cuts(Move.RIPOSTE_PASS));
+		});
+		then(8, () -> {
+			check("  ... 6 x 1.0, less than the stab (" + lost(h1) + ")", Math.abs(lost(h1) - 6) < 0.1f);
+			check("  ... once, used up", kit(a).idle());
+			h1 = soft();
+			wall(4, true);
+		});
+		then(12, () -> {
+			open(0.1);
+			kit(a).perform("riposte " + h1.getId() + " 1");
+			check("no room behind them: it becomes the stab", cuts(Move.RIPOSTE));
+			wall(4, false);
+		});
+		then(12, () -> {
+			h1 = soft();
+			kit(a).perform("focus 1");
+		});
+		then(6, () -> {
+			open(0.1);
+			kit(a).perform("riposte " + h1.getId() + " 1");
+		});
+		then(8, () -> {
+			check("full Focus: past them staggers, too", MovesApi.impl.staggered(h1) && kit(a).resource() == 0);
+			h1 = soft();
+		});
+		then(12, () -> {
+			open(0);
+			a.setPos(O.x, O.y + 1.2, O.z);
+			a.setOnGround(false);
+			check("(in the air)", DuelistGear.air(a));
+			mem = MovesApi.impl.balance(h1);
+			kit(a).perform("riposte " + h1.getId() + " 1");
+			check("in the air: a cut from above, whatever the keys say", cuts(Move.RIPOSTE_FALL));
+			a.setHealth(20);
+			a.invulnerableTime = 0;
+			a.causeFallDamage(8, 1, level.damageSources().fall());
+			check("  ... the hop lands softly (8 blocks: " + lost(a) + ")", lost(a) == 0);
+			a.invulnerableTime = 0;
+			a.causeFallDamage(8, 1, level.damageSources().fall());
+			check("  ... only the first landing (" + lost(a) + ")", lost(a) > 4);
+			a.setHealth(20);
+		});
+		then(8, () -> {
+			float took = MovesApi.impl.balance(h1) - mem;
+			check("  ... 6 x 1.0 (" + lost(h1) + ")", Math.abs(lost(h1) - 6) < 0.1f);
+			check("  ... and more Balance than a stab (" + took + ")", took > 0.2f || MovesApi.impl.staggered(h1));
+			check("  ... nothing left over on the ground", kit(a).idle());
+			h1 = soft();
+		});
+		then(12, () -> {
+			open(0);
+			a.setPos(O.x, O.y + 1.2, O.z);
+			a.setOnGround(false);
+			kit(a).perform("riposte " + h1.getId());
+			a.setHealth(20);
+			a.invulnerableTime = 0;
+			a.causeFallDamage(16, 1, level.damageSources().fall());
+			check("a fall from a tower still hurts (" + lost(a) + ")", lost(a) > 5 && lost(a) < 9);
+			a.setHealth(20);
+		});
+		then(12, () -> {
+			h1 = soft();
+			a.setPos(O.x, O.y + 1.2, O.z);
+			a.setOnGround(false);
+			kit(a).perform("riposte " + h1.getId());
+			check("no cut from above without a parry", kit(a).idle() && lost(h1) == 0);
+		});
+	}
+
+	private static void finisher() {
+		then(12, () -> {
+			h1 = soft();
+			MovesApi.impl.stagger(h1, 60);
+			was = a.getMainHandItem().getDamageValue();
+			a.attack(h1);
+			check("a plain click on a staggered enemy becomes the finisher", kit(a).state().contains("finisher true") && lost(h1) == 0);
+			a.attack(h1);
+			check("  ... a second click meanwhile does nothing", lost(h1) == 0);
+		});
+		then(8, () -> {
+			check("  ... it lands once (" + lost(h1) + ")", Math.abs(lost(h1) - AuraConfig.CLASSES_FINISHER_DAMAGE) < 0.1f);
+			check("  ... the stagger is used up, the sword as it was", !MovesApi.impl.staggered(h1) && a.getMainHandItem().getDamageValue() == was && kit(a).idle());
+			h1 = soft();
+		});
+		then(12, () -> {
+			open(0);
+			MovesApi.impl.stagger(h1, 60);
+			kit(a).perform("riposte " + h1.getId());
+			check("with a riposte open: the finisher goes first and uses it up", kit(a).state().contains("finisher true") && !kit(a).mayRiposte() && cuts(Move.NONE));
+		});
+		then(8, () -> {
+			check("  ... only its damage (" + lost(h1) + ")", Math.abs(lost(h1) - AuraConfig.CLASSES_FINISHER_DAMAGE) < 0.1f);
+			level(a, 3);
+			h1 = soft();
+		});
+		then(45, () -> {
+			MovesApi.impl.stagger(h1, 60);
+			check("(Draw Cut ready)", kit(a).drawReady());
+			kit(a).perform("draw " + h1.getId());
+			check("with a Draw Cut ready: the finisher, too", kit(a).state().contains("finisher true") && cuts(Move.NONE));
+		});
+		then(8, () -> {
+			check("  ... only its damage (" + lost(h1) + ")", Math.abs(lost(h1) - AuraConfig.CLASSES_FINISHER_DAMAGE) < 0.1f);
+			level(a, 1);
+			h1 = soft();
+		});
+		then(12, () -> {
+			MovesApi.impl.stagger(h1, 100);
+			kit(a).perform("parry");
+			a.attack(h1);
+			check("no finisher while a tap waits: no parry is taken back", kit(a).parrying() && kit(a).state().contains("finisher false") && MovesApi.impl.staggered(h1));
+		});
+		then(20, () -> {
+			a.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+			a.attack(h1);
+			check("no finisher with a stick", kit(a).state().contains("finisher false") && MovesApi.impl.staggered(h1));
+			sword(a);
+			h1 = soft();
+		});
+		then(40, () -> {
+			open(0);
+			h1.setPos(O.x + 5, O.y, O.z);
+			MovesApi.impl.stagger(h1, 100);
+			kit(a).perform("riposte " + h1.getId());
+		});
+		then(12, () -> {
+			check("nobody got there: nothing is hit, they stay staggered", lost(h1) == 0 && MovesApi.impl.staggered(h1) && kit(a).idle());
+			h1.setPos(O.x + 2.4, O.y, O.z);
+			mark();
+			a.attack(h1);
+			check("(on its way)", kit(a).state().contains("finisher true"));
+			Classes.pick(a, null);
+		});
+		then(8, () -> {
+			check("class put down in the middle: it never lands", lost(h1) == 0 && MovesApi.impl.staggered(h1));
+			Classes.pick(a, PlayerClass.DUELIST);
+			// a friend with stars
+			com.toast.aurapoints.ability.Allies.TEST_PARTY.addAll(List.of(a.getUUID(), b.getUUID()));
+			clear();
+			put(b, 2.4, 0, 0, 0);
+			mark();
+		});
+		then(12, () -> {
+			b.setHealth(20);
+			MovesApi.impl.stagger(b, 60);
+			a.attack(b);
+			check("no finisher on somebody of the own party", kit(a).state().contains("finisher false") && MovesApi.impl.staggered(b));
+			MovesApi.impl.reset(b);
+			com.toast.aurapoints.ability.Allies.TEST_PARTY.removeAll(List.of(a.getUUID(), b.getUUID()));
+			put(b, -9, 9, 5, 5);
+			clear();
+		});
 	}
 
 	private static AbstractArrow shoot(AbstractArrow r, double x, double z, double speed) {

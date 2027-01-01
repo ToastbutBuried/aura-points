@@ -94,6 +94,18 @@ final class MovesCamera {
 				kick(1, 3, -4);
 				FOV.v += 4;
 			}
+			case RIPOSTE_PASS -> {
+				kick(2, 3, -5);
+				FOV.v += 4;
+			}
+			case RIPOSTE_FALL -> {
+				kick(-4, 0, 1);
+				FOV.v += 2;
+			}
+			case FINISH_CUT -> {
+				kick(1, 4, 4);
+				FOV.v += 3;
+			}
 			default -> {
 			}
 		}
@@ -116,9 +128,17 @@ final class MovesCamera {
 				kick(-3, 1.5f, 1);
 				FOV.v -= 3;
 			}
-			case DRAW_CUT -> {
+			case DRAW_CUT, RIPOSTE_PASS -> {
 				kick(-2, 6, 5);
 				FOV.v -= 4;
+			}
+			case RIPOSTE_FALL -> {
+				kick(7, 0, 1);
+				FOV.v -= 3;
+			}
+			case FINISH_CUT -> {
+				kick(-2, -7, -6);
+				FOV.v -= 5;
 			}
 			default -> kick(-2, 0, 0);
 		}

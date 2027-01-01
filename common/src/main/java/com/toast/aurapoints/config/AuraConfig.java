@@ -4214,6 +4214,10 @@ public final class AuraConfig {
 	public static float DUELIST_DRAW_RANGE = 6f, DUELIST_DRAW_DAMAGE = 1.2f, DUELIST_DRAW_BALANCE = 0.3f;
 	/** The glint comes this many ticks before the hit; 0 = no glints. */
 	public static int DUELIST_TELL_TICKS = 10;
+	/** Riposte while stepping sideways: x what the sword does, Balance, and how fast they run past (blocks a tick). */
+	public static float DUELIST_PASS_DAMAGE = 1f, DUELIST_PASS_BALANCE = 0.3f, DUELIST_PASS_SPEED = 0.9f;
+	/** Riposte in the air: x what the sword does, Balance, and so many blocks less of a fall when they land. */
+	public static float DUELIST_FALL_DAMAGE = 1f, DUELIST_FALL_BALANCE = 0.55f, DUELIST_FALL_SOFT = 6f;
 
 	public static final String PUFFISH_CATEGORY_PVP = "aura_pvp";
 
