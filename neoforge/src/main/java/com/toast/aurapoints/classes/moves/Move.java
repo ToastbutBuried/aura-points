@@ -24,7 +24,7 @@ public enum Move {
 	/** Duelist: the tap itself, blade up; SWORD_PARRY is the clash. */
 	SWORD_READY(0, 10, 0),
 	// ---- 6.5.0: finishers on a staggered enemy, one per class, and each class's new moves. Everybody tunes only their own lines.
-	FINISH_CUT(2, 18, 12), RIPOSTE_PASS(1, 13, 9), RIPOSTE_FALL(1, 14, 10),
+	FINISH_CUT(2, 18, 12), RIPOSTE_PASS(2, 13, 9), RIPOSTE_FALL(2, 14, 10),
 	FINISH_SHIELD(3, 18, 12), BASH_WIDE(3, 16, 12),
 	FINISH_KICKOFF(3, 18, 12), STEP_DASH(0, 8, 5), FLOW_KICK(2, 15, 11),
 	FINISH_CLEAVE(4, 20, 14), BOW_POWER(0, 11, 6),

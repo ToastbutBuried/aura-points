@@ -28,6 +28,7 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -120,7 +121,30 @@ final class ClientDuelistLook {
 			PARRY = {k(0, ACROSS), {1, 0.6f, -0.42f, -0.72f, 0, 0, -16, 80}, {3.5f, 0.58f, -0.45f, -0.72f, 0, 0, -12, 74}, k(9, REST)},
 			MISS = {k(0, ACROSS), {2.4f, 0.5f, -0.56f, -0.78f, -10, 0, -64, 80}, {9, 0.5f, -0.6f, -0.78f, -10, 0, -58, 80}, k(14, REST)},
 			RIPOSTE = {{0, 0.6f, -0.5f, -0.4f, -50, 6, 0, 0}, {1.8f, 0.34f, -0.4f, -1.05f, -62, 14, 0, 0}, {4.5f, 0.34f, -0.41f, -1.0f, -60, 14, 0, 0}, k(12, REST)},
-			DRAW = {{0, 0.1f, -0.62f, -0.7f, 0, 0, 78, 80}, {1.6f, -0.1f, -0.5f, -0.7f, -10, 0, 86, 80}, {3, 0.42f, -0.36f, -0.85f, -20, 0, -34, 80}, {6, 0.56f, -0.42f, -0.8f, -20, 0, -52, 80}, k(14, REST)};
+			DRAW = {{0, 0.1f, -0.62f, -0.7f, 0, 0, 78, 80}, {1.6f, -0.1f, -0.5f, -0.7f, -10, 0, 86, 80}, {3, 0.42f, -0.36f, -0.85f, -20, 0, -34, 80}, {6, 0.56f, -0.42f, -0.8f, -20, 0, -52, 80}, k(14, REST)},
+			// low from the left to far out on the right, and it stays there while they run past
+			PASS = {{0, 0, -0.62f, -0.7f, -8, 0, 74, 80}, {2, 0.4f, -0.44f, -0.92f, -24, 0, -26, 80}, {3.6f, 0.64f, -0.46f, -0.76f, -18, 0, -80, 80}, {8, 0.63f, -0.49f, -0.76f, -16, 0, -74, 80}, k(13, REST)},
+			// over the head, then straight down
+			FALL = {{0, 0.46f, -0.12f, -0.66f, 38, 0, 8, 0}, {2, 0.34f, -0.48f, -0.98f, -78, 4, 8, 0}, {3.6f, 0.33f, -0.68f, -0.92f, -100, 4, 8, 0}, {8, 0.33f, -0.67f, -0.9f, -97, 4, 8, 0}, k(14, REST)},
+			// one long cut from the right to the left, then the blade rests out there
+			FINISH = {{0, 0.78f, -0.38f, -0.62f, -8, 0, -76, 80}, {2, 0.24f, -0.36f, -0.96f, -30, 0, 14, 80}, {3.6f, -0.24f, -0.42f, -0.86f, -20, 0, 80, 80}, {12, -0.22f, -0.45f, -0.85f, -17, 0, 75, 80}, k(18, REST)};
+
+	@Nullable
+	private static float[][] keys(Move m) {
+		return switch (m) {
+			case SWORD_READY -> READY;
+			case SWORD_PARRY -> PARRY;
+			case PARRY_MISS -> MISS;
+			case RIPOSTE -> RIPOSTE;
+			case RIPOSTE_PASS -> PASS;
+			case RIPOSTE_FALL -> FALL;
+			case FINISH_CUT -> FINISH;
+			case DRAW_CUT -> DRAW;
+			default -> null;
+		};
+	}
+
+	private static final Move[] MOVES = {Move.SWORD_READY, Move.SWORD_PARRY, Move.PARRY_MISS, Move.RIPOSTE, Move.RIPOSTE_PASS, Move.RIPOSTE_FALL, Move.FINISH_CUT, Move.DRAW_CUT};
 
 	private static float[] k(float when, float[] at) {
 		return new float[]{when, at[0], at[1], at[2], at[3], at[4], at[5], at[6]};
@@ -132,10 +156,10 @@ final class ClientDuelistLook {
 		if (p == null || event.getHand() != InteractionHand.MAIN_HAND || !AuraClient.firstPerson()) return;
 		float t = event.getPartialTick(), time = -1;
 		float[][] keys = null;
-		for (Move m : new Move[]{Move.SWORD_READY, Move.SWORD_PARRY, Move.PARRY_MISS, Move.RIPOSTE, Move.DRAW_CUT}) {
+		for (Move m : MOVES) {
 			time = ClientMoves.time(p.getId(), m, t);
 			if (time < 0) continue;
-			keys = m == Move.SWORD_READY ? READY : m == Move.SWORD_PARRY ? PARRY : m == Move.PARRY_MISS ? MISS : m == Move.RIPOSTE ? RIPOSTE : DRAW;
+			keys = keys(m);
 			break;
 		}
 		ItemStack item = event.getItemStack();

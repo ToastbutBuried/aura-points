@@ -37,6 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
@@ -48,7 +49,8 @@ import java.util.Map;
 
 /**
  * CLIENT ONLY. The Duelist's clicks: a tap of the right button that would do nothing else is a parry; a left click is a
- * riposte or a Draw Cut only at an enemy and only when one is ready, else it stays the game's own. The dash is flown here.
+ * riposte (which one depends on how they move) or a Draw Cut only at an enemy and only when one is ready, else it stays the
+ * game's own. The dash is flown here.
  */
 @EventBusSubscriber(modid = ClassesAddon.ID, value = Dist.CLIENT)
 final class ClientDuelist extends ClientKit {
@@ -60,16 +62,22 @@ final class ClientDuelist extends ClientKit {
 	private static int clock;
 
 	private int openUntil = -1, riposteUntil = -1, by = -1, window = 7, tapped = -1000;
-	private float riposteRange = 4.5f, drawRange = 6;
+	private float riposteRange = 4.5f, drawRange = 6, passSpeed = 0.9f;
 	private boolean draw;
 	/** The right button was up since the last parry: holding it is no second tap. The left one still down after a cut. */
 	private boolean released = true, swallow;
 	@Nullable
 	private LivingEntity offered;
+	/** Which riposte the offer is, as they move right now. */
+	private Move would = Move.NONE;
 
-	// the dash
+	// the dash: straight at them, past them (points measured from the enemy) or down on them
 	private int dash = -1, dashLeft;
 	private double dashSpeed;
+	private boolean plunge;
+	@Nullable
+	private Vec3[] way;
+	private int wayAt;
 
 	ClientDuelist() {
 		it = this;
@@ -80,7 +88,18 @@ final class ClientDuelist extends ClientKit {
 			window = t.getInt("win");
 			riposteRange = t.getFloat("rr");
 			drawRange = t.getFloat("dr");
+			passSpeed = t.getFloat("ps");
 			draw = t.getBoolean("draw");
+		});
+		// the server saw it another way: no running past, no plunge that is none
+		Net.onClient("duelcut", t -> {
+			if (dash < 0) return;
+			Move m = Move.of(t.getInt("m"));
+			dash = t.getInt("id");
+			way = null;
+			plunge = m == Move.RIPOSTE_FALL || plunge && m == Move.FINISH_CUT;
+			dashSpeed = 0.85;
+			dashLeft = Math.min(dashLeft, 7);
 		});
 		Net.onClient("duelstop", t -> {
 			STOPPED.put(t.getInt("id"), clock + 200);
@@ -107,6 +126,8 @@ final class ClientDuelist extends ClientKit {
 		draw = swallow = false;
 		released = true;
 		dash = -1;
+		way = null;
+		plunge = false;
 		offered = null;
 		tapped = -1000;
 	}
@@ -188,18 +209,43 @@ final class ClientDuelist extends ClientKit {
 		event.setCanceled(true);
 		event.setSwingHand(false);
 		swallow = true;
+		int side = riposte && !ClientClasses.finish ? sideways(p) : 0;
+		Move m = ClientClasses.finish ? Move.FINISH_CUT : riposte ? wish(p, e) : Move.DRAW_CUT;
 		CompoundTag t = new CompoundTag();
 		t.putInt("id", e.getId());
+		t.putInt("side", m == Move.RIPOSTE_PASS ? side : 0);
+		t.putInt("m", m.ordinal());
 		send(riposte ? "riposte" : "draw", t);
-		ClientMoves.show(riposte ? Move.RIPOSTE : Move.DRAW_CUT, e.getId());
+		ClientMoves.show(m, e.getId());
 		p.resetAttackStrengthTicker();
 		riposteUntil = -1;
 		draw = false;
-		if (p.onGround() && !p.isInWater() && DuelistGear.gap(p, e) > 0.1 && DuelistGear.clear(p, e)) {
+		way = m == Move.RIPOSTE_PASS ? DuelistGear.pass(p, e, side) : null;
+		plunge = riposte && DuelistGear.air(p);
+		if (way != null || plunge) {
+			dash = e.getId();
+			dashSpeed = plunge ? 0.55 : passSpeed;
+			dashLeft = plunge ? 9 : Mth.ceil(8 / dashSpeed);
+			wayAt = 0;
+		} else if (p.onGround() && !p.isInWater() && DuelistGear.gap(p, e) > 0.1 && DuelistGear.clear(p, e)) {
 			dash = e.getId();
 			dashLeft = 7;
 			dashSpeed = riposte ? 0.85 : 1.1;
 		}
+	}
+
+	/** 1 = only the left key and really moving that way, -1 = the right one, 0 = anything else. */
+	private static int sideways(LocalPlayer p) {
+		int side = Mth.sign(p.input.leftImpulse);
+		if (side == 0 || p.input.forwardImpulse != 0) return 0;
+		return new Vec3(p.getX() - p.xo, 0, p.getZ() - p.zo).dot(DuelistGear.left(p, side)) > 0.03 ? side : 0;
+	}
+
+	/** Which riposte a click would be right now. The server asks itself the same. */
+	private static Move wish(LocalPlayer p, LivingEntity e) {
+		if (DuelistGear.air(p)) return Move.RIPOSTE_FALL;
+		int side = sideways(p);
+		return side != 0 && DuelistGear.pass(p, e, side) != null ? Move.RIPOSTE_PASS : Move.RIPOSTE;
 	}
 
 	/** Whom a riposte would hit: who is under the crosshair, else the one just parried if they are about there. */
@@ -241,6 +287,14 @@ final class ClientDuelist extends ClientKit {
 
 	private void fly(LocalPlayer p) {
 		Entity e = p.level().getEntity(dash);
+		if (plunge) {
+			fall(p, e);
+			return;
+		}
+		if (way != null) {
+			past(p, e);
+			return;
+		}
 		double gap = e == null ? 0 : DuelistGear.gap(p, e);
 		Vec3 dir = e == null ? Vec3.ZERO : e.position().subtract(p.position()).multiply(1, 0, 1).normalize(), v = p.getDeltaMovement();
 		double step = Math.min(dashSpeed, gap);
@@ -250,6 +304,49 @@ final class ClientDuelist extends ClientKit {
 			return;
 		}
 		p.setDeltaMovement(dir.x * step, v.y, dir.z * step);
+	}
+
+	/** Along the way round them, as fast as the server says. It ends standing still behind them. */
+	private void past(LocalPlayer p, @Nullable Entity e) {
+		Vec3 v = p.getDeltaMovement(), here = p.position().multiply(1, 0, 1);
+		Vec3 step = Vec3.ZERO;
+		double left = dashSpeed;
+		if (e != null) {
+			Vec3 mid = e.position().multiply(1, 0, 1);
+			while (wayAt < way.length && left > 1.0E-3) {
+				Vec3 to = mid.add(way[wayAt]).subtract(here.add(step));
+				double far = to.length();
+				if (far > left) {
+					step = step.add(to.scale(left / far));
+					break;
+				}
+				step = step.add(to);
+				left -= far;
+				wayAt++;
+			}
+		}
+		double far = step.length();
+		if (e == null || far < 0.02 || --dashLeft < 0 || !ready(p) || p.horizontalCollision && dashLeft < 7 || !DuelistGear.clear(p, step.scale(1 / far), far)) {
+			dash = -1;
+			way = null;
+			p.setDeltaMovement(0, v.y, 0);
+			return;
+		}
+		p.setDeltaMovement(step.x, v.y, step.z);
+	}
+
+	/** Hangs for a tick, then comes down on them; pulled forward only where there is ground to land on. */
+	private void fall(LocalPlayer p, @Nullable Entity e) {
+		Vec3 v = p.getDeltaMovement();
+		if (e == null || p.onGround() || --dashLeft < 0 || !ready(p) || p.isInWater()) {
+			dash = -1;
+			plunge = false;
+			p.setDeltaMovement(v.x * 0.2, v.y, v.z * 0.2);
+			return;
+		}
+		Vec3 step = e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(Math.min(dashSpeed, DuelistGear.gap(p, e)));
+		if (!DuelistGear.landing(p, step)) step = Vec3.ZERO;
+		p.setDeltaMovement(step.x, dashLeft == 8 ? Math.min(v.y, 0.1) : Math.min(v.y, -0.55), step.z);
 	}
 
 	@Override
@@ -293,13 +390,21 @@ final class ClientDuelist extends ClientKit {
 		if (!o.keyUse.isDown()) released = true;
 		if (!o.keyAttack.isDown()) swallow = false;
 		offered = !ready(p) || dash >= 0 ? null : clock <= riposteUntil ? riposteAt(p) : drawAt(p);
+		would = offered != null && clock <= riposteUntil ? wish(p, offered) : Move.NONE;
 	}
 
 	@Override
 	@Nullable
 	Component hint(LocalPlayer p) {
 		if (offered == null) return null;
-		return Component.literal(clock > riposteUntil ? "Click: Draw Cut" : ClientClasses.bar >= 0.99f ? "Click: riposte, they will stagger" : "Click: riposte");
+		if (clock > riposteUntil) return Component.literal("Click: Draw Cut");
+		String s = switch (would) {
+			case RIPOSTE_PASS -> "Click: cut past them";
+			case RIPOSTE_FALL -> "Click: cut from above";
+			default -> "Click: stab";
+		};
+		// bosses keep their feet
+		return Component.literal(ClientClasses.bar >= 0.99f && !offered.getType().is(Tags.EntityTypes.BOSSES) ? s + ", they will stagger" : s);
 	}
 
 	/** Full Focus shines. */

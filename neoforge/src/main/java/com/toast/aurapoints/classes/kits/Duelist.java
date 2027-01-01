@@ -36,10 +36,12 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -80,14 +82,27 @@ final class Duelist extends ClassKit {
 	private Move cut = Move.NONE;
 	private int cutAt = -1;
 	private long cutFrom, cutUntil;
+	/** The finisher on its way, and nobody else's click meanwhile. */
+	private int finishAt = -1;
+	private long finishFrom;
+	private boolean asking;
+	/** Their own client flies the way to the enemy (a riposte or a Draw Cut was offered), else we push them the last step. */
+	private boolean flies;
+	/** The first landing after a cut from above is soft until then. */
+	private long softUntil = -1;
+	/** Where they were in the last ticks: a step to the side is seen here, not only claimed. */
+	private final Vec3[] trail = new Vec3[4];
 
 	@Override
 	public List<String> moves() {
 		return List.of(
 				"Right click, just in time|Parry one hit. Too early = open|1",
 				"Parry at the very last moment|Perfect: the riposte lands at once|1",
-				"Click after a parry|Riposte|1",
-				"Three parries in a row|Focus: the riposte staggers|1",
+				"Click after a parry|Riposte: a stab, most damage|1",
+				"  ... while stepping sideways|Cut past them, to their back|1",
+				"  ... in the air|Cut from above, more Balance|1",
+				"Three parries in a row|Focus: any riposte staggers|1",
+				"Click a staggered enemy|Finisher|1",
 				"Parry an arrow|It flies back at the shooter|2",
 				"Wait, then click an enemy|Draw Cut|3");
 	}
@@ -101,9 +116,11 @@ final class Duelist extends ClassKit {
 	protected void stop() {
 		slow(false);
 		tell.clear();
-		until = openUntil = riposteUntil = -1;
+		until = openUntil = riposteUntil = softUntil = -1;
 		perfect = false;
 		cut = Move.NONE;
+		finishAt = -1;
+		Arrays.fill(trail, null);
 	}
 
 	@Override
@@ -145,8 +162,8 @@ final class Duelist extends ClassKit {
 	protected void input(String action, CompoundTag data) {
 		switch (action) {
 			case "parry" -> tap();
-			case "riposte" -> riposte(data.getInt("id"));
-			case "draw" -> draw(data.getInt("id"));
+			case "riposte" -> riposte(data.getInt("id"), Mth.sign(data.getInt("side")), Move.of(data.getInt("m")));
+			case "draw" -> draw(data.getInt("id"), Move.of(data.getInt("m")));
 			default -> {
 			}
 		}
@@ -334,22 +351,50 @@ final class Duelist extends ClassKit {
 		return e.getBoundingBox().distanceToSqr(player.getEyePosition()) <= most * most && player.hasLineOfSight(e) && inFront(e.position()) ? e : null;
 	}
 
-	private void riposte(int id) {
-		if (cut != Move.NONE || now() > riposteUntil + 2 || riposteUntil < 0 || !able()) return;
+	/** {@code side}: past them on the left (1) or right (-1); {@code shown}: what their screen shows already. */
+	private void riposte(int id, int side, Move shown) {
+		if (cut != Move.NONE || finishAt >= 0 || now() > riposteUntil + 2 || riposteUntil < 0 || !able()) return;
 		LivingEntity e = target(id, AuraConfig.DUELIST_RIPOSTE_RANGE);
-		if (e == null) return;
+		if (finishes(e, id, shown) || e == null) return;
 		riposteUntil = -1;
-		begin(Move.RIPOSTE, e);
+		Move m = DuelistGear.air(player) ? Move.RIPOSTE_FALL : side != 0 && stepped(side) && DuelistGear.pass(player, e, side) != null ? Move.RIPOSTE_PASS : Move.RIPOSTE;
+		if (m == Move.RIPOSTE_FALL) softUntil = now() + 40;
+		begin(m, e);
+		if (shown != m) tellMove(m, id);
+	}
+
+	/** A staggered enemy in front, or the one that was offered: the finisher goes first. */
+	private boolean finishes(@Nullable LivingEntity e, int id, Move shown) {
+		flies = true;
+		boolean done = tryFinish(MovesApi.impl.aimed(player)) || tryFinish(e);
+		flies = false;
+		if (done && (shown != Move.FINISH_CUT || finishAt != id)) tellMove(Move.FINISH_CUT, finishAt);
+		return done;
+	}
+
+	/** Did they really move to that side just now? */
+	private boolean stepped(int side) {
+		Vec3 to = DuelistGear.left(player, side);
+		for (Vec3 was : trail) if (was != null && player.position().subtract(was).dot(to) > 0.02) return true;
+		return false;
+	}
+
+	/** Their own screen guessed another move or another enemy: it flies the wrong way. */
+	private void tellMove(Move real, int id) {
+		CompoundTag t = new CompoundTag();
+		t.putInt("m", real.ordinal());
+		t.putInt("id", id);
+		Net.send(player, "duelcut", t);
 	}
 
 	private boolean drawn(int mercy) {
-		return level() >= 3 && now() - acted >= Math.max(1, AuraConfig.DUELIST_DRAW_TICKS) - mercy && until < 0 && now() >= openUntil && cut == Move.NONE && able();
+		return level() >= 3 && now() - acted >= Math.max(1, AuraConfig.DUELIST_DRAW_TICKS) - mercy && until < 0 && now() >= openUntil && cut == Move.NONE && finishAt < 0 && able();
 	}
 
-	private void draw(int id) {
+	private void draw(int id, Move shown) {
 		if (!drawn(2)) return;
 		LivingEntity e = target(id, AuraConfig.DUELIST_DRAW_RANGE);
-		if (e == null || !DuelistGear.foe(player, e) || !DuelistGear.clear(player, e)) return;
+		if (finishes(e, id, shown) || e == null || !DuelistGear.foe(player, e) || !DuelistGear.clear(player, e)) return;
 		begin(Move.DRAW_CUT, e);
 	}
 
@@ -360,14 +405,14 @@ final class Duelist extends ClassKit {
 		cut = m;
 		cutAt = e.getId();
 		// right out of a perfect parry there is nothing left to wait for
-		cutFrom = now + (m == Move.RIPOSTE && perfect ? 0 : m.contact);
+		cutFrom = now + (m != Move.DRAW_CUT && perfect ? 0 : m.contact);
 		perfect = false;
 		cutUntil = cutFrom + PATIENCE;
 		ready = now + 4;
 		// players without the classes see at least a swing
 		player.swing(InteractionHand.MAIN_HAND, false);
 		MovesApi.impl.showMove(player, m, e);
-		sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.45f, m == Move.RIPOSTE ? 1.5f : 1.15f);
+		sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.45f, m == Move.RIPOSTE ? 1.5f : m == Move.RIPOSTE_PASS ? 1.75f : m == Move.RIPOSTE_FALL ? 1.0f : 1.15f);
 		if (m == Move.DRAW_CUT) sound(SoundEvents.TRIDENT_RETURN, 0.35f, 1.8f);
 		tellClient();
 	}
@@ -383,35 +428,109 @@ final class Duelist extends ClassKit {
 		}
 		double reach = player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) + 0.4;
 		if (e.getBoundingBox().distanceToSqr(player.getEyePosition()) > reach * reach || !player.hasLineOfSight(e)) return;
-		cut = Move.NONE;
 		acted = now;
-		boolean draws = m == Move.DRAW_CUT, heavy = !draws && full(), stagger = heavy && !e.getType().is(Tags.EntityTypes.BOSSES);
+		boolean draws = m == Move.DRAW_CUT, passes = m == Move.RIPOSTE_PASS, falls = m == Move.RIPOSTE_FALL, heavy = !draws && full(), stagger = heavy && !e.getType().is(Tags.EntityTypes.BOSSES);
 		// it is an attack with this sword: whoever may forbid or count one hears of it
-		if (!CommonHooks.onPlayerAttackTarget(player, e)) return;
+		boolean may = allowed(e);
+		cut = Move.NONE;
+		if (!may) return;
 		float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 		base = EnchantmentHelper.modifyDamage(player.serverLevel(), player.getMainHandItem(), e, player.damageSources().playerAttack(player), base);
-		boolean hit = MovesApi.impl.hit(player, e, MovesApi.Kind.CLASS, base * Math.max(0, draws ? AuraConfig.DUELIST_DRAW_DAMAGE : AuraConfig.DUELIST_RIPOSTE_DAMAGE),
-				draws ? AuraConfig.DUELIST_DRAW_BALANCE : AuraConfig.DUELIST_RIPOSTE_BALANCE);
+		boolean hit = MovesApi.impl.hit(player, e, MovesApi.Kind.CLASS, base * Math.max(0, draws ? AuraConfig.DUELIST_DRAW_DAMAGE : passes ? AuraConfig.DUELIST_PASS_DAMAGE : falls ? AuraConfig.DUELIST_FALL_DAMAGE : AuraConfig.DUELIST_RIPOSTE_DAMAGE),
+				draws ? AuraConfig.DUELIST_DRAW_BALANCE : passes ? AuraConfig.DUELIST_PASS_BALANCE : falls ? AuraConfig.DUELIST_FALL_BALANCE : AuraConfig.DUELIST_RIPOSTE_BALANCE);
 		// no full swing right on top of it
 		player.resetAttackStrengthTicker();
 		acted = now;
 		if (stagger) focus = 0;
 		if (!hit) return;
 		if (stagger) MovesApi.impl.addBalance(e, player, 100);
-		if (e.isAlive() && !e.getType().is(Tags.EntityTypes.BOSSES)) MovesApi.impl.shove(e, away(e).scale(draws ? 0.3 : 0.24).add(0, 0.08, 0));
+		// not away from somebody who is just running past, and hardly from a cut that goes down
+		if (!passes && e.isAlive() && !e.getType().is(Tags.EntityTypes.BOSSES)) MovesApi.impl.shove(e, away(e).scale(draws ? 0.3 : falls ? 0.1 : 0.24).add(0, falls ? 0 : 0.08, 0));
 		Vec3 c = e.position().add(0, e.getBbHeight() * 0.6, 0).lerp(player.getEyePosition(), 0.25);
 		Aura.particles(player.serverLevel(), ParticleTypes.CRIT, c.x, c.y, c.z, stagger ? 24 : 12, 0.1, 0.15, 0.1, 0.5);
-		if (draws) Aura.particles(player.serverLevel(), ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+		if (draws || passes) Aura.particles(player.serverLevel(), ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 		if (stagger) Aura.particles(player.serverLevel(), ParticleTypes.END_ROD, c.x, c.y, c.z, 12, 0.05, 0.05, 0.05, 0.15);
-		sound(SoundEvents.PLAYER_ATTACK_CRIT, 0.7f, draws ? 1.25f : 1.0f);
-		sound(SoundEvents.TRIDENT_HIT, 0.4f, draws ? 1.7f : 1.4f);
+		sound(SoundEvents.PLAYER_ATTACK_CRIT, 0.7f, draws || passes ? 1.25f : falls ? 0.8f : 1.0f);
+		sound(SoundEvents.TRIDENT_HIT, 0.4f, draws || passes ? 1.7f : falls ? 1.1f : 1.4f);
 		if (heavy) frame(c);
-		// both stop for a blink, like the fists do it
+		tellHit(e, m);
+	}
+
+	/** Both stop for a blink, like the fists do it. */
+	private void tellHit(LivingEntity e, Move m) {
 		CompoundTag t = new CompoundTag();
 		t.putInt("id", e.getId());
 		t.putInt("by", player.getId());
 		t.putInt("m", m.ordinal());
 		Net.sendTracking(e, "hit", t);
+	}
+
+	/** Asks everybody who may forbid an attack. Our own listeners know that it is only a question. */
+	private boolean allowed(LivingEntity e) {
+		asking = true;
+		try {
+			return CommonHooks.onPlayerAttackTarget(player, e);
+		} finally {
+			asking = false;
+		}
+	}
+
+	// ---- the finisher
+
+	/** Not while a tap still waits for a hit, nor while open: a click takes no parry back. */
+	@Override
+	protected boolean canFinish(LivingEntity e) {
+		return !asking && until < 0 && now() >= openUntil && cut == Move.NONE && finishAt < 0 && able();
+	}
+
+	@Override
+	protected void finish(LivingEntity e) {
+		long now = now();
+		acted = now;
+		riposteUntil = -1;
+		perfect = false;
+		finishAt = e.getId();
+		finishFrom = now + Move.FINISH_CUT.contact;
+		ready = now + 4;
+		player.resetAttackStrengthTicker();
+		double gap = flies ? 0 : Math.min(DuelistGear.gap(player, e), 1.5);
+		if (gap > 0.1 && player.onGround() && !player.isInWater() && DuelistGear.clear(player, away(e), gap)) MovesApi.impl.shove(player, away(e).scale(gap / 2.2));
+		player.swing(InteractionHand.MAIN_HAND, false);
+		MovesApi.impl.showMove(player, Move.FINISH_CUT, e);
+		sound(SoundEvents.TRIDENT_RETURN, 0.4f, 1.5f);
+		sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, 0.85f);
+		tellClient();
+	}
+
+	private void finishing() {
+		long now = now();
+		if (finishAt < 0 || now < finishFrom) return;
+		if (!able() || now > finishFrom + PATIENCE || !(player.level().getEntity(finishAt) instanceof LivingEntity e) || !MovesApi.impl.staggered(e) || !Aura.enemy(player, e)) {
+			finishAt = -1;
+			return;
+		}
+		double reach = player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) + 0.4;
+		if (e.getBoundingBox().distanceToSqr(player.getEyePosition()) > reach * reach || !player.hasLineOfSight(e)) return;
+		boolean may = allowed(e);
+		finishAt = -1;
+		acted = now;
+		if (!may) return;
+		boolean hit = finisherHit(e);
+		player.resetAttackStrengthTicker();
+		if (!hit) return;
+		if (e.isAlive() && !e.getType().is(Tags.EntityTypes.BOSSES)) MovesApi.impl.shove(e, away(e).scale(0.4).add(0, 0.1, 0));
+		Vec3 c = e.position().add(0, e.getBbHeight() * 0.6, 0).lerp(player.getEyePosition(), 0.25);
+		Aura.particles(player.serverLevel(), ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+		sound(SoundEvents.TRIDENT_HIT, 0.5f, 1.2f);
+		tellHit(e, Move.FINISH_CUT);
+	}
+
+	/** The hop of a cut from above ends softly; whoever jumped off a tower still feels it. */
+	@Override
+	protected void fall(LivingFallEvent event) {
+		if (softUntil < now()) return;
+		softUntil = -1;
+		event.setDistance(Math.max(0, event.getDistance() - Math.max(0, AuraConfig.DUELIST_FALL_SOFT)));
 	}
 
 	private Vec3 away(LivingEntity e) {
@@ -439,12 +558,17 @@ final class Duelist extends ClassKit {
 			if (until >= 0) miss();
 			riposteUntil = -1;
 			cut = Move.NONE;
+			finishAt = -1;
 		}
 		if (until >= 0 && !able()) until = -1;
 		if (until >= 0 && now > until) miss();
 		if (now >= openUntil) slow(false);
 		if (now > riposteUntil + 2) riposteUntil = -1;
 		cutting();
+		finishing();
+		// down again (the landing itself was before this)
+		if (softUntil >= 0 && (now > softUntil || player.onGround())) softUntil = -1;
+		trail[(int) (now & 3)] = player.position();
 		if (focus > 0 && now - lastParry > 20L * Math.max(1, AuraConfig.DUELIST_FOCUS_SECONDS)) focus = Math.max(0, focus - 0.01f);
 		tell.tick(player, armed() && Net.has(player), level() >= 2);
 		tellClient();
@@ -466,12 +590,13 @@ final class Duelist extends ClassKit {
 		t.putInt("win", Math.max(1, AuraConfig.DUELIST_PARRY_TICKS));
 		t.putFloat("rr", Math.max(1, AuraConfig.DUELIST_RIPOSTE_RANGE));
 		t.putFloat("dr", Math.max(1, AuraConfig.DUELIST_DRAW_RANGE));
+		t.putFloat("ps", Mth.clamp(AuraConfig.DUELIST_PASS_SPEED, 0.3f, 1.5f));
 		Net.send(player, "duelme", t);
 	}
 
 	// ---- tests
 
-	/** parry; riposte / draw [entity id, else whoever is nearest in front]; focus 0..1. */
+	/** parry; riposte [entity id, else whoever is nearest in front] [side] / draw [entity id]; focus 0..1. */
 	@Override
 	protected void perform(String action) {
 		String[] a = action.split(" ");
@@ -479,6 +604,7 @@ final class Duelist extends ClassKit {
 			case "riposte", "draw" -> {
 				CompoundTag t = new CompoundTag();
 				t.putInt("id", a.length > 1 ? Integer.parseInt(a[1]) : nearest());
+				if (a.length > 2) t.putInt("side", Integer.parseInt(a[2]));
 				input(a[0], t);
 			}
 			case "focus" -> focus = Mth.clamp(Float.parseFloat(a[1]), 0, 1);
@@ -497,8 +623,8 @@ final class Duelist extends ClassKit {
 	@Override
 	protected String state() {
 		long now = now();
-		return String.format(Locale.ROOT, "focus %.2f, perfect %s, streak %d, misses %d, window %d, open %d, riposte %d, calm %d, draw %s, cut %s, slowed %s", focus, perfect, streak, misses, Math.max(0, until - now), Math.max(0, openUntil - now),
-				Math.max(0, riposteUntil - now), now - acted, drawn(0), cut, slowed);
+		return String.format(Locale.ROOT, "focus %.2f, perfect %s, streak %d, misses %d, window %d, open %d, riposte %d, calm %d, draw %s, cut %s, finisher %s, slowed %s", focus, perfect, streak, misses, Math.max(0, until - now), Math.max(0, openUntil - now),
+				Math.max(0, riposteUntil - now), now - acted, drawn(0), cut, finishAt >= 0, slowed);
 	}
 
 	// for the bot test
@@ -535,6 +661,11 @@ final class Duelist extends ClassKit {
 		framed = -100000;
 	}
 
+	/** For the test: something still on its way? */
+	boolean idle() {
+		return cut == Move.NONE && finishAt < 0 && riposteUntil < 0 && softUntil < 0;
+	}
+
 	int streak() {
 		return streak;
 	}
@@ -554,7 +685,10 @@ final class Duelist extends ClassKit {
 
 		@SubscribeEvent
 		public static void onAttack(AttackEntityEvent event) {
-			if (event.getEntity() instanceof ServerPlayer p && Classes.kit(p, Duelist.class) instanceof Duelist k) k.acted = k.now();
+			if (!(event.getEntity() instanceof ServerPlayer p) || !(Classes.kit(p, Duelist.class) instanceof Duelist k)) return;
+			k.acted = k.now();
+			// a second click while the finisher is on its way is no swing on top of it
+			if (k.finishAt >= 0 && !k.asking) event.setCanceled(true);
 		}
 	}
 }

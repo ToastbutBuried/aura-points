@@ -214,22 +214,34 @@ final class Poses {
 	private static final float[] SHEATHED = p(0, 0, 0, -3.2f, 0, -24, 40, 0, 34, 8, -30, -8, 42, 84, 0, 30, 34, 0);
 	private static final Clip DRAW_CUT = clip(2, 0, p(0, 0, 0, -1.6f, 0, -12, 20, 0, 16, 6, -14, -6, 30, 40, 0, 20, 20, 0), 1.2, SHEATHED, 3, p(0, 0, 0, -3.4f, -3, -18, -48, 0, 48, 6, -40, -8, 108, 6, 34, -20, 0, -44),
 			7, p(0, 0, 0, -3.2f, -2.6f, -15, -58, 0, 44, 6, -36, -8, 108, -4, 46, -24, 0, -44), 14, REST);
+	/** Low and long past them, the blade from across the body to far out behind. */
+	private static final float[] PASSING = p(0, 0, 0, -3.2f, -2, -24, -52, 0, -38, 8, 48, -8, 88, -24, 56, -42, 0, -34);
+	private static final Clip RIPOSTE_PASS = clip(1, 0, p(0, 0, 0, -2.4f, 0, -20, 38, 0, 26, 6, -32, -6, 76, 58, 0, 12, 20, -20), 2, p(0, 0, 0, -3.4f, -2.4f, -28, -8, 0, 46, 6, -44, -6, 96, 2, 18, -30, 0, -44),
+			3.6, PASSING, 8, PASSING, 13, REST);
+	/** Both hands up over the head, then down with the whole body into a deep crouch. */
+	private static final float[] LANDED = p(0, 0, 0, -4.4f, -2, -44, 16, 0, 62, 8, -36, -8, 86, -10, 0, -18, 0, -42);
+	private static final Clip RIPOSTE_FALL = clip(1, 0, p(0, 0, 0, 0.6f, 0.6f, 14, -12, 0, 34, 6, -26, -6, 188, 0, 8, 158, 0, -16), 2, p(0, 0, 0, -1.2f, -2.4f, -34, 12, 0, 48, 6, -30, -6, 106, -10, 0, 30, 0, -28), 3.6, LANDED, 8, LANDED, 14, REST);
+	/** Wound up to the right, one long cut to the left, and the blade stays out there for a moment. */
+	private static final float[] CUT_OUT = p(0, 0, 0, -3.2f, -3.4f, -14, 60, 0, 52, 6, -42, -6, 92, 26, 0, -26, 0, -48);
+	private static final Clip FINISH_CUT = clip(1, 0, p(0, 0, 0, -2, 1.4f, 2, -50, 0, -10, 8, 20, -8, 98, -46, 28, 70, -24, 0), 2, p(0, 0, 0, -3.4f, -4, -20, 22, 0, 54, 6, -44, -6, 96, -6, 4, -10, 0, -38),
+			3.6, CUT_OUT, 12, CUT_OUT, 18, REST);
 	/** {when, x, y, z} in degrees: 0 = the blade stands square to the arm; x to -90 = in line with it, z = tilted to the left. */
 	private static final float[][] W_READY = {{0, 0, 0, 0}, {1.4f, 0, 0, 52}, {8, 0, 0, 52}, {10, 0, 0, 0}}, W_PARRY = {{0, 0, 0, 52}, {1, -10, 0, -36}, {4, -8, 0, -30}, {9, 0, 0, 0}},
 			W_MISS = {{0, 0, 0, 52}, {2.4f, -70, 0, -20}, {9, -64, 0, -16}, {14, 0, 0, 0}}, W_RIPOSTE = {{0, -40, 0, 0}, {1.8f, -84, 0, 0}, {5, -84, 0, 0}, {12, 0, 0, 0}},
-			W_DRAW = {{0, 0, 0, 0}, {1.2f, 150, 0, 0}, {2.2f, 60, 0, 60}, {3, -70, 0, 0}, {7, -74, 0, 0}, {14, 0, 0, 0}};
 	/** Field Cook: held up, the pan's bottom faces the front; coming down, it lies flat. */
 	private static final float[][] W_PAN_UP = {{0, 0, 0, 0}, {1.3f, 0, -46, 0}, {10, 0, -46, 0}, {14, 0, 0, 0}}, W_PAN_CLANG = {{0, 0, -46, 0}, {1, 8, -60, -14}, {4, 2, -52, 6}, {9, 0, 0, 0}},
 			W_BONK = {{0, 10, 0, 0}, {2, -60, 0, 0}, {4, -58, 0, 0}, {11, 0, 0, 0}}, W_FINISH_PAN = {{0, 0, 0, 0}, {1.6f, 16, 0, 0}, {3, -64, 0, 0}, {5.5f, -66, 0, 0}, {9, -56, 0, 0}, {18, 0, 0, 0}};
+			W_DRAW = {{0, 0, 0, 0}, {1.2f, 150, 0, 0}, {2.2f, 60, 0, 60}, {3, -70, 0, 0}, {7, -74, 0, 0}, {14, 0, 0, 0}}, W_PASS = {{0, -50, 0, 0}, {2, -80, 0, 0}, {8, -84, 0, 0}, {13, 0, 0, 0}},
+			W_FALL = {{0, -10, 0, 0}, {2, -66, 0, 0}, {3.6f, -80, 0, 0}, {8, -80, 0, 0}, {14, 0, 0, 0}}, W_FINISH = {{0, -46, 0, 0}, {2, -84, 0, 0}, {12, -84, 0, 0}, {18, 0, 0, 0}};
 
 	/** Monster Hunter: the blade hangs back, then runs on with the arms; a bow stays square. */
 	private static final float[][] W_CLEAVE = {{0, 0, 0, 0}, {2.6f, 24, 0, 0}, {4, -58, 0, 0}, {9, -54, 0, 0}, {20, 0, 0, 0}}, W_BOW = {{0, 0, 0, 0}, {11, 0, 0, 0}};
 	static boolean sword(Move m) {
 		return switch (m) {
-			case SWORD_READY, SWORD_PARRY, PARRY_MISS, RIPOSTE, DRAW_CUT -> true;
 			case FINISH_CLEAVE, BOW_POWER -> true;
 	/** A move with the sword (or the cook's pan) in the main hand: the item stays in view and turns with the wrist. */
 			case BONK, PAN_UP, PAN_CLANG, FINISH_PAN -> true;
+			case SWORD_READY, SWORD_PARRY, PARRY_MISS, RIPOSTE, RIPOSTE_PASS, RIPOSTE_FALL, FINISH_CUT, DRAW_CUT -> true;
 			default -> false;
 		};
 	}
@@ -246,6 +258,9 @@ final class Poses {
 			case PAN_UP -> W_PAN_UP;
 			case PAN_CLANG -> W_PAN_CLANG;
 			case FINISH_PAN -> W_FINISH_PAN;
+			case RIPOSTE_PASS -> W_PASS;
+			case RIPOSTE_FALL -> W_FALL;
+			case FINISH_CUT -> W_FINISH;
 			default -> W_DRAW;
 		};
 		int i = 0;
@@ -284,6 +299,9 @@ final class Poses {
 			case SWORD_PARRY -> SWORD_PARRY;
 			case PARRY_MISS -> PARRY_MISS;
 			case RIPOSTE -> RIPOSTE;
+			case RIPOSTE_PASS -> RIPOSTE_PASS;
+			case RIPOSTE_FALL -> RIPOSTE_FALL;
+			case FINISH_CUT -> FINISH_CUT;
 			case DRAW_CUT -> DRAW_CUT;
 			case JAB -> JAB;
 			case CROSS -> CROSS;
@@ -349,9 +367,9 @@ final class Poses {
 			case SHIELD_BASH, COVER_LEAP, SPRING, BASH_WIDE, FINISH_SHIELD -> true;
 			case STEP_DASH, FLOW_KICK, FINISH_KICKOFF -> true;
 			case SLIDE, SLIDE_KICK, VAULT, WALL_RUN, ROLL, CAUGHT, FINISH_SWIPE -> true;
-			case RIPOSTE, DRAW_CUT -> true;
 			case FINISH_CLEAVE -> true;
 			case FINISH_PAN -> true;
+			case RIPOSTE, RIPOSTE_PASS, RIPOSTE_FALL, FINISH_CUT, DRAW_CUT -> true;
 			default -> false;
 		};
 	}
@@ -369,7 +387,7 @@ final class Poses {
 			case TRINKET_TOSS -> 0.4f;
 			case BOW_POWER -> 1;
 			case FINISH_CLEAVE -> 0.6f;
-			case SWORD_READY, SWORD_PARRY, DRAW_CUT -> 0.6f;
+			case SWORD_READY, SWORD_PARRY, RIPOSTE_PASS, RIPOSTE_FALL, FINISH_CUT, DRAW_CUT -> 0.6f;
 			default -> 0;
 		};
 	}
