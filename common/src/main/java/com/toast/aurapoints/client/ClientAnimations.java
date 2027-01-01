@@ -1,6 +1,6 @@
 package com.toast.aurapoints.client;
 
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
+import com.toast.aurapoints.client.anim.PlayerAnimations;
 import net.minecraft.resources.ResourceLocation;
 import com.toast.aurapoints.shim.api.distmarker.Dist;
 import com.toast.aurapoints.shim.bus.api.SubscribeEvent;
@@ -22,13 +22,13 @@ public final class ClientAnimations {
 	@SubscribeEvent
 	public static void onClientSetup(FMLClientSetupEvent event) {
 		// high priority: drawn over most other animations while bending
-		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(BENDING, 1000, BendingAnimation::new);
+		PlayerAnimations.register(BENDING, 1000, BendingAnimation::new);
 		// low priority: idle aura breathing (5.75) under everything else
-		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(BREATHING, 100, BreathingAnimation::new);
+		PlayerAnimations.register(BREATHING, 100, BreathingAnimation::new);
 		// between them: the arm reading the Elementalist's tome (5.82.0, held style); casts and gestures take over
-		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(TOME_READ, 500, TomeReadAnimation::new);
+		PlayerAnimations.register(TOME_READ, 500, TomeReadAnimation::new);
 		// the Skater on the ice (5.97.0): over breathing, under casts and gestures
-		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(SKATING, 400, SkatingAnimation::new);
+		PlayerAnimations.register(SKATING, 400, SkatingAnimation::new);
 		// the client settings get the NeoForge config screen (Mods > Aura Points > Config)
 		event.enqueueWork(() -> com.toast.aurapoints.shim.ClientPlatform.get().registerConfigScreen());
 		// menu icons (5.71.2): vanilla items, or the mod's drawn ones with the client option reworkedIcons

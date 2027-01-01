@@ -1,10 +1,10 @@
 package com.toast.aurapoints.client;
 
 import com.toast.aurapoints.config.AuraClientConfig;
-import dev.kosmx.playerAnim.api.TransformType;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
-import dev.kosmx.playerAnim.api.layered.IAnimation;
-import dev.kosmx.playerAnim.core.util.Vec3f;
+import com.toast.aurapoints.client.anim.TransformType;
+import com.toast.aurapoints.client.anim.FirstPersonMode;
+import com.toast.aurapoints.client.anim.IAnimation;
+import com.toast.aurapoints.client.anim.Vec3f;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -93,7 +93,7 @@ public class SkatingAnimation implements IAnimation {
 	}
 
 	static SkatingAnimation of(AbstractClientPlayer player) {
-		var anim = dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess.getPlayerAssociatedData(player).get(ClientAnimations.SKATING);
+		var anim = com.toast.aurapoints.client.anim.PlayerAnimations.get(player, ClientAnimations.SKATING);
 		return anim instanceof SkatingAnimation s ? s : null;
 	}
 }

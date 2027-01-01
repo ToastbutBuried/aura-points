@@ -279,7 +279,8 @@ public final class ChronoFx {
 		model.young = false;
 		model.crouching = s.crouching;
 		model.prepareMobModel(p, s.limbPos, s.limbSpeed, 0f);
-		model.setupAnim(p, s.limbPos, s.limbSpeed, s.age, Mth.wrapDegrees(s.headYaw - s.bodyYaw), s.pitch);
+		// through EntityModel: PAL only poses what is called that way
+		((net.minecraft.client.model.EntityModel<AbstractClientPlayer>) model).setupAnim(p, s.limbPos, s.limbSpeed, s.age, Mth.wrapDegrees(s.headYaw - s.bodyYaw), s.pitch);
 		// full bright: the images glow in their colour
 		model.renderToBuffer(pose, buffers.getBuffer(type), 0xF000F0, OverlayTexture.NO_OVERLAY, argb);
 		pose.popPose();

@@ -1,7 +1,7 @@
 package com.toast.aurapoints.client;
 
 import com.toast.aurapoints.network.BendingAnimPacket;
-import dev.kosmx.playerAnim.core.util.Vec3f;
+import com.toast.aurapoints.client.anim.Vec3f;
 import net.minecraft.util.Mth;
 
 /**

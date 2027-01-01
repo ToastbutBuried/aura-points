@@ -2,9 +2,9 @@ package com.toast.aurapoints.client;
 
 import com.toast.aurapoints.config.AuraClientConfig;
 import com.toast.aurapoints.network.ClientAuraState;
-import dev.kosmx.playerAnim.api.TransformType;
-import dev.kosmx.playerAnim.api.layered.IAnimation;
-import dev.kosmx.playerAnim.core.util.Vec3f;
+import com.toast.aurapoints.client.anim.TransformType;
+import com.toast.aurapoints.client.anim.IAnimation;
+import com.toast.aurapoints.client.anim.Vec3f;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 

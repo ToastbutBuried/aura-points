@@ -417,7 +417,8 @@ public final class FlashKnives {
 				model.crouching = false;
 				model.setAllVisible(true);
 				model.prepareMobModel(p, 0, 0, partial);
-				model.setupAnim(p, 0, 0, now, 0, 0);
+				// through EntityModel: PAL only poses what is called that way
+				((net.minecraft.client.model.EntityModel<AbstractClientPlayer>) model).setupAnim(p, 0, 0, now, 0, 0);
 				model.renderToBuffer(pose, buffers.getBuffer(type), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, IMAGE);
 				pose.popPose();
 			}

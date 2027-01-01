@@ -53,7 +53,7 @@ public final class SkateView {
 		LocalPlayer p = Minecraft.getInstance().player;
 		if (p.isInvisible() || p.isSpectator() || p.isScoping()) return false;
 		BendingAnimation cast = BendingAnimation.of(p);
-		return cast == null || cast.getFirstPersonMode(0f) != dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode.THIRD_PERSON_MODEL;
+		return cast == null || cast.getFirstPersonMode(0f) != com.toast.aurapoints.client.anim.FirstPersonMode.THIRD_PERSON_MODEL;
 	}
 
 	// ---- the view ----

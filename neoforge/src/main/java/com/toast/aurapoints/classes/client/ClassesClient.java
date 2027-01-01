@@ -5,7 +5,7 @@ import com.toast.aurapoints.classes.client.kits.ClassHud;
 import com.toast.aurapoints.classes.client.moves.MovesAnimation;
 import com.toast.aurapoints.classes.client.moves.MovesHud;
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
+import com.toast.aurapoints.client.anim.PlayerAnimations;
 import net.minecraft.client.KeyMapping;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,7 +33,7 @@ public final class ClassesClient {
 	public static void setup(FMLClientSetupEvent event) {
 		// over Aura Points' layers (100-1000), or its little idle moves would drop the arms of somebody who carries;
 		// while they cast, the layer leaves the upper body to the cast by itself
-		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(ClassesAddon.id("moves"), 1100, MovesAnimation::new);
+		PlayerAnimations.register(ClassesAddon.id("moves"), 1100, MovesAnimation::new);
 	}
 
 	@SubscribeEvent

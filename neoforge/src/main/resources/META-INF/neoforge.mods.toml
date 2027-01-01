@@ -21,7 +21,7 @@ built-in Puffish skill trees (/aura redeem; the PvP tree once you have defeated 
 cosmetics and rerolls. Weekly challenges, /changelog and player tickets are built in.
 
 Requires Pufferfish's Skills + Pufferfish's Attributes, GeckoLib, and on the client
-Player Animator.
+Player Animation Library (PAL).
 '''
 
 [[dependencies.aurapoints]]
@@ -52,9 +52,9 @@ config = "aurapoints.neoforge.mixins.json"
     side = "BOTH"
 
 [[dependencies.aurapoints]]
-    modId = "playeranimator"
+    modId = "player_animation_library"
     type = "required"
-    versionRange = "[2.0.4,)"
+    versionRange = "[1.1.7,)"
     ordering = "NONE"
     side = "CLIENT"
 

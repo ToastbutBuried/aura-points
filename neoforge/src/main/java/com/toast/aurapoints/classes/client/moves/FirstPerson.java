@@ -5,7 +5,7 @@ import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.classes.client.AuraClient;
 import com.toast.aurapoints.classes.client.moves.ClientMoves.Body;
 import com.toast.aurapoints.classes.moves.Move;
-import dev.kosmx.playerAnim.core.util.Vec3f;
+import com.toast.aurapoints.client.anim.Vec3f;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;

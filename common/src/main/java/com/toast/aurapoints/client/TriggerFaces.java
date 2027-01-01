@@ -11,7 +11,7 @@ import com.toast.aurapoints.shim.bus.api.SubscribeEvent;
 import com.toast.aurapoints.shim.fml.common.EventBusSubscriber;
 import com.toast.aurapoints.shim.neoforge.client.event.ClientTickEvent;
 import com.toast.aurapoints.shim.neoforge.client.event.RenderLivingEvent;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
+import com.toast.aurapoints.client.anim.FirstPersonMode;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;

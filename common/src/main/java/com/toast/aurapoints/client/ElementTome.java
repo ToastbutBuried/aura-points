@@ -250,7 +250,7 @@ public final class ElementTome {
 	static boolean gestureArmsShown() {
 		var p = Minecraft.getInstance().player;
 		BendingAnimation a = p == null ? null : BendingAnimation.of(p);
-		return a != null && a.getFirstPersonMode(0f) == dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode.THIRD_PERSON_MODEL;
+		return a != null && a.getFirstPersonMode(0f) == com.toast.aurapoints.client.anim.FirstPersonMode.THIRD_PERSON_MODEL;
 	}
 
 	static boolean ownFirstPersonPass(LivingEntity e) {

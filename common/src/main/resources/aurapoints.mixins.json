@@ -48,7 +48,13 @@
     "AbstractClientPlayerMixin",
     "EntityRenderDispatcherMixin",
     "LivingEntityRendererMixin",
-    "EntityOutlineMixin"
+    "EntityOutlineMixin",
+    "PlayerPoseTickMixin",
+    "PlayerAnimManagerMixin",
+    "HandHeightBeforeMixin",
+    "HandHeightAfterMixin",
+    "CapePoseMixin",
+    "ElytraPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

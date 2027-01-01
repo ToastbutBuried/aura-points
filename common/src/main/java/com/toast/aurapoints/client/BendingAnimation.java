@@ -2,11 +2,11 @@ package com.toast.aurapoints.client;
 
 import com.toast.aurapoints.network.BendingAnimPacket;
 import com.toast.aurapoints.network.ClientAuraState;
-import dev.kosmx.playerAnim.api.TransformType;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
-import dev.kosmx.playerAnim.api.layered.IAnimation;
-import dev.kosmx.playerAnim.core.util.Vec3f;
+import com.toast.aurapoints.client.anim.TransformType;
+import com.toast.aurapoints.client.anim.FirstPersonConfiguration;
+import com.toast.aurapoints.client.anim.FirstPersonMode;
+import com.toast.aurapoints.client.anim.IAnimation;
+import com.toast.aurapoints.client.anim.Vec3f;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 
@@ -654,7 +654,7 @@ public class BendingAnimation implements IAnimation {
 
 	/** This player's animation layer (null before Player Animator has made it). */
 	public static BendingAnimation of(AbstractClientPlayer player) {
-		var anim = dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess.getPlayerAssociatedData(player).get(ClientAnimations.BENDING);
+		var anim = com.toast.aurapoints.client.anim.PlayerAnimations.get(player, ClientAnimations.BENDING);
 		return anim instanceof BendingAnimation b ? b : null;
 	}
 

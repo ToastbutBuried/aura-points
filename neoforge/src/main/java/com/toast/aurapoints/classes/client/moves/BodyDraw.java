@@ -5,7 +5,7 @@ import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.classes.client.AuraClient;
 import com.toast.aurapoints.classes.client.moves.ClientMoves.Body;
 import com.toast.aurapoints.classes.moves.Seat;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
+import com.toast.aurapoints.client.anim.FirstPersonMode;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.common.util.TriState;

@@ -90,9 +90,9 @@ public final class DevStaffAimClient {
 		if (in == PHASE - 6) {
 			BendingAnimation anim = BendingAnimation.of(mc.player);
 			if (anim != null) {
-				var zero = new dev.kosmx.playerAnim.core.util.Vec3f(0, 0, 0);
-				var r = anim.get3DTransform("rightArm", dev.kosmx.playerAnim.api.TransformType.ROTATION, 0, zero);
-				var l = anim.get3DTransform("leftArm", dev.kosmx.playerAnim.api.TransformType.ROTATION, 0, zero);
+				var zero = new com.toast.aurapoints.client.anim.Vec3f(0, 0, 0);
+				var r = anim.get3DTransform("rightArm", com.toast.aurapoints.client.anim.TransformType.ROTATION, 0, zero);
+				var l = anim.get3DTransform("leftArm", com.toast.aurapoints.client.anim.TransformType.ROTATION, 0, zero);
 				com.toast.aurapoints.AuraPoints.LOGGER.info("[staffaim] {} xRot {} right ({}, {}, {}) left ({}, {}, {})", ph[2], mc.player.getViewXRot(0),
 						r.getX(), r.getY(), r.getZ(), l.getX(), l.getY(), l.getZ());
 			}

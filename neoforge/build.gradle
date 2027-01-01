@@ -66,11 +66,11 @@ neoForge {
 	}
 }
 
-// Player Animator (KosmX) drives the ability animations. Client side only: the server never
+// PAL (Player Animation Library) drives the ability animations. Client side only: the server never
 // loads it, every player needs it installed (neoforge.mods.toml marks it required on the client).
 dependencies {
-	compileOnly "maven.modrinth:playeranimator:HJZB6bmA" // 2.0.4+1.21.1-forge
-	runtimeOnly "maven.modrinth:playeranimator:HJZB6bmA"
+	compileOnly "maven.modrinth:player-animation-library:ohz9nn2P" // 1.1.7+mc.1.21.1, NeoForge
+	runtimeOnly "maven.modrinth:player-animation-library:ohz9nn2P"
 	// required at runtime (neoforge.mods.toml): Puffish's Skills 0.19.1 + Attributes 0.8.3
 	runtimeOnly "maven.modrinth:skills:uqAz8XFU"
 	runtimeOnly "maven.modrinth:FCFcFw09:ZySEqrUb"

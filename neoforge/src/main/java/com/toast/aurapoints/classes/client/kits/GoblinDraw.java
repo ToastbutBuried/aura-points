@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.classes.kits.GoblinTrinket;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
+import com.toast.aurapoints.client.anim.FirstPersonMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
