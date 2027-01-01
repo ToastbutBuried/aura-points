@@ -586,6 +586,7 @@ public final class RollDeck extends Screen {
 		tex.draw(g, a);
 		if (aura != null) {
 			g.pose().scale(0.875f, 0.875f, 1);
+			AuraCard.lit(g);
 			g.renderFakeItem(Icons.tome(aura.id()), -8, -8);
 		}
 		g.pose().popPose();
