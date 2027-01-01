@@ -15,6 +15,7 @@ Everything is in the server's `config/` folder. Apply changes with `/aura reload
 | `aurapoints-weekly.json` | weekly challenges |
 | `aurapoints-weather.json` | local storms |
 | `aurapoints-handhelds.json` | aura weapons |
+| `aurapoints-classes.json` | the [classes addon](../features/classes.md) (NeoForge): `CLASSES_ENABLED` turns all of it on (off by default), `CLASSES_BARE_HANDS` adds punching, grabbing and throwing with an empty hand, and every number of the six classes |
 | `aurapoints-commands.json` | who may use which command; `owners` (names or UUIDs; empty = everyone with permission level 4) |
 | `aurapoints-tickets.json` | reviewers, rate limit, blacklist |
 | `aurapoints-editors.json` | who may use the Balance Tome |

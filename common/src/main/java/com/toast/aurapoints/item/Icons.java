@@ -156,7 +156,7 @@ public final class Icons {
 	public static final List<String> TOME = List.of("fire", "water", "blood", "shadow", "wind", "thunder", "frost", "verdant", "earth", "light",
 			"resonance", "mage", "void", "general", "handhelds", "ultimates", "reactions", "combos", "arena", "weather", "touched", "weekly",
 			"chains", "search", "rifts", "shrines", "relics", "mastery", "loadouts", "branches",
-			"redstone", "fate", "sand", "spirit", "gravity");
+			"redstone", "fate", "sand", "spirit", "gravity", "classes");
 
 	/** The ability's HUD icon, or EMPTY if it has none (passives). */
 	public static ItemStack ability(Ability ability) {

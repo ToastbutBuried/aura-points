@@ -17,6 +17,8 @@ All under `/aura` unless noted. Tab completion shows everything your permission 
 | `/aura awaken`, `/aura altar` | the Awakening Altar (`/aura altar lore <aura>` = the Keeper's story) |
 | `/aura trial` | the Aura Trial (`/aura trial stop`) |
 | `/aura loadout` | loadout presets |
+| `/class`, `/class <name>`, `/class none` | pick a [class](../features/classes.md) (only with the classes addon switched on); `/class stash`, `/class pockets on\|off`, `/class goblins` belong to the Loot Goblin |
+| `/hands` | the bare-hand moves and your own switches for them (only when they are switched on) |
 | `/aura relic`, `/aura relics` | buy, reroll and wear relics |
 | `/aura cosmetics` | cosmetics |
 | `/aura weekly` | weekly challenges |

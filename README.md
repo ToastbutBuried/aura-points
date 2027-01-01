@@ -57,6 +57,7 @@ At Mastery V an aura picks one of two [branches](docs/features/mastery-and-branc
 | **[Ability chains](docs/features/chains.md)** | use one ability, then another soon after: the second hits harder and adds an effect |
 | **[Elemental reactions](docs/features/reactions.md)** | Wet, Burning, Chilled, Poisoned, Charged marks and eight reactions (Freeze, Conduct, Steam, Melt ...) |
 | **[Team combos](docs/features/team-combos.md)** | an ally's ability through your zone: Fire Tornado, Electrified Bubble, Glacier and more |
+| **[Classes](docs/features/classes.md)** (addon, off by default) | Bulwark, Freerunner, Monster Hunter, Field Cook, Loot Goblin and Duelist: how you fight, next to your aura |
 | **[Mastery and branches](docs/features/mastery-and-branches.md)** | five levels per aura, two branches each, every branch with a strength and a price |
 | **[Awakening Altar](docs/features/awakening-altar.md)** | a hall with a crystal for every aura, a Keeper who tells their stories, and the Ultimate rituals |
 | **[Aura Trial](docs/features/aura-trial.md)** | a checklist of everything your aura can do, with the whole kit lent to you |

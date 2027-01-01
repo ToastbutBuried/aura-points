@@ -34,6 +34,10 @@ neoForge {
 			}
 			// gradle runClient -Pfrosttest: joins the dev server on localhost:25565 (screenshots of the Frost Bear / Blue Bell)
 			if (project.hasProperty('frosttest')) programArguments.addAll '--quickPlayMultiplayer', 'localhost:25565'
+			// gradle runClient -Pjoin=25565 -Puser=Tester -Pgamedir=run/client: a real client on the running dev server (the classes' pictures)
+			if (project.hasProperty('join')) programArguments.addAll '--quickPlayMultiplayer', 'localhost:' + project.property('join')
+			if (project.hasProperty('user')) programArguments.addAll '--username', project.property('user').toString()
+			if (project.hasProperty('gamedir')) gameDirectory = rootProject.file(project.property('gamedir'))
 			// gradle runClient -Pmjtest: the showcase world, Mjölnir spin/flight poses from a side camera (DevMjolnirTestClient)
 			if (project.hasProperty('mjtest')) {
 				systemProperty 'aurapoints.mjtest', 'true'

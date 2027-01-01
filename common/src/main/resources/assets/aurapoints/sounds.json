@@ -7946,5 +7946,30 @@
    }
   ],
   "subtitle": "subtitles.aurapoints.gravity.fall_loop"
+ },
+ "classes_parry": {
+  "sounds": [
+   {
+    "name": "aurapoints:classes/parry1"
+   },
+   {
+    "name": "aurapoints:classes/parry2"
+   },
+   {
+    "name": "aurapoints:classes/parry3"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.classes_parry"
+ },
+ "classes_parry_perfect": {
+  "sounds": [
+   {
+    "name": "aurapoints:classes/parry_perfect1"
+   },
+   {
+    "name": "aurapoints:classes/parry_perfect2"
+   }
+  ],
+  "subtitle": "subtitles.aurapoints.classes_parry_perfect"
  }
 }

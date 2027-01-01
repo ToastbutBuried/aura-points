@@ -10,7 +10,7 @@ Start at the [overview and matchups](auras/overview.md), or read one directly. E
 |---|---|
 | Getting going | [Aura Book](features/aura-book.md) · [Rolling and switching](features/rolling-and-switching.md) · [Aura Trial](features/aura-trial.md) · [Style meter and HUD](features/style-meter.md) |
 | Growing | [Mastery and branches](features/mastery-and-branches.md) · [Awakening Altar and Ultimates](features/awakening-altar.md) · [Skill trees](features/skill-trees.md) · [Loadouts](features/loadouts.md) |
-| Combat | [Casts](features/casts.md) · [Ability chains](features/chains.md) · [Reactions](features/reactions.md) · [Team combos](features/team-combos.md) |
+| Combat | [Casts](features/casts.md) · [Ability chains](features/chains.md) · [Reactions](features/reactions.md) · [Team combos](features/team-combos.md) · [Classes (addon)](features/classes.md) |
 | Places and modes | [Aura Arena](features/arena.md) · [Training Hall](features/training-hall.md) · [Aura Rifts and Relic Trials](features/rift-trials.md) · [Territory shrines](features/shrines.md) · [Local storms](features/storms.md) |
 | Items and creatures | [Aura weapons](features/handhelds.md) · [Relics](features/relics.md) · [Creatures and bosses](features/creatures-and-bosses.md) |
 | Earning | [Weekly challenges and aura-touched mobs](features/weekly-and-touched.md) · [Quests](../QUESTS.md) · [Cosmetics and tickets](features/cosmetics-and-tickets.md) |
