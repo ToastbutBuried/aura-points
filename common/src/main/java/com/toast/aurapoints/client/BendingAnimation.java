@@ -21,7 +21,7 @@ import net.minecraft.util.Mth;
  *  - throw: a quick thrust from there to where the player aims, then it eases back to normal.
  * The pose comes from {@link ClientAuraState#bendState}, fed by BendingAnimPacket.
  */
-public class BendingAnimation implements IAnimation {
+public class BendingAnimation implements IAnimation, Cloneable {
 
 	private static final float HALF_PI = (float) (Math.PI / 2);
 	/** The right arm holding the burning hand out at the side: angled outward, a little forward and away from the body. */
@@ -80,6 +80,26 @@ public class BendingAnimation implements IAnimation {
 	private float fromSide;
 	/** Where a gesture fading out stays: its end (1000 = done), or the tick an idle was cut short at. */
 	private float gestureFadeT = 1000f;
+	/**
+	 * The state the last tick worked out, which is what gets drawn: a packet that arrives between two ticks must not show
+	 * a mix of the new state and the old move's clocks for a frame.
+	 */
+	private byte drawn = BendingAnimPacket.NONE;
+	/** A released hold stops easing in where it was. */
+	private long heldUntil = Long.MAX_VALUE;
+	/** What the arms are doing (see source()): a change of it starts a blend. */
+	private long source;
+	/**
+	 * The move that was cut off, as it stood at the end of its last tick (a copy, with the blend it was itself in, if any), until the
+	 * new one has taken over: see {@link PoseBlend}. Null = no blend.
+	 */
+	private BendingAnimation from;
+	private int blendTick;
+	private float blendLength;
+	/** whole turns between the old arm angles and the new ones, {right, left} */
+	private float[][] blendTurns;
+	/** A cut-off copy's clocks stand still (else 0). */
+	private long stillMillis, stillTicks;
 	/** Where the player stood when the idle playing now began: moving away from there ends it. */
 	private double idleX, idleY, idleZ;
 
@@ -94,6 +114,7 @@ public class BendingAnimation implements IAnimation {
 
 	@Override
 	public void tick() {
+		BendingAnimation before = weight > 0 || from != null ? cutOff() : null;
 		byte state = state();
 		weightO = weight;
 		sideO = side;
@@ -183,6 +204,7 @@ public class BendingAnimation implements IAnimation {
 			throwTick = -1;
 		}
 
+		heldUntil = state != BendingAnimPacket.NONE ? Long.MAX_VALUE : Math.min(heldUntil, System.currentTimeMillis());
 		if (isHeldPose(state)) {
 			long[] s = ClientAuraState.bendState(player.getId());
 			if (state != lastHeld && s != null) heldSince = s[1];
@@ -201,6 +223,98 @@ public class BendingAnimation implements IAnimation {
 		if (throwTick < 0) side = approach(side, targetSide, 0.2f);
 		if (throwTick < 0) raise = approach(raise, state == BendingAnimPacket.AIR_RAISED ? 1f : 0f, 0.2f);
 		if (state == BendingAnimPacket.AIR_RAISED) aimArmAt(ClientAuraState.bendState(player.getId()));
+		drawn = state;
+		blendFrom(before);
+	}
+
+	private static final long ORB = 1, THROWN = 2, SLAMMED = 3, HELD = 16, GESTURED = 256;
+
+	/** What the arms are doing now, one number each; 0 = nothing (a pose fading out keeps the number it had). */
+	private long source() {
+		if (gestureTick >= 0) return GESTURED + gestureSince;
+		if (slamTick >= 0) return SLAMMED;
+		if (throwTick >= 0) return THROWN;
+		return drawn == BendingAnimPacket.NONE ? 0 : isHeldPose(drawn) ? HELD + drawn : ORB;
+	}
+
+	/** End of a tick: does what is shown now carry on from the last tick ({@code before}), or must it be blended in? */
+	private void blendFrom(BendingAnimation before) {
+		if (from != null && ++blendTick >= blendLength) from = null;
+		long was = source, now = source();
+		if (now == 0) {
+			if (was == ORB || was >= HELD && was < GESTURED) return; // it fades out as itself, and may come back as itself
+			source = 0;
+			if (was == 0 || fading != BendingAnimPacket.NONE || before == null) return; // played to its end
+			weight = weightO = 0; // told to stop halfway
+		} else {
+			source = now;
+			if (now == was || before == null || was == ORB && now == THROWN) return; // (a throw takes the orb from where it is)
+		}
+		float[][] last = before.neutral(1f), next = neutral(0f);
+		blendTurns = new float[][]{PoseBlend.turns(last[0], next[0]), PoseBlend.turns(last[1], next[1])};
+		boolean near = PoseBlend.near(last[0], next[0]) && PoseBlend.near(last[1], next[1]) && PoseBlend.near(last[2], next[2]);
+		float strike = gestureTick >= 0 ? Gestures.firstStrike(gestureKind, gestureVariant) : slamTick >= 0 ? slamDownEnd : Float.POSITIVE_INFINITY;
+		blendLength = PoseBlend.length(near, strike);
+		blendTick = 0;
+		from = before;
+	}
+
+	/** {right arm, left arm, body} of a player who looks straight ahead and stands still. */
+	private float[][] neutral(float tickDelta) {
+		return new float[][]{blended(tickDelta, 3, 0, a -> d -> a.arm(true, d, -HALF_PI, 0, Vec3f.ZERO)), blended(tickDelta, 3, 1, a -> d -> a.arm(false, d, -HALF_PI, 0, Vec3f.ZERO)),
+				blended(tickDelta, 6, a -> d -> a.ownBody(d, 1f))};
+	}
+
+	/** This animation as it stands, for the move after it to blend from. */
+	private BendingAnimation cutOff() {
+		try {
+			BendingAnimation a = (BendingAnimation) clone();
+			a.stillMillis = System.currentTimeMillis();
+			a.stillTicks = player.tickCount;
+			if (a.blendTick + 1 >= a.blendLength) a.from = null;
+			return a;
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	private long millis() {
+		return stillMillis != 0 ? stillMillis : System.currentTimeMillis();
+	}
+
+	private float ticks(float tickDelta) {
+		return (stillMillis != 0 ? stillTicks : player.tickCount) + tickDelta;
+	}
+
+	/** One part of the pose: first of which animation (this one, or the one it blends from), then at which tick delta. */
+	private interface Part {
+		Channels of(BendingAnimation a);
+	}
+
+	private interface Channels {
+		float[] at(float tickDelta);
+	}
+
+	private float[] blended(float tickDelta, int coasting, Part part) {
+		return blended(tickDelta, coasting, -1, part);
+	}
+
+	/** {@code part} of this animation, with the move it cut off still in it. {@code arm} = 0 right, 1 left, -1 another part. */
+	private float[] blended(float tickDelta, int coasting, int arm, Part part) {
+		float[] to = part.of(this).at(tickDelta);
+		float t = blendTick + tickDelta;
+		if (from == null || t >= blendLength) return to;
+		float[] last = from.blended(1f, coasting, arm, part);
+		float[] ahead = coasting == 0 ? last : from.blended(1f + PoseBlend.AHEAD, coasting, arm, part);
+		return PoseBlend.mix(last, ahead, to, t, blendLength, coasting, arm < 0 ? null : blendTurns[arm]);
+	}
+
+	private static float[] floats(Vec3f v) {
+		return new float[]{v.getX(), v.getY(), v.getZ()};
+	}
+
+	private static Vec3f vec(float[] v) {
+		return new Vec3f(v[0], v[1], v[2]);
 	}
 
 	/**
@@ -249,7 +363,7 @@ public class BendingAnimation implements IAnimation {
 
 	@Override
 	public boolean isActive() {
-		return weight > 0 || weightO > 0 || state() != BendingAnimPacket.NONE;
+		return weight > 0 || weightO > 0 || from != null || state() != BendingAnimPacket.NONE;
 	}
 
 	@Override
@@ -272,57 +386,82 @@ public class BendingAnimation implements IAnimation {
 				if (type == TransformType.ROTATION) return new Vec3f(value0.getX() - body[0], value0.getY() + body[1], value0.getZ() + body[2]);
 				// legs swung out of plumb reach less far down: sink by exactly that, so the feet stay on the ground
 				// (a quarter of the authored crouch on top - stiff block legs can't bend at the knee)
-				if (type == TransformType.POSITION) return new Vec3f(value0.getX(), value0.getY() - (player.onGround() && heldShown() != BendingAnimPacket.MJOLNIR_FLY ? feetDrop(body, gestureLegs(tickDelta)) + 0.25f * body[3] : 0f), value0.getZ());
+				if (type == TransformType.POSITION) return new Vec3f(value0.getX(), value0.getY() - blended(tickDelta, 0, a -> d -> new float[]{a.sink(body, d)})[0], value0.getZ());
 				return value0;
 			}
 			// the head turns back against it, so it keeps looking where the player looks (or where an idle has it look)
 			case "head" -> {
 				if (type != TransformType.ROTATION) return value0;
-				Vec3f look = gestureHead(tickDelta, value0);
+				Vec3f look = vec(blended(tickDelta, 3, a -> d -> floats(a.gestureHead(d, value0))));
 				if (body == null) return look;
 				return new Vec3f(look.getX() - body[0], look.getY() + body[1], look.getZ() - body[2]);
 			}
-			// the legs turn back against the lean, so it bends at the hips instead of tipping the whole player over
 			case "rightLeg", "leftLeg" -> {
 				if (body == null || type != TransformType.ROTATION) return value0;
-				boolean rightLeg = part.equals("rightLeg");
-				float tx = rightLeg ? -body[4] * 0.8f : body[4] * 0.6f;
-				float tz = rightLeg ? body[5] : -body[5];
-				// in the air (gliding, diving, flying with Mjölnir) the legs stay in line with the body
-				// (Mjölnir flight too, touching the ground or not: the legs must not snap at take-off and landing)
-			float hip = player.onGround() && heldShown() != BendingAnimPacket.MJOLNIR_FLY ? body[0] : 0f;
-				float ly = Mth.lerp(body[6], value0.getY(), 0f), lz = Mth.lerp(body[6], value0.getZ(), tz);
-				if (idling()) {
-					// an idle turns and tips the hips over feet that stay put, and may lift a knee or cross the right leg
-					ly += body[1];
-					lz -= body[2];
-					Vec3f lift = gestureLegs(tickDelta);
-					if (lift != null) {
-						tx -= rightLeg ? lift.getX() : lift.getY();
-						if (rightLeg) lz -= lift.getZ();
-					}
-				}
-				return new Vec3f(Mth.lerp(body[6], value0.getX(), tx) - hip, ly, lz);
+				return vec(blended(tickDelta, 0, a -> d -> a.leg(part.equals("rightLeg"), d, body, value0)));
 			}
 			case "rightItem", "leftItem" -> {
-				return gestureItem(part.equals("rightItem"), type, tickDelta, value0);
+				boolean rightItem = part.equals("rightItem");
+				return vec(blended(tickDelta, 0, a -> d -> {
+					Vec3f v = a.gestureItem(rightItem, type, d, value0);
+					// (an item that was spinning comes back the short way)
+					return a == this || type != TransformType.ROTATION ? floats(v) : new float[]{value0.getX() + PoseBlend.wrap(v.getX() - value0.getX()),
+							value0.getY() + PoseBlend.wrap(v.getY() - value0.getY()), value0.getZ() + PoseBlend.wrap(v.getZ() - value0.getZ())};
+				}));
 			}
 			default -> {
 			}
 		}
-		if (type == TransformType.POSITION && part.equals("rightArm")) return armDrop(tickDelta, value0);
+		if (type == TransformType.POSITION && part.equals("rightArm")) return vec(blended(tickDelta, 0, a -> d -> floats(a.armDrop(d, value0))));
 		if (type != TransformType.ROTATION) return value0;
 		boolean right = part.equals("rightArm");
 		if (!right && !part.equals("leftArm")) return value0;
+		if (weight <= 0 && weightO <= 0 && from == null) return value0;
 
+		// a leaning or turned body takes the arms with it: aim against it, so throws still go at the crosshair
+		float aimX = -HALF_PI + player.getViewXRot(tickDelta) * Mth.DEG_TO_RAD - (body == null ? 0 : body[0]);
+		float headYaw = Mth.wrapDegrees(Mth.rotLerp(tickDelta, player.yHeadRotO, player.yHeadRot)
+				- Mth.rotLerp(tickDelta, player.yBodyRotO, player.yBodyRot)) * Mth.DEG_TO_RAD + (body == null ? 0 : body[1]);
+		return vec(blended(tickDelta, 3, right ? 0 : 1, a -> d -> a.arm(right, d, aimX, headYaw, value0)));
+	}
+
+	/** How far (blocks) this body's stance lowers the player. */
+	private float sink(float[] body, float tickDelta) {
+		return player.onGround() && heldShown() != BendingAnimPacket.MJOLNIR_FLY ? feetDrop(body, gestureLegs(tickDelta)) + 0.25f * body[3] : 0f;
+	}
+
+	/** The legs turn back against the lean, so it bends at the hips instead of tipping the whole player over. */
+	private float[] leg(boolean rightLeg, float tickDelta, float[] body, Vec3f value0) {
+		float tx = rightLeg ? -body[4] * 0.8f : body[4] * 0.6f;
+		float tz = rightLeg ? body[5] : -body[5];
+		// in the air (gliding, diving, flying with Mjölnir) the legs stay in line with the body
+		// (Mjölnir flight too, touching the ground or not: the legs must not snap at take-off and landing)
+		float hip = player.onGround() && heldShown() != BendingAnimPacket.MJOLNIR_FLY ? body[0] : 0f;
+		float ly = Mth.lerp(body[6], value0.getY(), 0f), lz = Mth.lerp(body[6], value0.getZ(), tz);
+		if (idling()) {
+			// an idle turns and tips the hips over feet that stay put, and may lift a knee or cross the right leg
+			ly += body[1];
+			lz -= body[2];
+			Vec3f lift = gestureLegs(tickDelta);
+			if (lift != null) {
+				tx -= rightLeg ? lift.getX() : lift.getY();
+				if (rightLeg) lz -= lift.getZ();
+			}
+		}
+		return new float[]{Mth.lerp(body[6], value0.getX(), tx) - hip, ly, lz};
+	}
+
+	/** One arm of this animation alone, without the blend from the one before. */
+	private float[] arm(boolean right, float tickDelta, float aimX, float headYaw, Vec3f value0) {
+		return floats(armPose(right, tickDelta, aimX, headYaw, value0));
+	}
+
+	private Vec3f armPose(boolean right, float tickDelta, float aimX, float headYaw, Vec3f value0) {
 		float w = Mth.lerp(tickDelta, weightO, weight);
 		if (w <= 0) return value0;
 		w = w * w * (3 - 2 * w); // smoothstep
 
-		float pitch = player.getViewXRot(tickDelta) * Mth.DEG_TO_RAD;
-		float headYaw = Mth.wrapDegrees(Mth.rotLerp(tickDelta, player.yHeadRotO, player.yHeadRot)
-				- Mth.rotLerp(tickDelta, player.yBodyRotO, player.yBodyRot)) * Mth.DEG_TO_RAD;
-		float time = (player.tickCount + tickDelta);
+		float time = ticks(tickDelta);
 
 		float x, y, z;
 		// the Mage's staff in the other arm (off-hand, or a left-handed main hand): its moves mirrored onto that arm
@@ -330,12 +469,6 @@ public class BendingAnimation implements IAnimation {
 		if (mirror) {
 			right = !right;
 			headYaw = -headYaw;
-		}
-		float aimX = -HALF_PI + pitch;
-		// a leaning or turned body takes the arms with it: aim against it, so throws still go at the crosshair
-		if (body != null) {
-			aimX -= body[0];
-			headYaw += body[1];
 		}
 		if (gestureTick >= 0 || fading == BendingAnimPacket.GESTURE) {
 			float t = fading == BendingAnimPacket.GESTURE ? gestureFadeT : gestureTick + tickDelta;
@@ -369,7 +502,7 @@ public class BendingAnimation implements IAnimation {
 			y = 0;
 			return new Vec3f(Mth.lerp(w, value0.getX(), x), Mth.lerp(w, value0.getY(), y), Mth.lerp(w, value0.getZ(), z));
 		}
-		byte now = state();
+		byte now = drawn;
 		byte held = heldShown();
 		if (held != BendingAnimPacket.NONE && throwTick < 0) {
 			float side = right ? 1f : -1f;
@@ -405,7 +538,7 @@ public class BendingAnimation implements IAnimation {
 			} else if (held == BendingAnimPacket.WAND_RAISE) {
 				// Mage's Arcane Orb: the wand raised a little above the aim, crystal up, the orb forming over it; the left
 				// palm open beneath, feeding it, both trembling more as it grows
-				float secs = (System.currentTimeMillis() - heldSince) / 1000f;
+				float secs = (millis() - heldSince) / 1000f;
 				float tremble = heldShake() * Math.min(0.04f, 0.01f + 0.01f * secs) * Mth.sin(time * 2.4f + side);
 				if (right) {
 					x = aimX - 0.7f + tremble;
@@ -430,21 +563,21 @@ public class BendingAnimation implements IAnimation {
 				}
 			} else if (held == BendingAnimPacket.BOULDER_HOLD) {
 				// Boulder Toss: both arms straight up under the rock, straining a little with its weight
-				float secs = (System.currentTimeMillis() - heldSince) / 1000f;
+				float secs = (millis() - heldSince) / 1000f;
 				float strain = heldShake() * Math.min(0.05f, 0.015f + 0.012f * secs) * Mth.sin(time * 1.7f + side);
 				x = -2.95f + strain;
 				y = 0;
 				z = side * 0.32f;
 			} else if (held == BendingAnimPacket.BUBBLE_HOLD) {
 				// arms stretched out holding the bubble, trembling harder the longer it is held
-				float secs = (System.currentTimeMillis() - heldSince) / 1000f;
+				float secs = (millis() - heldSince) / 1000f;
 				float amp = Math.min(0.25f, 0.03f + 0.02f * secs);
 				x = -1.4f + amp * Mth.sin(time * 2.3f + side);
 				y = side * 0.4f;
 				z = side * (1.1f + amp * 0.6f * Mth.sin(time * 1.9f));
 			} else if (held == BendingAnimPacket.ICE_AIM) {
 				// Ice Spike: the right hand drawn back over the shoulder like a javelin, the left pointing at the aim
-				float secs = (System.currentTimeMillis() - heldSince) / 1000f;
+				float secs = (millis() - heldSince) / 1000f;
 				float tremble = heldShake() * Math.min(0.05f, 0.02f * secs) * Mth.sin(time * 2.1f);
 				if (right) {
 					x = -2.75f + tremble;
@@ -468,7 +601,7 @@ public class BendingAnimation implements IAnimation {
 				}
 			} else if (held == BendingAnimPacket.MJOLNIR_SPIN) {
 				// Mjölnir: the right arm swung round and round at the side (same angle as the server's sparks), the left out for balance
-				float secs = (System.currentTimeMillis() - heldSince) / 1000f;
+				float secs = (millis() - heldSince) / 1000f;
 				if (right) {
 					if (now == BendingAnimPacket.MJOLNIR_SPIN || Float.isNaN(spinStopX)) {
 						double a = com.toast.aurapoints.ability.Mjolnir.spinAngle(secs + tickDelta / 20.0);
@@ -485,7 +618,7 @@ public class BendingAnimation implements IAnimation {
 				}
 			} else if (held == BendingAnimPacket.CHIDORI_HOLD) {
 				// Chidori: the right hand held low and out at the side, buzzing; the left reaches across to grip its wrist
-				float secs = (System.currentTimeMillis() - heldSince) / 1000f;
+				float secs = (millis() - heldSince) / 1000f;
 				float buzz = Math.min(0.06f, 0.03f + 0.02f * secs) * Mth.sin(time * 3.7f);
 				if (right) {
 					x = -0.45f + buzz;
@@ -698,14 +831,13 @@ public class BendingAnimation implements IAnimation {
 
 	/** The held pose drawn now: the current one, or the one fading out (NONE if an orb pose or nothing). */
 	private byte heldShown() {
-		byte now = state();
+		byte now = drawn;
 		return isHeldPose(now) ? now : now == BendingAnimPacket.NONE ? lastHeld : BendingAnimPacket.NONE;
 	}
 
 	/** A held pose eases in over its first moments (after a gesture it would otherwise snap into place). */
 	private float heldBlend() {
-		if (state() == BendingAnimPacket.NONE) return 1f;
-		float t = Mth.clamp((System.currentTimeMillis() - heldSince) / 180f, 0f, 1f);
+		float t = Mth.clamp((Math.min(millis(), heldUntil) - heldSince) / 180f, 0f, 1f);
 		return t * t * (3 - 2 * t);
 	}
 
@@ -733,17 +865,13 @@ public class BendingAnimation implements IAnimation {
 	 * Mjölnir flight: the body lies along the aim like Superman - level aim = horizontal, aiming down tips it head
 	 * first, aiming up brings it upright - banking a little into turns. The legs trail in line with it.
 	 */
-	private float[] flyBody(float tickDelta) {
-		float pitch = player.getViewXRot(tickDelta) * Mth.DEG_TO_RAD;
+	private float[] flyBody(float tickDelta, float view) {
+		float pitch = player.getViewXRot(view) * Mth.DEG_TO_RAD;
 		float lean = Mth.clamp(HALF_PI + pitch, 0.25f, 2.9f);
 		float tilt = Mth.lerp(tickDelta, bankO, bank);
 		return new float[]{lean, 0, tilt, 0, 0, 0.05f, 1};
 	}
 
-	/**
-	 * The body for this frame, {lean, twist, tilt, drop, stride, spread, plant} (see Gestures.body), already
-	 * blended in like the arms. Null when it stays as it is.
-	 */
 	/**
 	 * True while a Mage move (wand poses, GESTURE_MAGE) plays and the staff is in the LEFT arm: the off-hand of a right-handed
 	 * player, or the main hand of a left-handed one. Those moves are keyed for the right arm, so they get mirrored.
@@ -766,18 +894,26 @@ public class BendingAnimation implements IAnimation {
 		return !staffRight;
 	}
 
+	/** The body for this frame, or null when it stays as it is. */
 	private float[] bodyPose(float tickDelta) {
-		float[] b = bodyPoseRaw(tickDelta);
+		if (weight <= 0 && weightO <= 0 && from == null) return null;
+		return blended(tickDelta, 6, a -> d -> a.ownBody(d, tickDelta));
+	}
+
+	/** The body of this animation alone; {@code view} = the tick delta of the frame, for what follows the player's look and walk. */
+	private float[] ownBody(float tickDelta, float view) {
+		float[] b = bodyPoseRaw(tickDelta, view);
 		// mirrored Mage moves turn and tilt the other way
 		if (b != null && mageMirrored()) {
 			b = b.clone();
 			b[1] = -b[1];
 			b[2] = -b[2];
 		}
-		return b;
+		return b == null ? new float[7] : b;
 	}
 
-	private float[] bodyPoseRaw(float tickDelta) {
+	/** {lean, twist, tilt, drop, stride, spread, plant} (see Gestures.body), already weighted like the arms; null = as it is. */
+	private float[] bodyPoseRaw(float tickDelta, float view) {
 		float w = Mth.lerp(tickDelta, weightO, weight);
 		if (w <= 0) return null;
 		w = w * w * (3 - 2 * w);
@@ -817,8 +953,8 @@ public class BendingAnimation implements IAnimation {
 					case BendingAnimPacket.DIVE -> new float[]{0.6f, 0, 0, 0, 0, 0.05f, 1};
 					case BendingAnimPacket.ICE_AIM -> new float[]{-0.05f, -0.35f, 0, 0, -0.3f, 0, 1};
 					case BendingAnimPacket.CHIDORI_HOLD -> new float[]{0.25f, 0, 0, 0.08f, 0.35f, 0, 1};
-					case BendingAnimPacket.MJOLNIR_SPIN -> spinBody(tickDelta);
-					case BendingAnimPacket.MJOLNIR_FLY -> flyBody(tickDelta);
+					case BendingAnimPacket.MJOLNIR_SPIN -> spinBody(view);
+					case BendingAnimPacket.MJOLNIR_FLY -> flyBody(tickDelta, view);
 					case BendingAnimPacket.VIPER_STEER -> new float[]{0.12f, 0.1f, 0, 0, 0.25f, 0, 1};
 					case BendingAnimPacket.BOULDER_HOLD -> new float[]{-0.08f, 0, 0, 0.05f, 0, 0.32f, 1};
 					case BendingAnimPacket.PRISM_AIM -> new float[]{0.08f, 0.15f, 0, 0.03f, 0.3f, 0, 1};
@@ -837,13 +973,13 @@ public class BendingAnimation implements IAnimation {
 				float punch = Mth.sin(p * (float) Math.PI);
 				b = new float[]{0.12f * punch, Mth.lerp(out, -0.2f, 0.3f), 0, 0.02f * punch, 0.3f * out, 0, out};
 			} else {
-				byte now = state();
+				byte now = drawn;
 				if (now == BendingAnimPacket.CHARGING || now == BendingAnimPacket.READY || now == BendingAnimPacket.READY_SIDE
 						|| now == BendingAnimPacket.AIR_RAISED) {
 					// holding an orb: feet nearly together, turned toward the flame at the side, slowly shifting weight
 					// from foot to foot; only half planted, so the legs still swing when walking
 					float sd = Mth.lerp(tickDelta, sideO, side);
-					float shift = 0.08f * Mth.sin((player.tickCount + tickDelta) * 0.12f);
+					float shift = 0.08f * Mth.sin(ticks(tickDelta) * 0.12f);
 					b = new float[]{0.05f, -0.15f * sd, 0, 0, shift, now == BendingAnimPacket.AIR_RAISED ? 0.05f : 0.04f, 0.5f};
 				}
 			}
@@ -869,10 +1005,10 @@ public class BendingAnimation implements IAnimation {
 				&& !com.toast.aurapoints.config.AuraClientConfig.IDLE_FIRST_PERSON.get()) {
 			return FirstPersonMode.NONE;
 		}
-		byte now = state();
+		byte now = drawn;
 		boolean longPose = now == BendingAnimPacket.GLIDE || now == BendingAnimPacket.DIVE
 				|| (now == BendingAnimPacket.NONE && (lastHeld == BendingAnimPacket.GLIDE || lastHeld == BendingAnimPacket.DIVE));
-		return weight > 0.05f && !longPose ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE;
+		return (weight > 0.05f || from != null) && !longPose ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE;
 	}
 
 	@Override
