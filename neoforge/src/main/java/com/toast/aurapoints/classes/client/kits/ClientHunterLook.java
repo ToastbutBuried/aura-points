@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.classes.client.moves.ClientMoves;
 import com.toast.aurapoints.classes.core.Net;
+import com.toast.aurapoints.classes.kits.HunterGear;
 import com.toast.aurapoints.classes.moves.Move;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -65,6 +66,21 @@ final class ClientHunterLook {
 	private static final float[] REST = {0.56f, -0.52f, -0.72f, 0, 0, 0}, UP = {0.58f, -0.26f, -0.86f, 12, -8, -10}, FULL = {0.62f, -0.1f, -0.88f, 30, -14, -14};
 	private static final float[][] SWING = {{0, 0.62f, -0.1f, -0.88f, 30, -14, -14}, {1.8f, 0.1f, -0.2f, -0.86f, -58, 30, 40}, {3.6f, -0.75f, -0.42f, -0.8f, -74, 74, 62}, {6.5f, -0.95f, -0.62f, -0.7f, -70, 84, 66}, {6.6f, 0.7f, -1.3f, -0.72f, 0, 0, 0}, {15, 0.56f, -0.52f, -0.72f, 0, 0, 0}};
 
+	/** The heavy blow: up behind the head, straight down, and it sticks there for a moment. */
+	private static final float[][] CLEAVE = {{0, 0.56f, -0.52f, -0.72f, 0, 0, 0}, {2.6f, 0.5f, 0.02f, -0.8f, 52, -4, -8}, {4, 0.16f, -0.36f, -0.98f, -70, 6, 10}, {6, 0.12f, -0.58f, -0.92f, -88, 8, 10},
+			{11, 0.14f, -0.62f, -0.9f, -84, 8, 10}, {20, 0.56f, -0.52f, -0.72f, 0, 0, 0}};
+	/** The bow after the strong shot: from where it was drawn it jumps forward and tips over. */
+	private static final float[][] LOOSED = {{0, 0.28f, -0.34f, -0.58f, -14, -10, -10}, {1.2f, 0.3f, -0.28f, -0.8f, -40, -12, -16}, {4.5f, 0.38f, -0.38f, -0.75f, -24, -8, -11}, {11, 0.56f, -0.52f, -0.72f, 0, 0, 0}};
+
+	private static void along(float[][] keys, float t, float[] at) {
+		int i = 0;
+		while (i < keys.length - 2 && t >= keys[i + 1][0]) i++;
+		float u = Mth.clamp((t - keys[i][0]) / (keys[i + 1][0] - keys[i][0]), 0, 1);
+		// back to rest softly
+		if (i == keys.length - 2) u = ease(u);
+		for (int k = 0; k < 6; k++) at[k] = Mth.lerp(u, keys[i][k + 1], keys[i + 1][k + 1]);
+	}
+
 	@SubscribeEvent
 	public static void onHand(RenderHandEvent event) {
 		Minecraft mc = Minecraft.getInstance();
@@ -72,14 +88,16 @@ final class ClientHunterLook {
 		if (p == null) return;
 		float t = event.getPartialTick();
 		float charge = ClientMoves.time(p.getId(), Move.BIG_CHARGE, t), swing = ClientMoves.time(p.getId(), Move.BIG_SWING, t), whet = ClientMoves.time(p.getId(), Move.WHET, t);
-		if (charge < 0 && swing < 0 && whet < 0) return;
+		float cleave = ClientMoves.time(p.getId(), Move.FINISH_CLEAVE, t), loosed = ClientMoves.time(p.getId(), Move.BOW_POWER, t);
+		if (charge < 0 && swing < 0 && whet < 0 && cleave < 0 && loosed < 0) return;
 		int side = p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		if (event.getHand() == InteractionHand.OFF_HAND) {
 			if (whet >= 0) event.setCanceled(true);
 			return;
 		}
 		ItemStack item = event.getItemStack();
-		if (item.isEmpty()) return;
+		// the next draw, or something else in the hand by now: the game's own picture
+		if (item.isEmpty() || loosed >= 0 && (p.isUsingItem() || !HunterGear.longbow(item)) || cleave >= 0 && !HunterGear.blade(item)) return;
 		event.setCanceled(true);
 		float[] at = new float[6];
 		if (charge >= 0) {
@@ -89,10 +107,11 @@ final class ClientHunterLook {
 			at[0] += shake;
 			at[1] += shake;
 		} else if (swing >= 0) {
-			int i = 0;
-			while (i < SWING.length - 2 && swing >= SWING[i + 1][0]) i++;
-			float u = Mth.clamp((swing - SWING[i][0]) / (SWING[i + 1][0] - SWING[i][0]), 0, 1);
-			for (int k = 0; k < 6; k++) at[k] = Mth.lerp(u, SWING[i][k + 1], SWING[i + 1][k + 1]);
+			along(SWING, swing, at);
+		} else if (cleave >= 0) {
+			along(CLEAVE, cleave, at);
+		} else if (loosed >= 0) {
+			along(LOOSED, loosed, at);
 		} else {
 			float a = ease(whet / 3) * (1 - ease((whet - 22) / 4));
 			float[] lie = {0.42f, -0.46f, -0.95f, 0, 24, 52};

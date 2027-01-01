@@ -4173,6 +4173,16 @@ public final class AuraConfig {
 	public static float HUNTER_SWING_DAMAGE = 7f, HUNTER_SWING_EARLY = 0.5f, HUNTER_SWING_BALANCE = 0.45f, HUNTER_SWING_REACH = 1f, HUNTER_SWING_ANGLE = 75f, HUNTER_SWING_SLOW = 0.35f;
 	/** An enemy with at least this much health is a catch worth a trophy. */
 	public static float HUNTER_TROPHY_HEALTH = 16f;
+	/** A real hit with the weapon reads this much of an enemy (1 = studied); forgotten after so many seconds without another one. */
+	public static float HUNTER_STUDY_HIT = 0.34f;
+	public static int HUNTER_STUDY_HIT_SECONDS = 8;
+	/** Power Shot: ticks to keep holding a fully drawn bow, and the rest after one. */
+	public static int HUNTER_BOW_HOLD_TICKS = 20, HUNTER_BOW_REST_TICKS = 60;
+	/** Its speed and its damage next to a normal full shot (above 1.3 the clients draw it slower than it is), and the Balance it takes. */
+	public static float HUNTER_BOW_SPEED = 1.3f, HUNTER_BOW_DAMAGE = 1.1f, HUNTER_BOW_BALANCE = 0.35f;
+	/** Finisher: how far it pushes, and ticks until the same enemy can be finished again (the spot it breaks may daze anew). */
+	public static float HUNTER_FINISH_PUSH = 0.3f;
+	public static int HUNTER_FINISH_AGAIN_TICKS = 60;
 
 	// ==== Field Cook: COOK_
 	/** Pieces in one pot; with friends at the fire (level 3); dishes ready at most. */

@@ -185,8 +185,10 @@ final class HunterWounds {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void onAttack(AttackEntityEvent event) {
-		if (event.getEntity() instanceof ServerPlayer p && event.getTarget() instanceof LivingEntity e)
-			SWINGS.put(p.getUUID(), new Swing(e.getId(), p.server.getTickCount(), p.getAttackStrengthScale(0.5f)));
+		if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof LivingEntity e)) return;
+		Hunter own = Classes.kit(p, Hunter.class);
+		if (own != null && own.cleaving()) event.setCanceled(true);
+		else SWINGS.put(p.getUUID(), new Swing(e.getId(), p.server.getTickCount(), p.getAttackStrengthScale(0.5f)));
 	}
 
 	@SubscribeEvent
@@ -199,10 +201,15 @@ final class HunterWounds {
 		if (direct instanceof AbstractArrow a && !(a instanceof ThrownTrident)) {
 			if (a.getWeaponItem() != null && !HunterGear.bow(a.getWeaponItem())) return;
 			Vec3 v = a.getDeltaMovement();
-			if (v.lengthSqr() < 0.01) return;
-			if (!reads(own, e)) return;
+			if (v.lengthSqr() < 0.01 || own == null) return;
+			boolean strong = HunterBow.landed(a, p);
+			if (strong) MovesApi.impl.addBalance(e, p, AuraConfig.HUNTER_BOW_BALANCE);
+			if (!reads(own, e)) {
+				own.noted(e);
+				return;
+			}
 			int zone = own.study().at(a.position().subtract(v), v.normalize(), 0.15);
-			if (zone >= 0) own.bite(zone, a.isCritArrow() ? AuraConfig.HUNTER_BITE_ARROW : AuraConfig.HUNTER_BITE_BLUNT);
+			if (zone >= 0) own.bite(zone, strong ? 1 : a.isCritArrow() ? AuraConfig.HUNTER_BITE_ARROW : AuraConfig.HUNTER_BITE_BLUNT);
 			return;
 		}
 		if (direct != p) return;
@@ -215,7 +222,7 @@ final class HunterWounds {
 			int zone = own.claimed(e);
 			if (zone < 0) zone = own.study().at(p.getEyePosition(), p.getLookAngle(), 0.05);
 			if (zone >= 0 && HunterGear.blade(p.getMainHandItem())) own.bite(zone, own.sharpBite());
-		}
+		} else if (own != null && HunterGear.blade(p.getMainHandItem())) own.noted(e);
 		if (own != null) own.wear(e);
 	}
 
