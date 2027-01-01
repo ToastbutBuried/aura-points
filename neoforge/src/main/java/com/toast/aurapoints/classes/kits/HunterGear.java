@@ -5,6 +5,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -61,6 +62,14 @@ public final class HunterGear {
 
 	public static boolean bow(ItemStack s) {
 		return plain(s) && s.getItem() instanceof ProjectileWeaponItem;
+	}
+
+	/** Ticks until a bow is fully drawn. */
+	public static final int DRAWN = 20;
+
+	/** A bow that is drawn and let go. A crossbow is not: it is loaded long before it shoots. */
+	public static boolean longbow(ItemStack s) {
+		return bow(s) && s.getItem() instanceof BowItem;
 	}
 
 	public static boolean any(ItemStack s) {

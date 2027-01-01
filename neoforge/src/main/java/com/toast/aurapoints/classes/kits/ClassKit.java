@@ -16,6 +16,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * One player's class at work, server side. A fresh one is made whenever the class starts to count and thrown away when it
@@ -77,14 +78,22 @@ public abstract class ClassKit {
 	 * vanilla's reach come here by themselves; a kit that takes clicks on the client calls it first in its own input.
 	 */
 	protected final boolean tryFinish(@Nullable LivingEntity e) {
-		if (e == null || now() < finishReady || !e.isAlive() || !MovesApi.impl.staggered(e) || !Aura.enemy(player, e) || !MovesApi.impl.able(player)
+		if (e == null || now() < finishReady || finished(e) || !e.isAlive() || !MovesApi.impl.staggered(e) || !Aura.enemy(player, e) || !MovesApi.impl.able(player)
 				|| MovesApi.impl.carried(player) != null || player.distanceToSqr(e) > 36 || !player.hasLineOfSight(e) || !canFinish(e)) return false;
 		finishReady = now() + 10;
+		lastFinished = e.getUUID();
+		againAt = now() + AuraConfig.CLASSES_FINISHER_AGAIN_TICKS;
 		finish(e);
 		return true;
 	}
 
-	private long finishReady;
+	private long finishReady, againAt;
+	private UUID lastFinished;
+
+	/** This player finished them a moment ago. */
+	final boolean finished(LivingEntity e) {
+		return now() < againAt && e.getUUID().equals(lastFinished);
+	}
 
 	/** The finisher lands: the stagger is used up, the same damage for every class, a crack everybody hears. Pushes and extras are the kit's own. False = it missed. */
 	protected final boolean finisherHit(LivingEntity e) {

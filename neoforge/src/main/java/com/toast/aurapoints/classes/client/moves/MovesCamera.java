@@ -80,6 +80,11 @@ final class MovesCamera {
 				kick(3, -9, -6);
 				FOV.v += 2;
 			}
+			case FINISH_CLEAVE -> kick(-5, 0, -2);
+			case BOW_POWER -> {
+				kick(-3.5f, 0, 1.5f);
+				FOV.v += 4;
+			}
 			case DISH_TOSS -> kick(2, -2.5f, -1);
 			case BONK -> kick(4, 0, -1);
 			// Bulwark

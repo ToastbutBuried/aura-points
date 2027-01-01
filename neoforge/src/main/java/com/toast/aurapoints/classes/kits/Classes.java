@@ -189,7 +189,7 @@ public final class Classes {
 		if (c != null) {
 			t.putFloat("r", Math.round(k.resource() * 100) / 100f);
 			LivingEntity e = MovesApi.impl.able(p) ? MovesApi.impl.aimed(p) : null;
-			if (e != null && MovesApi.impl.staggered(e) && Aura.enemy(p, e) && k.canFinish(e)) t.putBoolean("fin", true);
+			if (e != null && MovesApi.impl.staggered(e) && Aura.enemy(p, e) && !k.finished(e) && k.canFinish(e)) t.putBoolean("fin", true);
 			PlayerClass.Feat f = next(p, c);
 			if (f != null) {
 				t.putString("feat", f.text());

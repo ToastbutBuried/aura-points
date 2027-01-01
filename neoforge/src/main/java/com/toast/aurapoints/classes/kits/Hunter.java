@@ -18,7 +18,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -27,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -36,14 +37,16 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /** Studies an enemy until weak spots show, then breaks them. Bodies: {@link HunterSpots}, what a broken spot does: {@link HunterWounds}. */
 final class Hunter extends ClassKit {
 	static final List<PlayerClass.Feat> FEATS = List.of(
-			new PlayerClass.Feat("break", "Break weak spots", 10, "Big Swing"),
+			new PlayerClass.Feat("break", "Break weak spots", 10, "Big Swing and Power Shot"),
 			new PlayerClass.Feat("kinds", "Break a spot on different kinds of enemies", 5, "Trophies"));
 
 	private static final ResourceLocation CHARGE = ClassesAddon.id("hunter_charge");
@@ -89,6 +92,21 @@ final class Hunter extends ClassKit {
 	// what the client says it aimed at with the click that is on its way
 	private int claimId, claimZone = -1;
 	private long claimAt = -1000;
+	// what the hits have read of somebody
+	private final Map<UUID, Known> known = new HashMap<>();
+	// the bow: the arrow of this very tick is a strong one
+	private long powerAt = -1, bowReady;
+	// the finisher on its way
+	private long finishAt = -1, finishedUntil;
+	@Nullable
+	private LivingEntity finishOn;
+	@Nullable
+	private UUID finished;
+
+	private static final class Known {
+		float share;
+		long until;
+	}
 
 	@Nullable
 	Study study() {
@@ -98,10 +116,12 @@ final class Hunter extends ClassKit {
 	@Override
 	public List<String> moves() {
 		return List.of(
-				"Sneak + look|Study: weak spots show|1",
+				"Sneak + look, or hit it 3 times|Study: weak spots show|1",
 				"Hit a spot|Break it: head dazes, arms weaken, legs trip|1",
+				"Click a staggered enemy|Finisher, breaks a spot too (axe, sword)|1",
 				"Sneak + hold right click|Sharpen your axe or sword|1",
 				"Hold right click, axe|Big Swing, let go at the flash|2",
+				"Keep a full bow drawn|Power Shot at the flash: one arrow breaks a spot|2",
 				"Always|A trophy of your last big catch|3");
 	}
 
@@ -114,6 +134,9 @@ final class Hunter extends ClassKit {
 		t.putFloat("bl", AuraConfig.HUNTER_BLUNT);
 		t.putFloat("bb", AuraConfig.HUNTER_BITE_BLUNT);
 		t.putFloat("ba", AuraConfig.HUNTER_BITE_ARROW);
+		t.putInt("bh", AuraConfig.HUNTER_BOW_HOLD_TICKS);
+		t.putInt("br", AuraConfig.HUNTER_BOW_REST_TICKS);
+		t.putFloat("sr", AuraConfig.HUNTER_STUDY_RANGE);
 		Net.send(player, "huncfg", t);
 		sendTrophy(null);
 	}
@@ -124,7 +147,10 @@ final class Hunter extends ClassKit {
 		eye(null);
 		unwhet();
 		uncharge();
-		swingAt = -1;
+		swingAt = finishAt = powerAt = -1;
+		finishOn = null;
+		known.clear();
+		HunterBow.endBy(player.getUUID());
 		HunterWounds.endBy(player.getUUID());
 		CompoundTag t = new CompoundTag();
 		t.putInt("id", player.getId());
@@ -144,8 +170,12 @@ final class Hunter extends ClassKit {
 			swingAt = -1;
 			if (MovesApi.impl.able(player) && HunterGear.axe(player.getMainHandItem())) swing();
 		}
+		if (finishAt >= 0 && now() >= finishAt) cleave();
 		if (now() % 2 == 0) look();
-		if (now() % 20 == 0) credit();
+		if (now() % 20 == 0) {
+			credit();
+			known.values().removeIf(k -> k.until <= now());
+		}
 	}
 
 	@Override
@@ -164,7 +194,7 @@ final class Hunter extends ClassKit {
 				claimAt = now();
 			}
 			case "whet" -> {
-				if (whetAt < 0 && sharp < 0.999f && chargeAt < 0 && MovesApi.impl.able(player) && HunterGear.blade(player.getMainHandItem()) && !HunterGear.acts(player, player.getOffhandItem())) {
+				if (whetAt < 0 && finishAt < 0 && sharp < 0.999f && chargeAt < 0 && MovesApi.impl.able(player) && HunterGear.blade(player.getMainHandItem()) && !HunterGear.acts(player, player.getOffhandItem())) {
 					whetAt = now();
 					slot = player.getInventory().selected;
 					eye(null);
@@ -173,7 +203,7 @@ final class Hunter extends ClassKit {
 			}
 			case "unwhet" -> unwhet();
 			case "charge" -> {
-				if (chargeAt >= 0 || now() < swingReady - 2 || whetAt >= 0 || !mayCharge()) return;
+				if (chargeAt >= 0 || now() < swingReady - 2 || whetAt >= 0 || finishAt >= 0 || !mayCharge()) return;
 				chargeAt = now();
 				slot = player.getInventory().selected;
 				eye(null);
@@ -200,6 +230,10 @@ final class Hunter extends ClassKit {
 				MovesApi.impl.showMove(player, Move.BIG_SWING, null);
 				play(SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, perfect ? 0.6f : 0.85f);
 				if (perfect) play(SoundEvents.WIND_CHARGE_THROW, 0.7f, 0.6f);
+			}
+			case "finish" -> {
+				// their client already shows it
+				if (finishAt < 0 && !tryFinish(MovesApi.impl.aimed(player))) MovesApi.impl.showMove(player, Move.NONE, null);
 			}
 			default -> {
 			}
@@ -244,7 +278,7 @@ final class Hunter extends ClassKit {
 	}
 
 	private void look() {
-		boolean may = player.isShiftKeyDown() && whetAt < 0 && chargeAt < 0 && HunterGear.any(player.getMainHandItem()) && MovesApi.impl.able(player);
+		boolean may = player.isShiftKeyDown() && whetAt < 0 && chargeAt < 0 && finishAt < 0 && HunterGear.any(player.getMainHandItem()) && MovesApi.impl.able(player);
 		LivingEntity e = may ? looked() : null;
 		if (e != null && (study != null && study.target == e || HunterWounds.resting(e))) e = null;
 		if (e == null || e != eyeing) {
@@ -260,23 +294,59 @@ final class Hunter extends ClassKit {
 		}
 		lost = 0;
 		eyed += 2;
-		if (eyed >= AuraConfig.HUNTER_STUDY_TICKS) {
-			List<HunterSpots.Point> points = HunterSpots.of(e);
-			eye(null);
-			if (points.isEmpty()) return;
-			endStudy(study != null && study.gone != 0);
-			study = new Study(e, points, now() + Math.max(1, AuraConfig.HUNTER_STUDY_SECONDS) * 20L);
-			sendStudy(study, true);
-			player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.3f);
-			player.playNotifySound(SoundEvents.SPYGLASS_STOP_USING, SoundSource.PLAYERS, 0.8f, 1);
+		Known k = known.get(e.getUUID());
+		// not forgotten in the middle of a look
+		if (k != null && k.until > now()) k.until = Math.max(k.until, now() + 4);
+		if (read(e) >= 0.999f) learn(e);
+	}
+
+	/** What the hits have read of somebody, 0..1. */
+	float known(LivingEntity e) {
+		Known k = known.get(e.getUUID());
+		return k == null || k.until <= now() ? 0 : k.share;
+	}
+
+	/** Hits and the look of this moment together. */
+	private float read(LivingEntity e) {
+		return known(e) + (e == eyeing ? eyed / (float) Math.max(1, AuraConfig.HUNTER_STUDY_TICKS) : 0);
+	}
+
+	/** A real hit of our weapon on somebody who is not studied: one reads them by fighting, too. */
+	void noted(LivingEntity e) {
+		if (AuraConfig.HUNTER_STUDY_HIT <= 0 || study != null && study.target == e || !e.isAlive() || HunterWounds.resting(e) || !Aura.enemy(player, e) || HunterSpots.of(e).isEmpty()) return;
+		Known k = known.computeIfAbsent(e.getUUID(), id -> new Known());
+		k.share = Math.min(1, (k.until > now() ? k.share : 0) + AuraConfig.HUNTER_STUDY_HIT);
+		k.until = now() + Math.max(1, AuraConfig.HUNTER_STUDY_HIT_SECONDS) * 20L;
+		if (read(e) >= 0.999f) {
+			learn(e);
+			return;
 		}
+		CompoundTag t = new CompoundTag();
+		t.putInt("id", e.getId());
+		t.putFloat("v", k.share);
+		t.putInt("left", (int) (k.until - now()));
+		Net.send(player, "hunread", t);
+		player.playNotifySound(SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 0.5f, 1.1f + 0.5f * k.share);
+	}
+
+	/** Read to the end: the spots show. */
+	private void learn(LivingEntity e) {
+		List<HunterSpots.Point> points = HunterSpots.of(e);
+		eye(null);
+		known.remove(e.getUUID());
+		if (points.isEmpty()) return;
+		endStudy(study != null && study.gone != 0);
+		study = new Study(e, points, now() + Math.max(1, AuraConfig.HUNTER_STUDY_SECONDS) * 20L);
+		sendStudy(study, true);
+		player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.3f);
+		player.playNotifySound(SoundEvents.SPYGLASS_STOP_USING, SoundSource.PLAYERS, 0.8f, 1);
 	}
 
 	private void eye(@Nullable LivingEntity e) {
 		lost = 0;
 		eyed = 0;
 		if (e == eyeing) return;
-		if (eyeing != null && e == null) MovesApi.impl.showMove(player, Move.NONE, null);
+		if (eyeing != null && e == null && finishAt < 0) MovesApi.impl.showMove(player, Move.NONE, null);
 		eyeing = e;
 		CompoundTag t = new CompoundTag();
 		t.putInt("id", e == null ? -1 : e.getId());
@@ -306,6 +376,10 @@ final class Hunter extends ClassKit {
 			t.putInt("gone", s.gone);
 			for (int z = 0; z < HunterSpots.ZONES; z++) t.putFloat("b" + z, s.bitten[z]);
 			t.put("p", HunterSpots.save(s.points));
+		} else if (HunterWounds.resting(s.target)) {
+			// no hint about it meanwhile
+			t.putInt("was", s.target.getId());
+			t.putInt("rest", AuraConfig.HUNTER_STUDY_REST_SECONDS * 20);
 		}
 		Net.send(player, "hunspots", t);
 	}
@@ -485,12 +559,15 @@ final class Hunter extends ClassKit {
 				zone = claimed(e);
 				if (zone < 0) zone = study.at(eye, look, aimed ? 0.35 : 0.6);
 			}
+			boolean reads = study != null && study.target == e;
 			if (!MovesApi.impl.hit(player, e, MovesApi.Kind.CLASS, AuraConfig.HUNTER_SWING_DAMAGE * power, AuraConfig.HUNTER_SWING_BALANCE * power)) continue;
 			any = true;
 			Vec3 away = to.lengthSqr() < 1.0E-4 ? flat : to.normalize();
 			if (e.isAlive()) MovesApi.impl.shove(e, away.scale(Aura.boss(e) ? 0.15 : 0.55 * power).add(0, Aura.boss(e) ? 0 : 0.22 * power, 0));
 			if (perfect) MovesApi.impl.watch(e, player);
 			if (zone >= 0) bite(zone, 1);
+			// whoever only stands beside it is not looked at
+			else if (perfect && aimed && !reads) noted(e);
 			Vec3 c = box.getCenter();
 			Aura.particles(player.serverLevel(), ParticleTypes.CRIT, c.x, c.y, c.z, 8, 0.15, 0.2, 0.15, 0.4);
 		}
@@ -505,6 +582,93 @@ final class Hunter extends ClassKit {
 			play(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9f, 0.7f);
 			if (perfect) play(SoundEvents.MACE_SMASH_AIR, 0.8f, 0.8f);
 		}
+	}
+
+	// ---- Power Shot
+
+	/** The string is let go: was it held long enough? The arrow itself comes a moment later, see {@link HunterBow}. */
+	void loosed() {
+		// two ticks of mercy: the client counts its own ticks
+		powerAt = level() >= 2 && player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND && HunterGear.longbow(player.getUseItem())
+				&& player.getTicksUsingItem() >= HunterGear.DRAWN + Math.max(1, AuraConfig.HUNTER_BOW_HOLD_TICKS) - 2 && now() >= bowReady - 2 && MovesApi.impl.able(player) ? now() : -1;
+	}
+
+	/** Is this the strong arrow? Only the first one of a draw: with more on the string that is the middle one. */
+	boolean strong(AbstractArrow a) {
+		if (powerAt != now() || !a.isCritArrow() || a.getWeaponItem() == null || !HunterGear.longbow(a.getWeaponItem())) return false;
+		powerAt = -1;
+		bowReady = now() + AuraConfig.HUNTER_BOW_REST_TICKS;
+		CompoundTag t = new CompoundTag();
+		t.putInt("r", AuraConfig.HUNTER_BOW_REST_TICKS);
+		Net.send(player, "hunbow", t);
+		MovesApi.impl.showMove(player, Move.BOW_POWER, null);
+		play(SoundEvents.CROSSBOW_SHOOT, 0.9f, 0.7f);
+		play(SoundEvents.WIND_CHARGE_THROW, 0.7f, 0.6f);
+		return true;
+	}
+
+	// ---- finisher
+
+	/** The finisher is in the air: no other hit until it lands. */
+	boolean cleaving() {
+		return finishAt >= 0;
+	}
+
+	@Override
+	protected boolean canFinish(LivingEntity e) {
+		return finishAt < 0 && swingAt < 0 && HunterGear.blade(player.getMainHandItem()) && !(e.getUUID().equals(finished) && now() < finishedUntil);
+	}
+
+	@Override
+	protected void finish(LivingEntity e) {
+		finishAt = now() + Move.FINISH_CLEAVE.contact;
+		finishOn = e;
+		whetAt = -1;
+		quiet();
+		eye(null);
+		player.resetAttackStrengthTicker();
+		MovesApi.impl.showMove(player, Move.FINISH_CLEAVE, e);
+		play(SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.55f);
+	}
+
+	private void cleave() {
+		LivingEntity e = finishOn;
+		finishAt = -1;
+		finishOn = null;
+		if (e == null || !MovesApi.impl.able(player) || !HunterGear.blade(player.getMainHandItem())) return;
+		boolean reads = study != null && study.target == e;
+		// before the hit: it moves them
+		int zone = reads ? nearest(study) : -1;
+		if (!finisherHit(e)) return;
+		// what breaks now may daze them again: no finisher after a finisher
+		finished = e.getUUID();
+		finishedUntil = now() + AuraConfig.HUNTER_FINISH_AGAIN_TICKS;
+		wear(AuraConfig.HUNTER_WEAR_HIT * 2);
+		play(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9f, 0.6f);
+		play(SoundEvents.MACE_SMASH_AIR, 0.9f, 0.7f);
+		if (!e.isAlive()) return;
+		Vec3 to = e.position().subtract(player.position()).multiply(1, 0, 1);
+		to = to.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, player.getYRot()) : to.normalize();
+		boolean boss = Aura.boss(e);
+		MovesApi.impl.shove(e, to.scale(AuraConfig.HUNTER_FINISH_PUSH * (boss ? 0.3 : 1)).add(0, boss ? 0 : 0.12, 0));
+		if (zone >= 0) bite(zone, 1);
+		else if (!reads && !HunterWounds.resting(e)) learn(e);
+	}
+
+	/** The whole spot nearest to the aim, however far off. */
+	private int nearest(Study s) {
+		Vec3 eye = player.getEyePosition(), dir = player.getLookAngle();
+		int best = -1;
+		double miss = Double.MAX_VALUE;
+		for (HunterSpots.Point p : s.points) {
+			if ((s.gone >> p.zone() & 1) != 0) continue;
+			double d = HunterSpots.miss(HunterSpots.at(p, s.target.position(), s.target.yBodyRot, s.target.getBbWidth(), s.target.getBbHeight()), eye, dir) - p.r();
+			if (d < miss) {
+				miss = d;
+				best = p.zone();
+			}
+		}
+		return best;
 	}
 
 	// ---- trophies
@@ -559,7 +723,7 @@ final class Hunter extends ClassKit {
 
 	@Override
 	protected String state() {
-		return String.format(Locale.ROOT, "sharp %.2f, eyeing %s %d, study %s gone %d, whet %s, charge %s, trophy '%s', kinds %d", sharp, eyeing == null ? "-" : eyeing.getName().getString(), eyed,
-				study == null ? "-" : study.target.getName().getString(), study == null ? 0 : study.gone, whetAt >= 0, chargeAt >= 0, mine().getString("trophy"), mine().getCompound("kinds").size());
+		return String.format(Locale.ROOT, "sharp %.2f, eyeing %s %d, study %s gone %d, whet %s, charge %s, finish %s, known %d, trophy '%s', kinds %d", sharp, eyeing == null ? "-" : eyeing.getName().getString(), eyed,
+				study == null ? "-" : study.target.getName().getString(), study == null ? 0 : study.gone, whetAt >= 0, chargeAt >= 0, finishAt >= 0, known.size(), mine().getString("trophy"), mine().getCompound("kinds").size());
 	}
 }

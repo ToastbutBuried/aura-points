@@ -66,11 +66,13 @@ final class ClientHunterMarks {
 	private static void take(CompoundTag t) {
 		int by = t.getInt("by"), id = t.getInt("id");
 		if (id < 0) {
+			if (t.getInt("rest") > 0) ClientHunter.rests(t.getInt("was"), t.getInt("rest"));
 			Mark m = ALL.get(by);
 			// the last spot still bursts
 			if (m != null) m.left = Math.min(m.left, 8);
 			return;
 		}
+		ClientHunter.studied(id);
 		Mark m = ALL.get(by);
 		if (m == null || m.id != id) ALL.put(by, m = new Mark());
 		m.id = id;

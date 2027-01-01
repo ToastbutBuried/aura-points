@@ -152,6 +152,14 @@ final class Poses {
 	private static final float[] STONE_UP = head(p(0, 0, 0, -0.6f, 0, -14, 0, 0, -8, 6, 10, -6, 66, 40, 0, 84, -52, 0), -18, 0, 0), STONE_DOWN = head(p(0, 0, 0, -0.8f, 0, -18, 6, 0, -8, 6, 10, -6, 62, 40, 0, 62, -22, 0), -20, 0, 0);
 	private static final Clip WHET = clip(99, 0, REST, 3, STONE_UP, 7, STONE_DOWN, 11, STONE_UP, 15, STONE_DOWN, 19, STONE_UP, 23, STONE_DOWN, 26, REST);
 
+	/** Both hands high behind the head, a long step and straight down. */
+	private static final Clip FINISH_CLEAVE = clip(2, 0, p(0, 0, 0, -1, 0.6f, -2, -14, 0, -20, 6, 20, -5, 112, -4, 14, 100, -34, 0), 2.6, p(0, 0, 0, 0.4f, 2.2f, 18, -14, 0, -28, 7, 30, -6, 202, 0, 14, 196, 0, -16),
+			4, p(0, 0, 0, -4.4f, -3, -42, 6, 0, -44, 7, 42, -7, 66, 8, 2, 64, -10, -2), 8, p(0, 0, 0, -4.2f, -2.8f, -39, 6, 0, -42, 7, 40, -7, 60, 8, 4, 58, -10, -4),
+			13, p(0, 0, 0, -2.2f, -1, -20, 4, 0, -22, 6, 22, -6, 44, 6, 8, 34, -6, -12), 20, REST);
+	/** The bow stays on the target, the other hand flies back from the string. */
+	private static final Clip BOW_POWER = clip(1, 0, p(0, 0, 0, -0.8f, 0.4f, -2, 34, 0, -16, 6, 20, -5, 94, -34, 4, 98, -66, 0), 1, p(0, 0, 0, -1.6f, 1.8f, 9, 48, 0, -22, 8, 26, -7, 102, -46, 6, 82, 14, -64),
+			4, p(0, 0, 0, -1.4f, 1.4f, 7, 46, 0, -20, 8, 24, -7, 94, -44, 8, 72, 18, -70), 11, REST);
+
 	// ---- Field Cook: a spoon round the pot / the dish out of the hand, flat / the bowl on the head
 	private static final Clip STIR = clip(99, 0, REST, 3, p(0, 0, 0, -1, 0, -22, 6, 0, -10, 6, 10, -6, 62, 22, 0, 24, 0, -30), 6, p(0, 0, 0, -1, 0, -24, -6, 0, -10, 6, 10, -6, 74, -8, 0, 24, 0, -30),
 			9, p(0, 0, 0, -1, 0, -22, 6, 0, -10, 6, 10, -6, 60, 22, 0, 24, 0, -30), 12, p(0, 0, 0, -1, 0, -24, -6, 0, -10, 6, 10, -6, 72, -8, 0, 24, 0, -30), 16, REST);
@@ -205,10 +213,14 @@ final class Poses {
 			W_MISS = {{0, 0, 0, 52}, {2.4f, -70, 0, -20}, {9, -64, 0, -16}, {14, 0, 0, 0}}, W_RIPOSTE = {{0, -40, 0, 0}, {1.8f, -84, 0, 0}, {5, -84, 0, 0}, {12, 0, 0, 0}},
 			W_DRAW = {{0, 0, 0, 0}, {1.2f, 150, 0, 0}, {2.2f, 60, 0, 60}, {3, -70, 0, 0}, {7, -74, 0, 0}, {14, 0, 0, 0}};
 
+	/** Monster Hunter: the blade hangs back, then runs on with the arms; a bow stays square. */
+	private static final float[][] W_CLEAVE = {{0, 0, 0, 0}, {2.6f, 24, 0, 0}, {4, -58, 0, 0}, {9, -54, 0, 0}, {20, 0, 0, 0}}, W_BOW = {{0, 0, 0, 0}, {11, 0, 0, 0}};
+
 	/** A move with the sword in the main hand. */
 	static boolean sword(Move m) {
 		return switch (m) {
 			case SWORD_READY, SWORD_PARRY, PARRY_MISS, RIPOSTE, DRAW_CUT -> true;
+			case FINISH_CLEAVE, BOW_POWER -> true;
 			default -> false;
 		};
 	}
@@ -219,6 +231,8 @@ final class Poses {
 			case SWORD_PARRY -> W_PARRY;
 			case PARRY_MISS -> W_MISS;
 			case RIPOSTE -> W_RIPOSTE;
+			case FINISH_CLEAVE -> W_CLEAVE;
+			case BOW_POWER -> W_BOW;
 			default -> W_DRAW;
 		};
 		int i = 0;
@@ -295,6 +309,8 @@ final class Poses {
 			case BIG_CHARGE -> BIG_CHARGE;
 			case BIG_SWING -> BIG_SWING;
 			case WHET -> WHET;
+			case FINISH_CLEAVE -> FINISH_CLEAVE;
+			case BOW_POWER -> BOW_POWER;
 			case STIR -> STIR;
 			case DISH_TOSS -> DISH_TOSS;
 			case BONK -> BONK;
@@ -318,6 +334,7 @@ final class Poses {
 			case STEP_DASH, FLOW_KICK, FINISH_KICKOFF -> true;
 			case SLIDE, SLIDE_KICK, VAULT, WALL_RUN, ROLL, CAUGHT, FINISH_SWIPE -> true;
 			case RIPOSTE, DRAW_CUT -> true;
+			case FINISH_CLEAVE -> true;
 			default -> false;
 		};
 	}
@@ -332,6 +349,8 @@ final class Poses {
 			case RIPOSTE -> 1;
 			case DISARM -> 0.8f;
 			case TRINKET_TOSS -> 0.4f;
+			case BOW_POWER -> 1;
+			case FINISH_CLEAVE -> 0.6f;
 			case SWORD_READY, SWORD_PARRY, DRAW_CUT -> 0.6f;
 			default -> 0;
 		};

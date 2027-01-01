@@ -84,7 +84,7 @@ final class HunterDevSteps {
 	}
 
 	void end() {
-		run(() -> ClassesAddon.LOG.info("[classtest] === {} done: {} passed, {} failed, {} s ===", name, passed, failed, (server.getTickCount() - began) / 20));
+		run(() -> ClassesAddon.LOG.info("[classtest] === {}: {} passed, {} failed, {} s ===", name, passed, failed, (server.getTickCount() - began) / 20));
 	}
 
 	void tick() {

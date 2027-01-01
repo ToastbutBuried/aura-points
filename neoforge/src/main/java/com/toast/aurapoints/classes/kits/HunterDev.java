@@ -1,8 +1,11 @@
 package com.toast.aurapoints.classes.kits;
 
+import com.toast.aurapoints.ability.Allies;
 import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.classes.core.MovesApi;
 import com.toast.aurapoints.classes.core.Store;
+import com.toast.aurapoints.classes.moves.Move;
+import com.toast.aurapoints.config.AuraConfig;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -363,6 +366,10 @@ final class HunterDev {
 			T.check("trophy: " + Store.of(a).getCompound("hunter").getString("trophy"), Store.of(a).getCompound("hunter").getString("trophy").equals("minecraft:zombie_head"));
 		});
 
+		hits();
+		powerShot();
+		finisher();
+
 		// ---- every end
 		for (String how : new String[]{"class change", "death", "another dimension", "logout"}) {
 			zombie(0, 5, 180);
@@ -394,6 +401,255 @@ final class HunterDev {
 			T.clean();
 		});
 		T.end();
+	}
+
+	private static boolean protect;
+
+	/** The two bots in one party, with party protection on. Without it the mod counts a party member as an enemy like anybody. */
+	private static void party(boolean on) {
+		if (on) {
+			protect = AuraConfig.COMBO_PARTY_PROTECTION;
+			AuraConfig.COMBO_PARTY_PROTECTION = true;
+			Allies.TEST_PARTY.add(a.getUUID());
+			Allies.TEST_PARTY.add(b.getUUID());
+		} else {
+			AuraConfig.COMBO_PARTY_PROTECTION = protect;
+			Allies.TEST_PARTY.clear();
+		}
+	}
+
+	/** Hits fill the study. */
+	private static void hits() {
+		T.run(() -> Classes.setLevel(a, PlayerClass.HUNTER, 1));
+		zombie(0, 5, 180);
+		T.run(() -> {
+			hold(a, Items.IRON_SWORD, Items.AIR);
+			kit().setSharp(1);
+		});
+		strike(-1);
+		T.run(() -> {
+			T.check("one hit reads a third (" + kit().known(z) + ")", kit().study() == null && Math.abs(kit().known(z) - AuraConfig.HUNTER_STUDY_HIT) < 0.01);
+			z.invulnerableTime = 0;
+			hp = z.getHealth();
+			a.attack(z);
+			T.check("half a swing hurts, but reads nothing", z.getHealth() < hp && kit().known(z) < 0.4f);
+			z.invulnerableTime = 0;
+			z.hurt(T.level().damageSources().playerAttack(a), 3);
+			T.check("nor does damage without a click (abilities)", kit().known(z) < 0.4f);
+		});
+		strike(-1);
+		T.run(() -> T.check("two are not enough", kit().study() == null && kit().known(z) > 0.6f));
+		strike(-1);
+		T.run(() -> T.check("three hits: studied, nothing broken by it, nothing left over", kit().study() != null && kit().study().target == z && kit().study().gone == 0 && kit().known(z) == 0));
+		for (int zone : new int[]{HunterSpots.ARMS, HunterSpots.LEGS}) strike(zone);
+		T.pause(70);
+		// so many hits: it would be blunt by now
+		T.run(() -> kit().setSharp(1));
+		strike(HunterSpots.HEAD);
+		T.run(() -> T.check("all three broken: it rests", gone(HunterSpots.HEAD) || HunterWounds.resting(z)));
+		T.pause(60);
+		strike(-1);
+		T.run(() -> T.check("while it rests hits read nothing", kit().study() == null && HunterWounds.resting(z) && kit().known(z) == 0));
+
+		// a look after two hits
+		zombie(0, 5, 180);
+		strike(-1);
+		strike(-1);
+		T.run(() -> {
+			T.put(a, T.at(0, 0));
+			aim(a, z, 0);
+			a.setShiftKeyDown(true);
+		});
+		T.until("two hits and a short look are enough", 16, () -> {
+			aim(a, z, 0);
+			return kit().study() != null && kit().study().target == z;
+		});
+		T.run(() -> a.setShiftKeyDown(false));
+
+		// forgotten
+		int[] was = {0};
+		zombie(0, 5, 180);
+		T.run(() -> {
+			was[0] = AuraConfig.HUNTER_STUDY_HIT_SECONDS;
+			AuraConfig.HUNTER_STUDY_HIT_SECONDS = 1;
+		});
+		strike(-1);
+		T.run(() -> T.check("read a little", kit().known(z) > 0.3f));
+		T.pause(22);
+		T.run(() -> {
+			T.check("forgotten after a while", kit().known(z) == 0);
+			AuraConfig.HUNTER_STUDY_HIT_SECONDS = was[0];
+			// arrows
+			hold(a, Items.BOW, Items.AIR);
+			T.put(a, T.at(0, -3));
+			shoot(-1);
+		});
+		T.pause(12);
+		T.run(() -> {
+			T.check("an arrow reads a third as well", Math.abs(kit().known(z) - AuraConfig.HUNTER_STUDY_HIT) < 0.01);
+			party(true);
+			kit().noted(b);
+			T.check("a protected party member is never read", kit().known(b) == 0);
+			party(false);
+		});
+	}
+
+	/** Draws, holds for so many ticks and lets go. */
+	private static void bow(int ticks, int zone) {
+		T.run(() -> {
+			T.put(a, T.at(0, -3));
+			a.gameMode.useItem(a, a.level(), a.getMainHandItem(), InteractionHand.MAIN_HAND);
+		});
+		T.until("the bow is held for " + ticks, ticks + 5, () -> a.getTicksUsingItem() >= ticks);
+		T.run(() -> {
+			z.invulnerableTime = 0;
+			hp = z.getHealth();
+			aim(a, z, zone);
+			a.releaseUsingItem();
+		});
+	}
+
+	private static void powerShot() {
+		zombie(0, 5, 180);
+		study();
+		T.run(() -> {
+			hold(a, Items.BOW, Items.AIR);
+			a.getInventory().setItem(20, new ItemStack(Items.ARROW, 20));
+		});
+		bow(45, HunterSpots.LEGS);
+		T.run(() -> T.check("no Power Shot on level 1", HunterBow.flying() == 0));
+		T.pause(8);
+		T.run(() -> {
+			T.check("a normal arrow breaks half", !gone(HunterSpots.LEGS) && kit().study().bitten[HunterSpots.LEGS] > 0.4f);
+			Classes.setLevel(a, PlayerClass.HUNTER, 2);
+		});
+		bow(28, HunterSpots.ARMS);
+		T.run(() -> T.check("fully drawn, but not held long enough: a normal arrow", HunterBow.flying() == 0));
+		T.pause(8);
+		T.run(() -> {
+			MovesApi.impl.endStagger(z);
+			hold(a, Items.CROSSBOW, Items.AIR);
+			T.check("a crossbow has no Power Shot", !HunterGear.longbow(a.getMainHandItem()) && HunterGear.bow(a.getMainHandItem()));
+			hold(a, Items.BOW, Items.AIR);
+			z.setHealth(z.getMaxHealth());
+		});
+		bow(42, HunterSpots.HEAD);
+		T.run(() -> {
+			T.check("held long enough: a Power Shot flies", HunterBow.flying() == 1);
+			var arrow = T.level().getEntitiesOfClass(Arrow.class, a.getBoundingBox().inflate(4)).stream().findFirst().orElse(null);
+			T.check("faster than a normal one (" + (arrow == null ? "-" : arrow.getDeltaMovement().length()) + ")", arrow != null && arrow.getDeltaMovement().length() > 3.5);
+			T.check("it is a plain arrow to pick up", arrow != null && arrow.getPickupItemStackOrigin().getComponentsPatch().isEmpty());
+		});
+		T.pause(6);
+		T.run(() -> {
+			float hurt = hp - z.getHealth();
+			T.check("it breaks a spot at once", gone(HunterSpots.HEAD));
+			T.check("its damage is a full shot's and a little (" + hurt + ")", hurt > 3 && hurt <= 11.5f);
+			T.check("nothing marked is left", HunterBow.flying() == 0);
+			T.check("one arrow each, the bow is as it was but for its wear", a.getInventory().getItem(20).getCount() == 17 && a.getMainHandItem().getEnchantments().isEmpty());
+		});
+		bow(42, HunterSpots.ARMS);
+		T.run(() -> T.check("not again before the rest is over", HunterBow.flying() == 0));
+		T.pause(30);
+		T.run(() -> {
+			var many = T.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.MULTISHOT);
+			a.getMainHandItem().enchant(many, 1);
+		});
+		bow(42, -1);
+		T.run(() -> {
+			int all = T.level().getEntitiesOfClass(Arrow.class, a.getBoundingBox().inflate(4)).size();
+			T.check("three arrows on the string, one is strong (" + all + ")", all == 3 && HunterBow.flying() == 1);
+		});
+		T.pause(70);
+		T.run(() -> {
+			z.discard();
+			hold(a, Items.BOW, Items.AIR);
+		});
+		zombie(0, 30, 180);
+		bow(42, HunterSpots.HEAD);
+		T.run(() -> {
+			T.check("one more is in the air", HunterBow.flying() == 1);
+			HunterBow.endBy(a.getUUID());
+			var arrow = T.level().getEntitiesOfClass(Arrow.class, a.getBoundingBox().inflate(4)).stream().findFirst().orElse(null);
+			T.check("the end of the class makes it a normal one", HunterBow.flying() == 0 && arrow != null && arrow.getDeltaMovement().length() < 3.3);
+			a.getInventory().setItem(20, ItemStack.EMPTY);
+		});
+		T.pause(10);
+	}
+
+	/** Staggers {@link #z} and clicks it, eyes on a spot. */
+	private static void click(int zone) {
+		T.pause(20);
+		T.run(() -> {
+			T.put(a, z.position().add(Vec3.directionFromRotation(0, z.yBodyRot).scale(2)));
+			aim(a, z, zone);
+			z.invulnerableTime = 0;
+			hp = z.getHealth();
+			MovesApi.impl.stagger(z, 40);
+			a.attack(z);
+			T.check("the click becomes the finisher", kit().cleaving() && z.getHealth() == hp);
+			a.attack(z);
+			T.check("no hit in between", z.getHealth() == hp);
+		});
+		T.pause(Move.FINISH_CLEAVE.contact);
+	}
+
+	private static void finisher() {
+		T.run(() -> {
+			Classes.setLevel(a, PlayerClass.HUNTER, 1);
+			hold(a, Items.IRON_SWORD, Items.AIR);
+			kit().setSharp(0.1f);
+		});
+		zombie(0, 5, 180);
+		click(-1);
+		T.run(() -> {
+			float hurt = hp - z.getHealth();
+			T.check("finisher: one heavy hit (" + hurt + ")", hurt > 4 && hurt <= AuraConfig.CLASSES_FINISHER_DAMAGE + 0.1f);
+			T.check("the stagger is used up", !MovesApi.impl.staggered(z));
+			T.check("who was not studied is studied now", kit().study() != null && kit().study().target == z && kit().study().gone == 0);
+		});
+		T.pause(AuraConfig.HUNTER_FINISH_AGAIN_TICKS);
+		click(HunterSpots.ARMS);
+		T.run(() -> T.check("studied: the spot in the aim breaks, blunt or not, and only that one", kit().study() != null && kit().study().gone == 1 << HunterSpots.ARMS));
+		T.pause(AuraConfig.HUNTER_FINISH_AGAIN_TICKS);
+		click(HunterSpots.HEAD);
+		T.run(() -> {
+			T.check("the head breaks and dazes", gone(HunterSpots.HEAD) && MovesApi.impl.staggered(z));
+			T.check("but no finisher after a finisher", !kit().canFinish(z));
+		});
+		T.pause(AuraConfig.HUNTER_FINISH_AGAIN_TICKS);
+		T.run(() -> {
+			hold(a, Items.BOW, Items.AIR);
+			MovesApi.impl.stagger(z, 40);
+			T.check("not with a bow", !kit().canFinish(z) && !kit().tryFinish(z));
+			hold(a, Items.STICK, Items.AIR);
+			T.check("not with a stick", !kit().tryFinish(z));
+			hold(a, Items.IRON_AXE, Items.AIR);
+			T.put(a, z.position().add(0, 0, -9));
+			aim(a, z, -1);
+			kit().input("finish", new CompoundTag());
+			T.check("not from far away", !kit().cleaving());
+			T.put(a, z.position().add(0, 0, -2));
+			aim(a, z, -1);
+			party(true);
+			MovesApi.impl.stagger(b, 10);
+			T.put(b, a.position().add(1, 0, 0));
+			T.check("not on a protected party member", !kit().tryFinish(b) && !kit().cleaving());
+			party(false);
+			T.put(b, T.at(-8, -8));
+			hp = z.getHealth();
+			kit().input("finish", new CompoundTag());
+			T.check("with an axe, from the client's own click", kit().cleaving());
+			// the class ends in the middle of it
+			Classes.pick(a, null);
+		});
+		T.pause(8);
+		T.run(() -> {
+			T.check("the end of the class ends the blow", z.getHealth() == hp);
+			Classes.pick(a, PlayerClass.HUNTER);
+			Classes.setLevel(a, PlayerClass.HUNTER, 3);
+		});
+		T.pause(4);
 	}
 
 	private static void shoot(int zone) {
