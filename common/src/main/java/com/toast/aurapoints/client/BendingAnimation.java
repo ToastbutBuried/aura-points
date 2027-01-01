@@ -1005,6 +1005,8 @@ public class BendingAnimation implements IAnimation, Cloneable {
 				&& !com.toast.aurapoints.config.AuraClientConfig.IDLE_FIRST_PERSON.get()) {
 			return FirstPersonMode.NONE;
 		}
+		// a gesture played to its end is at rest: nothing left to show but the walking swing, and at speed (flung by Gravity) that throws the arms into the view
+		if (fading == BendingAnimPacket.GESTURE && gestureFadeT >= 1000f && from == null) return FirstPersonMode.NONE;
 		byte now = drawn;
 		boolean longPose = now == BendingAnimPacket.GLIDE || now == BendingAnimPacket.DIVE
 				|| (now == BendingAnimPacket.NONE && (lastHeld == BendingAnimPacket.GLIDE || lastHeld == BendingAnimPacket.DIVE));
