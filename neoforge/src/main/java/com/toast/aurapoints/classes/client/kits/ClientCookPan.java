@@ -224,7 +224,7 @@ final class ClientCookPan {
 		private Models() {
 		}
 
-		private static final ModelResourceLocation PAN = ModelResourceLocation.standalone(ClassesAddon.id("item/class_pan")), HOT_PAN = ModelResourceLocation.standalone(ClassesAddon.id("item/class_pan_hot"));
+		private static final ModelResourceLocation PAN = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(ClassesAddon.ID, "item/class_pan")), HOT_PAN = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(ClassesAddon.ID, "item/class_pan_hot"));
 
 		@SubscribeEvent
 		public static void add(ModelEvent.RegisterAdditional event) {
