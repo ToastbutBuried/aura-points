@@ -67,6 +67,7 @@ final class DuelistDev {
 	private static Mob h1, h2;
 	private static AbstractArrow shot;
 	private static float mem;
+	private static boolean protection;
 	private static double farthest;
 	private static net.minecraft.world.Difficulty difficulty = net.minecraft.world.Difficulty.NORMAL;
 
@@ -781,7 +782,9 @@ final class DuelistDev {
 		then(8, () -> {
 			check("class put down in the middle: it never lands", lost(h1) == 0 && MovesApi.impl.staggered(h1));
 			Classes.pick(a, PlayerClass.DUELIST);
-			// a friend with stars
+			// somebody of the own party, seeing stars. Without the protection (off by default) party members may hit each other
+			protection = AuraConfig.COMBO_PARTY_PROTECTION;
+			AuraConfig.COMBO_PARTY_PROTECTION = true;
 			com.toast.aurapoints.ability.Allies.TEST_PARTY.addAll(List.of(a.getUUID(), b.getUUID()));
 			clear();
 			put(b, 2.4, 0, 0, 0);
@@ -791,9 +794,10 @@ final class DuelistDev {
 			b.setHealth(20);
 			MovesApi.impl.stagger(b, 60);
 			a.attack(b);
-			check("no finisher on somebody of the own party", kit(a).state().contains("finisher false") && MovesApi.impl.staggered(b));
+			check("no finisher on a party member while they are protected", kit(a).state().contains("finisher false") && MovesApi.impl.staggered(b));
 			MovesApi.impl.reset(b);
 			com.toast.aurapoints.ability.Allies.TEST_PARTY.removeAll(List.of(a.getUUID(), b.getUUID()));
+			AuraConfig.COMBO_PARTY_PROTECTION = protection;
 			put(b, -9, 9, 5, 5);
 			clear();
 		});
