@@ -3,6 +3,7 @@ package com.toast.aurapoints;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.toast.aurapoints.SpiritDevTest.Fake;
+import com.toast.aurapoints.ability.Allies;
 import com.toast.aurapoints.ability.AuraAbilities;
 import com.toast.aurapoints.ability.AuraAbilities.Ability;
 import com.toast.aurapoints.ability.AuraFx;
@@ -248,6 +249,7 @@ final class GravityDevTest {
 			walls.clear();
 			for (Fake x : List.of(me, other)) {
 				Gravity.forget(x.p);
+				Allies.TEST_PARTY.remove(x.p.getUUID());
 				Gravity.devDrive(x.p, true);
 				x.p.setGameMode(GameType.SURVIVAL);
 				x.p.removeAllEffects();
@@ -418,9 +420,11 @@ final class GravityDevTest {
 			wrongWay();
 			catching();
 			moon();
+			swings();
 			rolling();
 			passives();
 			reEntry();
+			friends();
 			ends();
 			next();
 		}
@@ -804,11 +808,11 @@ final class GravityDevTest {
 				is("may stand in the air meanwhile", p().getAbilities().mayfly, true);
 				log("      " + me.got("flyby"));
 			});
-			then(14, () -> {
+			then(20, () -> {
 				is("Flyby again at once", cast(p(), Ability.MOON, CastMode.SNEAK), false);
 				is("over", Gravity.devState(p()) + p().getAbilities().mayfly, "moonfalse");
 			});
-			then(30, () -> {
+			then(24, () -> {
 				p().teleportTo(level, home.x, home.y, home.z, -90, 0);
 				go(Ability.MOON, CastMode.SNEAK);
 			});
@@ -821,6 +825,52 @@ final class GravityDevTest {
 				Gravity.logout(p());
 				Gravity.devDrive(p(), true);
 				is("logged out: state, inertia, held and harmless shots", Gravity.devSizes().split(" ")[0] + Gravity.devSizes().substring(Gravity.devSizes().indexOf(' ', 2)), "0 0 0");
+			});
+		}
+
+		/** Flyby from near, from the middle and from as far as it goes: no tick is a jump, and the last one is once round with you never inside a block. */
+		void swings() {
+			swing(4, 12, 12, 2.5, false);
+			swing(12, 13, 16, AuraConfig.GRAVITY_FLYBY_TOP_SPEED, false);
+			swing(23.8, 17, 21, AuraConfig.GRAVITY_FLYBY_TOP_SPEED, false);
+			swing(12, 13, 16, AuraConfig.GRAVITY_FLYBY_TOP_SPEED, true);
+		}
+
+		private void swing(double far, int least, int most, double top, boolean wall) {
+			double[] step = {0, 0, 99, 0, 0};
+			Vec3[] last = {null};
+			then(5, () -> {
+				clean();
+				go(Ability.MOON, CastMode.TAP);
+				spot = Gravity.devMoon(p());
+				p().teleportTo(level, spot.x - far, spot.y - p().getBbHeight() * 0.5, spot.z, -70, 0);
+				look(p(), -70, 0);
+				p().setOnGround(false);
+				// beside the moon, where the way round comes through
+				if (wall) for (int y = 1; y <= 5; y++) for (int z = 2; z <= 5; z++) block(16, y, z);
+				go(Ability.MOON, CastMode.SNEAK);
+				last[0] = p().position();
+				during(30, () -> {
+					if (!Gravity.devState(p()).contains("swing") || last[0] == null) return;
+					double by = p().position().distanceTo(last[0]);
+					last[0] = p().position();
+					if (by < 1.0e-4 && step[4] == 0) return;
+					if (step[4]++ == 0) step[0] = by;
+					step[1] = Math.max(step[1], by);
+					step[2] = Math.min(step[2], p().position().add(0, p().getBbHeight() * 0.5, 0).distanceTo(spot));
+					if (!level.noCollision(p(), p().getBoundingBox().deflate(0.01))) step[3]++;
+				});
+			});
+			then(34, () -> {
+				String[] w = me.got("flyby").split(",");
+				String from = "Flyby from " + f(far) + (wall ? " against a wall" : "") + ": ";
+				near(from + "ticks", Double.parseDouble(w[w.length - 1].trim()), least, most);
+				near(from + "longest tick", step[1], 0.5, top);
+				near(from + "inside a block, ticks", step[3], 0, 0);
+				is(from + "over", Gravity.devState(p()), "moon");
+				if (wall) return;
+				near(from + "first tick", step[0], 0.1, 1.2);
+				near(from + "closest to the moon's middle", step[2], 2, 2.8);
 			});
 		}
 
@@ -1014,6 +1064,102 @@ final class GravityDevTest {
 				p().teleportTo(level, home.x, home.y, home.z, -90, 0);
 			});
 			then(5, () -> {
+			});
+		}
+
+		/** One party, with COMBO_PARTY_PROTECTION off: what the aura itself promises. clean() ends it. */
+		void mates() {
+			for (Fake x : List.of(me, other)) Allies.TEST_PARTY.add(x.p.getUUID());
+		}
+
+		/** Every move at a friend, with an enemy beside them who does get it. */
+		void friends() {
+			then(5, () -> {
+				clean();
+				mates();
+				put(o(), 6, 0);
+				go(Ability.SHIFT, CastMode.TAP);
+			});
+			then(25, () -> {
+				near("Party: Shift through a friend: they lost", lost(o()), 0, 0);
+				is("... no slam", me.got("slam"), "0x ");
+				clean();
+				mates();
+				put(o(), 2, 0);
+				a = husk(-2, 0);
+				go(Ability.SHIFT, CastMode.CHARGED);
+				hop();
+			});
+			then(60, () -> {
+				near("Moonwalk's landing beside a friend: they lost", lost(o()), 0, 0);
+				near("... an enemy there lost", lost(a), 1, 20);
+				clean();
+				mates();
+				put(o(), 6, 0);
+				is("Wrong Way at a friend", cast(p(), Ability.WRONG_WAY, CastMode.TAP), false);
+				put(o(), 9, 0);
+				a = husk(4, 0);
+				go(Ability.WRONG_WAY, CastMode.TAP);
+			});
+			then(36, () -> {
+				near("an enemy thrown at a friend: the friend lost", lost(o()), 0, 0);
+				clean();
+				mates();
+				put(o(), 20, 5);
+				a = husk(20, -5);
+				go(Ability.WRONG_WAY, CastMode.CHARGED);
+				arrow(o(), 7, 0.4, 1.6);
+				arrow(a, 7, 0, 1.6);
+				arrow(a, 7, -0.4, 1.6);
+			});
+			then(14, () -> {
+				is("Catch: the enemy's two arrows, not the friend's", Gravity.devState(p()), "ring caught=2");
+				put(o(), 8, 0.6);
+				b = husk(8, -0.6);
+				// at the ground between them
+				look(p(), -90, 11.5f);
+				go(Ability.WRONG_WAY, CastMode.SNEAK);
+			});
+			then(30, () -> {
+				near("Return on a friend and an enemy: the friend lost", lost(o()), 0, 0);
+				near("... the enemy got both", lost(b), 6, 6);
+				clean();
+				mates();
+				go(Ability.MOON, CastMode.TAP);
+				put(o(), 16, 4);
+				spot = o().position();
+			});
+			then(40, () -> {
+				near("the moon does not pull a friend: moved", o().position().distanceTo(spot), 0, 0.1);
+				clean();
+				mates();
+				put(o(), 4, 0.5);
+				a = husk(4, -0.5);
+				go(Ability.MOON, CastMode.CHARGED);
+			});
+			// out of its way, then where it breaks
+			then(20, () -> {
+				near("Rolling Moon over a friend: they lost", lost(o()), 0, 0);
+				near("... an enemy beside them lost", lost(a), 5, 6);
+				put(o(), 25, 0.5);
+			});
+			then(30, () -> {
+				is("... it broke", me.got("rollend").startsWith("1x"), true);
+				near("... on a friend: they lost", lost(o()), 0, 0);
+				clean();
+				mates();
+				put(o(), 11, 0);
+				spot = o().position();
+				a = husk(9, 0);
+				Ultimates.press(p(), server.getTickCount());
+				Gravity.aim(p(), 10, 0);
+			});
+			then(24, () -> is("the key drops", Gravity.drop(p()), true));
+			then(38, () -> {
+				near("Re-entry on a friend: they lost", lost(o()), 0, 0);
+				near("... thrown", o().position().distanceTo(spot), 0, 0.3);
+				near("... an enemy there lost", lost(a), 12, 16);
+				clean();
 			});
 		}
 

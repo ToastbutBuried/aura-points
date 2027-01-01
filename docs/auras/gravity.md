@@ -20,6 +20,8 @@
 - **Soft Landing** *(passive)*: no fall damage, and hitting a wall while you fall sideways does not hurt.
 - **Inertia** *(passive)*: every block you fell or flew in the last two seconds goes into your next melee hit. Gliding with an elytra does not count.
 
+**Friends:** nothing of Gravity hurts or moves the people in your party, and their shots fly on past your ring and your moon.
+
 Nothing of Gravity moves a boss, breaks a block or eats an item: tridents drop to the ground, and a player's arrow comes back out as an arrow.
 
 ## Extra casts ([how casts work](../features/casts.md))
@@ -27,7 +29,7 @@ Nothing of Gravity moves a boss, breaks a block or eats an item: tridents drop t
 |---|---|---|
 | Shift | **Anchor**: nailed in place, even in the air. Nothing can push or pull you, but you can still fight. Press the key again to let go | **Moonwalk**: your next three jumps go very high and come down slowly. Every landing hits the enemies around you |
 | Wrong Way | **Return**: the shots you caught rain down where you look. It works during the cooldown | **Catch**: a ring in front of you stops enemy shots. You keep them for a while |
-| Moon | **Flyby**: swing once round your moon and be flung where you look. Twice per moon | **Rolling Moon**: the moon rolls ahead of you, grows, and throws enemies aside until it breaks |
+| Moon | **Flyby**: swing once round your moon and be flung where you look. Twice per moon. The camera moves back a little so you see the moon (not with reduced motion) | **Rolling Moon**: the moon rolls ahead of you, grows, and throws enemies aside until it breaks |
 
 ## Chains ([how chains work](../features/chains.md))
 - **Drop Shot**: Shift, then Wrong Way: it hits harder.

@@ -161,7 +161,7 @@ final class GravityFlight {
 	private static void impact(ServerPlayer p, Gravity.State s, Flight f) {
 		double r = Math.max(0.5, AuraConfig.GRAVITY_REENTRY_RADIUS);
 		Vec3 at = f.spot;
-		for (LivingEntity e : s.level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r, r, r), e -> Handhelds.enemy(p, e))) {
+		for (LivingEntity e : s.level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r, r, r), e -> Spirit.mayHurt(p, e))) {
 			double far = e.position().subtract(at).horizontalDistance();
 			if (far > r) continue;
 			Gravity.burst(p, e, (float) Mth.lerp(far / r, AuraConfig.GRAVITY_REENTRY_DAMAGE, AuraConfig.GRAVITY_REENTRY_EDGE_DAMAGE), at);

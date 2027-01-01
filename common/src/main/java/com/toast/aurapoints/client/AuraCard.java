@@ -90,11 +90,17 @@ record AuraCard(String id, int state, String name, int rgb, ItemStack icon, Stri
 		g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, HudColors.argb(a, HudColors.mix(rgb, 0x05040C, 0.7f)));
 	}
 
+	/** Blocks get their light as in an inventory: the flat scale of a card tilts their sides away from it (sand looked like gravel). */
+	static void lit(GuiGraphics g) {
+		g.pose().last().normal().identity();
+	}
+
 	/** An item with a hard shadow, its middle at x, y. */
 	static void icon(GuiGraphics g, ItemStack icon, float x, float y, float size) {
 		g.pose().pushPose();
 		g.pose().translate(x, y, 0);
 		g.pose().scale(size, size, 1);
+		lit(g);
 		g.pose().pushPose();
 		g.pose().translate(1, 1, -20);
 		g.setColor(0.03f, 0.02f, 0.05f, 1);

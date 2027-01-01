@@ -3868,9 +3868,11 @@ public final class AuraConfig {
 	/** Players only feel a pull: how long, how strong (blocks a tick, added each tick). */
 	public static int GRAVITY_MOON_PLAYER_TICKS = 30;
 	public static double GRAVITY_MOON_PLAYER_PULL = 0.08;
-	/** Flyby: how close to the moon, the turn round it, how fast you are flung, how often a moon, ticks between two. */
+	/** Flyby: how close to the moon, the turn round it (at least; from far away it takes longer, so that no tick of it is more than TOP_SPEED blocks), how fast you
+	 * are flung, how often a moon, ticks between two. */
 	public static double GRAVITY_FLYBY_RANGE = 24.0;
 	public static int GRAVITY_FLYBY_TICKS = 12;
+	public static double GRAVITY_FLYBY_TOP_SPEED = 2.6;
 	public static double GRAVITY_FLYBY_SPEED = 1.8;
 	public static int GRAVITY_FLYBY_USES = 2;
 	public static int GRAVITY_FLYBY_EVERY_TICKS = 40;

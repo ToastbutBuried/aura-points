@@ -91,6 +91,11 @@ final class IdleGestures {
 		/** A shake about {@code base}: +amp, -amp, ... every {@code step} ticks, dying down if {@code decay}. */
 		Track shake(float t0, float t1, float step, float[] base, float[] amp, boolean decay) {
 			int i = 0;
+			// (a key that already stands at t0 is where it starts: two keys at one time would be a jump)
+			if (!keys.isEmpty() && keys.getLast().t() >= t0 - 0.001f) {
+				t0 += step;
+				i++;
+			}
 			for (float t = t0; t < t1 - 0.001f; t += step, i++) {
 				float k = (i % 2 == 0 ? 1 : -1) * (decay ? 1 - (t - t0) / (t1 - t0) * 0.8f : 1);
 				at(t, base[0] + amp[0] * k, base[1] + amp[1] * k, base[2] + amp[2] * k);
@@ -163,6 +168,11 @@ final class IdleGestures {
 
 		Body shake(float t0, float t1, float step, float[] base, float[] amp, boolean decay) {
 			int i = 0;
+			// (a key that already stands at t0 is where it starts: two keys at one time would be a jump)
+			if (!keys.isEmpty() && keys.getLast().t() >= t0 - 0.001f) {
+				t0 += step;
+				i++;
+			}
 			for (float t = t0; t < t1 - 0.001f; t += step, i++) {
 				float k = (i % 2 == 0 ? 1 : -1) * (decay ? 1 - (t - t0) / (t1 - t0) * 0.8f : 1);
 				float[] p = new float[6];

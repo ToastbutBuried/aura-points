@@ -63,17 +63,17 @@ final class FirstPerson {
 	private static final float[] JOLT = f(5, -8.5f, -1, 134, 38, 0, -5, -8.5f, -1, 130, -38, 0);
 	private static final float[] CHOKE = f(5, -7, -5, 98, 46, 0, -5, -8, -5, 92, -46, 0);
 
-	private record Clip(float[] times, float[][] keys) {
+	/** Rows of {when, the twelve numbers}. */
+	private record Clip(float[][] rows) {
 	}
 
 	private static Clip c(Object... parts) {
-		float[] t = new float[parts.length / 2];
-		float[][] k = new float[t.length][];
-		for (int i = 0; i < t.length; i++) {
-			t[i] = ((Number) parts[2 * i]).floatValue();
-			k[i] = (float[]) parts[2 * i + 1];
+		float[][] rows = new float[parts.length / 2][N + 1];
+		for (int i = 0; i < rows.length; i++) {
+			rows[i][0] = ((Number) parts[2 * i]).floatValue();
+			System.arraycopy((float[]) parts[2 * i + 1], 0, rows[i], 1, N);
 		}
-		return new Clip(t, k);
+		return new Clip(rows);
 	}
 
 	private static Clip clip(Move m) {
@@ -142,7 +142,8 @@ final class FirstPerson {
 			C_SWIPE = c(0, READY, 1.5, f(6, -10, -3, 100, 30, 0, -9, -9, -1, 90, 20, -20), 3.1, SWUNG, 7, SWUNG, 11, READY, 18, AWAY);
 	private static final Clip C_DISH = c(0, f(9, -12, 2, 70, -20, 0, -7, -13, 3, 50, 0, 0), 2, f(3, -6, -7, 108, 22, 0, -7, -13, 3, 50, 0, 0), 5, f(1, -6.5f, -7, 104, 34, 0, -7, -13, 3, 50, 0, 0), 11, AWAY);
 
-	private static final float[] OUT = new float[N];
+	private static final float[] OUT = new float[N], MOVE = new float[N];
+	private static final MotionBlend BLEND = new MotionBlend();
 	private static float outAt = -1;
 	private static int outTick = -1;
 
@@ -178,17 +179,13 @@ final class FirstPerson {
 			Clip c = clip(b.move);
 			float t = Mth.lerp(partial, b.atO, b.at);
 			if (b.move == Move.FLYING && !p.onGround()) t = Math.min(t, 9);
-			int i = 0;
-			while (i < c.times.length - 2 && t >= c.times[i + 1]) i++;
-			float u = Mth.clamp((t - c.times[i]) / (c.times[i + 1] - c.times[i]), 0, 1);
-			if (b.move == Move.PICKPOCKET) t = Math.min(t, 50);
-			// out fast and to a stop, back softly
-			u = i == 0 ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u);
+			HandCurve.at(c.rows, t, MOVE);
 			float w = Mth.clamp(t / 0.7f + 0.3f, 0, 1);
 			boolean back = b.guardW > 0 || b.carryW > 0;
 			if (back) w *= 1 - Poses.ease((t - b.move.length * 0.6f) / (b.move.length * 0.4f));
-			for (int k = 0; k < N; k++) OUT[k] = Mth.lerp(w, OUT[k], Mth.lerp(u, c.keys[i][k], c.keys[i + 1][k]));
-		}
+			for (int k = 0; k < N; k++) OUT[k] = Mth.lerp(w, OUT[k], MOVE[k]);
+			BLEND.apply(b.move, t, c.rows[1][0], partial, OUT);
+		} else BLEND.apply(Move.NONE, 0, 0, partial, OUT);
 	}
 
 	private static void mix(float[] to, float w) {
@@ -256,20 +253,16 @@ final class FirstPerson {
 		if (b.move == Move.SPIN_KICK) t = Math.max(0, t - 1);
 		if (b.move == Move.FLYING && !p.onGround()) t = Math.min(t, 9);
 		if (t >= keys[keys.length - 1][0] && b.move != Move.AXE) return;
-		int i = 0;
-		while (i < keys.length - 2 && t >= keys[i + 1][0]) i++;
-		float u = Mth.clamp((t - keys[i][0]) / (keys[i + 1][0] - keys[i][0]), 0, 1);
-		u = i < 2 ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u);
-		float[] k = new float[7];
-		for (int n = 1; n < 7; n++) k[n] = Mth.lerp(u, keys[i][n], keys[i + 1][n]);
+		float[] k = new float[6];
+		HandCurve.at(keys, t, k);
 
 		if (!(mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer renderer)) return;
 		PlayerModel<AbstractClientPlayer> model = renderer.getModel();
 		PoseStack pose = new PoseStack();
 		pose.mulPose(event.getCamera().rotation());
 		float px = 0.9375f / 16;
-		pose.translate(k[1] * px, k[2] * px, k[3] * px);
-		pose.mulPose(new org.joml.Quaternionf().rotationZYX(k[6] * Mth.DEG_TO_RAD, k[5] * Mth.DEG_TO_RAD, k[4] * Mth.DEG_TO_RAD));
+		pose.translate(k[0] * px, k[1] * px, k[2] * px);
+		pose.mulPose(new org.joml.Quaternionf().rotationZYX(k[5] * Mth.DEG_TO_RAD, k[4] * Mth.DEG_TO_RAD, k[3] * Mth.DEG_TO_RAD));
 		pose.scale(-0.9375f, -0.9375f, 0.9375f);
 		BlockPos eye = BlockPos.containing(p.getEyePosition());
 		int light = LightTexture.pack(p.level().getBrightness(LightLayer.BLOCK, eye), p.level().getBrightness(LightLayer.SKY, eye));

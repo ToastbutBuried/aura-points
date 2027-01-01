@@ -156,9 +156,10 @@ final class ClientCookDraw {
 
 	private static void pot(Minecraft mc, Pot p, PoseStack pose, MultiBufferSource buffers, float partial) {
 		int light = LevelRenderer.getLightColor(mc.level, p.pos.above());
-		float t = p.age + partial, grow = Math.min(1, t / 5), size = 0.56f * (0.6f + 0.4f * grow), y = 0.46f;
+		float t = p.age + partial, grow = Math.min(1, t / 5), size = 0.56f * (0.6f + 0.4f * grow), y = 0.62f;
 		block(mc, Blocks.CAULDRON.defaultBlockState(), pose, buffers, light, y, size, size);
-		float fill = Mth.clamp(p.items.size() / (float) Math.max(1, p.max), 0.2f, 1), top = y + size * (0.35f + 0.5f * fill);
+		// so high that the campfire's flames (a little over a block) stay under the broth
+		float fill = Mth.clamp(p.items.size() / (float) Math.max(1, p.max), 0.2f, 1), top = y + size * (0.7f + 0.2f * fill);
 		block(mc, (p.prank ? Blocks.LIME_CONCRETE : Blocks.BROWN_CONCRETE_POWDER).defaultBlockState(), pose, buffers, light, top - 0.02, size * 0.74f, 0.02f);
 		int n = p.items.size();
 		for (int i = 0; i < n; i++) {

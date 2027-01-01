@@ -41,6 +41,7 @@ import java.util.UUID;
  * ({@link GravityShots}). Key 3: Moon, Flyby, Rolling Moon ({@link GravityMoon}). Passives Soft Landing and Inertia. Ultimate Re-entry ({@link GravityFlight}).
  * Players move on their own client: it falls, hangs and swings by the packets (FxPacket.GRAVITY, client/GravityFx) as fast as {@link #shiftSpeed} says; the server
  * only watches where they are and says when it is over. Whoever is thrown by it (Wrong Way, the moon) gets their velocity from here.
+ * Nothing of it hits, moves or catches the shots of somebody of the own party ({@link Spirit#mayHurt}).
  * No block is placed or broken, no arrow or trident is lost, a boss is never moved. Everything ends on death, logout, another dimension or aura, a duel or
  * match beginning or ending, and server stop.
  */
@@ -200,8 +201,15 @@ public final class Gravity {
 	static LivingEntity look(ServerPlayer p, double range, float wide) {
 		Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(range));
 		Vec3 wall = clip(p, eye, end).getLocation();
-		var hit = ProjectileUtil.getEntityHitResult(p.serverLevel(), p, eye, wall, new AABB(eye, wall).inflate(1.5), e -> e != p && Handhelds.enemy(p, e), wide);
+		var hit = ProjectileUtil.getEntityHitResult(p.serverLevel(), p, eye, wall, new AABB(eye, wall).inflate(1.5), e -> e != p && Spirit.mayHurt(p, e), wide);
 		return hit != null && hit.getEntity() instanceof LivingEntity e ? e : null;
+	}
+
+	/** Handhelds.enemies without the own party. */
+	static List<LivingEntity> enemies(ServerPlayer p, ServerLevel level, Vec3 c, double r) {
+		List<LivingEntity> found = Handhelds.enemies(p, level, c, r);
+		found.removeIf(e -> !Spirit.mayHurt(p, e));
+		return found;
 	}
 
 	static HitResult clip(Entity who, Vec3 from, Vec3 to) {
@@ -340,7 +348,7 @@ public final class Gravity {
 		}
 		double speed = shiftSpeed(f.t);
 		AABB way = p.getBoundingBox().expandTowards(f.dir.scale(speed * 0.6)).inflate(0.15);
-		for (LivingEntity e : s.level.getEntitiesOfClass(LivingEntity.class, way, e -> Handhelds.enemy(p, e))) {
+		for (LivingEntity e : s.level.getEntitiesOfClass(LivingEntity.class, way, e -> Spirit.mayHurt(p, e))) {
 			float bonus = takeInertia(p);
 			burst(p, e, AuraConfig.GRAVITY_SHIFT_SLAM_DAMAGE + bonus, at.add(0, 0.9, 0));
 			push(e, f.dir.scale(Math.max(0, AuraConfig.GRAVITY_SHIFT_SLAM_PUSH)).add(0, 0.25, 0));
@@ -471,7 +479,7 @@ public final class Gravity {
 	private static void land(ServerPlayer p, State s) {
 		double r = Math.max(0.5, AuraConfig.GRAVITY_WALK_RADIUS);
 		Vec3 at = p.position();
-		for (LivingEntity e : Handhelds.enemies(p, s.level, at.add(0, 0.9, 0), r)) {
+		for (LivingEntity e : enemies(p, s.level, at.add(0, 0.9, 0), r)) {
 			burst(p, e, AuraConfig.GRAVITY_WALK_DAMAGE, at);
 			Vec3 v = e.getDeltaMovement();
 			push(e, new Vec3(v.x, Math.max(0, AuraConfig.GRAVITY_WALK_POP), v.z));
@@ -523,7 +531,7 @@ public final class Gravity {
 
 	private static void tickGrab(ServerPlayer p, State s) {
 		Grab g = s.grab;
-		if (!g.e.isAlive() || g.e.level() != s.level || !Handhelds.enemy(p, g.e)) {
+		if (!g.e.isAlive() || g.e.level() != s.level || !Spirit.mayHurt(p, g.e)) {
 			tell(p, "wrong," + g.e.getId() + ",0,0,0,0");
 			s.grab = null;
 			return;
@@ -581,7 +589,7 @@ public final class Gravity {
 	/** True: it is over. */
 	private static boolean tickFall(ServerPlayer p, State s, Fall f) {
 		LivingEntity e = f.e;
-		if (!e.isAlive() || e.level() != s.level || !Handhelds.enemy(p, e)) {
+		if (!e.isAlive() || e.level() != s.level || !Spirit.mayHurt(p, e)) {
 			if (!f.thrown) tell(p, s.level, f.last, "wrong," + e.getId() + ",0," + xyz(f.dir));
 			return true;
 		}
@@ -596,7 +604,7 @@ public final class Gravity {
 		}
 		if (!f.thrown && f.t > 0) {
 			AABB box = e.getBoundingBox().inflate(0.25);
-			for (LivingEntity o : s.level.getEntitiesOfClass(LivingEntity.class, box, o -> o != e && Handhelds.enemy(p, o))) {
+			for (LivingEntity o : s.level.getEntitiesOfClass(LivingEntity.class, box, o -> o != e && Spirit.mayHurt(p, o))) {
 				crash(p, s, e, f.blocks, damage(f.blocks));
 				crash(p, s, o, f.blocks, damage(f.blocks));
 				return over(p, s, f);

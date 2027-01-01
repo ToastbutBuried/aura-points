@@ -19,6 +19,9 @@ final class Rig {
 	/** How much of the upper body, the legs and the head's own direction is ours. */
 	float weight, legs, headOwn;
 	private final float[] pose = new float[N], other = new float[N];
+	/** The move's pose and, last, how much of it there is: so the next move takes over both. */
+	private final float[] whole = new float[N + 1];
+	private final MotionBlend blend = new MotionBlend();
 
 	private void over(float[] top, float w, float legShare) {
 		if (w <= 0) return;
@@ -101,7 +104,11 @@ final class Rig {
 			float in = ease(t / 0.8f + 0.25f), out = 1 - ease((t - b.move.length * 0.72f) / (b.move.length * 0.28f));
 			if (b.move == Move.AXE) out = 1;
 			boolean own = Poses.legs(b.move);
-			over(other, in * out, own ? 1 : still);
+			System.arraycopy(other, 0, whole, 0, N);
+			whole[N] = in * out;
+			blend.apply(b.move, t, Poses.contact(b.move), partial, whole);
+			System.arraycopy(whole, 0, other, 0, N);
+			over(other, Mth.clamp(whole[N], 0, 1), own ? 1 : still);
 		} else if (weight > 0 && b.at == 0 && guard <= 0 && carry <= 0) {
 			legs *= still;
 		}

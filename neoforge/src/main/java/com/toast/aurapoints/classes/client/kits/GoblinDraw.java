@@ -97,6 +97,11 @@ final class GoblinDraw {
 	}
 
 	/** Through the own eyes: instead of the empty hand, up from below when it is new, with vanilla's swing. */
+	/** Is what they stole drawn in the own hand right now? */
+	static boolean draws(LocalPlayer p) {
+		return held(p) != null;
+	}
+
 	@SubscribeEvent
 	public static void onHand(RenderHandEvent event) {
 		LocalPlayer p = Minecraft.getInstance().player;

@@ -61,7 +61,7 @@ final class GravityMoon {
 	}
 
 	static final class Swing {
-		Vec3 centre, arm;
+		GravitySwing way;
 		int left, total;
 	}
 
@@ -145,7 +145,7 @@ final class GravityMoon {
 		}
 		m.shots.removeIf(b -> round(m, b));
 		boolean pulled = false;
-		for (LivingEntity e : s.level.getEntitiesOfClass(LivingEntity.class, new AABB(m.at, m.at).inflate(r), e -> Handhelds.enemy(p, e) && AuraFx.chest(e).distanceToSqr(m.at) <= r * r)) {
+		for (LivingEntity e : s.level.getEntitiesOfClass(LivingEntity.class, new AABB(m.at, m.at).inflate(r), e -> Spirit.mayHurt(p, e) && AuraFx.chest(e).distanceToSqr(m.at) <= r * r)) {
 			if (Gravity.fixed(e)) continue;
 			if (e instanceof ServerPlayer v) {
 				drag(m, v);
@@ -217,7 +217,7 @@ final class GravityMoon {
 	/** One tick round the moon; true: they are let go. */
 	private static boolean circle(ServerPlayer p, Gravity.State s, Moon m, Orbit o) {
 		LivingEntity e = o.e;
-		if (!e.isAlive() || e.level() != s.level || !Handhelds.enemy(p, e) || e.position().distanceToSqr(m.at) > 400) return true;
+		if (!e.isAlive() || e.level() != s.level || !Spirit.mayHurt(p, e) || e.position().distanceToSqr(m.at) > 400) return true;
 		if (++o.t > Math.max(1, AuraConfig.GRAVITY_MOON_HOLD_TICKS)) {
 			fling(s, m, o);
 			return true;
@@ -242,6 +242,9 @@ final class GravityMoon {
 	// Flyby
 	// ---------------------------------------------------------------
 
+	/** The arm goes to the moon for this long: from further away only once they are there. */
+	private static final int REACH = 12;
+
 	static boolean flyby(ServerPlayer p, long now) {
 		Gravity.State s = Gravity.has(p);
 		if (s == null || s.moon == null) return Spirit.no(p, "No moon up.");
@@ -255,13 +258,12 @@ final class GravityMoon {
 		m.uses++;
 		m.swung = now;
 		Swing w = s.swing = new Swing();
-		w.centre = m.at;
-		w.arm = p.position().subtract(m.at);
-		w.left = w.total = Math.max(2, AuraConfig.GRAVITY_FLYBY_TICKS);
+		w.way = new GravitySwing(m.at, p.position().add(0, p.getBbHeight() * 0.5, 0), p.getLookAngle());
+		w.left = w.total = w.way.ticks();
 		p.stopFallFlying();
 		Gravity.floats(p, s);
 		Gravity.tell(p, "flyby," + Gravity.xyz(m.at) + "," + w.total);
-		Gravity.gesture(p, BendingAnimPacket.GRAVITY_FLYBY);
+		if (w.total <= REACH + 2) Gravity.gesture(p, BendingAnimPacket.GRAVITY_FLYBY);
 		Gravity.sound(s.level, p.position(), AuraSounds.GRAVITY_FLYBY.value(), 1.2f, 1f);
 		return true;
 	}
@@ -275,10 +277,8 @@ final class GravityMoon {
 			Gravity.endSwing(p, s);
 			return;
 		}
-		if (!Gravity.driven(p)) return;
-		double turn = Math.PI * 2 * (w.total - w.left) / w.total;
-		Vec3 to = w.centre.add(w.arm.yRot((float) turn));
-		p.setDeltaMovement(to.subtract(p.position()));
+		if (w.left == REACH && w.total > REACH + 2) Gravity.gesture(p, BendingAnimPacket.GRAVITY_FLYBY);
+		if (Gravity.driven(p)) p.setDeltaMovement(w.way.step(p.position().add(0, p.getBbHeight() * 0.5, 0), w.total - w.left, w.total));
 	}
 
 	// ---------------------------------------------------------------
@@ -332,7 +332,7 @@ final class GravityMoon {
 			double grown = Mth.clamp(r.went / r.range, 0, 1);
 			r.size = Mth.lerp(grown, AuraConfig.GRAVITY_ROLL_SIZE, AuraConfig.GRAVITY_ROLL_MAX_SIZE);
 			Vec3 mid = r.at.add(0, r.size, 0);
-			for (LivingEntity e : s.level.getEntitiesOfClass(LivingEntity.class, new AABB(mid, mid).inflate(r.size), e -> Handhelds.enemy(p, e) && !r.hit.contains(e.getUUID()))) {
+			for (LivingEntity e : s.level.getEntitiesOfClass(LivingEntity.class, new AABB(mid, mid).inflate(r.size), e -> Spirit.mayHurt(p, e) && !r.hit.contains(e.getUUID()))) {
 				if (e.getBoundingBox().distanceToSqr(mid) > r.size * r.size) continue;
 				r.hit.add(e.getUUID());
 				Gravity.burst(p, e, (float) Mth.lerp(grown, AuraConfig.GRAVITY_ROLL_DAMAGE, AuraConfig.GRAVITY_ROLL_MAX_DAMAGE), mid);
@@ -346,7 +346,7 @@ final class GravityMoon {
 			return false;
 		}
 		Vec3 mid = r.at.add(0, r.size, 0);
-		for (LivingEntity e : Handhelds.enemies(p, s.level, mid, Math.max(0.5, AuraConfig.GRAVITY_ROLL_BURST_RADIUS))) {
+		for (LivingEntity e : Gravity.enemies(p, s.level, mid, Math.max(0.5, AuraConfig.GRAVITY_ROLL_BURST_RADIUS))) {
 			Gravity.burst(p, e, AuraConfig.GRAVITY_ROLL_BURST_DAMAGE, mid);
 			Gravity.push(e, Gravity.flat(e.position().subtract(r.at)).scale(0.6).add(0, 0.3, 0));
 		}
