@@ -1,5 +1,6 @@
 package com.toast.aurapoints.classes.kits;
 
+import com.toast.aurapoints.config.AuraConfig;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
@@ -107,6 +108,10 @@ public final class CookFood {
 			return name(mask());
 		}
 
+		boolean special() {
+			return CookFood.special(mask());
+		}
+
 		CompoundTag save() {
 			CompoundTag t = new CompoundTag();
 			t.putIntArray("n", n);
@@ -122,6 +127,17 @@ public final class CookFood {
 		}
 	}
 
+	/** The signature dish: one of everything that is good. */
+	static boolean special(int mask) {
+		return mask == (M | F | V | S);
+	}
+
+	/** Three of the four good kinds are in: the one that is not. Else -1. */
+	static int missing(int mask) {
+		int not = ~mask & (M | F | V | S);
+		return mask < 16 && Integer.bitCount(not) == 1 ? Integer.numberOfTrailingZeros(not) : -1;
+	}
+
 	/** Every dish there is, in the order of the book: {mask, name, what it looks like}. */
 	private record Entry(int mask, String name, Item icon) {
 	}
@@ -131,7 +147,7 @@ public final class CookFood {
 			new Entry(M, "Campfire Roast", Items.COOKED_BEEF), new Entry(F, "Fish Fry", Items.COOKED_COD), new Entry(V, "Garden Soup", Items.BEETROOT_SOUP), new Entry(S, "Sweet Pie", Items.PUMPKIN_PIE),
 			new Entry(M | F, "Surf and Turf", Items.COOKED_SALMON), new Entry(M | V, "Hunter's Stew", Items.RABBIT_STEW), new Entry(M | S, "Honey Ribs", Items.COOKED_PORKCHOP), new Entry(F | V, "Fisher's Pot", Items.SUSPICIOUS_STEW),
 			new Entry(F | S, "Sweet and Sour Fish", Items.TROPICAL_FISH), new Entry(V | S, "Harvest Bowl", Items.MUSHROOM_STEW), new Entry(M | F | V, "Full Camp Stew", Items.RABBIT_STEW), new Entry(M | F | S, "Odd Couple", Items.COOKED_CHICKEN),
-			new Entry(M | V | S, "Sunday Dinner", Items.COOKED_MUTTON), new Entry(F | V | S, "Island Bowl", Items.MUSHROOM_STEW), new Entry(M | F | V | S, "Everything Pot", Items.RABBIT_STEW), new Entry(16, "Regret Stew", Items.SUSPICIOUS_STEW));
+			new Entry(M | V | S, "Sunday Dinner", Items.COOKED_MUTTON), new Entry(F | V | S, "Island Bowl", Items.MUSHROOM_STEW), new Entry(M | F | V | S, "Chef's Special", Items.RABBIT_STEW), new Entry(16, "Regret Stew", Items.SUSPICIOUS_STEW));
 
 	private static Entry entry(int mask) {
 		for (Entry e : BOOK) if (e.mask == mask) return e;
@@ -150,8 +166,14 @@ public final class CookFood {
 		return BOOK.stream().map(Entry::mask).toList();
 	}
 
+	/** What the book says about a dish nobody has cooked yet. Only one is worth a hint. */
+	static String hint(int mask) {
+		return special(mask) ? "A full pot, and one kind still missing" : "";
+	}
+
 	/** "meat + fish: stronger hits, faster" for the recipe book. */
 	static String recipe(int mask) {
+		if (special(mask)) return "all four kinds: a bit of everything, longer" + (AuraConfig.COOK_SPECIAL_HEARTS > 0 ? ", " + AuraConfig.COOK_SPECIAL_HEARTS + " extra hearts" : "");
 		String[] what = {"meat", "fish", "vegetables", "something sweet", "something rotten"}, does = {"stronger hits", "faster", "healing", "higher jumps", "sick and slow"};
 		StringBuilder a = new StringBuilder(), b = new StringBuilder();
 		for (int i = 0; i < 5; i++) {

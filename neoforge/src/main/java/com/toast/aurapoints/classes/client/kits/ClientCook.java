@@ -47,9 +47,12 @@ final class ClientCook extends ClientKit {
 
 	static {
 		ClientCookDraw.init();
+		ClientCookPan.init();
 		Net.onClient("cookme", t -> {
 			good = t.getString("g");
 			prank = t.getString("p");
+			up = t.getInt("up");
+			rest = t.getInt("rest");
 		});
 		Net.onClient("cooksay", t -> {
 			said = t.getString("s");
@@ -60,6 +63,8 @@ final class ClientCook extends ClientKit {
 	/** See {@link ClientHunter}: only a new press starts something, and what was ours stays ours until the button is up. */
 	private static boolean fresh = true, ours;
 	private static int clock, ready;
+	/** The pan: ticks up, ticks of rest after it (the server's numbers), and when it may go up again. */
+	private static int up = 10, rest = 30, panReady;
 
 	@Nullable
 	private Component hint;
@@ -67,7 +72,7 @@ final class ClientCook extends ClientKit {
 	@Override
 	void clear() {
 		hint = null;
-		ready = saidLeft = 0;
+		ready = panReady = saidLeft = 0;
 	}
 
 	private static void take(InputEvent.InteractionKeyMappingTriggered event) {
@@ -126,6 +131,14 @@ final class ClientCook extends ClientKit {
 			return;
 		}
 		if (!event.isUseItem() || right(p, event, true)) return;
+		if (pan(p)) {
+			send("pan");
+			ClientMoves.show(Move.PAN_UP, -1);
+			panReady = clock + up + rest;
+			ours = true;
+			take(event);
+			return;
+		}
 		// from here on: a new press, and not food for a fire
 		if (!hands(p)) return;
 		BlockPos fire = fire(p);
@@ -151,9 +164,20 @@ final class ClientCook extends ClientKit {
 	}
 
 	private static void bonk(LocalPlayer p, InputEvent.InteractionKeyMappingTriggered event) {
-		if (!p.getMainHandItem().is(Items.BOWL) || !(Minecraft.getInstance().hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity e) || !ClientMoves.free()) return;
+		if (!p.getMainHandItem().is(Items.BOWL) || !ClientMoves.free()) return;
+		LivingEntity e = Minecraft.getInstance().hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity l ? l : null;
+		if (e == null && !ClientClasses.finish) return;
 		take(event);
 		if (clock < ready) return;
+		if (ClientClasses.finish) {
+			// the server looks again; if it is too late for that, the click is a plain bonk
+			ready = clock + Move.FINISH_PAN.cooldown;
+			CompoundTag t = new CompoundTag();
+			t.putInt("id", e == null ? -1 : e.getId());
+			send("bonk", t);
+			ClientMoves.show(Move.FINISH_PAN, -1);
+			return;
+		}
 		ready = clock + Move.BONK.cooldown;
 		CompoundTag t = new CompoundTag();
 		t.putInt("id", e.getId());
@@ -161,6 +185,11 @@ final class ClientCook extends ClientKit {
 		ClientMoves.show(Move.BONK, e.getId());
 		// the hand in first person
 		p.swing(InteractionHand.MAIN_HAND);
+	}
+
+	/** Would a right click hold up the pan? Only where it does nothing else: no cow, no door, no shield in the other hand. */
+	private static boolean pan(LocalPlayer p) {
+		return p.getMainHandItem().is(Items.BOWL) && clock >= ready && clock >= panReady && ClientMoves.free() && !p.isUsingItem() && QuietClick.nothing(p, Minecraft.getInstance().hitResult);
 	}
 
 	private static boolean hands(LocalPlayer p) {
@@ -213,6 +242,10 @@ final class ClientCook extends ClientKit {
 		return MovesHud.key(MovesHud.name(Minecraft.getInstance().options.keyUse));
 	}
 
+	private static Component hit() {
+		return MovesHud.key(MovesHud.name(Minecraft.getInstance().options.keyAttack));
+	}
+
 	private static Component sneak() {
 		return MovesHud.key(Component.literal("Sneak"));
 	}
@@ -221,6 +254,8 @@ final class ClientCook extends ClientKit {
 	private static Component put(LocalPlayer p, BlockPos fire, boolean cook) {
 		String no = CookFood.refuse(p.getMainHandItem(), p);
 		if (no != null) return no.isEmpty() ? null : Component.literal(no);
+		ClientCookDraw.Pot own = cook ? ClientCookDraw.own(fire, p.getId()) : null;
+		if (own != null && own.one >= 0 && CookFood.kind(p.getMainHandItem()) != own.one) return Component.literal("Only the missing kind still fits");
 		if (food(p, fire, cook)) return Component.empty().append(use()).append("  into the pot");
 		return Component.empty().append(sneak()).append(" + ").append(use()).append("  into the pot");
 	}
@@ -242,10 +277,22 @@ final class ClientCook extends ClientKit {
 			Component c = put(p, fire, true);
 			return c == null ? null : c.copy().append(count);
 		}
+		if (p.getMainHandItem().is(Items.BOWL)) return pans(p);
 		if (good.isEmpty() && prank.isEmpty() || !hands(p) || !QuietClick.nothing(p, Minecraft.getInstance().hitResult)) return null;
 		LivingEntity to = target(p);
 		if (to != null) return Component.empty().append(use()).append("  toss " + (to instanceof Player ? good : prank) + " to " + to.getName().getString());
-		return p.isShiftKeyDown() && !good.isEmpty() && !QuietClick.threatened(p) ? Component.empty().append(use()).append("  eat " + good) : null;
+		if (good.isEmpty() || QuietClick.threatened(p)) return null;
+		if (p.isShiftKeyDown()) return Component.empty().append(use()).append("  eat " + good);
+		// hurt or hungry: now is a good time
+		return p.getHealth() < p.getMaxHealth() * 0.6f || p.getFoodData().getFoodLevel() <= 12 ? Component.empty().append(sneak()).append(" + ").append(use()).append("  eat " + good) : null;
+	}
+
+	/** With the pan in the hand: an arrow is coming, or somebody stands right in front of it. */
+	@Nullable
+	private static Component pans(LocalPlayer p) {
+		if (pan(p) && ClientCookPan.shotAt(p)) return Component.empty().append(use()).append("  pan up");
+		if (clock < ready || !ClientMoves.free() || !(Minecraft.getInstance().hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity e) || !(e instanceof Enemy) || !e.isAlive()) return null;
+		return Component.empty().append(hit()).append(ClientCookPan.hot(p.getId()) ? "  hot bonk" : "  bonk");
 	}
 
 	@Nullable
