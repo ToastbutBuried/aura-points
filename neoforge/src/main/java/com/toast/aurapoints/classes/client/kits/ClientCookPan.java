@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.particles.ParticleTypes;
@@ -235,7 +236,13 @@ final class ClientCookPan {
 		public static void bake(ModelEvent.ModifyBakingResult event) {
 			ModelResourceLocation id = ModelResourceLocation.inventory(ResourceLocation.withDefaultNamespace("bowl"));
 			BakedModel bowl = event.getModels().get(id), pan = event.getModels().get(PAN), hot = event.getModels().get(HOT_PAN);
-			if (bowl != null && pan != null && hot != null) event.getModels().put(id, new Bowl(bowl, pan, hot));
+			// without a proper pan (a broken pack) the bowl stays a bowl
+			if (bowl != null && there(pan)) event.getModels().put(id, new Bowl(bowl, pan, there(hot) ? hot : pan));
+		}
+
+		/** A model file that is missing or broken comes as the purple cube, a texture that is missing as its purple squares. */
+		private static boolean there(@Nullable BakedModel m) {
+			return m != null && m.getParticleIcon() != null && !m.getParticleIcon().contents().name().equals(MissingTextureAtlasSprite.getLocation());
 		}
 	}
 

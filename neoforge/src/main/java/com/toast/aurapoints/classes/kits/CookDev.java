@@ -225,6 +225,8 @@ final class CookDev {
 			T.check("and two extra hearts (" + a.getAbsorptionAmount() + ", " + left(a, MobEffects.ABSORPTION) + ")", a.getAbsorptionAmount() == 4 && left(a, MobEffects.ABSORPTION) >= s && left(a, MobEffects.ABSORPTION) <= AuraConfig.COOK_MAX_SECONDS * 20);
 		});
 		cook(Items.COOKED_BEEF, Items.COOKED_SALMON, Items.CARROT, Items.APPLE);
+		// after a meal the hands are busy for a second
+		T.pause(15);
 		T.run(() -> {
 			fresh(a);
 			a.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 5000, 0));
@@ -563,7 +565,7 @@ final class CookDev {
 		T.pause(25);
 		T.run(() -> {
 			T.check("pan up: the arrow does nothing", !hurt());
-			T.check("it lies in front, not back at the shooter (" + String.format(java.util.Locale.ROOT, "%.1f", T.at(0, 0).z - shot.getZ()) + ")", shot.isAlive() && shot.getDeltaMovement().lengthSqr() < 0.01 && shot.getZ() < T.at(0, 0).z && shot.distanceTo(a) < 3);
+			T.check("it lies in front, not back at the shooter (" + String.format(java.util.Locale.ROOT, "%.1f", T.at(0, 0).z - shot.getZ()) + ")", shot.isAlive() && shot.position().distanceToSqr(shot.xo, shot.yo, shot.zo) < 1.0E-4 && shot.getY() < a.getY() + 0.4 && shot.getZ() < T.at(0, 0).z && shot.distanceTo(a) < 3);
 			T.check("nobody can pick up a mob's arrow", ((net.minecraft.world.entity.projectile.AbstractArrow) shot).pickup == net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED && shot.getOwner() == z);
 			T.check("the bowls are all there", count(a, Items.BOWL) == 3);
 			shot.discard();
