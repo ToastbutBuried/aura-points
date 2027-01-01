@@ -194,7 +194,74 @@ final class DevPoseDump {
 				images = false;
 			}
 		}
+		cuts();
+		own(mc);
 		first(mc);
+	}
+
+	/** Casts that cut each other off: {state, kind, variant} first, then the other, seen for the ticks after the switch. */
+	private static final int[][] CASTS = {{BendingAnimPacket.GESTURE, BendingAnimPacket.GESTURE_FIREBALL, 0}, {BendingAnimPacket.GESTURE, BendingAnimPacket.GESTURE_CHIDORI, 0},
+			{BendingAnimPacket.GESTURE, BendingAnimPacket.GESTURE_EARTH, 2}, {BendingAnimPacket.GESTURE, BendingAnimPacket.GESTURE_GRAVITY, 0}, {BendingAnimPacket.GESTURE, BendingAnimPacket.GESTURE_ULTIMATE, 1},
+			{BendingAnimPacket.SLAM, 7, 7}, {BendingAnimPacket.BOULDER_HOLD, 0, 0}, {BendingAnimPacket.ICE_AIM, 0, 0}, {BendingAnimPacket.CHARGING, 0, 0}, {BendingAnimPacket.THROW, 0, 0}};
+
+	private static void cuts() throws Exception {
+		for (Look l : LOOKS) for (int a = 0; a < CASTS.length; a++) for (int b = 0; b < CASTS.length; b++) {
+			if (a == b && CASTS[a][0] != BendingAnimPacket.GESTURE) continue;
+			int[] one = CASTS[a], two = CASTS[b];
+			for (int cut : new int[]{3, 8}) for (int after = 0; after < 5; after++) {
+				shot(l, "cut" + a + "to" + b + "_" + cut, cut + after, 0.37f, p -> ClientAuraState.setBendState(p.getId(), (byte) one[0], one[1], one[2]), (p, tick) -> {
+					if (tick != cut - 1) return;
+					// two casts are told apart by the millisecond they came in
+					long now = System.currentTimeMillis();
+					while (System.currentTimeMillis() == now) Thread.onSpinWait();
+					ClientAuraState.setBendState(p.getId(), (byte) two[0], two[1], two[2]);
+				});
+			}
+		}
+	}
+
+	/** Yourself from outside (some mods only touch the own player). */
+	private static void own(Minecraft mc) throws Exception {
+		AbstractClientPlayer p = mc.player;
+		ItemStack was = p.getMainHandItem(), off = p.getOffhandItem();
+		mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+		float partial = 0.5f;
+		p.setXRot(10);
+		p.xRotO = 10;
+		p.yBodyRot = p.yBodyRotO = p.getYRot() + 20;
+		p.yHeadRot = p.yHeadRotO = p.getYRot();
+		p.getInventory().items.set(p.getInventory().selected, new ItemStack(Items.DIAMOND_SWORD));
+		p.getInventory().offhand.set(0, new ItemStack(Items.SHIELD));
+		for (int kind = 1; kind <= 36; kind++) for (int v = 0; v < (kind == BendingAnimPacket.GESTURE_IDLE ? BendingAnimPacket.Idle.values().length : 12); v++) {
+			float length = Gestures.length(kind, v);
+			if (length <= 0) continue;
+			still(p);
+			ClientAuraState.setBendState(p.getId(), BendingAnimPacket.GESTURE, kind, v);
+			for (int i = 0; i < Math.round(length * 0.4f); i++) poseTick(p);
+			dump("own/gesture" + kind + "_" + v, p, partial += 0.0005f);
+		}
+		still(p);
+		for (Move m : Move.values()) {
+			if (m == Move.NONE) continue;
+			move(p, m, 0.5f);
+			dump("own/move_" + m.name().toLowerCase(Locale.ROOT), p, partial += 0.0005f);
+		}
+		ClientMoves.me().move = Move.NONE;
+		dump("own/rest", p, partial += 0.0005f);
+		tome(p);
+		for (int i = 0; i < 12; i++) poseTick(p);
+		dump("own/tome", p, partial + 0.0005f);
+		p.getInventory().items.set(p.getInventory().selected, was);
+		p.getInventory().offhand.set(0, off);
+		for (int i = 0; i < 12; i++) poseTick(p);
+		mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+	}
+
+	/** Whatever they cast is over and faded out. */
+	private static void still(AbstractClientPlayer p) throws ReflectiveOperationException {
+		ClientAuraState.setBendState(p.getId(), BendingAnimPacket.THROW);
+		ClientAuraState.setBendState(p.getId(), BendingAnimPacket.NONE);
+		for (int i = 0; i < 12; i++) poseTick(p);
 	}
 
 	/** Instead of the player: their model posed by hand, the way the afterimages do it (ChronoFx, FlashKnives). */
@@ -336,6 +403,9 @@ final class DevPoseDump {
 		// poses that tremble with the clock on the wall: at the start of a millisecond, always the same age
 		long now = System.currentTimeMillis();
 		while (System.currentTimeMillis() == now) Thread.onSpinWait();
+		if (b != null) set(b, "heldSince", System.currentTimeMillis() - 700);
+		// a few frames before it: some mods let the arms glide from frame to frame
+		if (!images) for (int i = 3; i > 0; i--) r.render(p, p.getYRot(), partial - i * 0.07f, new PoseStack(), new Recorder(), 0xF000F0);
 		if (b != null) set(b, "heldSince", System.currentTimeMillis() - 700);
 		if (images) image(r.getModel(), p, rec);
 		else r.render(p, p.getYRot(), partial, new PoseStack(), rec, 0xF000F0);

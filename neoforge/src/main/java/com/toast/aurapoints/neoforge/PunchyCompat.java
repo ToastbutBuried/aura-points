@@ -7,8 +7,8 @@ import com.toast.aurapoints.client.GravityReentry;
 import com.toast.aurapoints.client.SkateView;
 import com.toast.aurapoints.client.SpiritView;
 import com.toast.aurapoints.client.WhiteFire;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
-import dev.kosmx.playerAnim.impl.IAnimatedPlayer;
+import com.toast.aurapoints.client.anim.FirstPersonMode;
+import com.toast.aurapoints.client.anim.PlayerAnimations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -91,6 +91,6 @@ public final class PunchyCompat {
 		if (SpiritView.noHands() || GravityReentry.noHands() || GravityMove.noHands()) return true;
 		if (mc.getCameraEntity() != p) return false;
 		if (SpiritView.bareHands() || WhiteFire.isLight(p) || SkateView.ownArms()) return true;
-		return OwnHand.draws(p) || p instanceof IAnimatedPlayer a && a.playerAnimator_getAnimation().getFirstPersonMode() == FirstPersonMode.THIRD_PERSON_MODEL;
+		return OwnHand.draws(p) || PlayerAnimations.firstPersonMode(p) == FirstPersonMode.THIRD_PERSON_MODEL;
 	}
 }

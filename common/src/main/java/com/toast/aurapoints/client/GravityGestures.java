@@ -3,7 +3,7 @@ package com.toast.aurapoints.client;
 import com.toast.aurapoints.client.Gestures.B;
 import com.toast.aurapoints.client.Gestures.Key;
 import com.toast.aurapoints.network.BendingAnimPacket;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
+import com.toast.aurapoints.client.anim.FirstPersonMode;
 
 import static com.toast.aurapoints.client.Gestures.aim;
 import static com.toast.aurapoints.client.Gestures.b;

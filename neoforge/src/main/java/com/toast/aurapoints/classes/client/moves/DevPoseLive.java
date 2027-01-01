@@ -76,6 +76,111 @@ final class DevPoseLive {
 		});
 	}
 
+	// ---- -Paurapoints.posefilm=true: one scene after the other, first through the own eyes, then from outside (for other mods next to ours)
+
+	private static final boolean FILM = Boolean.getBoolean("aurapoints.posefilm");
+	private static final String[] SCENES = {"parry", "bonk", "bigswing", "bash", "gravity", "fireball", "chidori", "skate", "tome", "swap", "nohands", "cutoff"};
+	private static final int SCENE = 64, FIRST = 120;
+	private static int film = -1;
+	private static String filmLast = "";
+	private static java.lang.reflect.Method punchyOn;
+	private static boolean punchyAsked;
+
+	private static boolean punchy() {
+		try {
+			if (!punchyAsked) {
+				punchyAsked = true;
+				punchyOn = Class.forName("punchy.config.PunchyConfig").getMethod("isModEnabled");
+			}
+			return punchyOn != null && (boolean) punchyOn.invoke(null);
+		} catch (ReflectiveOperationException e) {
+			return false;
+		}
+	}
+
+	@SubscribeEvent
+	public static void onFilmFrame(RenderFrameEvent.Post event) throws ReflectiveOperationException {
+		if (!FILM || film < FIRST) return;
+		int n = (film - FIRST) / SCENE, t = (film - FIRST) % SCENE;
+		if (n >= SCENES.length) return;
+		var f = ItemInHandRenderer.class.getDeclaredField("mainHandHeight");
+		f.setAccessible(true);
+		String now = String.format(Locale.ROOT, "%s %d game=%b model=%b punchy=%b height=%.2f", SCENES[n], t, hand, model, punchy(), f.getFloat(Minecraft.getInstance().gameRenderer.itemInHandRenderer));
+		if (!now.equals(filmLast)) AuraPoints.LOGGER.info("[posefilm] {}", now);
+		filmLast = now;
+		hand = model = false;
+	}
+
+	private static void hold(AbstractClientPlayer p, net.minecraft.world.item.Item main, net.minecraft.world.item.Item off) {
+		p.getInventory().items.set(p.getInventory().selected, new ItemStack(main));
+		p.getInventory().offhand.set(0, new ItemStack(off));
+	}
+
+	@SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+	public static void onFilm(ClientTickEvent.Post event) throws ReflectiveOperationException {
+		Minecraft mc = Minecraft.getInstance();
+		if (!FILM || mc.player == null || mc.level == null) return;
+		if (mc.screen != null) mc.setScreen(null);
+		AbstractClientPlayer p = mc.player;
+		int id = p.getId();
+		if (++film == 10) {
+			mc.options.fov().set(70);
+			mc.options.bobView().set(false);
+			AuraClientConfig.SHOW_IDLE_ANIMATIONS.set(false);
+			AuraClientConfig.ELEMENT_TOME_HELD.set(true);
+			mc.getToasts().clear();
+		}
+		p.setYRot(0);
+		p.setXRot(5);
+		if (film < FIRST) return;
+		int n = (film - FIRST) / SCENE, t = (film - FIRST) % SCENE;
+		if (n >= 2 * SCENES.length) {
+			if (n == 2 * SCENES.length && t == 0) AuraPoints.LOGGER.info("[posefilm] done");
+			return;
+		}
+		mc.options.setCameraType(n < SCENES.length ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_FRONT);
+		String s = SCENES[n % SCENES.length];
+		if (t == 0) {
+			ClientMoves.me().move = Move.NONE;
+			switch (s) {
+				case "bonk" -> hold(p, Items.BOWL, Items.AIR);
+				case "bash" -> hold(p, Items.DIAMOND_SWORD, Items.SHIELD);
+				case "tome" -> DevPoseDump.tome(p);
+				case "skate" -> hold(p, Items.AIR, Items.AIR);
+				default -> hold(p, Items.DIAMOND_SWORD, Items.AIR);
+			}
+		}
+		if (t == 20) switch (s) {
+			case "parry" -> RunnerBody.play(Move.SWORD_PARRY, -1);
+			case "bonk" -> RunnerBody.play(Move.BONK, -1);
+			case "bigswing" -> RunnerBody.play(Move.BIG_SWING, -1);
+			case "bash" -> RunnerBody.play(Move.SHIELD_BASH, -1);
+			case "gravity" -> cast(id, BendingAnimPacket.GESTURE_GRAVITY, 0);
+			case "fireball", "swap", "cutoff" -> cast(id, BendingAnimPacket.GESTURE_FIREBALL, 0);
+			case "chidori" -> cast(id, BendingAnimPacket.GESTURE_CHIDORI, 0);
+			default -> {
+			}
+		}
+		if (s.equals("cutoff") && t == 27) cast(id, BendingAnimPacket.GESTURE_CHIDORI, 0);
+		if (s.equals("swap") && t == 38) hold(p, Items.GOLDEN_AXE, Items.AIR);
+		if (s.equals("skate") && t < 55) DevPoseDump.skate(p, 0);
+		if (s.equals("nohands")) {
+			// as on the way to the moon: the view hides the hands
+			Class<?> g = Class.forName("com.toast.aurapoints.client.GravityMove");
+			for (String name : new String[]{"back", "backO"}) setStatic(g, name, t >= 20 && t < 45 ? 1f : 0f);
+			setStatic(g, "moon", t >= 20 && t < 45 ? p.position().add(0, 6, 8) : null);
+		}
+		for (int at : s.equals("swap") ? new int[]{30, 38, 39, 40, 41, 42, 43, 44, 46, 50} : new int[]{18, 22, 24, 27, 30, 33, 37, 42, 47, 55}) {
+			if (t == at) shot("film_" + (n < SCENES.length ? "first_" : "third_") + s + "_" + String.format(Locale.ROOT, "%02d", at));
+		}
+	}
+
+	private static void setStatic(Class<?> in, String field, Object value) throws ReflectiveOperationException {
+		var f = in.getDeclaredField(field);
+		f.setAccessible(true);
+		f.set(null, value);
+	}
+
 	@SubscribeEvent
 	public static void onTick(ClientTickEvent.Post event) {
 		Minecraft mc = Minecraft.getInstance();
