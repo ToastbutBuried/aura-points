@@ -3,6 +3,7 @@ package com.toast.aurapoints;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.toast.aurapoints.SpiritDevTest.Fake;
+import com.toast.aurapoints.ability.Allies;
 import com.toast.aurapoints.ability.AuraAbilities;
 import com.toast.aurapoints.ability.AuraAbilities.Ability;
 import com.toast.aurapoints.ability.AuraFx;
@@ -248,6 +249,7 @@ final class GravityDevTest {
 			walls.clear();
 			for (Fake x : List.of(me, other)) {
 				Gravity.forget(x.p);
+				Allies.TEST_PARTY.remove(x.p.getUUID());
 				Gravity.devDrive(x.p, true);
 				x.p.setGameMode(GameType.SURVIVAL);
 				x.p.removeAllEffects();
@@ -421,6 +423,7 @@ final class GravityDevTest {
 			rolling();
 			passives();
 			reEntry();
+			friends();
 			ends();
 			next();
 		}
@@ -1014,6 +1017,102 @@ final class GravityDevTest {
 				p().teleportTo(level, home.x, home.y, home.z, -90, 0);
 			});
 			then(5, () -> {
+			});
+		}
+
+		/** One party, with COMBO_PARTY_PROTECTION off: what the aura itself promises. clean() ends it. */
+		void mates() {
+			for (Fake x : List.of(me, other)) Allies.TEST_PARTY.add(x.p.getUUID());
+		}
+
+		/** Every move at a friend, with an enemy beside them who does get it. */
+		void friends() {
+			then(5, () -> {
+				clean();
+				mates();
+				put(o(), 6, 0);
+				go(Ability.SHIFT, CastMode.TAP);
+			});
+			then(25, () -> {
+				near("Party: Shift through a friend: they lost", lost(o()), 0, 0);
+				is("... no slam", me.got("slam"), "0x ");
+				clean();
+				mates();
+				put(o(), 2, 0);
+				a = husk(-2, 0);
+				go(Ability.SHIFT, CastMode.CHARGED);
+				hop();
+			});
+			then(60, () -> {
+				near("Moonwalk's landing beside a friend: they lost", lost(o()), 0, 0);
+				near("... an enemy there lost", lost(a), 1, 20);
+				clean();
+				mates();
+				put(o(), 6, 0);
+				is("Wrong Way at a friend", cast(p(), Ability.WRONG_WAY, CastMode.TAP), false);
+				put(o(), 9, 0);
+				a = husk(4, 0);
+				go(Ability.WRONG_WAY, CastMode.TAP);
+			});
+			then(36, () -> {
+				near("an enemy thrown at a friend: the friend lost", lost(o()), 0, 0);
+				clean();
+				mates();
+				put(o(), 20, 5);
+				a = husk(20, -5);
+				go(Ability.WRONG_WAY, CastMode.CHARGED);
+				arrow(o(), 7, 0.4, 1.6);
+				arrow(a, 7, 0, 1.6);
+				arrow(a, 7, -0.4, 1.6);
+			});
+			then(14, () -> {
+				is("Catch: the enemy's two arrows, not the friend's", Gravity.devState(p()), "ring caught=2");
+				put(o(), 8, 0.6);
+				b = husk(8, -0.6);
+				// at the ground between them
+				look(p(), -90, 11.5f);
+				go(Ability.WRONG_WAY, CastMode.SNEAK);
+			});
+			then(30, () -> {
+				near("Return on a friend and an enemy: the friend lost", lost(o()), 0, 0);
+				near("... the enemy got both", lost(b), 6, 6);
+				clean();
+				mates();
+				go(Ability.MOON, CastMode.TAP);
+				put(o(), 16, 4);
+				spot = o().position();
+			});
+			then(40, () -> {
+				near("the moon does not pull a friend: moved", o().position().distanceTo(spot), 0, 0.1);
+				clean();
+				mates();
+				put(o(), 4, 0.5);
+				a = husk(4, -0.5);
+				go(Ability.MOON, CastMode.CHARGED);
+			});
+			// out of its way, then where it breaks
+			then(20, () -> {
+				near("Rolling Moon over a friend: they lost", lost(o()), 0, 0);
+				near("... an enemy beside them lost", lost(a), 5, 6);
+				put(o(), 25, 0.5);
+			});
+			then(30, () -> {
+				is("... it broke", me.got("rollend").startsWith("1x"), true);
+				near("... on a friend: they lost", lost(o()), 0, 0);
+				clean();
+				mates();
+				put(o(), 11, 0);
+				spot = o().position();
+				a = husk(9, 0);
+				Ultimates.press(p(), server.getTickCount());
+				Gravity.aim(p(), 10, 0);
+			});
+			then(24, () -> is("the key drops", Gravity.drop(p()), true));
+			then(38, () -> {
+				near("Re-entry on a friend: they lost", lost(o()), 0, 0);
+				near("... thrown", o().position().distanceTo(spot), 0, 0.3);
+				near("... an enemy there lost", lost(a), 12, 16);
+				clean();
 			});
 		}
 

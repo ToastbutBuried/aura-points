@@ -20,6 +20,8 @@
 - **Soft Landing** *(passive)*: no fall damage, and hitting a wall while you fall sideways does not hurt.
 - **Inertia** *(passive)*: every block you fell or flew in the last two seconds goes into your next melee hit. Gliding with an elytra does not count.
 
+**Friends:** nothing of Gravity hurts or moves the people in your party, and their shots fly on past your ring and your moon.
+
 Nothing of Gravity moves a boss, breaks a block or eats an item: tridents drop to the ground, and a player's arrow comes back out as an arrow.
 
 ## Extra casts ([how casts work](../features/casts.md))

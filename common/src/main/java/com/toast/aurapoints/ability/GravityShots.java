@@ -72,7 +72,7 @@ public final class GravityShots {
 		if (s instanceof FishingHook || s instanceof ThrownEnderpearl || s instanceof ThrownExperienceBottle) return false;
 		if (s instanceof AbstractArrow a && a.isNoPhysics() || TimeScale.skipTick(s)) return false;
 		Entity owner = s.getOwner();
-		return owner == null || owner != p && Handhelds.enemy(p, owner);
+		return owner == null || owner != p && Spirit.mayHurt(p, owner);
 	}
 
 	/** Somebody's own thing, not ammunition. */
@@ -261,7 +261,7 @@ public final class GravityShots {
 		double wide = Math.max(0.5, AuraConfig.GRAVITY_RETURN_RADIUS);
 		while (r.done < n && r.t >= RETURN_DELAY + r.done * Math.max(0, AuraConfig.GRAVITY_RETURN_TICKS) / n) {
 			List<LivingEntity> there = s.level.getEntitiesOfClass(LivingEntity.class, new AABB(r.at, r.at).inflate(wide, 3, wide),
-					e -> Handhelds.enemy(p, e) && e.position().subtract(r.at).multiply(1, 0, 1).lengthSqr() <= (wide + e.getBbWidth() / 2) * (wide + e.getBbWidth() / 2));
+					e -> Spirit.mayHurt(p, e) && e.position().subtract(r.at).multiply(1, 0, 1).lengthSqr() <= (wide + e.getBbWidth() / 2) * (wide + e.getBbWidth() / 2));
 			// one after the other, so that everybody under it gets some
 			if (!there.isEmpty()) Gravity.burst(p, there.get(r.done % there.size()), AuraConfig.GRAVITY_RETURN_DAMAGE, r.top);
 			give(s.level, r.at, r.shots.get(r.done).item);
