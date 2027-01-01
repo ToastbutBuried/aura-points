@@ -4072,6 +4072,8 @@ public final class AuraConfig {
 	public static boolean CLASSES_ENABLED = false;
 	/** Extra, off by default: punches, guard, grabbing and throwing with an empty hand, for everybody (/hands). Off = only the classes. */
 	public static boolean CLASSES_BARE_HANDS = false;
+	/** May class moves (and the bare hands) hurt players of the own party, to spar? Auras have their own switch, COMBO_PARTY_PROTECTION. */
+	public static boolean CLASSES_HIT_PARTY = false;
 	/** Damage of a class's finisher on a staggered enemy, the same for every class. It also ends the stagger. */
 	public static float CLASSES_FINISHER_DAMAGE = 7f;
 

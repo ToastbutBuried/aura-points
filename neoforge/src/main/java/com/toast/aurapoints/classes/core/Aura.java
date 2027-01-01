@@ -1,5 +1,6 @@
 package com.toast.aurapoints.classes.core;
 
+import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.classes.ClassesAddon;
 import com.toast.aurapoints.ability.AuraFx;
 import com.toast.aurapoints.ability.AuraLabel;
@@ -31,6 +32,8 @@ public final class Aura {
 	/** May {@code p} hurt {@code e}? Aura Points' own rule (party, arena teams, minions, crystal ...), or a plain one without it. */
 	public static boolean enemy(ServerPlayer p, Entity e) {
 		if (!(e instanceof LivingEntity) || e == p || !e.isAlive() || e.isSpectator()) return false;
+		// the own party is left alone outside duels and matches (those have their own sides), whatever auras may do to it
+		if (!AuraConfig.CLASSES_HIT_PARTY && e instanceof ServerPlayer o && !inDuel(p) && !inArena(p) && Allies.allied(p, o)) return false;
 		try {
 			if (!looked) {
 				looked = true;
