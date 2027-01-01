@@ -1,10 +1,23 @@
-# Aura Points – Changelog (4.10 → 6.4.0)
+# Aura Points – Changelog (4.10 → 6.5.0)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animator**; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 6.5.0
+- New: classes, an addon next to your aura. Your aura is your power, your class is how you fight. Pick one with /class: Bulwark, Freerunner, Monster Hunter, Field Cook, Loot Goblin or Duelist. /class duelist picks one directly.
+- Every class has its own finisher: when an enemy is staggered, click to finish them. A short line under the crosshair shows what you can do right now.
+- Duelist: three ripostes. Stand still for a stab, move sideways to cut past them, jump for a cut from above.
+- Bulwark: everybody sees who is covered, and a full Grudge makes the bash a wide sweep.
+- Freerunner: double-tap left, right or back for a quick step. At full Flow, sprint and click for a flying kick.
+- Monster Hunter: your hits find weak spots too, and the bow has a Power Shot.
+- Field Cook: right click with an empty bowl knocks arrows away. Cook all four kinds of food together for the Chef's Special.
+- Loot Goblin: sneak and click to take a mob's weapon for a moment, or throw your trinket to distract them.
+- Fixed: after switching or rolling an aura, the icon of your awakened Ultimate was missing.
+- For server owners: the classes are off at first. CLASSES_ENABLED in config/aurapoints-classes.json switches them on. NeoForge only.
+- A 6.4.0 player can still join, but needs this version for the classes.
 
 ## 6.4.0
 - New aura: Gravity. You decide where down is: fall in any direction, make your enemies fall, catch their shots and let them rain down, and hang up a small moon that pulls everybody in. Its Ultimate, Re-entry: you shoot into the sky, steer your shadow over the ground and come down on it as a meteor. You can roll it now.
