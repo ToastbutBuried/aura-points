@@ -91,7 +91,7 @@ public final class ClientMoves {
 			at = atO = 0;
 			this.target = target;
 			stop = 0;
-			if (Poses.sword(m)) com.toast.aurapoints.classes.client.AuraClient.endIdle(id);
+			if (m != Move.NONE) com.toast.aurapoints.classes.client.AuraClient.endIdle(id);
 		}
 
 		boolean idle() {

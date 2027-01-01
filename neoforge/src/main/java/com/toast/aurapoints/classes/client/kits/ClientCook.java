@@ -255,6 +255,8 @@ final class ClientCook extends ClientKit {
 		String no = CookFood.refuse(p.getMainHandItem(), p);
 		if (no != null) return no.isEmpty() ? null : Component.literal(no);
 		ClientCookDraw.Pot own = cook ? ClientCookDraw.own(fire, p.getId()) : null;
+		// the last stir: nothing goes in any more
+		if (own != null && own.items.size() >= own.max) return null;
 		if (own != null && own.one >= 0 && CookFood.kind(p.getMainHandItem()) != own.one) return Component.literal("Only the missing kind still fits");
 		if (food(p, fire, cook)) return Component.empty().append(use()).append("  into the pot");
 		return Component.empty().append(sneak()).append(" + ").append(use()).append("  into the pot");
