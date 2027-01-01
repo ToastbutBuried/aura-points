@@ -33,7 +33,7 @@ final class TriggerGestures {
 			case BendingAnimPacket.TRIGGER_ARM -> new Key[][]{{rest(0), aim(3, 0.1f, -0.1f, 0), aim(8, 0, -0.05f, 0), k(12, -0.85f, 0.25f, 0.3f), rest(17)},
 					{rest(0), k(3, -0.9f, -0.5f, 0.1f), k(8, -0.95f, -0.5f, 0.1f), k(12, -0.6f, 0.1f, 0.3f), rest(17)}};
 			// the fist up before the chest, the thumb goes down (TriggerThumb), and it stays there while it goes off
-			case BendingAnimPacket.TRIGGER_CLICK -> new Key[][]{{rest(0), k(1, -1.74f, -0.36f, 0.02f), k(PRESS + 0.6f, -1.6f, -0.36f, 0.02f), k(5, -1.6f, -0.36f, 0.02f), k(6.5f, -1.7f, -0.36f, 0.02f), k(9, -1.66f, -0.36f, 0.02f), rest(14)}, STILL};
+			case BendingAnimPacket.TRIGGER_CLICK -> new Key[][]{{rest(0), k(1, -1.74f, -0.36f, 0.02f), k(PRESS + 0.6f, -1.6f, -0.36f, 0.02f).asHit(), k(5, -1.6f, -0.36f, 0.02f), k(6.5f, -1.7f, -0.36f, 0.02f), k(9, -1.66f, -0.36f, 0.02f), rest(14)}, STILL};
 			// the hand passes over the face
 			case BendingAnimPacket.TRIGGER_FACE -> new Key[][]{{rest(0), k(2, -2.15f, -0.95f, 0), k(4, -2.25f, -0.7f, 0), k(6, -2.2f, -0.15f, 0.1f), k(8, -1.7f, 0.35f, 0.25f), rest(14)}, STILL};
 			// an open hand that leads the bubble
