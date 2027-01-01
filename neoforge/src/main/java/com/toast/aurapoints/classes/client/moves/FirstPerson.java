@@ -100,6 +100,9 @@ final class FirstPerson {
 			case VAULT -> C_VAULT;
 			case WALL_RUN -> C_WALL_RUN;
 			case ROLL -> C_ROLL;
+			case STEP_DASH -> C_STEP;
+			case FLOW_KICK -> C_FLOW_KICK;
+			case FINISH_KICKOFF -> C_KICKOFF;
 			case PICKPOCKET -> C_PICK;
 			case CAUGHT -> C_CAUGHT;
 			case SLAP -> C_SLAP;
@@ -126,6 +129,9 @@ final class FirstPerson {
 			C_PICK = c(0, AWAY, 6, f(5, -9, -4, 88, 10, 0, -7, -13, 3, 50, 0, 0), 50, f(4, -7.5f, -8, 88, 12, 0, -7, -13, 3, 50, 0, 0), 60, AWAY),
 			C_CAUGHT = c(0, REACH, 2, f(9, -5, -2, 140, -20, 20, -9, -5, -2, 140, 20, -20), 9, f(9, -5, -2, 136, -20, 20, -9, -5, -2, 136, 20, -20), 16, AWAY),
 			C_SLAP = c(0, f(12, -4, 0, 110, -50, 20, -7, -13, 3, 50, 0, 0), 1.5, f(2, -6, -6, 98, 50, 0, -7, -13, 3, 50, 0, 0), 4, f(-1, -7, -5, 96, 64, 0, -7, -13, 3, 50, 0, 0), 10, AWAY);
+	private static final Clip C_STEP = c(0, AWAY, 1.4, f(9, -9, -2, 92, -24, 16, -9, -9, -2, 92, 24, -16), 4, f(8, -10, -1, 96, -8, 8, -8, -10, -1, 96, 8, -8), 8, AWAY),
+			C_FLOW_KICK = c(0, READY, 2, f(11, -8, 0, 72, -34, 30, -5, -7, -5, 108, -20, -10), 8, f(11, -8, 0, 70, -36, 32, -5, -7.5f, -5, 106, -18, -10), 11, READY, 15, AWAY),
+			C_KICKOFF = c(0, READY, 2.7, f(11, -6, 1, 86, -40, 26, -11, -6, 1, 86, 40, -26), 5, f(9, -3, -3, 146, -10, 10, -9, -3, -3, 146, 10, -10), 9, f(6, -9, -5, 104, 30, 0, -6, -9, -5, 104, -30, 0), 13, f(9, -11, -1, 78, -16, 14, -9, -11, -1, 78, 16, -14), 18, AWAY);
 	private static final Clip C_DISH = c(0, f(9, -12, 2, 70, -20, 0, -7, -13, 3, 50, 0, 0), 2, f(3, -6, -7, 108, 22, 0, -7, -13, 3, 50, 0, 0), 5, f(1, -6.5f, -7, 104, 34, 0, -7, -13, 3, 50, 0, 0), 11, AWAY);
 
 	private static final float[] OUT = new float[N];
@@ -210,6 +216,9 @@ final class FirstPerson {
 			AXE = {{0, 3, -20, 4, 50, 0, 0}, {3.5f, 3, -9, -2, 122, 4, 0}, {40, 3, -9, -2, 124, 4, 0}}, SLIDING = {{0, 3, -20, 2, 40, 0, 0}, {3, 3, -4.8f, -6, 82, 6, 0}, {14, 3, -4.8f, -6, 82, 6, 0}, {20, 3, -22, 2, 40, 0, 0}},
 			SLIDE_KICKING = {{0, 3, -4.8f, -3, 82, 6, 0}, {2, 1.2f, -3.2f, -11, 91, 3, 0}, {5, 1.2f, -3.2f, -11, 91, 3, 0}, {11, 3, -4.8f, -6, 82, 6, 0}}, AXE_DOWN = {{0, 3, -9, -2, 118, 4, 0}, {1.2f, 3, -14, -6, 62, 4, 0}, {5, 3, -15, -5, 60, 4, 0}, {9, 3, -24, 2, 30, 0, 0}};
 
+	private static final float[][] FLOW_KICKING = {{0, 6, -18, 3, 40, -26, 12}, {1.9f, 2, -6.5f, -8, 88, 10, 0}, {8, 2, -7, -7, 87, 10, 0}, {11, 5, -21, 2, 40, 10, 0}},
+			KICKING_OFF = {{0, 4, -20, 3, 46, 0, 0}, {2.7f, 2.5f, -8, -4, 86, 4, 0}, {4.2f, 2.5f, -8, -8.5f, 88, 4, 0}, {6, 3, -13, -6, 104, 4, 0}, {8, 3, -26, 0, 110, 0, 0}};
+
 	private static float[][] leg(Move m) {
 		return switch (m) {
 			case HEAVY, SPIN_KICK -> KICK;
@@ -218,6 +227,8 @@ final class FirstPerson {
 			case AXE_LAND -> AXE_DOWN;
 			case SLIDE -> SLIDING;
 			case SLIDE_KICK -> SLIDE_KICKING;
+			case FLOW_KICK -> FLOW_KICKING;
+			case FINISH_KICKOFF -> KICKING_OFF;
 			default -> null;
 		};
 	}

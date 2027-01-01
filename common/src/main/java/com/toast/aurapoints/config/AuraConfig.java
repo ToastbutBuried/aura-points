@@ -4147,6 +4147,13 @@ public final class AuraConfig {
 	public static int RUNNER_WALL_TICKS = 30, RUNNER_WALL_MAX = 4;
 	/** Flow: what a move adds (the same one again: a quarter), lost per second in motion and standing still. */
 	public static float RUNNER_FLOW_MOVE = 0.2f, RUNNER_FLOW_FADE = 0.03f, RUNNER_FLOW_DRAIN = 0.5f;
+	/** Quick step (double-tap left, right or back): the Flow it costs (0..1), how far, ticks between the two taps, ticks until the next one. */
+	public static float RUNNER_STEP_COST = 0.25f, RUNNER_STEP_BLOCKS = 3f;
+	public static int RUNNER_STEP_TAP = 6, RUNNER_STEP_REST = 12;
+	/** Flow kick (level 3, uses up a full bar): damage, Balance, how hard it hurls them (1.3 = about 8 blocks), how near an enemy must be. */
+	public static float RUNNER_FLOW_KICK_DAMAGE = 6f, RUNNER_FLOW_KICK_BALANCE = 0.5f, RUNNER_FLOW_KICK_PUSH = 1.3f, RUNNER_FLOW_KICK_RANGE = 4.5f;
+	/** Finisher: how hard the enemy flies back, and the share of a push that bosses feel (this and the Flow kick). */
+	public static float RUNNER_FINISH_PUSH = 1f, RUNNER_BOSS_PUSH = 0.1f;
 
 	// ==== Loot Goblin: GOBLIN_
 	/** Picking a pocket: ticks until the victim hears something, and until it is done (at least 10 later). Quieter Steps makes the first one longer. */

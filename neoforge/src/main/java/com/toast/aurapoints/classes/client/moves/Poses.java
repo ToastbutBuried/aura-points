@@ -112,6 +112,19 @@ final class Poses {
 	private static final Clip WALL_RUN = clip(9, 0, p(0, 0, 0, 0, 0, -6, 0, 0, 0, 3, 0, -3, 30, 0, 20, 30, 0, -20), 2.5, ALONG, 14, ALONG, 20, REST);
 	private static final Clip ROLL = clip(9, 0, p(0, 0, 0, 0, 0, -30, 0, 0, 50, 5, 30, -5, 100, 0, 10, 100, 0, -10), 2.5, p(0, 0, 0, 0, 0, -58, 0, 0, 104, 8, 96, -8, 74, 40, 0, 74, -40, 0),
 			8, p(0, 0, 0, 0, 0, -50, 0, 0, 92, 8, 70, -8, 66, 36, 0, 66, -36, 0), 12, REST);
+	/** To the right (RunnerBody mirrors it for the left): off the left foot, a long low reach, caught on the right one. */
+	private static final Clip STEP_DASH = clip(1, 0, p(0, 0, -4, -1.6f, 0, -12, -8, 0, 16, 10, 8, -26, 44, 20, 14, 30, 0, -30), 1.4, p(0, 0, -17, -0.6f, 0, -14, -14, -6, 28, 18, -6, -46, 38, 24, 6, 14, 0, -78),
+			4.4, p(0, 0, -5, -2.6f, 0, -16, -6, 8, 8, 34, 8, -18, 18, 0, 44, 34, 0, -40), 8, REST);
+	/** Backwards: hips first, the feet and hands trail in front, down into a crouch. */
+	static final Clip STEP_BACK = clip(1, 0, p(0, 0, 0, -1.6f, 0, -16, 0, 0, 14, 5, 20, -5, 36, 0, 16, 36, 0, -16), 1.4, p(9, 0, 0, -0.4f, 1, -32, 0, 0, 42, 6, 26, -8, 78, 0, 22, 66, 0, -26),
+			4.4, p(0, 0, 0, -3.2f, 0.5f, -24, 8, 0, -20, 8, 26, -8, 40, 8, 26, 54, -8, -20), 8, REST);
+	/** A side kick through the air, the right foot first; RunnerBody lays the body back behind it. */
+	private static final Clip FLOW_KICK = clip(1, 0, p(0, 16, 0, -1.4f, 0, -20, -26, 0, 44, 10, -14, -5, 70, 10, 10, 60, 0, -24), 1.9, p(0, 76, 0, 2, -1, 0, -34, 20, 12, 84, 18, -38, -24, 0, 56, 84, 0, -34),
+			8, p(0, 82, 0, 2, -1, -2, -38, 18, 10, 80, 22, -34, -32, 0, 62, 74, 0, -40), 11, p(0, 40, 0, -2, 0, -16, -16, 4, 20, 24, 6, -10, 30, 10, 34, 60, 0, -26), 15, REST);
+	/** Both feet on the chest, tucked up for the flip (the turn itself is RunnerBody's), down on bent knees. */
+	private static final Clip FINISH_KICKOFF = clip(1, 0, p(0, 0, 0, -2.4f, 0, -28, 0, 0, 34, 6, 10, -6, 56, 0, 16, 56, 0, -16), 2.7, p(0, 0, 0, 0, 0, 10, 0, 0, 88, 5, 80, -5, -26, 0, 52, -26, 0, -52),
+			5, p(0, 0, 0, 0, 0, -6, 0, 0, 52, 5, 42, -5, 130, 0, 30, 130, 0, -30), 8, p(0, 0, 0, 0, 0, -46, 0, 0, 106, 7, 100, -7, 72, 24, 0, 72, -24, 0),
+			13, p(0, 0, 0, -3.4f, 0, -26, 0, 0, 20, 10, -10, -10, 30, 0, 50, 30, 0, -50), 18, REST);
 	// ---- Loot Goblin
 	private static final Clip PICKPOCKET = clip(9, 0, REST, 6, p(0, 0, 0, -2.4f, 0, -30, 10, 0, 18, 6, 34, -6, 62, 10, 6, -20, 0, -24), 50, p(0, 0, 0, -3, -1.5f, -36, 22, 0, 16, 6, 38, -6, 78, 6, 2, -28, 0, -28), 60, REST);
 	private static final Clip CAUGHT = clip(1, 0, p(0, 0, 0, -2, 0, -20, 10, 0, 10, 6, 20, -6, 60, 0, 10, 0, 0, -20), 2, p(16, 0, 0, 0, 1, 18, 0, 0, 34, 12, -14, -12, 150, 0, 44, 146, 0, -48),
@@ -258,6 +271,9 @@ final class Poses {
 			case VAULT -> VAULT;
 			case WALL_RUN -> WALL_RUN;
 			case ROLL -> ROLL;
+			case STEP_DASH -> STEP_DASH;
+			case FLOW_KICK -> FLOW_KICK;
+			case FINISH_KICKOFF -> FINISH_KICKOFF;
 			case PICKPOCKET -> PICKPOCKET;
 			case CAUGHT -> CAUGHT;
 			case SLAP -> SLAP;
@@ -286,6 +302,7 @@ final class Poses {
 			case HEAVY, FLYING, AXE, AXE_LAND, UPPERCUT, SPIN_KICK, TAKEDOWN, SLAM, WALL_KICK -> true;
 			case SLIDE, SLIDE_KICK, VAULT, WALL_RUN, ROLL, CAUGHT -> true;
 			case SHIELD_BASH, COVER_LEAP, SPRING, BASH_WIDE, FINISH_SHIELD -> true;
+			case STEP_DASH, FLOW_KICK, FINISH_KICKOFF -> true;
 			case RIPOSTE, DRAW_CUT -> true;
 			default -> false;
 		};

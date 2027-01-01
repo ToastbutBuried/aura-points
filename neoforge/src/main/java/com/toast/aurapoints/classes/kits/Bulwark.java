@@ -298,7 +298,7 @@ final class Bulwark extends ClassKit {
 			if (power > 0.5f) MovesApi.impl.watch(e, player);
 			if (full && e.isAlive() && !boss) {
 				if (e.getTags().contains(MovesApi.TAG_UNBEATABLE)) MovesApi.impl.addBalance(e, player, 0.5f);
-				else MovesApi.impl.stagger(e, Math.round(share * (e instanceof ServerPlayer ? AuraConfig.MOVES_STAGGER_PLAYER_TICKS : AuraConfig.MOVES_STAGGER_TICKS)));
+				else MovesApi.impl.stagger(e, e instanceof ServerPlayer ? AuraConfig.MOVES_STAGGER_PLAYER_TICKS : AuraConfig.MOVES_STAGGER_TICKS);
 			}
 		}
 		if (!any) return;

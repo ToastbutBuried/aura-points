@@ -114,6 +114,12 @@ public final class FreerunnerGround {
 		return top;
 	}
 
+	/** Air between two bodies, 0 = they touch. */
+	public static double gap(AABB a, AABB b) {
+		double x = Math.max(0, Math.max(a.minX - b.maxX, b.minX - a.maxX)), y = Math.max(0, Math.max(a.minY - b.maxY, b.minY - a.maxY)), z = Math.max(0, Math.max(a.minZ - b.maxZ, b.minZ - a.maxZ));
+		return Math.sqrt(x * x + y * y + z * z);
+	}
+
 	/** Something to vault within reach, for the server. */
 	public static boolean edgeNear(Player p) {
 		AABB b = standing(p).inflate(1, 0, 1);
