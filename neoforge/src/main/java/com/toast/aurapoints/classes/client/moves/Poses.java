@@ -131,6 +131,17 @@ final class Poses {
 			8, p(12, 0, 0, -1, 1, 14, 0, 0, 24, 12, -10, -12, 140, 0, 50, 136, 0, -54), 16, REST);
 	private static final Clip SLAP = clip(1, 0, p(0, 0, 0, -0.5f, 0, -4, -40, 0, -10, 5, 14, -5, 84, -20, 74, 10, 0, -16), 1.6, p(0, 0, 0, -1, -1.5f, -16, 44, 0, -22, 5, 20, -5, 92, 62, 0, -16, 0, -26),
 			4, p(0, 0, 0, -1, -1.5f, -16, 56, 0, -22, 5, 20, -5, 84, 78, 0, -18, 0, -28), 10, REST);
+	/** A long arm in, a grip, and yanked back past the hip, then held up to look at. */
+	private static final Clip DISARM = clip(1, 0, p(0, 0, 0, -0.8f, 0.8f, -4, -34, 0, -12, 6, 18, -5, 44, -24, 40, 36, 0, -24),
+			2, p(0, 0, 0, -2, -3, -26, 38, 0, -34, 5, 34, -5, 92, -34, 0, -26, 0, -34), 4.2, p(0, 0, 0, -1.6f, 1.6f, 4, -42, 0, -18, 7, 22, -6, 20, -20, 40, 30, 0, -30),
+			8, head(p(0, 0, 0, -0.6f, 0.6f, 4, -18, 0, -8, 6, 12, -6, 128, 0, 22, 14, 0, -20), 8, 0, 0), 14, REST);
+	/** Underhand: the arm swings down past the leg and lets go in front of the face. */
+	private static final Clip TRINKET_TOSS = clip(2, 0, p(0, 0, 0, -0.8f, 0.4f, -6, -16, 0, -12, 5, 14, -5, 20, 0, 14, 34, 0, -20), 1.1, p(0, 0, 0, -2.2f, 1, -18, -34, 0, -20, 6, 28, -6, -56, 0, 14, 66, 0, -18),
+			2.4, p(0, 0, 0, -0.6f, -2, 2, 22, 0, -30, 5, 28, -5, 124, -8, 6, -18, 0, -26), 5, p(0, 0, 0, -0.4f, -1.6f, 6, 28, 0, -26, 5, 24, -5, 158, -4, 8, -22, 0, -28), 12, REST);
+	/** Down on one knee and round with the long leg, from the right to the left, close over the ground. */
+	private static final Clip FINISH_SWIPE = clip(2, 0, p(0, 0, 0, -0.6f, 0, -10, -14, 0, -10, 6, 14, -6, 60, 20, 20, 50, -10, -24),
+			1.5, p(0, -72, 0, -0.8f, 0, -30, -26, 0, 54, 14, -56, -6, 50, 0, 50, 64, 0, -44), 3.1, p(0, 14, 0, -1, -1, -16, 24, 0, 72, 2, -62, -6, -34, 0, 58, 44, 0, -66),
+			6, p(0, 104, 0, -1, -0.6f, -18, 34, 0, 68, -2, -60, -6, -44, 0, 66, 30, 0, -78), 10.5, p(0, 52, 0, -0.8f, 0, -22, 10, 0, 34, 6, -30, -8, 20, 0, 36, 30, 0, -40), 18, REST);
 	// ---- Monster Hunter: a hand over the eyes, the weapon low / wound up over the right shoulder / a wide cut from right to left / stone along the blade
 	private static final float[] LOOKING = head(p(0, 0, 0, -0.6f, 0, -14, -16, 0, -14, 6, 16, -6, 34, 10, 14, 142, -44, 0), -4, 0, 0);
 	private static final float[] WOUND_UP = p(0, 0, 0, -1.8f, 1, 8, -46, 0, -26, 7, 26, -6, 168, -14, 34, 118, -74, 0);
@@ -277,6 +288,9 @@ final class Poses {
 			case PICKPOCKET -> PICKPOCKET;
 			case CAUGHT -> CAUGHT;
 			case SLAP -> SLAP;
+			case DISARM -> DISARM;
+			case TRINKET_TOSS -> TRINKET_TOSS;
+			case FINISH_SWIPE -> FINISH_SWIPE;
 			case STUDY -> STUDY;
 			case BIG_CHARGE -> BIG_CHARGE;
 			case BIG_SWING -> BIG_SWING;
@@ -300,9 +314,9 @@ final class Poses {
 	static boolean legs(Move m) {
 		return switch (m) {
 			case HEAVY, FLYING, AXE, AXE_LAND, UPPERCUT, SPIN_KICK, TAKEDOWN, SLAM, WALL_KICK -> true;
-			case SLIDE, SLIDE_KICK, VAULT, WALL_RUN, ROLL, CAUGHT -> true;
 			case SHIELD_BASH, COVER_LEAP, SPRING, BASH_WIDE, FINISH_SHIELD -> true;
 			case STEP_DASH, FLOW_KICK, FINISH_KICKOFF -> true;
+			case SLIDE, SLIDE_KICK, VAULT, WALL_RUN, ROLL, CAUGHT, FINISH_SWIPE -> true;
 			case RIPOSTE, DRAW_CUT -> true;
 			default -> false;
 		};
@@ -316,6 +330,8 @@ final class Poses {
 			case PARRY, BLOCK, BIG_SWING, BONK, DISH_TOSS -> 0.6f;
 			case SHIELD_BASH, SHIELD_THROW, BASH_WIDE, FINISH_SHIELD -> 0.6f;
 			case RIPOSTE -> 1;
+			case DISARM -> 0.8f;
+			case TRINKET_TOSS -> 0.4f;
 			case SWORD_READY, SWORD_PARRY, DRAW_CUT -> 0.6f;
 			default -> 0;
 		};

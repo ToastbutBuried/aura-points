@@ -29,7 +29,7 @@ public enum Move {
 	FINISH_KICKOFF(3, 18, 12), STEP_DASH(0, 8, 5), FLOW_KICK(2, 15, 11),
 	FINISH_CLEAVE(3, 18, 13), BOW_POWER(0, 12, 6),
 	FINISH_PAN(2, 17, 12), PAN_UP(0, 10, 0), PAN_CLANG(0, 9, 2),
-	FINISH_SWIPE(2, 16, 11), DISARM(1, 12, 8), TRINKET_TOSS(1, 11, 8);
+	FINISH_SWIPE(3, 18, 12), DISARM(2, 14, 9), TRINKET_TOSS(2, 12, 8);
 
 	/** When it hits, how long it shows, when the next move may start. */
 	public final int contact, length, cooldown;

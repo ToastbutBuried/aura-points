@@ -4169,6 +4169,13 @@ public final class AuraConfig {
 	public static int GOBLIN_STASH_MOVE_SECONDS = 300, GOBLIN_NEW_MINUTES = 10, GOBLIN_POINTS_PLAYER = 3, GOBLIN_POINTS_MOB = 1;
 	/** Ticks to sneak at a stash to take your own trinket back; seconds after switching the pockets on until you may steal. */
 	public static int GOBLIN_TAKE_BACK_TICKS = 30, GOBLIN_POCKETS_SECONDS = 60;
+	/** Disarm: ticks a mob is without its weapon, the rest after it, ticks until the same mob can lose it again. */
+	public static int GOBLIN_DISARM_TICKS = 100, GOBLIN_DISARM_REST_TICKS = 240, GOBLIN_DISARM_AGAIN_TICKS = 400;
+	/** Thrown trinket: speed out of the hand (0.9 = about 10 blocks), how near mobs must be to hear it, how long they look, the rest after it. */
+	public static float GOBLIN_TOSS_SPEED = 0.9f, GOBLIN_TOSS_RADIUS = 8f;
+	public static int GOBLIN_TOSS_LOOK_TICKS = 80, GOBLIN_TOSS_REST_TICKS = 200;
+	/** Finisher: how long somebody lies on their back after the sweep, mobs and players. */
+	public static int GOBLIN_SWEEP_TICKS = 30, GOBLIN_SWEEP_PLAYER_TICKS = 20;
 
 	// ==== Monster Hunter: HUNTER_
 	/** Sneak and look at an enemy this long, this near; then its weak spots show this long. The same one again only after the rest. */

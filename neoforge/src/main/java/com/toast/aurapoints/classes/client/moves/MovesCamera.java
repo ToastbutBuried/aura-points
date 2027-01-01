@@ -69,6 +69,12 @@ final class MovesCamera {
 			}
 			case CAUGHT -> kick(-7, 5, 4);
 			case SLAP -> kick(1, -4, -3);
+			case DISARM -> kick(2, -3, -2.5f);
+			case TRINKET_TOSS -> kick(-2.5f, -1, -1);
+			case FINISH_SWIPE -> {
+				kick(5, 6, 6);
+				FOV.v += 2;
+			}
 			case BIG_CHARGE -> kick(-1.5f, 2.5f, 2);
 			case BIG_SWING -> {
 				kick(3, -9, -6);
