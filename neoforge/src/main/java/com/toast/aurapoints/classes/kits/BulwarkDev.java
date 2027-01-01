@@ -232,6 +232,8 @@ final class BulwarkDev {
 		});
 		block();
 		bash();
+		wide();
+		finisher();
 		toss();
 		cover();
 		spring();
@@ -386,6 +388,147 @@ final class BulwarkDev {
 		});
 	}
 
+	/** Six in front, one too far to the side, one too far away, and a friend in the middle of it. */
+	private static void wide() {
+		then(20, () -> {
+			raise(a);
+			put(a, 0, 0, 5, 0);
+			h1 = husk(3.4, 0);
+			for (double[] at : new double[][]{{2.4, 1.7}, {2.4, -1.7}, {3.4, 1.1}, {3.4, -1.1}, {3, 2.5}, {0.3, 2.4}, {5.6, 0}}) husk(at[0], at[1]);
+			put(b, 1.8, 0.7, 5, 0);
+			b.setHealth(20);
+			kit(a).perform("grudge 1");
+			kit(a).perform("bash");
+		});
+		then(6, () -> {
+			float[] lost = new float[MOBS.size()];
+			for (int i = 0; i < lost.length; i++) lost[i] = 60 - ((LivingEntity) MOBS.get(i)).getHealth();
+			check("wide bash: five hit, the furthest one of six not " + java.util.Arrays.toString(lost), lost[0] > 0 && lost[1] > 0 && lost[2] > 0 && lost[3] > 0 && lost[4] > 0 && lost[5] == 0);
+			check("  ... nobody beside or too far away", lost[6] == 0 && lost[7] == 0);
+			check("  ... the middle one harder than the others", lost[0] > 2.5f && lost[1] < lost[0] * 0.8f && lost[1] > lost[0] * 0.5f && Math.abs(lost[1] - lost[4]) < 0.01f);
+			check("  ... all five staggered", MOBS.subList(0, 5).stream().allMatch(e -> MovesApi.impl.staggered((LivingEntity) e)));
+			check("  ... not the friend", b.getHealth() == 20);
+			check("  ... the bar is empty", kit(a).resource() == 0);
+		});
+		then(29, () -> {
+			check("  ... the others stagger shorter", MovesApi.impl.staggered(h1) && !MovesApi.impl.staggered((LivingEntity) MOBS.get(1)));
+			clearMobs();
+			put(b, -8, 8, 5, 5);
+			h1 = husk(3.9, 0);
+			raise(a);
+			kit(a).perform("grudge 0.8");
+			kit(a).perform("bash");
+		});
+		then(6, () -> {
+			check("not full: the short bash, as ever", h1.getHealth() == 60 && kit(a).resource() > 0.7f);
+			clearMobs();
+			rest(a);
+		});
+	}
+
+	private static float lost;
+
+	private static void finisher() {
+		then(20, () -> {
+			a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+			put(a, 0, 0, 5, 0);
+			h1 = husk(2, 0);
+			h2 = husk(2, 1);
+			h3 = husk(2, -4);
+			put(b, 2.4, -1, 5, 0);
+			b.setHealth(20);
+			check("no finisher without a stagger", !kit(a).tryFinish(h1));
+			MovesApi.impl.stagger(h1, 40);
+			a.attack(h1);
+			check("a plain click with the sword: no sword hit", h1.getHealth() == 60);
+		});
+		then(6, () -> {
+			lost = 60 - h1.getHealth();
+			check("  ... but the shield slam (" + lost + ")", lost > AuraConfig.CLASSES_FINISHER_DAMAGE * 0.7f && lost <= AuraConfig.CLASSES_FINISHER_DAMAGE + 0.01f);
+			check("  ... it uses the stagger up", !MovesApi.impl.staggered(h1));
+			check("  ... who stands beside is pushed aside (" + (h2.getZ() - O.z) + ")", h2.getZ() > O.z + 1.1);
+			check("  ... far ones and friends are not", Math.abs(h3.getZ() - O.z + 4) < 0.05 && b.getHealth() == 20 && b.getDeltaMovement().horizontalDistance() < 0.05);
+			clearMobs();
+			h1 = husk(2, 0);
+			h2 = husk(2, 1);
+			raise(a);
+		});
+		then(20, () -> {
+			kit(a).perform("grudge 1");
+			MovesApi.impl.stagger(h1, 40);
+			kit(a).perform("bash");
+		});
+		then(6, () -> {
+			check("blocking: the click is the finisher, not the bash (" + (60 - h1.getHealth()) + ")", Math.abs(60 - h1.getHealth() - lost) < 0.01f && kit(a).resource() > 0.9f && a.isUsingItem());
+			check("  ... no damage to who is beside", h2.getHealth() == 60);
+			clearMobs();
+			h1 = husk(2, 0);
+			a.stopUsingItem();
+			rest(a);
+			a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+			a.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		});
+		then(20, () -> {
+			MovesApi.impl.stagger(h1, 40);
+			a.attack(h1);
+		});
+		then(6, () -> {
+			check("the shield in the main hand does it, too", Math.abs(60 - h1.getHealth() - lost) < 0.01f);
+			a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+			check("no shield, no finisher", !kit(a).canFinish(h1));
+			shield(a);
+			a.getCooldowns().addCooldown(Items.SHIELD, 100);
+			check("not with a shield an axe just knocked out", !kit(a).canFinish(h1));
+			a.getCooldowns().removeCooldown(Items.SHIELD);
+			check("(ready again)", kit(a).canFinish(h1));
+			clearMobs();
+			h1 = husk(2, 0);
+			MovesApi.impl.stagger(h1, 60);
+			put(a, 0, 0, 5, 0);
+		});
+		then(14, () -> {
+			// behind the wall, and too far
+			wall(1, true);
+			check("not through a wall", !kit(a).tryFinish(h1));
+			wall(1, false);
+			put(a, -6, 0, 5, 0);
+			check("not from far away", !kit(a).tryFinish(h1));
+			put(a, 0, 0, 5, 0);
+			check("(from here it goes)", kit(a).tryFinish(h1));
+			a.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		});
+		then(6, () -> {
+			check("the shield put away in the middle of it: nothing lands", h1.getHealth() == 60 && MovesApi.impl.staggered(h1));
+			shield(a);
+			clearMobs();
+			h1 = husk(9, 0);
+			raise(a);
+		});
+		then(12, () -> kit(a).perform("throw"));
+		then(5, () -> {
+			check("not while the shield is out", kit(a).flight != null && !kit(a).canFinish(h1));
+			clearMobs();
+		});
+		then(40, () -> {
+			h1 = husk(2, 0);
+			MovesApi.impl.stagger(h1, 60);
+			kit(a).perform("finish");
+			Classes.pick(a, null);
+		});
+		then(6, () -> {
+			check("class put down in the middle of it: nothing lands", h1.getHealth() == 60 && MovesApi.impl.staggered(h1));
+			clearMobs();
+			Classes.pick(a, PlayerClass.BULWARK);
+			rest(a);
+		});
+	}
+
+	/** What the friend reads. */
+	private static boolean reads(ServerPlayer o, String by) {
+		var line = BulwarkFriends.line(o);
+		return by == null ? line == null : line != null && line.getString().equals("Covered by " + by);
+	}
+
 	private static void toss() {
 		then(12, () -> {
 			level(a, 1);
@@ -485,6 +628,7 @@ final class BulwarkDev {
 		});
 		then(6, () -> kit(a).perform("cover BulB"));
 		then(1, () -> {
+			check("the friend reads who covers them", reads(b, "BulA"));
 			Vec3 to = kit(a).leapTo;
 			check("the leap goes between friend and enemy", to != null && to.x > O.x + 5.5 && to.x < O.x + 7.2);
 			if (to == null) return;
@@ -509,6 +653,7 @@ final class BulwarkDev {
 		});
 		then(6, () -> {
 			check("two seconds, no more", kit(a).ward == null && hit(b, by(h1), 6) > 2);
+			check("  ... and the line is gone", reads(b, null));
 			clearMobs();
 			Classes.pick(b, PlayerClass.BULWARK);
 			shield(b);
@@ -528,10 +673,15 @@ final class BulwarkDev {
 			h1 = husk(3, 0.5);
 			check("two Bulwarks cover each other", kit(a).ward == b && kit(b).ward == a);
 			check("  ... without an endless loop, nobody is hurt", hit(a, by(h1), 6) == 0 && hit(b, by(h1), 6) == 0);
+			check("  ... both read it", reads(a, "BulB") && reads(b, "BulA"));
 			clearMobs();
 			Classes.pick(b, null);
+			check("one puts the class down: only their cover ends", reads(a, null) && reads(b, "BulA"));
 			b.stopUsingItem();
 			rest(a);
+		});
+		then(14, () -> {
+			check("shield down: the cover ends early", kit(a).ward == null && reads(b, null));
 		});
 		then(60, () -> {
 			put(a, 0, 0, 5, 0);
