@@ -100,7 +100,6 @@ final class Hunter extends ClassKit {
 	private long finishAt = -1;
 	@Nullable
 	private LivingEntity finishOn;
-	@Nullable
 
 	private static final class Known {
 		float share;
