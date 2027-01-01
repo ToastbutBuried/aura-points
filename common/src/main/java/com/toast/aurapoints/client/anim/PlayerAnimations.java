@@ -89,7 +89,7 @@ public final class PlayerAnimations {
 
 	// ---- cape and elytra: flat on the back of the torso while one of our layers is active (mixins CapePoseMixin, ElytraPoseMixin)
 
-	/** Puts {@code pose} on the torso of our pose, seen from {@code base}; {@code before} = pixels along z the elytra hangs behind it. */
+	/** Takes {@code pose} back to {@code base} and lays it on the turned torso; {@code pivot} = how far behind the spine (blocks) it turns. */
 	private static void onTorso(PoseStack pose, Matrix4f base, Matrix3f normals, float x, float y, float z, Quaternionf turn, float pivot) {
 		pose.last().pose().set(base);
 		pose.last().normal().set(normals);
