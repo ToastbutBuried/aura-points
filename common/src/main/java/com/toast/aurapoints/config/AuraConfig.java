@@ -4219,6 +4219,17 @@ public final class AuraConfig {
 	public static float COOK_FEAST_RANGE = 8f, COOK_TOSS_RANGE = 16f, COOK_LEAVE_RANGE = 10f;
 	public static float COOK_BONK_DAMAGE = 0.5f, COOK_BONK_BALANCE = 0.1f;
 	public static int COOK_BONK_TICKS = 14, COOK_BONK_REST_TICKS = 120;
+	/** The pan (an empty bowl) held up: ticks it knocks projectiles away (a little more with ping), ticks of rest after that. */
+	public static int COOK_PAN_UP_TICKS = 10, COOK_PAN_REST_TICKS = 30;
+	/** Ticks the pan stays hot after a dish is done; ticks whoever it hits meanwhile burns. */
+	public static int COOK_PAN_HOT_TICKS = 600, COOK_PAN_FIRE_TICKS = 40;
+	/** Meat, fish, vegetables and sweet in one pot: its effects last this much longer, and absorption hearts (in steps of 2, 0 = none). */
+	public static float COOK_SPECIAL_FACTOR = 1.5f;
+	public static int COOK_SPECIAL_HEARTS = 2;
+	/** A full pot with only one kind missing waits this many ticks for it. */
+	public static int COOK_SPECIAL_PAUSE_TICKS = 70;
+	/** Ticks of dizziness after the finisher; a boss gets a third of it. */
+	public static int COOK_FINISH_DIZZY_TICKS = 60;
 
 	// ==== Duelist: DUELIST_
 	/** A tap parries for this long, a little longer with ping (one tick per 50 ms, at most the second number). */

@@ -173,12 +173,15 @@ final class CookDev {
 			T.check("rotten flesh: not with good food, not on level 1", kit(a).pot().pieces.size() == 1 && count(a, Items.ROTTEN_FLESH) == 1);
 			add(a, Items.COOKED_SALMON);
 			add(a, Items.CARROT);
-			T.check("three pieces: full, it stirs", kit(a).pot().doneAt >= 0);
+			T.check("three kinds: full, but it waits for the fourth", kit(a).pot().doneAt < 0 && kit(a).waits(kit(a).pot()));
 			hold(a, Items.CARROT, 3);
 			CookPots.put(a, fire());
-			T.check("a fourth stays in the hand", count(a, Items.CARROT) == 3 && kit(a).pot().pieces.size() == 3);
+			T.check("a fourth of a kind that is in stays in the hand", count(a, Items.CARROT) == 3 && kit(a).pot().pieces.size() == 3);
+			add(a, Items.ROTTEN_FLESH);
+			T.check("rotten flesh is no fourth", count(a, Items.ROTTEN_FLESH) == 1 && kit(a).pot().pieces.size() == 3);
+			T.check("the book has a hint for one unknown dish", Cook.book(a).stream().filter(x -> x.startsWith("???|") && x.length() > 4).count() == 1);
 		});
-		T.until("full pot becomes a dish", 40, () -> kit(a).pot() == null);
+		T.until("nothing more comes: it becomes a dish", AuraConfig.COOK_SPECIAL_PAUSE_TICKS + 40, () -> kit(a).pot() == null);
 		T.run(() -> {
 			T.check("Full Camp Stew: " + dishes(a), dishes(a).equals(List.of("Full Camp Stew")));
 			T.check("the fire is as it was", T.level().getBlockState(fire()) == lit && ((CampfireBlockEntity) T.level().getBlockEntity(fire())).getItems().stream().allMatch(ItemStack::isEmpty));
@@ -192,11 +195,44 @@ final class CookDev {
 			T.check("bowl and bottle come back", count(a, Items.BOWL) == 1 && count(a, Items.GLASS_BOTTLE) == 1);
 			T.check("two dishes ready: " + dishes(a), dishes(a).equals(List.of("Full Camp Stew", "Harvest Bowl")));
 		});
-		cook(Items.APPLE);
+		T.run(() -> {
+			fresh(a);
+			add(a, Items.CARROT);
+			add(a, Items.CARROT);
+			add(a, Items.COOKED_BEEF);
+			T.check("three pieces of two kinds: full, it stirs", kit(a).pot().doneAt >= 0);
+			hold(a, Items.APPLE, 1);
+			CookPots.put(a, fire());
+			T.check("no fourth then", count(a, Items.APPLE) == 1 && kit(a).pot().pieces.size() == 3);
+		});
+		T.until("full pot becomes a dish", 40, () -> kit(a).pot() == null);
 		T.run(() -> {
 			hold(a, Items.APPLE, 2);
 			CookPots.put(a, fire());
 			T.check("three dishes: no fourth pot", kit(a).pot() == null && count(a, Items.APPLE) == 2);
+			noDishes();
+		});
+
+		// ---- the signature dish
+		cook(Items.COOKED_BEEF, Items.COOKED_SALMON, Items.CARROT, Items.APPLE);
+		T.run(() -> {
+			T.check("all four kinds: " + dishes(a), dishes(a).equals(List.of("Chef's Special")));
+			T.check("it is in the book", Cook.book(a).stream().anyMatch(x -> x.startsWith("Chef's Special|all four kinds")));
+			fresh(a);
+			kit(a).input("eat", new CompoundTag());
+			int s = left(a, MobEffects.DAMAGE_BOOST), plain = AuraConfig.COOK_MEAT_SECONDS * 20;
+			T.check("a bit of everything, longer (Strength " + s + ")", s > plain && s <= plain * AuraConfig.COOK_SPECIAL_FACTOR && left(a, MobEffects.MOVEMENT_SPEED) > 0 && left(a, MobEffects.REGENERATION) > 0 && left(a, MobEffects.JUMP) > 0);
+			T.check("and two extra hearts (" + a.getAbsorptionAmount() + ", " + left(a, MobEffects.ABSORPTION) + ")", a.getAbsorptionAmount() == 4 && left(a, MobEffects.ABSORPTION) >= s && left(a, MobEffects.ABSORPTION) <= AuraConfig.COOK_MAX_SECONDS * 20);
+		});
+		cook(Items.COOKED_BEEF, Items.COOKED_SALMON, Items.CARROT, Items.APPLE);
+		// after a meal the hands are busy for a second
+		T.pause(15);
+		T.run(() -> {
+			fresh(a);
+			a.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 5000, 0));
+			kit(a).input("eat", new CompoundTag());
+			T.check("a longer absorption stays, nothing is added (" + a.getAbsorptionAmount() + ")", dishes(a).isEmpty() && a.getAbsorptionAmount() == 4 && left(a, MobEffects.ABSORPTION) > 4900);
+			fresh(a);
 			noDishes();
 		});
 
@@ -407,6 +443,9 @@ final class CookDev {
 			kit(a).input("bonk", id(z));
 			T.check("no bonk from 7 blocks", z.getHealth() >= 100);
 			z.discard();
+		});
+		pan();
+		T.run(() -> {
 			// first feat of level 3 starts at zero
 			Classes.setLevel(a, PlayerClass.COOK, 3);
 			noDishes();
@@ -442,12 +481,253 @@ final class CookDev {
 		T.run(() -> {
 			T.check("both ate: Strength " + left(a, MobEffects.DAMAGE_BOOST) + ", " + left(b, MobEffects.DAMAGE_BOOST), left(a, MobEffects.DAMAGE_BOOST) > 500 && left(b, MobEffects.DAMAGE_BOOST) > 500 && left(b, MobEffects.JUMP) > 0);
 			T.check("nothing kept for later", dishes(a).isEmpty());
+			T.check("all four kinds were in: the feast is special for both", a.getAbsorptionAmount() == 4 && b.getAbsorptionAmount() == 4);
 			T.check("nobody has more than " + AuraConfig.COOK_MAX_SECONDS + " s", b.getActiveEffects().stream().allMatch(e -> e.getDuration() <= AuraConfig.COOK_MAX_SECONDS * 20));
+			fresh(a);
+			fresh(b);
+			add(a, Items.COOKED_BEEF);
+			add(b, Items.CARROT);
+			add(a, Items.COOKED_COD);
+			add(a, Items.COOKED_COD);
+			add(b, Items.CARROT);
+			T.check("a full feast waits for the missing kind", kit(a).pot().pieces.size() == 5 && kit(a).pot().doneAt < 0);
+			add(b, Items.APPLE);
+			T.check("and takes it as a sixth", kit(a).pot().pieces.size() == 6 && kit(a).pot().doneAt >= 0 && count(b, Items.APPLE) == 0);
+		});
+		T.until("the special feast is ready", 40, () -> kit(a).pot() == null);
+		T.run(() -> {
+			T.check("both have the extra hearts", a.getAbsorptionAmount() == 4 && b.getAbsorptionAmount() == 4);
 			T.quit(a);
 			T.quit(b);
 			T.clean();
 		});
 		T.end();
+	}
+
+	// ---- the pan
+
+	private static net.minecraft.world.entity.projectile.Projectile shot;
+	private static float before;
+
+	/** Flies at the cook's chest from five blocks away, {@code z} = -1 from the front, 1 from behind. */
+	private static void shoot(net.minecraft.world.entity.projectile.Projectile p, int z) {
+		p.setPos(T.at(0, 5 * z).add(0, 1.25, 0));
+		p.shoot(0, 0.03, -z, 1.6f, 0);
+		T.level().addFreshEntity(p);
+		shot = p;
+	}
+
+	private static net.minecraft.world.entity.projectile.Arrow arrow(LivingEntity from) {
+		var r = new net.minecraft.world.entity.projectile.Arrow(T.level(), from, new ItemStack(Items.ARROW), null);
+		r.pickup = from instanceof ServerPlayer ? net.minecraft.world.entity.projectile.AbstractArrow.Pickup.ALLOWED : net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
+		return r;
+	}
+
+	/** The cook in the middle, looking away from the fire, unhurt, the pan rested. */
+	private static void ready(Item hand) {
+		T.pause(AuraConfig.COOK_PAN_UP_TICKS + AuraConfig.COOK_PAN_REST_TICKS + 2);
+		T.run(() -> {
+			T.put(a, T.at(0, 0));
+			fresh(a);
+			a.invulnerableTime = 0;
+			hold(a, hand, 3);
+			HunterDevSteps.look(a, T.at(0, -8).add(0, 1.6, 0));
+			before = a.getHealth();
+			if (shot != null) shot.discard();
+		});
+	}
+
+	private static boolean hurt() {
+		return a.getHealth() < before;
+	}
+
+	private static void bonk(LivingEntity e) {
+		HunterDevSteps.look(a, e.getBoundingBox().getCenter());
+		kit(a).input("bonk", id(e));
+	}
+
+	private static void pan() {
+		T.run(() -> {
+			Classes.pick(a, null);
+			T.put(b, T.at(-6, 6));
+			fresh(b);
+		});
+		T.pause(4);
+		T.run(() -> Classes.pick(a, PlayerClass.COOK));
+		T.pause(4);
+		ready(Items.BOWL);
+		T.run(() -> {
+			T.check("a new cook's pan is cold", !kit(a).pan().hot());
+			z = T.mob(EntityType.HUSK, T.at(0, -9), 0, 100);
+			kit(a).input("pan", new CompoundTag());
+			shoot(arrow(z), -1);
+		});
+		T.pause(25);
+		T.run(() -> {
+			T.check("pan up: the arrow does nothing", !hurt());
+			T.check("it lies in front, not back at the shooter (" + String.format(java.util.Locale.ROOT, "%.1f", T.at(0, 0).z - shot.getZ()) + ")", shot.isAlive() && shot.position().distanceToSqr(shot.xo, shot.yo, shot.zo) < 1.0E-4 && shot.getY() < a.getY() + 0.4 && shot.getZ() < T.at(0, 0).z && shot.distanceTo(a) < 3);
+			T.check("nobody can pick up a mob's arrow", ((net.minecraft.world.entity.projectile.AbstractArrow) shot).pickup == net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED && shot.getOwner() == z);
+			T.check("the bowls are all there", count(a, Items.BOWL) == 3);
+			shot.discard();
+			// 25 ticks later it still rests
+			kit(a).input("pan", new CompoundTag());
+			shoot(arrow(z), -1);
+		});
+		T.pause(12);
+		T.run(() -> T.check("no second time so soon", hurt()));
+		ready(Items.BOWL);
+		T.run(() -> kit(a).input("pan", new CompoundTag()));
+		T.pause(AuraConfig.COOK_PAN_UP_TICKS + 5);
+		T.run(() -> shoot(arrow(z), -1));
+		T.pause(12);
+		T.run(() -> T.check("too early is too early", hurt()));
+		ready(Items.BOWL);
+		T.run(() -> {
+			kit(a).input("pan", new CompoundTag());
+			shoot(arrow(z), 1);
+		});
+		T.pause(12);
+		T.run(() -> T.check("not from behind", hurt()));
+		ready(Items.STICK);
+		T.run(() -> {
+			kit(a).input("pan", new CompoundTag());
+			shoot(arrow(z), -1);
+		});
+		T.pause(12);
+		T.run(() -> T.check("a stick is no pan", hurt()));
+		ready(Items.BOWL);
+		T.run(() -> {
+			kit(a).input("pan", new CompoundTag());
+			a.hurt(a.damageSources().mobAttack(z), 3);
+			T.check("a fist goes past it", hurt());
+		});
+		ready(Items.BOWL);
+		T.run(() -> {
+			kit(a).input("pan", new CompoundTag());
+			shoot(arrow(b), -1);
+		});
+		T.pause(12);
+		T.run(() -> T.check("a player's arrow stays one to pick up", !hurt() && shot.isAlive() && ((net.minecraft.world.entity.projectile.AbstractArrow) shot).pickup == net.minecraft.world.entity.projectile.AbstractArrow.Pickup.ALLOWED));
+		ready(Items.BOWL);
+		T.run(() -> {
+			kit(a).input("pan", new CompoundTag());
+			var ball = new net.minecraft.world.entity.projectile.SmallFireball(T.level(), z, new net.minecraft.world.phys.Vec3(0, 0, 1));
+			ball.setPos(T.at(0, -3).add(0, 1.2, 0));
+			ball.setDeltaMovement(0, 0, 1);
+			T.level().addFreshEntity(ball);
+			shot = ball;
+		});
+		T.pause(12);
+		T.run(() -> {
+			T.check("a fireball goes out on it", !hurt() && !a.isOnFire() && shot.isRemoved());
+			z.discard();
+		});
+
+		// ---- hot
+		ready(Items.BOWL);
+		T.run(() -> {
+			z = T.mob(EntityType.HUSK, T.at(0, -2), 0, 100);
+			bonk(z);
+			T.check("a cold pan does not burn", z.getHealth() < 100 && z.getRemainingFireTicks() <= 0);
+			z.discard();
+		});
+		cook(Items.BREAD);
+		T.run(() -> {
+			T.check("cooking heats the pan", kit(a).pan().hot());
+			noDishes();
+			hold(a, Items.BOWL, 3);
+			z = T.mob(EntityType.HUSK, T.at(0, -2), 0, 100);
+			bonk(z);
+			T.check("hot bonk: burns for 2 s (" + z.getRemainingFireTicks() + ")", z.getRemainingFireTicks() > 0 && z.getRemainingFireTicks() <= AuraConfig.COOK_PAN_FIRE_TICKS);
+			z.discard();
+		});
+
+		// ---- the finisher
+		ready(Items.STICK);
+		T.run(() -> {
+			z = T.mob(EntityType.HUSK, T.at(0, -2), 0, 100);
+			MovesApi.impl.stagger(z, 60);
+			bonk(z);
+			T.check("no finisher with a stick", !kit(a).pan().finishing());
+			hold(a, Items.BOWL, 3);
+			bonk(z);
+			T.check("finisher: it comes down later than the click", kit(a).pan().finishing() && z.getHealth() >= 100);
+		});
+		T.pause(6);
+		T.run(() -> {
+			float lost = 100 - z.getHealth();
+			T.check("finisher: a real hit (" + lost + "), the stagger is over", lost > 4 && lost <= AuraConfig.CLASSES_FINISHER_DAMAGE + 1.5f && !MovesApi.impl.staggered(z));
+			T.check("it is dizzy (" + left(z, MobEffects.MOVEMENT_SLOWDOWN) + ")", left(z, MobEffects.MOVEMENT_SLOWDOWN) > 0 && left(z, MobEffects.MOVEMENT_SLOWDOWN) <= AuraConfig.COOK_FINISH_DIZZY_TICKS);
+			T.check("the pan was hot: it burns", z.getRemainingFireTicks() > 0);
+			T.check("the bowls are still there", count(a, Items.BOWL) == 3);
+			z.discard();
+		});
+		ready(Items.BOWL);
+		T.run(() -> {
+			z = T.mob(EntityType.WARDEN, T.at(0, -2.5), 0, 500);
+			z.setNoAi(true);
+			MovesApi.impl.stagger(z, 60);
+			bonk(z);
+		});
+		T.pause(6);
+		T.run(() -> {
+			T.check("a boss is hardly dizzy (" + left(z, MobEffects.MOVEMENT_SLOWDOWN) + ")", z.getHealth() < 500 && left(z, MobEffects.MOVEMENT_SLOWDOWN) <= AuraConfig.COOK_FINISH_DIZZY_TICKS / 3 && (z.getEffect(MobEffects.MOVEMENT_SLOWDOWN) == null || z.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 0));
+			z.discard();
+		});
+		ready(Items.BOWL);
+		T.run(() -> {
+			z = T.mob(EntityType.HUSK, T.at(0, -2), 0, 100);
+			MovesApi.impl.stagger(z, 60);
+			bonk(z);
+			z.moveTo(T.at(0, -12));
+		});
+		T.pause(6);
+		T.run(() -> {
+			T.check("gone before it lands: no hit", z.getHealth() >= 100 && !kit(a).pan().finishing());
+			z.discard();
+			T.put(b, T.at(0, -2));
+			MovesApi.impl.stagger(b, 30);
+			boolean enemy = com.toast.aurapoints.classes.core.Aura.enemy(a, b);
+			HunterDevSteps.look(a, b.getEyePosition());
+			T.check("no finisher on friends (enemy: " + enemy + ")", enemy || !kit(a).tryFinish(b));
+			MovesApi.impl.endStagger(b);
+			T.put(b, T.at(-6, 6));
+		});
+
+		// ---- the end of the class ends all of it
+		ready(Items.BOWL);
+		T.run(() -> {
+			kit(a).pan().heat();
+			z = T.mob(EntityType.HUSK, T.at(0, -2), 0, 100);
+			MovesApi.impl.stagger(z, 60);
+			bonk(z);
+			Cook old = kit(a);
+			T.check("before: " + old.pan(), old.pan().hot() && old.pan().finishing());
+			Classes.pick(a, null);
+			T.check("after: " + old.pan(), !old.pan().hot() && !old.pan().finishing());
+		});
+		T.pause(8);
+		T.run(() -> {
+			T.check("the finisher never lands", z.getHealth() >= 100);
+			z.discard();
+			Classes.pick(a, PlayerClass.COOK);
+		});
+		T.pause(4);
+		ready(Items.BOWL);
+		T.run(() -> {
+			z = T.mob(EntityType.HUSK, T.at(0, -9), 0, 100);
+			kit(a).input("pan", new CompoundTag());
+			Classes.pick(a, null);
+			shoot(arrow(z), -1);
+		});
+		T.pause(12);
+		T.run(() -> {
+			T.check("without the class a pan is a bowl", hurt());
+			z.discard();
+			shot.discard();
+			Classes.pick(a, PlayerClass.COOK);
+		});
+		T.pause(4);
 	}
 
 	/** Every food the game knows: which pot it goes in. */

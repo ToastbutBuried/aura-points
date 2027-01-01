@@ -165,8 +165,14 @@ final class Poses {
 			9, p(0, 0, 0, -1, 0, -22, 6, 0, -10, 6, 10, -6, 60, 22, 0, 24, 0, -30), 12, p(0, 0, 0, -1, 0, -24, -6, 0, -10, 6, 10, -6, 72, -8, 0, 24, 0, -30), 16, REST);
 	private static final Clip DISH_TOSS = clip(1, 0, p(0, 0, 0, -1, 0.5f, 4, -40, 0, -20, 5, 18, -5, 44, -30, 40, 40, 0, -24), 2, p(0, 0, 0, -1.2f, -2, -20, 30, 0, -32, 5, 26, -5, 96, -18, 10, -10, 0, -28),
 			5, p(0, 0, 0, -1.2f, -2, -20, 34, 0, -32, 5, 26, -5, 90, -10, 14, -14, 0, -30), 11, REST);
-	private static final Clip BONK = clip(1, 0, p(0, 0, 0, 0.4f, 0.4f, 8, -14, 0, -16, 5, 14, -5, 184, 0, 14, 30, 0, -24), 2, p(0, 0, 0, -1.6f, -2, -30, 14, 0, -32, 5, 28, -5, 74, -8, 0, -16, 0, -26),
-			4, p(0, 0, 0, -1.4f, -1.8f, -26, 12, 0, -30, 5, 26, -5, 84, -8, 0, -14, 0, -26), 11, REST);
+	private static final Clip BONK = clip(1, 0, p(0, 0, 0, 0.4f, 0.4f, 8, -14, 0, -16, 5, 14, -5, 184, 0, 14, 30, 0, -24), 2, p(0, 0, 0, -1.6f, -2, -24, 14, 0, -32, 5, 28, -5, 106, -8, 0, -16, 0, -26),
+			4, p(0, 0, 0, -1.4f, -1.8f, -26, 12, 0, -30, 5, 26, -5, 100, -8, 0, -14, 0, -26), 11, REST);
+	/** The pan flat before the face, the left hand behind it / thrown back by an arrow / with both hands from behind the head. */
+	private static final float[] PAN_FRONT = p(0, 0, 0, -1.6f, 0.8f, -8, 14, 0, -16, 7, 20, -6, 98, 34, 0, 84, -52, 0);
+	private static final Clip PAN_UP = clip(1, 0, p(0, 0, 0, -0.6f, 0, -4, -8, 0, -6, 5, 8, -5, 50, 0, 20, 30, 0, -16), 1.3, PAN_FRONT, 10, PAN_FRONT, 14, REST);
+	private static final Clip PAN_CLANG = clip(1, 0, PAN_FRONT, 1, p(0, 0, 0, -2.2f, 2.4f, 9, 24, 0, -24, 8, 26, -7, 108, 42, 0, 88, -58, 0), 4, p(0, 0, 0, -1.9f, 1.6f, 0, 18, 0, -20, 7, 23, -6, 102, 38, 0, 86, -54, 0), 9, REST);
+	private static final Clip FINISH_PAN = clip(2, 0, p(0, 0, 0, -1, 0.4f, -4, -10, 0, -14, 6, 16, -6, 120, 0, 20, 100, -20, 0), 1.6, p(0, 0, 0, 0.6f, 1.2f, 16, -12, 0, -20, 6, 22, -6, 196, 0, 12, 160, -26, 0),
+			3, p(0, 0, 0, -2.4f, -3, -32, 6, 0, -38, 6, 34, -6, 122, -4, 0, 112, -30, 0), 5.5, p(0, 0, 0, -3.4f, -3, -40, 8, 0, -42, 6, 40, -6, 100, -6, 0, 90, -28, 0), 9, p(0, 0, 0, -3, -2.6f, -34, 6, 0, -38, 6, 36, -6, 96, -6, 0, 70, -20, -10), 18, REST);
 	// ---- Bulwark: the shield on the left arm (Rig mirrors them when it is on the right one)
 	/** Behind the shield, left shoulder in front. */
 	private static final float[] BRACE = p(0, 0, 0, -1.2f, 0, -8, -24, 0, -20, 6, 20, -5, 20, 0, 22, 68, 2, 0);
@@ -212,15 +218,18 @@ final class Poses {
 	private static final float[][] W_READY = {{0, 0, 0, 0}, {1.4f, 0, 0, 52}, {8, 0, 0, 52}, {10, 0, 0, 0}}, W_PARRY = {{0, 0, 0, 52}, {1, -10, 0, -36}, {4, -8, 0, -30}, {9, 0, 0, 0}},
 			W_MISS = {{0, 0, 0, 52}, {2.4f, -70, 0, -20}, {9, -64, 0, -16}, {14, 0, 0, 0}}, W_RIPOSTE = {{0, -40, 0, 0}, {1.8f, -84, 0, 0}, {5, -84, 0, 0}, {12, 0, 0, 0}},
 			W_DRAW = {{0, 0, 0, 0}, {1.2f, 150, 0, 0}, {2.2f, 60, 0, 60}, {3, -70, 0, 0}, {7, -74, 0, 0}, {14, 0, 0, 0}};
+	/** Field Cook: held up, the pan's bottom faces the front; coming down, it lies flat. */
+	private static final float[][] W_PAN_UP = {{0, 0, 0, 0}, {1.3f, 0, -46, 0}, {10, 0, -46, 0}, {14, 0, 0, 0}}, W_PAN_CLANG = {{0, 0, -46, 0}, {1, 8, -60, -14}, {4, 2, -52, 6}, {9, 0, 0, 0}},
+			W_BONK = {{0, 10, 0, 0}, {2, -60, 0, 0}, {4, -58, 0, 0}, {11, 0, 0, 0}}, W_FINISH_PAN = {{0, 0, 0, 0}, {1.6f, 16, 0, 0}, {3, -64, 0, 0}, {5.5f, -66, 0, 0}, {9, -56, 0, 0}, {18, 0, 0, 0}};
 
 	/** Monster Hunter: the blade hangs back, then runs on with the arms; a bow stays square. */
 	private static final float[][] W_CLEAVE = {{0, 0, 0, 0}, {2.6f, 24, 0, 0}, {4, -58, 0, 0}, {9, -54, 0, 0}, {20, 0, 0, 0}}, W_BOW = {{0, 0, 0, 0}, {11, 0, 0, 0}};
-
-	/** A move with the sword in the main hand. */
 	static boolean sword(Move m) {
 		return switch (m) {
 			case SWORD_READY, SWORD_PARRY, PARRY_MISS, RIPOSTE, DRAW_CUT -> true;
 			case FINISH_CLEAVE, BOW_POWER -> true;
+	/** A move with the sword (or the cook's pan) in the main hand: the item stays in view and turns with the wrist. */
+			case BONK, PAN_UP, PAN_CLANG, FINISH_PAN -> true;
 			default -> false;
 		};
 	}
@@ -233,6 +242,10 @@ final class Poses {
 			case RIPOSTE -> W_RIPOSTE;
 			case FINISH_CLEAVE -> W_CLEAVE;
 			case BOW_POWER -> W_BOW;
+			case BONK -> W_BONK;
+			case PAN_UP -> W_PAN_UP;
+			case PAN_CLANG -> W_PAN_CLANG;
+			case FINISH_PAN -> W_FINISH_PAN;
 			default -> W_DRAW;
 		};
 		int i = 0;
@@ -314,6 +327,9 @@ final class Poses {
 			case STIR -> STIR;
 			case DISH_TOSS -> DISH_TOSS;
 			case BONK -> BONK;
+			case PAN_UP -> PAN_UP;
+			case PAN_CLANG -> PAN_CLANG;
+			case FINISH_PAN -> FINISH_PAN;
 			// classes: no pose of their own yet (null = the body does nothing special)
 			default -> null;
 		};
@@ -335,6 +351,7 @@ final class Poses {
 			case SLIDE, SLIDE_KICK, VAULT, WALL_RUN, ROLL, CAUGHT, FINISH_SWIPE -> true;
 			case RIPOSTE, DRAW_CUT -> true;
 			case FINISH_CLEAVE -> true;
+			case FINISH_PAN -> true;
 			default -> false;
 		};
 	}
@@ -346,6 +363,7 @@ final class Poses {
 			case THROW, TAKEDOWN -> 0.5f;
 			case PARRY, BLOCK, BIG_SWING, BONK, DISH_TOSS -> 0.6f;
 			case SHIELD_BASH, SHIELD_THROW, BASH_WIDE, FINISH_SHIELD -> 0.6f;
+			case PAN_UP, PAN_CLANG, FINISH_PAN -> 0.6f;
 			case RIPOSTE -> 1;
 			case DISARM -> 0.8f;
 			case TRINKET_TOSS -> 0.4f;

@@ -56,6 +56,11 @@ final class Cook extends ClassKit {
 	/** Whom this cook fed when: the same friend over and over is one feat. */
 	private final Map<java.util.UUID, Long> fed = new HashMap<>();
 	private long ready;
+	private final CookPan pan = new CookPan(this);
+
+	CookPan pan() {
+		return pan;
+	}
 
 	private void fed(Player who) {
 		Long last = fed.get(who.getUUID());
@@ -76,7 +81,11 @@ final class Cook extends ClassKit {
 				"Right click the fire, empty hand|Done. A short wait does it too|1",
 				"Empty hand + right click a friend|Toss them a dish|1",
 				"Sneak + right click the air|Eat a dish yourself|1",
+				"Three kinds in the pot|A fourth piece fits, if it is the missing kind|1",
 				"Left click with an empty bowl|Bonk|1",
+				"Right click with an empty bowl|Pan up: arrows from the front fall down|1",
+				"Cook, then hit with the bowl|The pan is hot: it burns for a while|1",
+				"Left click a staggered enemy, empty bowl|Finisher: a huge bonk|1",
 				"Rotten food|A dish for your enemies|2",
 				"Friends put food in too|A feast for everybody around|3");
 	}
@@ -96,11 +105,13 @@ final class Cook extends ClassKit {
 		// what is still in the air was not eaten
 		for (Flight f : flying) keep(f.dish);
 		flying.clear();
+		pan.stop();
 	}
 
 	@Override
 	protected void tick() {
 		if (pot != null) tickPot();
+		pan.tick();
 		for (Flight f : new ArrayList<>(flying)) {
 			if (now() < f.at) continue;
 			flying.remove(f);
@@ -137,7 +148,11 @@ final class Cook extends ClassKit {
 			}
 			case "eat" -> eat();
 			case "bonk" -> {
+				if (tryFinish(MovesApi.impl.aimed(player))) return;
 				if (player.level().getEntity(t.getInt("id")) instanceof LivingEntity e) bonk(e);
+			}
+			case "pan" -> {
+				if (now() >= ready - 2) pan.up();
 			}
 			default -> {
 			}
@@ -178,6 +193,15 @@ final class Cook extends ClassKit {
 		return Math.max(1, level() >= 3 && !x.prank() && !guests(x).isEmpty() ? Math.max(AuraConfig.COOK_PIECES, AuraConfig.COOK_FEAST_PIECES) : AuraConfig.COOK_PIECES);
 	}
 
+	/** Full, but the one missing kind would still fit in. */
+	boolean waits(CookPots.Pot x) {
+		return x.pieces.size() == pieces(x) && x.missing() >= 0;
+	}
+
+	boolean room(CookPots.Pot x, int kind) {
+		return x.pieces.size() < pieces(x) || waits(x) && kind == x.missing();
+	}
+
 	private List<ServerPlayer> guests(CookPots.Pot x) {
 		double r = Math.max(1, AuraConfig.COOK_FEAST_RANGE);
 		return x.level.getPlayers(o -> o != player && o.isAlive() && !o.isSpectator() && o.position().distanceToSqr(x.top()) <= r * r && Aura.friendly(player, o));
@@ -200,7 +224,7 @@ final class Cook extends ClassKit {
 			return;
 		}
 		boolean feast = level() >= 3 && !x.prank() && !guests(x).isEmpty();
-		if (x.doneAt < 0 && now() - x.last >= Math.max(1, feast ? AuraConfig.COOK_FEAST_PAUSE_TICKS : AuraConfig.COOK_PAUSE_TICKS)) {
+		if (x.doneAt < 0 && now() - x.last >= Math.max(1, feast ? AuraConfig.COOK_FEAST_PAUSE_TICKS : waits(x) ? AuraConfig.COOK_SPECIAL_PAUSE_TICKS : AuraConfig.COOK_PAUSE_TICKS)) {
 			x.doneAt = now() + stir();
 			CookPots.send(x, true);
 		}
@@ -231,6 +255,11 @@ final class Cook extends ClassKit {
 		CookFood.Dish d = new CookFood.Dish(n, nutrition, saturation);
 		Vec3 at = x.top();
 		discover(d);
+		pan.heat();
+		if (d.special()) {
+			play(at, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.8f, 1.2f);
+			Aura.particles(x.level, ParticleTypes.WAX_ON, at.x, at.y + 0.3, at.z, 14, 0.3, 0.25, 0.3, 0.5);
+		}
 		play(at, SoundEvents.BREWING_STAND_BREW, 0.7f, 1.4f);
 		play(at, SoundEvents.NOTE_BLOCK_BELL.value(), 0.6f, 1.5f);
 		ItemStack icon = new ItemStack(CookFood.icon(d.mask()));
@@ -298,6 +327,8 @@ final class Cook extends ClassKit {
 		t.putString("g", good < 0 ? "" : dishes().get(good).label());
 		t.putString("p", prank < 0 ? "" : dishes().get(prank).label());
 		t.putInt("n", dishes().size());
+		t.putInt("up", CookPan.upTicks());
+		t.putInt("rest", CookPan.restTicks());
 		if (!player.hasDisconnected()) Net.send(player, "cookme", t);
 	}
 
@@ -325,14 +356,14 @@ final class Cook extends ClassKit {
 	static List<String> book(ServerPlayer p) {
 		CompoundTag book = Store.of(p).getCompound("cook").getCompound("book");
 		List<String> l = new ArrayList<>();
-		for (int m : CookFood.book()) l.add(book.contains(String.valueOf(m)) ? CookFood.name(m) + "|" + CookFood.recipe(m) : "???|");
+		for (int m : CookFood.book()) l.add(book.contains(String.valueOf(m)) ? CookFood.name(m) + "|" + CookFood.recipe(m) : "???|" + CookFood.hint(m));
 		return l;
 	}
 
 	// ---- giving
 
 	/** Would this effect be better than what they have? A longer or stronger one always stays. */
-	private static boolean better(LivingEntity e, Holder<MobEffect> what, int ticks, int amplifier) {
+	static boolean better(LivingEntity e, Holder<MobEffect> what, int ticks, int amplifier) {
 		if (ticks <= 0) return false;
 		MobEffectInstance has = e.getEffect(what);
 		return has == null || has.getAmplifier() == amplifier && !has.isInfiniteDuration() && has.getDuration() < ticks;
@@ -345,8 +376,11 @@ final class Cook extends ClassKit {
 		List<Dose> l = new ArrayList<>();
 		int[] seconds = {AuraConfig.COOK_MEAT_SECONDS, AuraConfig.COOK_FISH_SECONDS, AuraConfig.COOK_VEG_SECONDS, AuraConfig.COOK_SWEET_SECONDS};
 		List<Holder<MobEffect>> what = List.of(MobEffects.DAMAGE_BOOST, MobEffects.MOVEMENT_SPEED, MobEffects.REGENERATION, MobEffects.JUMP);
-		int max = Math.max(1, AuraConfig.COOK_MAX_SECONDS) * 20;
+		int max = Math.max(1, AuraConfig.COOK_MAX_SECONDS) * 20, longest = 0;
+		if (d.special()) factor *= Math.max(1, AuraConfig.COOK_SPECIAL_FACTOR);
 		for (int i = 0; i < 4; i++) if (d.n()[i] > 0 && seconds[i] > 0) l.add(new Dose(what.get(i), Math.min(max, Math.round(seconds[i] * 20 * d.n()[i] * factor)), 0));
+		for (Dose x : l) longest = Math.max(longest, x.ticks);
+		if (d.special() && AuraConfig.COOK_SPECIAL_HEARTS > 0 && longest > 0) l.add(new Dose(MobEffects.ABSORPTION, longest, Math.max(0, AuraConfig.COOK_SPECIAL_HEARTS / 2 - 1)));
 		if (d.prank() && AuraConfig.COOK_PRANK_SECONDS > 0) {
 			int t = Math.min(max, AuraConfig.COOK_PRANK_SECONDS * 20 * d.n()[CookFood.PRANK]) / (boss ? 2 : 1);
 			l.add(new Dose(MobEffects.MOVEMENT_SLOWDOWN, t, boss ? 0 : 1));
@@ -454,24 +488,37 @@ final class Cook extends ClassKit {
 	// ---- bonk
 
 	private void bonk(LivingEntity e) {
-		if (!player.getMainHandItem().is(Items.BOWL) || !MovesApi.impl.able(player) || now() < ready - 2 || !player.canInteractWithEntity(e, 1) || !player.hasLineOfSight(e)) return;
+		if (!player.getMainHandItem().is(Items.BOWL) || !MovesApi.impl.able(player) || now() < ready - 2 || pan.finishing() || !player.canInteractWithEntity(e, 1) || !player.hasLineOfSight(e)) return;
 		ready = now() + Move.BONK.cooldown;
 		if (!Aura.enemy(player, e)) {
 			// a friend, a shopkeeper: what the game does with a click
 			player.attack(e);
 			return;
 		}
+		pan.lower();
 		MovesApi.impl.showMove(player, Move.BONK, e);
 		if (!MovesApi.impl.hit(player, e, MovesApi.Kind.CLASS, AuraConfig.COOK_BONK_DAMAGE, AuraConfig.COOK_BONK_BALANCE)) return;
 		player.resetAttackStrengthTicker();
 		Vec3 top = new Vec3(e.getX(), e.getY() + e.getBbHeight(), e.getZ());
 		play(top, SoundEvents.BAMBOO_WOOD_HIT, 1, 0.7f);
 		play(top, SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 0.9f, 0.6f);
+		pan.burn(e);
 		if (!e.isAlive() || Aura.boss(e) || bonked.getOrDefault(e.getId(), 0L) > now()) return;
 		bonked.put(e.getId(), now() + Math.max(20, AuraConfig.COOK_BONK_REST_TICKS));
 		if (e instanceof Player) {
 			if (better(e, MobEffects.CONFUSION, 80, 0)) e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0), player);
 		} else MovesApi.impl.stagger(e, AuraConfig.COOK_BONK_TICKS);
+	}
+
+	@Override
+	protected boolean canFinish(LivingEntity e) {
+		return pan.held() && !pan.finishing() && now() >= ready - 2;
+	}
+
+	@Override
+	protected void finish(LivingEntity e) {
+		ready = now() + Move.FINISH_PAN.cooldown;
+		pan.finish(e);
 	}
 
 	/** The dev command also takes "add x y z": what is in the hand, into the pot there. */
@@ -484,6 +531,6 @@ final class Cook extends ClassKit {
 
 	@Override
 	protected String state() {
-		return String.format(Locale.ROOT, "dishes %s, pot %s, flying %d, book %d", dishes().stream().map(CookFood.Dish::label).toList(), pot == null ? "-" : pot.pieces.size() + " at " + pot.pos.toShortString() + (pot.doneAt >= 0 ? " closing" : ""), flying.size(), mine().getCompound("book").size());
+		return String.format(Locale.ROOT, "dishes %s, pot %s, flying %d, book %d, %s", dishes().stream().map(CookFood.Dish::label).toList(), pot == null ? "-" : pot.pieces.size() + " at " + pot.pos.toShortString() + (pot.doneAt >= 0 ? " closing" : ""), flying.size(), mine().getCompound("book").size(), pan);
 	}
 }

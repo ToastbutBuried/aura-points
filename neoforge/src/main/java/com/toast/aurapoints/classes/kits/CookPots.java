@@ -71,6 +71,13 @@ final class CookPots {
 			return Vec3.atBottomCenterOf(pos).add(0, 0.85, 0);
 		}
 
+		/** The one good kind that is not in yet, -1 = more than one, or none. */
+		int missing() {
+			int m = 0;
+			for (Piece x : pieces) m |= 1 << x.kind;
+			return CookFood.missing(m);
+		}
+
 		boolean prank() {
 			return !pieces.isEmpty() && pieces.get(0).kind == CookFood.PRANK;
 		}
@@ -127,8 +134,8 @@ final class CookPots {
 				return;
 			}
 			pot = new Pot(p.serverLevel(), pos.immutable(), own);
-		} else if (pot.doneAt >= 0 || pot.pieces.size() >= pot.cook.pieces(pot)) {
-			say(p, "The pot is full");
+		} else if (pot.doneAt >= 0 || !pot.cook.room(pot, kind)) {
+			say(p, pot.doneAt < 0 && pot.cook.waits(pot) ? "Only the missing kind still fits" : "The pot is full");
 			return;
 		} else if (pot.prank() != (kind == CookFood.PRANK)) {
 			say(p, "That would spoil it");
@@ -143,7 +150,8 @@ final class CookPots {
 			own.begin(pot);
 		}
 		note(p.server, p.getUUID());
-		if (pot.pieces.size() >= pot.cook.pieces(pot)) pot.doneAt = pot.last + pot.cook.stir();
+		if (pot.cook.waits(pot)) say(p, "Full. But one kind is still missing");
+		else if (pot.pieces.size() >= pot.cook.pieces(pot)) pot.doneAt = pot.last + pot.cook.stir();
 		MovesApi.impl.showMove(p, Move.STIR, null);
 		Vec3 at = pot.top();
 		pot.level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.3f, 1.5f + 0.1f * pot.pieces.size());
@@ -254,7 +262,9 @@ final class CookPots {
 			ListTag l = new ListTag();
 			for (Piece x : pot.pieces) l.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(x.stack.getItem()).toString()));
 			t.put("i", l);
-			t.putInt("max", pot.cook.pieces(pot));
+			boolean waits = pot.cook.waits(pot);
+			t.putInt("max", pot.cook.pieces(pot) + (waits ? 1 : 0));
+			t.putInt("one", waits ? pot.missing() : -1);
 			t.putBoolean("feast", pot.cook.level() >= 3 && !pot.prank() && pot.doneAt < 0);
 			t.putBoolean("prank", pot.prank());
 		}

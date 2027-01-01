@@ -87,6 +87,12 @@ final class MovesCamera {
 			}
 			case DISH_TOSS -> kick(2, -2.5f, -1);
 			case BONK -> kick(4, 0, -1);
+			case PAN_UP -> kick(-1, 0, 0.6f);
+			case PAN_CLANG -> kick(-5, 2, 3);
+			case FINISH_PAN -> {
+				kick(7, 0, -2);
+				FOV.v += 2;
+			}
 			// Bulwark
 			case SHIELD_BASH -> {
 				kick(3.5f, 3, 3);

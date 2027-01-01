@@ -40,6 +40,8 @@ final class ClientCookDraw {
 
 	static final class Pot {
 		int by, max, silent, age;
+		/** Full, but this one kind would still fit in; -1 = no. */
+		int one = -1;
 		BlockPos pos = BlockPos.ZERO;
 		boolean feast, prank;
 		List<ItemStack> items = List.of();
@@ -71,6 +73,7 @@ final class ClientCookDraw {
 			p.by = by;
 			p.pos = BlockPos.of(t.getLong("pos"));
 			p.max = t.getInt("max");
+			p.one = t.getInt("one");
 			p.feast = t.getBoolean("feast");
 			p.prank = t.getBoolean("prank");
 			p.silent = 0;

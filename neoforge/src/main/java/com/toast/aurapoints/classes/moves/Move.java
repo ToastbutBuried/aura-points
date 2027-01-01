@@ -28,7 +28,7 @@ public enum Move {
 	FINISH_SHIELD(3, 18, 12), BASH_WIDE(3, 16, 12),
 	FINISH_KICKOFF(3, 18, 12), STEP_DASH(0, 8, 5), FLOW_KICK(2, 15, 11),
 	FINISH_CLEAVE(4, 20, 14), BOW_POWER(0, 11, 6),
-	FINISH_PAN(2, 17, 12), PAN_UP(0, 10, 0), PAN_CLANG(0, 9, 2),
+	FINISH_PAN(3, 18, 13), PAN_UP(0, 14, 0), PAN_CLANG(0, 9, 2),
 	FINISH_SWIPE(3, 18, 12), DISARM(2, 14, 9), TRINKET_TOSS(2, 12, 8);
 
 	/** When it hits, how long it shows, when the next move may start. */
