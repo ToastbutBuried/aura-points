@@ -608,16 +608,16 @@ final class HunterDev {
 			T.check("the stagger is used up", !MovesApi.impl.staggered(z));
 			T.check("who was not studied is studied now", kit().study() != null && kit().study().target == z && kit().study().gone == 0);
 		});
-		T.pause(AuraConfig.HUNTER_FINISH_AGAIN_TICKS);
+		T.pause(AuraConfig.CLASSES_FINISHER_AGAIN_TICKS);
 		click(HunterSpots.ARMS);
 		T.run(() -> T.check("studied: the spot in the aim breaks, blunt or not, and only that one", kit().study() != null && kit().study().gone == 1 << HunterSpots.ARMS));
-		T.pause(AuraConfig.HUNTER_FINISH_AGAIN_TICKS);
+		T.pause(AuraConfig.CLASSES_FINISHER_AGAIN_TICKS);
 		click(HunterSpots.HEAD);
 		T.run(() -> {
 			T.check("the head breaks and dazes", gone(HunterSpots.HEAD) && MovesApi.impl.staggered(z));
 			T.check("but no finisher after a finisher", !kit().canFinish(z));
 		});
-		T.pause(AuraConfig.HUNTER_FINISH_AGAIN_TICKS);
+		T.pause(AuraConfig.CLASSES_FINISHER_AGAIN_TICKS);
 		T.run(() -> {
 			hold(a, Items.BOW, Items.AIR);
 			MovesApi.impl.stagger(z, 40);

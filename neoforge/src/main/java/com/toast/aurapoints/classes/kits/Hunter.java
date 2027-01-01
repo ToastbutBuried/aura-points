@@ -97,11 +97,10 @@ final class Hunter extends ClassKit {
 	// the bow: the arrow of this very tick is a strong one
 	private long powerAt = -1, bowReady;
 	// the finisher on its way
-	private long finishAt = -1, finishedUntil;
+	private long finishAt = -1;
 	@Nullable
 	private LivingEntity finishOn;
 	@Nullable
-	private UUID finished;
 
 	private static final class Known {
 		float share;
@@ -616,7 +615,7 @@ final class Hunter extends ClassKit {
 
 	@Override
 	protected boolean canFinish(LivingEntity e) {
-		return finishAt < 0 && swingAt < 0 && HunterGear.blade(player.getMainHandItem()) && !(e.getUUID().equals(finished) && now() < finishedUntil);
+		return finishAt < 0 && swingAt < 0 && HunterGear.blade(player.getMainHandItem());
 	}
 
 	@Override
@@ -640,9 +639,6 @@ final class Hunter extends ClassKit {
 		// before the hit: it moves them
 		int zone = reads ? nearest(study) : -1;
 		if (!finisherHit(e)) return;
-		// what breaks now may daze them again: no finisher after a finisher
-		finished = e.getUUID();
-		finishedUntil = now() + AuraConfig.HUNTER_FINISH_AGAIN_TICKS;
 		wear(AuraConfig.HUNTER_WEAR_HIT * 2);
 		play(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9f, 0.6f);
 		play(SoundEvents.MACE_SMASH_AIR, 0.9f, 0.7f);

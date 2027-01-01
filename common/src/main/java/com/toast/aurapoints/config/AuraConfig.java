@@ -4203,9 +4203,8 @@ public final class AuraConfig {
 	public static int HUNTER_BOW_HOLD_TICKS = 20, HUNTER_BOW_REST_TICKS = 60;
 	/** Its speed and its damage next to a normal full shot (above 1.3 the clients draw it slower than it is), and the Balance it takes. */
 	public static float HUNTER_BOW_SPEED = 1.3f, HUNTER_BOW_DAMAGE = 1.1f, HUNTER_BOW_BALANCE = 0.35f;
-	/** Finisher: how far it pushes, and ticks until the same enemy can be finished again (the spot it breaks may daze anew). */
+	/** Finisher: how far it pushes. */
 	public static float HUNTER_FINISH_PUSH = 0.3f;
-	public static int HUNTER_FINISH_AGAIN_TICKS = 60;
 
 	// ==== Field Cook: COOK_
 	/** Pieces in one pot; with friends at the fire (level 3); dishes ready at most. */
