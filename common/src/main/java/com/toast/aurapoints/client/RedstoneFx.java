@@ -374,6 +374,11 @@ public final class RedstoneFx {
 		return Mth.cos(swing * STILT_PACE + (right ? 0 : Mth.PI)) * 0.22f * Math.min(1, amount);
 	}
 
+	/** How high that foot is off the ground: the one that goes with the walk, so walking backwards it is the other one. */
+	private static double stiltLift(float swing, float amount, boolean right, boolean back) {
+		return Math.max(0, Mth.sin(swing * STILT_PACE + (right == back ? Mth.PI : 0))) * 0.1 * amount;
+	}
+
 	private static final float STILT_PACE = 0.6662f * 0.5f;
 	/** From the hip to the sole of a player model, in blocks. */
 	private static final double LEG = 0.70;
@@ -579,9 +584,10 @@ public final class RedstoneFx {
 		double legs = Mth.lerp(partial, r.legsO, r.legs);
 		if (legs > 0.08) {
 			float swing = e.walkAnimation.position(partial), amount = Math.min(1, e.walkAnimation.speed(partial));
+			boolean back = (e.getX() - e.xo) * way.x + (e.getZ() - e.zo) * way.z < -0.01;
 			for (int s = -1; s <= 1; s += 2) {
 				float a = stiltAngle(swing, amount, s > 0);
-				double up = Math.max(0, Mth.sin(swing * STILT_PACE + (s > 0 ? 0 : Mth.PI))) * 0.1 * amount;
+				double up = stiltLift(swing, amount, s > 0, back);
 				Vec3 hip = at.add(right.scale(s * 0.112)).add(0, LEG, 0), down = way.scale(-Mth.sin(a)).add(0, -Mth.cos(a), 0);
 				Vec3 foot = hip.add(down.scale((LEG + legs - up) / Mth.cos(a)));
 				rod(hip.add(down.scale(LEG - 0.12)), foot.subtract(down.scale(0.2)), 0.85f, pose, buffers, cam, light);
