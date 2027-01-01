@@ -403,6 +403,21 @@ final class HunterDev {
 		T.end();
 	}
 
+	private static boolean protect;
+
+	/** The two bots in one party, with party protection on. Without it the mod counts a party member as an enemy like anybody. */
+	private static void party(boolean on) {
+		if (on) {
+			protect = AuraConfig.COMBO_PARTY_PROTECTION;
+			AuraConfig.COMBO_PARTY_PROTECTION = true;
+			Allies.TEST_PARTY.add(a.getUUID());
+			Allies.TEST_PARTY.add(b.getUUID());
+		} else {
+			AuraConfig.COMBO_PARTY_PROTECTION = protect;
+			Allies.TEST_PARTY.clear();
+		}
+	}
+
 	/** Hits fill the study. */
 	private static void hits() {
 		T.run(() -> Classes.setLevel(a, PlayerClass.HUNTER, 1));
@@ -428,7 +443,10 @@ final class HunterDev {
 		T.run(() -> T.check("three hits: studied, nothing broken by it, nothing left over", kit().study() != null && kit().study().target == z && kit().study().gone == 0 && kit().known(z) == 0));
 		for (int zone : new int[]{HunterSpots.ARMS, HunterSpots.LEGS}) strike(zone);
 		T.pause(70);
+		// so many hits: it would be blunt by now
+		T.run(() -> kit().setSharp(1));
 		strike(HunterSpots.HEAD);
+		T.run(() -> T.check("all three broken: it rests", gone(HunterSpots.HEAD) || HunterWounds.resting(z)));
 		T.pause(60);
 		strike(-1);
 		T.run(() -> T.check("while it rests hits read nothing", kit().study() == null && HunterWounds.resting(z) && kit().known(z) == 0));
@@ -469,11 +487,10 @@ final class HunterDev {
 		T.pause(12);
 		T.run(() -> {
 			T.check("an arrow reads a third as well", Math.abs(kit().known(z) - AuraConfig.HUNTER_STUDY_HIT) < 0.01);
-			Allies.TEST_PARTY.add(a.getUUID());
-			Allies.TEST_PARTY.add(b.getUUID());
+			party(true);
 			kit().noted(b);
-			T.check("a friend is never read", kit().known(b) == 0);
-			Allies.TEST_PARTY.clear();
+			T.check("a protected party member is never read", kit().known(b) == 0);
+			party(false);
 		});
 	}
 
@@ -614,12 +631,11 @@ final class HunterDev {
 			T.check("not from far away", !kit().cleaving());
 			T.put(a, z.position().add(0, 0, -2));
 			aim(a, z, -1);
-			Allies.TEST_PARTY.add(a.getUUID());
-			Allies.TEST_PARTY.add(b.getUUID());
+			party(true);
 			MovesApi.impl.stagger(b, 10);
 			T.put(b, a.position().add(1, 0, 0));
-			T.check("not on a friend", !kit().tryFinish(b));
-			Allies.TEST_PARTY.clear();
+			T.check("not on a protected party member", !kit().tryFinish(b) && !kit().cleaving());
+			party(false);
 			T.put(b, T.at(-8, -8));
 			hp = z.getHealth();
 			kit().input("finish", new CompoundTag());
