@@ -79,6 +79,11 @@ final class MovesCamera {
 				FOV.v += 4;
 			}
 			case SPRING -> kick(-5, 0, 0);
+			case BASH_WIDE -> {
+				kick(1.5f, -7, -5);
+				FOV.v += 3;
+			}
+			case FINISH_SHIELD -> kick(-5, 0, -1.5f);
 			// Duelist
 			case SWORD_READY -> kick(-0.6f, -0.8f, -0.8f);
 			case SWORD_PARRY -> {

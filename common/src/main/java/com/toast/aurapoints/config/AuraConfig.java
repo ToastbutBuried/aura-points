@@ -4128,6 +4128,11 @@ public final class AuraConfig {
 	/** Springboard: speed up (1.2 = about 7 blocks) and ahead, the pause per friend, how long the free fall may take. */
 	public static float BULWARK_SPRING_UP = 1.2f, BULWARK_SPRING_AHEAD = 0.3f;
 	public static int BULWARK_SPRING_REST_TICKS = 15, BULWARK_SPRING_FREE_TICKS = 240;
+	/** The bash with a full bar: how far, how wide (the whole angle), how many at most; everybody but the one in the middle gets this share of damage, push and stagger. */
+	public static float BULWARK_WIDE_REACH = 4f, BULWARK_WIDE_DEGREES = 90f, BULWARK_WIDE_SIDE = 0.7f;
+	public static int BULWARK_WIDE_HITS = 5;
+	/** Finisher: enemies this near to the target are pushed aside this much, without damage. */
+	public static float BULWARK_FINISH_NUDGE = 0.3f, BULWARK_FINISH_NUDGE_RANGE = 1.8f;
 
 	// ==== Freerunner: RUNNER_
 	/** Slide: how long, how much faster than running at its start; what it does to whoever stands in the way. */

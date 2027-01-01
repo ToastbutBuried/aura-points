@@ -69,6 +69,11 @@ final class Bulwark extends ClassKit {
 
 	private long bashAt = -1, bashReady;
 	private int bashTarget = -1;
+	private boolean bashWide;
+
+	private long finishAt = -1;
+	@Nullable
+	private LivingEntity finishTarget;
 
 	private long throwAt = -1, throwReady;
 	@Nullable
@@ -81,7 +86,7 @@ final class Bulwark extends ClassKit {
 
 	@Nullable
 	LivingEntity ward;
-	private long wardUntil, coverReady;
+	private long wardUntil, coverReady, wardTold;
 	/** Where the last leap goes, for the tests (a bot has no client to fly it). */
 	@Nullable
 	Vec3 leapTo;
@@ -91,6 +96,8 @@ final class Bulwark extends ClassKit {
 		return List.of(
 				"Right click|Block. Just in time stores the hit|1",
 				"Left click, blocking|Bash with what you stored|1",
+				"The same, bar full|Wide bash, up to five enemies|1",
+				"Click a staggered enemy|Finisher: shield slam|1",
 				"Sprint, blocking|Leap in front of a friend|1",
 				"Sneak + left click, blocking|Throw the shield|2",
 				"Shield up|Friends who jump beside you fly|3");
@@ -199,7 +206,10 @@ final class Bulwark extends ClassKit {
 	@Override
 	protected void input(String action, CompoundTag data) {
 		switch (action) {
-			case "bash" -> bash(data.contains("id") ? data.getInt("id") : -1);
+			// a staggered enemy first, whatever the client thought it was
+			case "bash", "finish" -> {
+				if (!tryFinish(MovesApi.impl.aimed(player))) bash(data.contains("id") ? data.getInt("id") : -1);
+			}
 			case "throw" -> {
 				if (!toss()) Net.send(player, "bulno", new CompoundTag());
 			}
@@ -209,7 +219,7 @@ final class Bulwark extends ClassKit {
 		}
 	}
 
-	/** Dev: bash, throw, cover[ name], grudge n. */
+	/** Dev: bash, finish, throw, cover[ name], grudge n. */
 	@Override
 	protected void perform(String action) {
 		String[] a = action.split(" ");
@@ -235,25 +245,29 @@ final class Bulwark extends ClassKit {
 	private boolean ready() {
 		look();
 		ItemStack s = player.getItemInHand(held);
-		return (up || now() - lowered <= 3 && shield(s) && !player.getCooldowns().isOnCooldown(s.getItem())) && flight == null && throwAt < 0 && able();
+		return (up || now() - lowered <= 3 && shield(s) && !player.getCooldowns().isOnCooldown(s.getItem())) && flight == null && throwAt < 0 && finishAt < 0 && able();
 	}
 
 	// ---- bash
 
 	private void bash(int target) {
 		if (!ready() || now() < bashReady - 2) return;
-		bashReady = now() + Math.max(Move.SHIELD_BASH.cooldown, AuraConfig.BULWARK_BASH_REST_TICKS);
-		bashAt = now() + Move.SHIELD_BASH.contact;
+		bashWide = grudge >= FULL;
+		Move move = bashWide ? Move.BASH_WIDE : Move.SHIELD_BASH;
+		bashReady = now() + Math.max(move.cooldown, AuraConfig.BULWARK_BASH_REST_TICKS);
+		bashAt = now() + move.contact;
 		bashTarget = target;
-		MovesApi.impl.showMove(player, Move.SHIELD_BASH, null);
+		MovesApi.impl.showMove(player, move, null);
 		player.swing(held, false);
-		play(player.getEyePosition(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.4f, 0.75f - 0.15f * grudge);
+		play(player.getEyePosition(), SoundEvents.PLAYER_ATTACK_SWEEP, bashWide ? 0.7f : 0.4f, bashWide ? 0.5f : 0.75f - 0.15f * grudge);
+		if (bashWide) play(player.getEyePosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.9f, 0.7f);
 	}
 
 	private void landBash() {
 		if (!able() || flight != null) return;
+		boolean wide = bashWide;
 		Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
-		double reach = Math.max(1, AuraConfig.BULWARK_BASH_REACH), cos = Math.cos(Math.toRadians(Mth.clamp(AuraConfig.BULWARK_BASH_DEGREES, 5, 90)));
+		double reach = Math.max(1, wide ? AuraConfig.BULWARK_WIDE_REACH : AuraConfig.BULWARK_BASH_REACH), cos = Math.cos(Math.toRadians(Mth.clamp(wide ? AuraConfig.BULWARK_WIDE_DEGREES / 2 : AuraConfig.BULWARK_BASH_DEGREES, 5, 90)));
 		List<LivingEntity> hit = new ArrayList<>();
 		for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach + 1), e -> e != player && !(e instanceof ArmorStand))) {
 			AABB box = e.getBoundingBox();
@@ -265,19 +279,26 @@ final class Bulwark extends ClassKit {
 			if (e.getId() == bashTarget ? Aura.enemy(player, e) : foe(e)) hit.add(e);
 		}
 		if (hit.isEmpty()) return;
+		// wide: the one in the middle takes it all, then the nearest ones, each a little less
+		LivingEntity middle = wide ? middle(hit, eye, look) : null;
+		if (wide) {
+			hit.sort(Comparator.comparingDouble(e -> e == middle ? -1 : e.distanceToSqr(player)));
+			hit = hit.subList(0, Math.min(hit.size(), Math.max(1, AuraConfig.BULWARK_WIDE_HITS)));
+		}
 		float power = grudge;
-		boolean full = power >= FULL, any = false, count = false;
+		boolean full = wide || power >= FULL, any = false, count = false;
 		for (LivingEntity e : hit) {
 			boolean real = real(e);
-			if (!MovesApi.impl.hit(player, e, MovesApi.Kind.CLASS, AuraConfig.BULWARK_BASH_DAMAGE + AuraConfig.BULWARK_BASH_DAMAGE_FULL * power, AuraConfig.BULWARK_BASH_BALANCE + AuraConfig.BULWARK_BASH_BALANCE_FULL * power)) continue;
+			float share = !wide || e == middle ? 1 : Mth.clamp(AuraConfig.BULWARK_WIDE_SIDE, 0, 1);
+			if (!MovesApi.impl.hit(player, e, MovesApi.Kind.CLASS, share * (AuraConfig.BULWARK_BASH_DAMAGE + AuraConfig.BULWARK_BASH_DAMAGE_FULL * power), share * (AuraConfig.BULWARK_BASH_BALANCE + AuraConfig.BULWARK_BASH_BALANCE_FULL * power))) continue;
 			any = true;
 			count |= real;
 			boolean boss = e.getType().is(Tags.EntityTypes.BOSSES);
-			MovesApi.impl.shove(e, away(e).scale((AuraConfig.BULWARK_BASH_PUSH + AuraConfig.BULWARK_BASH_PUSH_FULL * power) * (boss ? 0.3 : 1)).add(0, boss ? 0 : 0.14 + 0.2 * power, 0));
+			MovesApi.impl.shove(e, away(e).scale(share * (AuraConfig.BULWARK_BASH_PUSH + AuraConfig.BULWARK_BASH_PUSH_FULL * power) * (boss ? 0.3 : 1)).add(0, boss ? 0 : 0.14 + 0.2 * power, 0));
 			if (power > 0.5f) MovesApi.impl.watch(e, player);
 			if (full && e.isAlive() && !boss) {
 				if (e.getTags().contains(MovesApi.TAG_UNBEATABLE)) MovesApi.impl.addBalance(e, player, 0.5f);
-				else MovesApi.impl.stagger(e, e instanceof ServerPlayer ? AuraConfig.MOVES_STAGGER_PLAYER_TICKS : AuraConfig.MOVES_STAGGER_TICKS);
+				else MovesApi.impl.stagger(e, Math.round(share * (e instanceof ServerPlayer ? AuraConfig.MOVES_STAGGER_PLAYER_TICKS : AuraConfig.MOVES_STAGGER_TICKS)));
 			}
 		}
 		if (!any) return;
@@ -289,9 +310,80 @@ final class Bulwark extends ClassKit {
 		if (power > 0.4f) play(at, SoundEvents.MACE_SMASH_GROUND, 0.3f + 0.4f * power, 1.1f);
 		Aura.particles(player.serverLevel(), ParticleTypes.CRIT, at.x, at.y, at.z, 6 + (int) (14 * power), 0.2, 0.2, 0.2, 0.3 + 0.3 * power);
 		if (full) Aura.particles(player.serverLevel(), ParticleTypes.GUST, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+		if (wide) {
+			play(at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 0.5f, 0.85f);
+			play(at, SoundEvents.ANVIL_LAND, 0.25f, 0.7f);
+			// the arc it went, far enough out not to cover the own view
+			for (int turn = -36; turn <= 36; turn += 36) {
+				Vec3 c = player.position().add(Vec3.directionFromRotation(0, player.getYRot() + turn).scale(3)).add(0, 1, 0);
+				Aura.particles(player.serverLevel(), ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+			}
+		}
+		jolt(power, false);
+	}
+
+	/** Who the wide bash is for: the one that was clicked, else the one nearest to the crosshair. */
+	private LivingEntity middle(List<LivingEntity> hit, Vec3 eye, Vec3 look) {
+		return hit.stream().max(Comparator.comparingDouble(e -> e.getId() == bashTarget ? 2 : e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look))).orElseThrow();
+	}
+
+	/** It hit something: the own view feels it. */
+	private void jolt(float power, boolean down) {
 		CompoundTag t = new CompoundTag();
 		t.putFloat("p", power);
+		t.putBoolean("down", down);
 		Net.send(player, "bulbash", t);
+	}
+
+	// ---- finisher
+
+	/** The hand with a shield that could be swung: not one in the air, nor one an axe just made useless. */
+	@Nullable
+	private InteractionHand armed() {
+		if (flight != null || throwAt >= 0) return null;
+		if (raised(player)) return player.getUsedItemHand();
+		for (InteractionHand h : InteractionHand.values()) {
+			ItemStack s = player.getItemInHand(h);
+			if (shield(s) && !player.getCooldowns().isOnCooldown(s.getItem())) return h;
+		}
+		return null;
+	}
+
+	@Override
+	protected boolean canFinish(LivingEntity e) {
+		return finishAt < 0 && bashAt < 0 && armed() != null;
+	}
+
+	@Override
+	protected void finish(LivingEntity e) {
+		finishAt = now() + Move.FINISH_SHIELD.contact;
+		finishTarget = e;
+		bashReady = Math.max(bashReady, now() + Move.FINISH_SHIELD.cooldown);
+		MovesApi.impl.showMove(player, Move.FINISH_SHIELD, e);
+		player.swing(armed(), false);
+		play(player.getEyePosition(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, 0.55f);
+		play(player.getEyePosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 0.7f);
+	}
+
+	private void landFinish() {
+		LivingEntity e = finishTarget;
+		finishTarget = null;
+		if (e == null || !able() || armed() == null || !finisherHit(e)) return;
+		Vec3 at = e.position(), c = e.getBoundingBox().getCenter();
+		MovesApi.impl.shove(e, away(e).scale(0.15));
+		// whoever stands right beside it is pushed aside, no more
+		double range = Mth.clamp(AuraConfig.BULWARK_FINISH_NUDGE_RANGE, 0, 6);
+		for (LivingEntity o : player.level().getEntitiesOfClass(LivingEntity.class, e.getBoundingBox().inflate(range), o -> o != e && foe(o) && e.distanceToSqr(o) <= range * range && e.hasLineOfSight(o))) {
+			Vec3 d = o.position().subtract(at).multiply(1, 0, 1);
+			d = d.lengthSqr() < 1.0E-4 ? away(o) : d.normalize();
+			boolean boss = Aura.boss(o);
+			MovesApi.impl.shove(o, d.scale(AuraConfig.BULWARK_FINISH_NUDGE * (boss ? 0.3 : 1)).add(0, boss ? 0 : 0.08, 0));
+		}
+		play(c, SoundEvents.SHIELD_BLOCK, 0.9f, 0.55f);
+		play(c, SoundEvents.MACE_SMASH_GROUND, 0.7f, 0.8f);
+		play(c, SoundEvents.ANVIL_LAND, 0.25f, 0.8f);
+		Aura.particles(player.serverLevel(), ParticleTypes.POOF, at.x, at.y + 0.1, at.z, 10, 0.35, 0.03, 0.35, 0.06);
+		jolt(1, true);
 	}
 
 	// ---- throw
@@ -368,6 +460,7 @@ final class Bulwark extends ClassKit {
 			player.displayClientMessage(net.minecraft.network.chat.Component.literal("No room in front of them"), true);
 			return;
 		}
+		uncover();
 		double way = spot.distanceTo(player.position());
 		int ticks = 4 + (int) Math.ceil(way / 1.5);
 		ward = f;
@@ -383,10 +476,31 @@ final class Bulwark extends ClassKit {
 		if (threat != null) t.putFloat("yaw", (float) (Mth.atan2(-out.x, out.z) * Mth.RAD_TO_DEG));
 		Net.send(player, "bulleap", t);
 		tellMe();
+		showCover(ticks + Math.max(1, AuraConfig.BULWARK_COVER_TICKS));
 		MovesApi.impl.showMove(player, Move.COVER_LEAP, f);
 		play(player.position(), SoundEvents.BREEZE_JUMP, 0.35f, 1.1f);
 		play(player.position(), SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 0.8f);
 		if (f instanceof ServerPlayer o) o.playNotifySound(SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5f, 1.2f);
+	}
+
+	/** The shield everybody sees in front of the friend (0 = gone), and the line the friend reads, who needs neither the class nor the mod. */
+	private void showCover(int ticks) {
+		if (ward == null) return;
+		CompoundTag t = new CompoundTag();
+		t.putInt("by", player.getId());
+		t.putInt("id", ward.getId());
+		t.putInt("n", ticks);
+		Net.sendTracking(player, "bulcov", t);
+		wardTold = now();
+		if (ticks > 0 && ward instanceof ServerPlayer o) BulwarkFriends.tell(o);
+	}
+
+	private void uncover() {
+		if (ward == null) return;
+		LivingEntity was = ward;
+		showCover(0);
+		ward = null;
+		if (was instanceof ServerPlayer o) BulwarkFriends.tell(o);
 	}
 
 	/** Whom the friend has to fear: who just hit them, who is after them, else the nearest monster. */
@@ -431,6 +545,14 @@ final class Bulwark extends ClassKit {
 			Vec3 c = a.lerp(b, i / 4.0);
 			Aura.particles(player.serverLevel(), ParticleTypes.ENCHANTED_HIT, c.x, c.y, c.z, 1, 0.03, 0.03, 0.03, 0);
 		}
+		// it rings on the shield they see
+		CompoundTag t = new CompoundTag();
+		t.putInt("by", player.getId());
+		Net.sendTracking(player, "bulclang", t);
+		Vec3 c = a.add(Vec3.directionFromRotation(0, player.getYHeadRot()).scale(0.7));
+		play(c, SoundEvents.SHIELD_BLOCK, 0.8f, 1.25f);
+		play(c, SoundEvents.ANVIL_LAND, 0.2f, 1.7f);
+		Aura.particles(player.serverLevel(), ParticleTypes.CRIT, c.x, c.y, c.z, 8, 0.15, 0.25, 0.15, 0.35);
 		// the friend's hit already has the difficulty in it, ours would get it once more
 		player.hurt(source, source.scalesWithDifficulty() && player.level().getDifficulty() == net.minecraft.world.Difficulty.HARD ? amount / 1.5f : amount);
 	}
@@ -499,6 +621,9 @@ final class Bulwark extends ClassKit {
 		t.putInt("ward", ward == null ? -1 : ward.getId());
 		t.putFloat("range", AuraConfig.BULWARK_COVER_RANGE);
 		t.putInt("bash", Math.max(Move.SHIELD_BASH.cooldown, AuraConfig.BULWARK_BASH_REST_TICKS));
+		t.putFloat("reach", AuraConfig.BULWARK_BASH_REACH);
+		t.putFloat("wide", AuraConfig.BULWARK_WIDE_REACH);
+		t.putFloat("far", AuraConfig.BULWARK_THROW_RANGE);
 		Net.send(player, "bulme", t);
 	}
 
@@ -510,13 +635,14 @@ final class Bulwark extends ClassKit {
 
 	@Override
 	protected void stop() {
+		uncover();
 		BulwarkFriends.ALL.remove(this);
 		if (flight != null) flight.over();
 		if (throwItem != null) player.getCooldowns().removeCooldown(throwItem);
 		flight = null;
 		throwItem = null;
-		throwAt = bashAt = -1;
-		ward = null;
+		throwAt = bashAt = finishAt = -1;
+		finishTarget = null;
 		grudge = 0;
 		weigh();
 	}
@@ -531,6 +657,10 @@ final class Bulwark extends ClassKit {
 			bashAt = -1;
 			landBash();
 		}
+		if (finishAt >= 0 && now >= finishAt) {
+			finishAt = -1;
+			landFinish();
+		}
 		if (flight != null) flight.tick();
 		else if (throwAt >= 0 && now >= throwAt) {
 			throwAt = -1;
@@ -538,8 +668,12 @@ final class Bulwark extends ClassKit {
 		}
 		// the shield went down for longer than a blink, or they walked off: no more cover
 		if (ward != null && (now > wardUntil || !ward.isAlive() || ward.isRemoved() || ward.level() != player.level() || !up && now - lowered > 10)) {
-			ward = null;
+			uncover();
 			tellMe();
+		} else if (ward instanceof ServerPlayer o && now - wardTold >= 40 && wardUntil - now > 10) {
+			// a longer cover than the line stays by itself
+			wardTold = now;
+			BulwarkFriends.tell(o);
 		}
 		if (up && level() >= 3 && player.onGround()) {
 			for (ServerPlayer o : List.copyOf(player.serverLevel().players())) {

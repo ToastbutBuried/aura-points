@@ -10,9 +10,14 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -35,7 +40,14 @@ final class ClientBulwark extends ClientKit {
 	private static ClientBulwark it;
 
 	private int clock, bashReady, throwReady, coverReady, buffered = -100, bashRest = 16, ward = -1;
-	private float range = 8;
+	private float range = 8, reach = 3.2f, wide = 4, far = 16;
+	/** Attack key held for so many ticks: only a fresh click finishes, not the one that still digs. */
+	private int attackFor, quiet;
+	/** For the hint: somebody to bash / in the wide cone / to throw at, and a friend who was just hit. */
+	private boolean canBash, canWide, canThrow;
+	private int friendHurt = -100, besideFor;
+	@Nullable
+	private Player beside;
 	/** The use key still held from before the throw: it must not suddenly use what is in the other hand. */
 	private boolean swallow;
 	@Nullable
@@ -58,6 +70,9 @@ final class ClientBulwark extends ClientKit {
 			ward = t.getInt("ward");
 			range = t.getFloat("range");
 			bashRest = Math.max(1, t.getInt("bash"));
+			reach = t.getFloat("reach");
+			wide = t.getFloat("wide");
+			far = t.getFloat("far");
 		});
 		Net.onClient("bulno", t -> {
 			// the server did not let us throw: the shield can be raised again
@@ -69,7 +84,8 @@ final class ClientBulwark extends ClientKit {
 		Net.onClient("bulleap", this::leap);
 		Net.onClient("bulbash", t -> {
 			float power = t.getFloat("p");
-			ClientMoves.kick(-3 - 6 * power, 1 + 2 * power, 2 * power);
+			if (t.getBoolean("down")) ClientMoves.kick(9, 0, 3);
+			else ClientMoves.kick(-3 - 6 * power, 1 + 2 * power, 2 * power);
 		});
 		Net.onClient("bulup", t -> ClientMoves.kick(-9, 0, 2));
 	}
@@ -81,7 +97,10 @@ final class ClientBulwark extends ClientKit {
 		thrown = null;
 		ward = -1;
 		buffered = -100;
-		throwReady = coverReady = bashReady = 0;
+		throwReady = coverReady = bashReady = quiet = attackFor = 0;
+		canBash = canWide = canThrow = false;
+		friendHurt = -100;
+		looked = beside = null;
 	}
 
 	static boolean blocking(LocalPlayer p) {
@@ -102,10 +121,15 @@ final class ClientBulwark extends ClientKit {
 	private void keys(Minecraft mc, LocalPlayer p) {
 		// nobody else counts these: old presses must not come up later
 		boolean sprint = false, click = false;
+		attackFor = mc.options.keyAttack.isDown() ? attackFor + 1 : 0;
 		while (mc.options.keySprint.consumeClick()) sprint = true;
 		if (!blocking(p) || mc.screen != null || !ClientMoves.free()) return;
 		while (mc.options.keyAttack.consumeClick()) click = true;
 		if (click) buffered = clock;
+		if (clock - buffered <= 5 && clock >= quiet && ClientClasses.finish) {
+			slam();
+			return;
+		}
 		if (clock - buffered <= 5 && clock >= bashReady) {
 			buffered = -100;
 			if (p.isShiftKeyDown() && ClientClasses.level >= 2 && clock >= throwReady) toss(p);
@@ -121,12 +145,22 @@ final class ClientBulwark extends ClientKit {
 		}
 	}
 
+	/** The finisher, shield up or not. Whom it is for the server knows. */
+	private void slam() {
+		buffered = -100;
+		quiet = clock + Move.FINISH_SHIELD.cooldown;
+		bashReady = Math.max(bashReady, quiet);
+		send("finish");
+		ClientMoves.show(Move.FINISH_SHIELD, -1);
+	}
+
 	private void bash(Minecraft mc, LocalPlayer p) {
-		bashReady = clock + bashRest;
+		Move move = full() ? Move.BASH_WIDE : Move.SHIELD_BASH;
+		bashReady = clock + Math.max(move.cooldown, bashRest);
 		CompoundTag t = new CompoundTag();
 		if (mc.hitResult instanceof EntityHitResult eh) t.putInt("id", eh.getEntity().getId());
 		send("bash", t);
-		ClientMoves.show(Move.SHIELD_BASH, -1);
+		ClientMoves.show(move, -1);
 		// the weight goes with it: a short step, never over an edge
 		if (!p.onGround() || p.input.forwardImpulse < 0) return;
 		Vec3 d = Vec3.directionFromRotation(0, p.getYRot());
@@ -167,6 +201,15 @@ final class ClientBulwark extends ClientKit {
 
 	@Override
 	void click(LocalPlayer p, InputEvent.InteractionKeyMappingTriggered event) {
+		if (event.isAttack()) {
+			// in the middle of the slam the sword stays down; one click is one hit
+			boolean busy = clock < quiet;
+			if (!busy && (!ClientClasses.finish || attackFor > 1 || !ClientMoves.free())) return;
+			event.setCanceled(true);
+			event.setSwingHand(false);
+			if (!busy) slam();
+			return;
+		}
 		if (!swallow || !event.isUseItem()) return;
 		event.setCanceled(true);
 		event.setSwingHand(false);
@@ -176,7 +219,47 @@ final class ClientBulwark extends ClientKit {
 	void tick(LocalPlayer p) {
 		clock++;
 		if (swallow && (!Minecraft.getInstance().options.keyUse.isDown() || thrown == null || clock > bashReady && !p.getCooldowns().isOnCooldown(thrown))) swallow = false;
-		looked = blocking(p) && to == null && clock >= coverReady ? friend(p) : null;
+		boolean up = blocking(p);
+		looked = to == null && clock >= coverReady && holds(p) ? friend(p) : null;
+		if (looked != null && looked.hurtTime > 0) friendHurt = clock;
+		if (clock % 4 == 0) look(p, up);
+	}
+
+	/** A shield in a hand that could go up right now. */
+	private static boolean holds(LocalPlayer p) {
+		for (InteractionHand h : InteractionHand.values()) {
+			ItemStack s = p.getItemInHand(h);
+			if (BulwarkShield.isShield(s) && !p.getCooldowns().isOnCooldown(s.getItem())) return true;
+		}
+		return false;
+	}
+
+	private static boolean full() {
+		return ClientClasses.bar >= 0.9f;
+	}
+
+	/** What is around, for the hint line only. */
+	private void look(LocalPlayer p, boolean up) {
+		canBash = canWide = canThrow = false;
+		Player was = beside;
+		beside = null;
+		if (!up && !(full() && holds(p))) return;
+		Vec3 eye = p.getEyePosition(), look = p.getLookAngle(), ahead = Vec3.directionFromRotation(0, p.getYRot());
+		boolean toss = up && ClientClasses.level >= 2 && clock >= throwReady;
+		for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(toss ? far : wide + 1), e -> e instanceof Enemy && e.isAlive() && !(e instanceof OwnableEntity))) {
+			Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+			double away = Math.sqrt(e.getBoundingBox().distanceToSqr(eye));
+			boolean front = to.multiply(1, 0, 1).normalize().dot(ahead) > 0.7, line = toss && away > wide && away < far && to.normalize().dot(look) > 0.97;
+			if (!(front && away <= wide) && !line || !p.hasLineOfSight(e)) continue;
+			canWide |= away <= wide;
+			canBash |= away <= reach;
+			canThrow |= line;
+		}
+		if (up && ClientClasses.level >= 3 && p.onGround()) {
+			for (Player o : p.level().players()) if (o != p && o.isAlive() && !o.isSpectator() && !o.isInvisible() && o.onGround() && o.distanceToSqr(p) < 1.8 * 1.8) beside = o;
+		}
+		// they stand there for a whole fight: said once is enough
+		besideFor = beside != null && beside == was ? besideFor + 1 : 0;
 	}
 
 	// ---- the leap
@@ -224,21 +307,30 @@ final class ClientBulwark extends ClientKit {
 	@Override
 	@Nullable
 	Component hint(LocalPlayer p) {
-		if (!blocking(p)) return null;
+		if (to != null || clock < quiet) return null;
+		boolean hurt = looked != null && clock - friendHurt < 40;
+		if (!blocking(p)) {
+			// only what is worth raising the shield for
+			if (hurt) return Component.literal("Block + sprint: cover " + looked.getName().getString());
+			return full() && canWide ? Component.literal("Block + click: wide bash") : null;
+		}
+		// sneaking, a click is the throw and nothing else
+		if (ClientClasses.level >= 2 && p.isShiftKeyDown() && clock >= throwReady) return Component.literal("Click: throw the shield");
+		if (full() && canWide && !hurt && clock >= bashReady) return Component.literal("Click: wide bash");
 		if (ward >= 0) {
 			Entity w = p.level().getEntity(ward);
 			if (w != null) return Component.literal("Covering " + w.getName().getString());
 		}
 		if (looked != null) return Component.literal("Sprint: cover " + looked.getName().getString());
-		if (ClientClasses.level >= 2 && p.isShiftKeyDown() && clock >= throwReady) return Component.literal("Click: throw the shield");
-		if (ClientClasses.bar >= 0.9f) return Component.literal("Click: full bash");
-		return null;
+		if (ClientClasses.bar >= 0.35f && canBash && clock >= bashReady) return Component.literal("Click: bash");
+		if (canThrow && !canWide) return Component.literal("Sneak + click: throw the shield");
+		return beside != null && besideFor < 15 ? Component.literal(beside.getName().getString() + " can jump off your shield") : null;
 	}
 
 	/** A full bar shines. */
 	@Override
 	void hud(GuiGraphics g, LocalPlayer p, float partial) {
-		if (ClientClasses.bar < 0.9f) return;
+		if (!full()) return;
 		int x = g.guiWidth() / 2 - 20, y = g.guiHeight() / 2 + 38, a = 110 + (int) (100 * Mth.sin((clock + partial) * 0.35f));
 		g.renderOutline(x - 1, y - 1, 42, 4, Mth.clamp(a, 0, 255) << 24 | 0xFFFFFF);
 	}

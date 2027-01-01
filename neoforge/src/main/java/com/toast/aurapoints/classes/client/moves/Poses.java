@@ -148,11 +148,19 @@ final class Poses {
 			8, p(-4, 0, 0, 0, 0, -10, -24, 0, -34, 6, 46, -8, -30, 0, 60, 80, 8, 0), 10, p(0, 0, 0, -4.2f, -1, -22, -26, 0, -38, 9, 44, -9, -16, 0, 40, 76, 6, 0), 14, BRACE);
 	private static final Clip SPRING = clip(1, 0, p(0, 0, 0, -4.4f, 0, -22, 0, 0, 30, 10, 26, -10, 40, 0, 20, 96, -16, 0),
 			1.4, p(0, 0, 0, 0.8f, 0, 5, 0, 0, -4, 8, 4, -8, -20, 0, 46, 146, -14, 0), 4.6, p(0, 0, 0, 0.4f, 0, 4, 0, 0, -4, 8, 4, -8, -16, 0, 42, 142, -14, 0), 10, BRACE);
+	/** Full bar: wound up across the chest, then the whole body turns and the shield goes from one side to the other. */
+	private static final Clip BASH_WIDE = clip(2, 0, BRACE, 1.7, p(0, -18, 0, -2.6f, 1.5f, -2, -50, 0, -4, 8, 22, -6, 44, 24, 0, 84, -46, 0),
+			3, p(0, 4, 0, -2.8f, -4.5f, -18, 20, 0, -42, 8, 42, -6, -30, 0, 38, 84, 8, 0), 5.4, p(0, 14, 0, -2.8f, -4.2f, -14, 46, 0, -40, 9, 40, -7, -38, 0, 46, 80, 32, -10),
+			9, p(0, 8, 0, -2, -2, -10, 22, 0, -28, 7, 28, -6, -6, 0, 30, 74, 18, -5), 16, BRACE);
+	/** Up on the toes with the shield over the head, then down on them with all the weight. */
+	private static final Clip FINISH_SHIELD = clip(2, 0, BRACE, 1.8, p(0, 0, 0, 1.4f, 1.2f, 15, -12, 0, -14, 6, 20, -5, 66, 0, 24, 184, -8, 0),
+			3, p(0, 0, 0, -4.2f, -3.5f, -40, -8, 0, -34, 7, 58, -7, -46, 0, 34, 102, -2, 0), 7, p(0, 0, 0, -4, -3.3f, -37, -8, 0, -33, 7, 56, -7, -42, 0, 34, 97, -2, 0),
+			11, p(0, 0, 0, -2.4f, -1.5f, -20, -16, 0, -24, 6, 34, -6, -10, 0, 28, 80, 0, 0), 18, BRACE);
 
 	/** A move with the shield: the item stays in view, and the pose belongs to the arm that has it. */
 	static boolean shield(Move m) {
 		return switch (m) {
-			case SHIELD_BASH, SHIELD_THROW, SHIELD_CATCH, COVER_LEAP, SPRING -> true;
+			case SHIELD_BASH, SHIELD_THROW, SHIELD_CATCH, COVER_LEAP, SPRING, BASH_WIDE, FINISH_SHIELD -> true;
 			default -> false;
 		};
 	}
@@ -219,6 +227,8 @@ final class Poses {
 			case SHIELD_CATCH -> SHIELD_CATCH;
 			case COVER_LEAP -> COVER_LEAP;
 			case SPRING -> SPRING;
+			case BASH_WIDE -> BASH_WIDE;
+			case FINISH_SHIELD -> FINISH_SHIELD;
 			case SWORD_READY -> SWORD_READY;
 			case SWORD_PARRY -> SWORD_PARRY;
 			case PARRY_MISS -> PARRY_MISS;
@@ -275,7 +285,7 @@ final class Poses {
 		return switch (m) {
 			case HEAVY, FLYING, AXE, AXE_LAND, UPPERCUT, SPIN_KICK, TAKEDOWN, SLAM, WALL_KICK -> true;
 			case SLIDE, SLIDE_KICK, VAULT, WALL_RUN, ROLL, CAUGHT -> true;
-			case SHIELD_BASH, COVER_LEAP, SPRING -> true;
+			case SHIELD_BASH, COVER_LEAP, SPRING, BASH_WIDE, FINISH_SHIELD -> true;
 			case RIPOSTE, DRAW_CUT -> true;
 			default -> false;
 		};
@@ -287,7 +297,7 @@ final class Poses {
 			case JAB, CROSS, REACH, THROW_ARROW -> 1;
 			case THROW, TAKEDOWN -> 0.5f;
 			case PARRY, BLOCK, BIG_SWING, BONK, DISH_TOSS -> 0.6f;
-			case SHIELD_BASH, SHIELD_THROW -> 0.6f;
+			case SHIELD_BASH, SHIELD_THROW, BASH_WIDE, FINISH_SHIELD -> 0.6f;
 			case RIPOSTE -> 1;
 			case SWORD_READY, SWORD_PARRY, DRAW_CUT -> 0.6f;
 			default -> 0;

@@ -5,6 +5,7 @@ import com.toast.aurapoints.classes.core.Aura;
 import com.toast.aurapoints.config.AuraConfig;
 import com.toast.aurapoints.classes.core.MovesApi;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +22,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -62,6 +64,20 @@ final class BulwarkFriends {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void onBlock(LivingShieldBlockEvent event) {
 		if (event.getBlocked() && event.getBlockedDamage() > 0 && event.getEntity() instanceof ServerPlayer p && Classes.kit(p) instanceof Bulwark b) b.blocked(passing);
+	}
+
+	/** What a covered friend reads right now, null = nobody covers them. */
+	@Nullable
+	static Component line(ServerPlayer o) {
+		for (Bulwark b : ALL) if (b.ward == o) return Component.literal("Covered by " + b.player.getName().getString()).withStyle(s -> s.withColor(PlayerClass.BULWARK.color));
+		return null;
+	}
+
+	/** Over the hotbar, where everybody can read it, with or without the mod. Over = wiped at once. */
+	static void tell(ServerPlayer o) {
+		if (o.hasDisconnected()) return;
+		Component line = line(o);
+		o.displayClientMessage(line == null ? Component.empty() : line, true);
 	}
 
 	// ---- springboard

@@ -181,7 +181,9 @@ public final class BulwarkShield {
 			THROW = {{0, 0, 0, 0, 0, 0, 0}, {1.7f, -0.6f, -0.06f, 0.2f, 38, 10, 24}, {3, 0.1f, 0.12f, -0.9f, -30, 24, -30}, {6, 0.7f, 0, -1.4f, -60, 40, -50}, {13, 0, -0.6f, 0, 0, 0, 0}},
 			CATCH = {{0, 0, 0, 0, 0, 0, 0}, {1.1f, -0.06f, 0.08f, 0.32f, 8, 14, 9}, {3.4f, -0.04f, 0.05f, 0.2f, 5, 9, 6}, {9, 0, 0, 0, 0, 0, 0}},
 			LEAP = {{0, 0, 0, 0, 0, 0, 0}, {2.4f, -0.2f, 0.14f, -0.2f, -6, -6, 8}, {8, -0.18f, 0.12f, -0.18f, -6, -5, 7}, {10, -0.1f, -0.14f, 0, 0, 6, 0}, {14, 0, 0, 0, 0, 0, 0}},
-			UP = {{0, 0, -0.2f, 0, 0, 0, 0}, {1.4f, -0.2f, 0.62f, -0.1f, 0, -40, 0}, {4.6f, -0.2f, 0.52f, -0.1f, 0, -34, 0}, {10, 0, 0, 0, 0, 0, 0}};
+			UP = {{0, 0, -0.2f, 0, 0, 0, 0}, {1.4f, -0.2f, 0.62f, -0.1f, 0, -40, 0}, {4.6f, -0.2f, 0.52f, -0.1f, 0, -34, 0}, {10, 0, 0, 0, 0, 0, 0}},
+			WIDE = {{0, 0, 0, 0, 0, 0, 0}, {1.7f, -0.72f, 0.02f, 0.1f, 34, 0, 10}, {3, -0.2f, 0.1f, -0.62f, -6, -6, -6}, {5.4f, 0.42f, 0.06f, -0.5f, -46, -4, -14}, {9, 0.3f, -0.08f, -0.2f, -24, 0, -6}, {16, 0, 0, 0, 0, 0, 0}},
+			FINISH = {{0, 0, 0, 0, 0, 0, 0}, {1.8f, -0.22f, 0.62f, 0.15f, 0, 38, 0}, {3, -0.32f, -0.04f, -0.72f, -4, -52, 0}, {7, -0.3f, -0.08f, -0.64f, -4, -48, 0}, {18, 0, 0, 0, 0, 0, 0}};
 
 	private static float[][] keys(Move m) {
 		return switch (m) {
@@ -189,11 +191,13 @@ public final class BulwarkShield {
 			case SHIELD_THROW -> THROW;
 			case SHIELD_CATCH -> CATCH;
 			case COVER_LEAP -> LEAP;
+			case BASH_WIDE -> WIDE;
+			case FINISH_SHIELD -> FINISH;
 			default -> UP;
 		};
 	}
 
-	private static final Move[] MOVES = {Move.SHIELD_BASH, Move.SHIELD_THROW, Move.SHIELD_CATCH, Move.COVER_LEAP, Move.SPRING};
+	private static final Move[] MOVES = {Move.SHIELD_BASH, Move.SHIELD_THROW, Move.SHIELD_CATCH, Move.COVER_LEAP, Move.SPRING, Move.BASH_WIDE, Move.FINISH_SHIELD};
 
 	@SubscribeEvent
 	public static void onHand(RenderHandEvent event) {
