@@ -290,6 +290,8 @@ public final class Moves implements MovesApi.Impl {
 	// ---- telling the clients
 
 	static void show(ServerPlayer p, Move m, @Nullable Entity target) {
+		// whoever does something is not idle: a little idle move would hide what is in their hand
+		com.toast.aurapoints.ability.IdleAnimations.markActive(p);
 		CompoundTag t = new CompoundTag();
 		t.putInt("id", p.getId());
 		t.putInt("m", m.ordinal());

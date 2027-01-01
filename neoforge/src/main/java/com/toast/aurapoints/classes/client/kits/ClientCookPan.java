@@ -116,14 +116,18 @@ final class ClientCookPan {
 		if (p.tickCount % 4 != 0) return;
 		int side = p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		boolean own = p == mc.player && mc.options.getCameraType().isFirstPerson();
+		float up = ClientMoves.time(p.getId(), Move.PAN_UP, 1);
+		boolean front = up >= 0 && up < 11;
 		Vec3 at;
 		if (own) {
-			// over the pan as it is drawn: low on the right of the view
+			// over the pan as it is drawn: low on the right of the view, in front while it is up. The hand is always drawn with a field
+			// of view of 70, the world with the player's own
 			Vec3 look = p.getViewVector(1), right = Vec3.directionFromRotation(0, p.getYRot() + 90), above = right.cross(look);
-			at = p.getEyePosition().add(look.scale(1.0)).add(right.scale(side * 0.45)).add(above.scale(-0.32));
+			double wide = Math.tan(mc.options.fov().get() * Mth.DEG_TO_RAD / 2) / Math.tan(35 * Mth.DEG_TO_RAD);
+			at = p.getEyePosition().add(look).add(right.scale(side * (front ? 0.33 : 0.72) * wide)).add(above.scale((front ? 0.16 : -0.16) * wide));
 		} else {
 			Vec3 look = Vec3.directionFromRotation(0, p.yBodyRot), right = Vec3.directionFromRotation(0, p.yBodyRot + 90);
-			at = p.position().add(look.scale(0.75)).add(right.scale(side * 0.4)).add(0, 0.85 * p.getScale(), 0);
+			at = p.position().add(look.scale(0.75)).add(right.scale(side * (front ? 0 : 0.4))).add(0, (front ? 1.9 : 0.85) * p.getScale(), 0);
 		}
 		mc.level.addParticle(ParticleTypes.SMOKE, at.x + (r.nextDouble() - 0.5) * 0.2, at.y, at.z + (r.nextDouble() - 0.5) * 0.2, 0, 0.015, 0);
 		if (!own && r.nextInt(5) == 0) mc.level.addParticle(ParticleTypes.SMALL_FLAME, at.x, at.y - 0.03, at.z, 0, 0.005, 0);

@@ -68,7 +68,7 @@ final class CookPots {
 		}
 
 		Vec3 top() {
-			return Vec3.atBottomCenterOf(pos).add(0, 0.85, 0);
+			return Vec3.atBottomCenterOf(pos).add(0, 1.1, 0);
 		}
 
 		/** The one good kind that is not in yet, -1 = more than one, or none. */
@@ -263,7 +263,8 @@ final class CookPots {
 			for (Piece x : pot.pieces) l.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(x.stack.getItem()).toString()));
 			t.put("i", l);
 			boolean waits = pot.cook.waits(pot);
-			t.putInt("max", pot.cook.pieces(pot) + (waits ? 1 : 0));
+			// the missing kind goes in on top: four of four, not four of three
+			t.putInt("max", Math.max(pot.pieces.size(), pot.cook.pieces(pot) + (waits ? 1 : 0)));
 			t.putInt("one", waits ? pot.missing() : -1);
 			t.putBoolean("feast", pot.cook.level() >= 3 && !pot.prank() && pot.doneAt < 0);
 			t.putBoolean("prank", pot.prank());
