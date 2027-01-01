@@ -60,4 +60,14 @@ public final class AuraTitles {
 		boolean mine = title != null && title == ours || text != null && text == oursSub;
 		return text == null ? vanilla : fit(font, text, mine ? vanilla * size(guiHeight) : vanilla, guiWidth);
 	}
+
+	/** How far down a small title with nothing above it goes: up there in Re-entry it stands in the sky's share of the view, the shadow you steer is in the middle. */
+	public static float shift(Component title, Component subtitle, float scale, int guiHeight) {
+		if (subtitle == null || subtitle != oursSub || title == null || !title.getString().isEmpty() || !GravityReentry.holds()) return 0;
+		// vanilla writes it 5 (and 4 to its middle) font pixels below the middle of the screen
+		return guiHeight * (TOP - 0.5f) - 9 * scale;
+	}
+
+	/** The middle of that title, from the top. */
+	private static final float TOP = 0.2f;
 }

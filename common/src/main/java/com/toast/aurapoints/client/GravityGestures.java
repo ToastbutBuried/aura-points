@@ -3,6 +3,7 @@ package com.toast.aurapoints.client;
 import com.toast.aurapoints.client.Gestures.B;
 import com.toast.aurapoints.client.Gestures.Key;
 import com.toast.aurapoints.network.BendingAnimPacket;
+import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
 
 import static com.toast.aurapoints.client.Gestures.aim;
 import static com.toast.aurapoints.client.Gestures.b;
@@ -36,7 +37,10 @@ final class GravityGestures {
 			// one arm to the moon, as on a rope
 			case BendingAnimPacket.GRAVITY_FLYBY -> new Key[][]{{rest(0), k(2, -2.4f, 0, -0.3f), k(12, -2.4f, 0, -0.3f), k(15, 0.5f, 0, 0.4f), rest(21)}, {rest(0), k(3, 0.4f, 0, 0.8f), k(12, 0.4f, 0, 0.8f), rest(21)}};
 			// lifted over the head, bowled
-			case BendingAnimPacket.GRAVITY_ROLL -> both(rest(0), k(4, -2.7f, -0.1f, 0.2f), k(7, -2.6f, -0.1f, 0.2f), k(10, -0.8f, -0.1f, 0.1f), k(13, -0.7f, -0.1f, 0.1f), rest(20));
+			case BendingAnimPacket.GRAVITY_ROLL -> FirstPersonMode.isFirstPersonPass()
+					// through your own eyes the raised arms would be all you see: the hands push it off from below
+					? both(rest(0), k(4, 0.25f, 0, 0.15f), k(8, -1.08f, 0.05f, 0.12f), k(13, -0.98f, 0.05f, 0.12f), rest(20))
+					: both(rest(0), k(4, -2.7f, -0.1f, 0.2f), k(7, -2.6f, -0.1f, 0.2f), k(10, -0.8f, -0.1f, 0.1f), k(13, -0.7f, -0.1f, 0.1f), rest(20));
 			default -> null;
 		};
 	}

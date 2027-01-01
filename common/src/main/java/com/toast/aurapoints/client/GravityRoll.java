@@ -460,6 +460,8 @@ final class GravityRoll {
 		}
 		for (Loose l : LOOSE) {
 			float age = now - l.born, s = l.size * Mth.clamp((l.life - age) / 9, 0, 1);
+			// one that flies right past your eyes would fill the picture
+			s *= (float) Mth.clamp((l.at.distanceTo(cam) - 1.2) / 2.3, 0, 1);
 			if (s <= 0) continue;
 			G.set(pose.last().pose()).translate((float) (Mth.lerp(partial, l.atO.x, l.at.x) - cam.x), (float) (Mth.lerp(partial, l.atO.y, l.at.y) - cam.y), (float) (Mth.lerp(partial, l.atO.z, l.at.z) - cam.z))
 					.rotate(l.turnO.slerp(l.turn, partial, Q)).scale(s);

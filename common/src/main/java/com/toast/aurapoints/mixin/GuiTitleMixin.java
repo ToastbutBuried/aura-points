@@ -36,6 +36,7 @@ public abstract class GuiTitleMixin {
 		float s = AuraTitles.scale(getFont(), x > 3f ? title : subtitle, title, x, g.guiWidth(), g.guiHeight());
 		// the subtitle keeps its place below the title when only it shrinks
 		if (x < 3f && s < x) pose.translate(0f, 5f * (x - s), 0f);
+		if (x < 3f) pose.translate(0f, AuraTitles.shift(title, subtitle, s, g.guiHeight()), 0f);
 		original.call(pose, s, s, s);
 	}
 

@@ -173,6 +173,29 @@ public final class DevGravityClient {
 		}, shots);
 	}
 
+	/** A cast through one's own eyes at FOV 110, in a window of this size and GUI scale (854x480 at 2 lays out like 1440p at 6): is the view free? */
+	private static Scene view(String name, String move, int w, int h, int gui, int... shots) {
+		// Re-entry has to be over before the next scene, or the next cast only drops it
+		int length = move.equals("reentry") ? 190 : 70;
+		return real(name, length, name.endsWith("back") ? 2 : 400, t -> {
+			var mc = Minecraft.getInstance();
+			if (t == 1) for (int i = 0; i < 3; i++) command(String.format(Locale.ROOT, "summon husk %.1f -60 %.1f {Silent:1b,NoAI:1b}", 1.5 - i, 9.5 + 4 * i));
+			if (t == 2) {
+				mc.options.fov().set(110);
+				window(w, h, gui);
+			}
+			if (t == 12) cast(move);
+			if (t == length - 1) window(854, 480, 2);
+		}, shots);
+	}
+
+	private static void window(int w, int h, int gui) {
+		var mc = Minecraft.getInstance();
+		mc.getWindow().setWindowed(w, h);
+		mc.options.guiScale().set(gui);
+		mc.resizeDisplay();
+	}
+
 	private static void look(float yaw, float pitch) {
 		me().setYRot(yaw);
 		me().setXRot(pitch);
@@ -516,6 +539,12 @@ public final class DevGravityClient {
 						health("realreentry");
 					}
 				}, 14, 18, 24, 40, 60, 78, 90, 96, 100, 104, 108, 112, 114, 116, 118, 122, 130),
+				view("viewroll", "roll", 854, 480, 2, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 28, 30, 34),
+				view("viewrollback", "roll", 854, 480, 2, 14, 16, 18, 20, 22, 24, 26, 30),
+				view("viewmoon", "moon", 854, 480, 2, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 26, 28, 30, 32, 36),
+				view("viewup", "reentry", 854, 480, 2, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 44, 50, 54),
+				view("viewupsmall", "reentry", 640, 480, 2, 18, 22, 24, 28, 40),
+				view("viewupbig", "reentry", 1280, 720, 1, 18, 22, 24, 28, 40),
 				real("realcard", 90, 200, t -> {
 					if (t == 2) command("aura setaura @s gravity");
 					if (t == 12) command("aura switch");
