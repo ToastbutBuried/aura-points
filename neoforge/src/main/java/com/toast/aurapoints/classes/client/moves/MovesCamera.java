@@ -58,6 +58,15 @@ final class MovesCamera {
 			}
 			case VAULT -> kick(5, 0, -4);
 			case WALL_RUN -> FOV.v += 2;
+			case STEP_DASH -> FOV.v += 2;
+			case FLOW_KICK -> {
+				kick(-5, 0, -5);
+				FOV.v += 5;
+			}
+			case FINISH_KICKOFF -> {
+				kick(-3, 0, 2);
+				FOV.v += 2;
+			}
 			case CAUGHT -> kick(-7, 5, 4);
 			case SLAP -> kick(1, -4, -3);
 			case BIG_CHARGE -> kick(-1.5f, 2.5f, 2);
@@ -119,6 +128,14 @@ final class MovesCamera {
 			case DRAW_CUT -> {
 				kick(-2, 6, 5);
 				FOV.v -= 4;
+			}
+			case FLOW_KICK -> {
+				kick(-6, 3, -5);
+				FOV.v -= 5;
+			}
+			case FINISH_KICKOFF -> {
+				kick(-5, 0, 0);
+				FOV.v -= 3;
 			}
 			default -> kick(-2, 0, 0);
 		}

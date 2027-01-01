@@ -40,10 +40,10 @@ public final class RunnerBody {
 	private RunnerBody() {
 	}
 
-	public static final int NONE = 0, SLIDE = 1, WALL = 2, PICK = 3, DODGE = 4;
+	public static final int NONE = 0, SLIDE = 1, WALL = 2, PICK = 3, DODGE = 4, STEP = 5;
 
 	private static final class Run {
-		int state, side = 1, dodge = 1000, rolled = 1000;
+		int state, side = 1, dodge = 1000, step = 1, stepped = 1000;
 		float back, backO, lean, leanO;
 	}
 
@@ -98,6 +98,11 @@ public final class RunnerBody {
 			r.side = side < 0 ? -1 : 1;
 			return;
 		}
+		if (state == STEP) {
+			r.stepped = 0;
+			r.step = side;
+			return;
+		}
 		Body b = ClientMoves.of(id);
 		if (state == NONE && held(b.move)) b.at = Math.max(b.at, hold(b.move));
 		r.state = state;
@@ -144,13 +149,13 @@ public final class RunnerBody {
 				// it lasts as long as they do it, not as long as the clip
 				if (b.move == m && b.at >= hold(m)) b.at = b.atO = hold(m) - 0.01f;
 			}
-			r.rolled = b.move == Move.ROLL ? (int) b.at : 1000;
 			r.dodge++;
+			r.stepped++;
 			r.backO = r.back;
 			r.leanO = r.lean;
 			r.back = Mth.clamp(r.back + (r.state == SLIDE ? 0.34f : -0.25f), 0, 1);
 			r.lean = Mth.clamp(r.lean + (r.state == WALL ? 0.3f : -0.25f), 0, 1);
-			if (r.state == NONE && r.dodge > 20 && r.back <= 0 && r.lean <= 0 && b.move != Move.ROLL) it.remove();
+			if (r.state == NONE && r.dodge > 20 && r.stepped > 12 && r.back <= 0 && r.lean <= 0) it.remove();
 		}
 	}
 
@@ -185,6 +190,11 @@ public final class RunnerBody {
 				pose[POS + 1] += in * 1.2f * Math.abs(Mth.cos(step));
 				pose[UPPER + 1] += in * 9 * Mth.sin(step);
 				if (r != null && r.side < 0) mirror(pose);
+			}
+			case STEP_DASH -> {
+				if (r == null) return;
+				if (r.step == 2) at(STEP_BACK, Mth.lerp(partial, b.atO, b.at), pose);
+				else if (r.step < 0) mirror(pose);
 			}
 			case PICKPOCKET -> {
 				float t = Mth.lerp(partial, b.atO, b.at);
@@ -228,10 +238,14 @@ public final class RunnerBody {
 		if (!(event.getEntity() instanceof AbstractClientPlayer p) || FirstPersonMode.isFirstPersonPass() || !AuraClient.animations() || p.isDeadOrDying()) return;
 		Run r = ALL.get(p.getId());
 		Body b = ClientMoves.get(p.getId());
-		if (r == null || b == null || b.by >= 0 || b.flying || b.down) return;
-		float t = event.getPartialTick(), back = ease(Mth.lerp(t, r.backO, r.back)), dodge = r.dodge < 12 ? Mth.sin(Mth.clamp((r.dodge + t) / 12f, 0, 1) * Mth.PI) : 0;
+		if (b == null || r == null && !turns(b.move) || b.by >= 0 || b.flying || b.down) return;
+		float t = event.getPartialTick(), back = r == null ? 0 : ease(Mth.lerp(t, r.backO, r.back)), dodge = r != null && r.dodge < 12 ? Mth.sin(Mth.clamp((r.dodge + t) / 12f, 0, 1) * Mth.PI) : 0;
 		float roll = b.move == Move.ROLL ? Mth.clamp(Mth.lerp(t, b.atO, b.at) / 10f, 0, 1) : 0;
-		if (back <= 0 && dodge <= 0 && roll <= 0) return;
+		float at = Mth.lerp(t, b.atO, b.at), tilt = 0;
+		// the Flow kick lies back behind the foot; the finisher does too, and goes on over backwards
+		if (b.move == Move.FLOW_KICK) tilt = 24 * ease(at / 1.9f) * (1 - ease((at - 8) / 4));
+		else if (b.move == Move.FINISH_KICKOFF) tilt = at < 13 ? 32 * ease(at / 2.7f) + 328 * flip(at) : 0;
+		if (back <= 0 && dodge <= 0 && roll <= 0 && tilt <= 0) return;
 		float vanilla = Mth.rotLerp(t, p.yBodyRotO, p.yBodyRot);
 		Quaternionf turn = yaw(vanilla);
 		PoseStack pose = event.getPoseStack();
@@ -250,6 +264,10 @@ public final class RunnerBody {
 			middle = 0.75f * back;
 			pose.translate(0, 0.17f * back, 0);
 			turn.rotateX(76 * Mth.DEG_TO_RAD * back);
+		} else if (tilt > 0) {
+			middle = 0.85f;
+			pose.translate(0, middle, 0);
+			turn.rotateX(tilt * Mth.DEG_TO_RAD);
 		}
 		if (dodge > 0) turn.rotateZ(r.side * 0.75f * dodge).rotateX(0.35f * dodge);
 		pose.mulPose(turn);
@@ -263,6 +281,16 @@ public final class RunnerBody {
 		pose.mulPose(yaw(vanilla).conjugate());
 	}
 
+	/** Moves that turn the whole body over. */
+	private static boolean turns(Move m) {
+		return m == Move.ROLL || m == Move.FLOW_KICK || m == Move.FINISH_KICKOFF;
+	}
+
+	/** 0..1, how far over the backflip off somebody is: quickest in the middle. */
+	private static float flip(float at) {
+		return ease((at - 3.6f) / 9.4f);
+	}
+
 	/** After BodyDraw has taken its own away. */
 	@SubscribeEvent(priority = EventPriority.HIGH)
 	public static void after(RenderLivingEvent.Post<?, ?> event) {
@@ -274,27 +302,30 @@ public final class RunnerBody {
 	@SubscribeEvent
 	public static void onName(RenderNameTagEvent event) {
 		Run r = ALL.get(event.getEntity().getId());
-		if (r != null && event.getEntity() instanceof LivingEntity && (r.back > 0 || r.rolled < 11)) event.setCanRender(TriState.FALSE);
+		Body b = ClientMoves.get(event.getEntity().getId());
+		if (event.getEntity() instanceof LivingEntity && (r != null && r.back > 0 || b != null && turns(b.move) && b.at < 13)) event.setCanRender(TriState.FALSE);
 	}
 
 	// ---- through the own eyes
 
 	/** A class move with something in the hand: the hand stays vanilla's. */
 	static boolean armed(Move m) {
-		return m.ordinal() >= Move.SLIDE.ordinal() && m.ordinal() <= Move.SLIDE_KICK.ordinal() && !bare();
+		return m.ordinal() >= Move.SLIDE.ordinal() && m.ordinal() <= Move.SLIDE_KICK.ordinal() && !bare() || m == Move.STEP_DASH && !bare();
 	}
 
 	@SubscribeEvent
 	public static void onAngles(ViewportEvent.ComputeCameraAngles event) {
 		Minecraft mc = Minecraft.getInstance();
 		Run r = mc.player == null ? null : ALL.get(mc.player.getId());
-		if (r == null) return;
+		Body b = mc.player == null ? null : ClientMoves.get(mc.player.getId());
+		if (r == null && (b == null || !turns(b.move))) return;
 		float t = (float) event.getPartialTick(), k = mc.options.damageTiltStrength().get().floatValue() * (mc.options.getCameraType().isFirstPerson() ? 1 : 0.3f);
-		float roll = 9 * r.side * ease(Mth.lerp(t, r.leanO, r.lean)) * -1 + 2.5f * ease(Mth.lerp(t, r.backO, r.back));
-		if (r.dodge < 12) roll += r.side * 9 * Mth.sin((r.dodge + t) / 12f * Mth.PI);
-		Body b = ClientMoves.get(mc.player.getId());
+		float roll = r == null ? 0 : 9 * r.side * ease(Mth.lerp(t, r.leanO, r.lean)) * -1 + 2.5f * ease(Mth.lerp(t, r.backO, r.back));
+		if (r != null && r.dodge < 12) roll += r.side * 9 * Mth.sin((r.dodge + t) / 12f * Mth.PI);
+		// over backwards: the view only leans back and comes down again, nobody wants the whole turn
+		float over = b != null && b.move == Move.FINISH_KICKOFF ? Mth.sin(flip(Mth.lerp(t, b.atO, b.at)) * Mth.PI) : 0;
 		float dip = b != null && b.move == Move.ROLL ? Mth.sin(Mth.clamp(Mth.lerp(t, b.atO, b.at) / 10f, 0, 1) * Mth.PI) : 0;
-		event.setPitch(event.getPitch() + 38 * dip * k);
+		event.setPitch(event.getPitch() + (38 * dip - 20 * over) * k);
 		event.setRoll(event.getRoll() + (roll + 10 * dip) * k);
 	}
 }

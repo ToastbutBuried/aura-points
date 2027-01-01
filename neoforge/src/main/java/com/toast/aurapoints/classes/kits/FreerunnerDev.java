@@ -100,6 +100,9 @@ final class FreerunnerDev {
 		vaultRoll();
 		wall();
 		flow();
+		step();
+		flowKick();
+		finisher();
 		feats();
 		ends();
 		clear();
@@ -297,6 +300,229 @@ final class FreerunnerDev {
 		ready(3, 0, 0, 0, false);
 		b.then(() -> kit().perform("flow"));
 		b.soon("Flow runs out while standing", 90, () -> kit().resource() == 0);
+		clear();
+	}
+
+	private static void step(int side) {
+		CompoundTag t = new CompoundTag();
+		t.putInt("d", side);
+		RunnerBench.send(me(), "step", t);
+	}
+
+	private static float bar() {
+		return kit().resource();
+	}
+
+	private static boolean near(float a, float b) {
+		return Math.abs(a - b) < 0.03f;
+	}
+
+	/** Flow in the same tick: it drains while a bot stands around. */
+	private static void step() {
+		float cost = AuraConfig.RUNNER_STEP_COST;
+		ready(1, 0, 0, 0, true);
+		b.then(() -> {
+			kit().perform("flow");
+			step(1);
+			health = bar();
+			step(-1);
+		});
+		b.check("a step costs a quarter of the Flow, at level 1", () -> near(health, 1 - cost));
+		b.check("no second step without a rest", () -> bar() == health);
+		b.check("a step is no move that fills Flow", () -> kit().state().contains("last ,") && kit().state().contains("chain []"));
+		for (int side : new int[]{-1, 2}) {
+			ready(1, 0, 0, 0, true);
+			b.then(() -> {
+				kit().perform("flow");
+				step(side);
+			});
+			b.check(side == 2 ? "step back" : "step left", () -> near(bar(), 1 - cost));
+		}
+		ready(1, 0, 0, 0, true);
+		b.then(() -> {
+			kit().perform("flow");
+			step(0);
+			step(3);
+		});
+		b.check("no step forward or anywhere else", () -> bar() == 1);
+		b.then(() -> {
+			me().setShiftKeyDown(true);
+			step(1);
+			me().setShiftKeyDown(false);
+		});
+		b.check("no step while sneaking", () -> bar() == 1);
+		b.then(() -> {
+			send("slide");
+			health = bar();
+			step(1);
+		});
+		b.check("no step out of a slide", () -> doing() == 1 && bar() == health);
+		ready(1, 0, 0, 0, true);
+		b.then(() -> step(1));
+		b.check("no step without Flow", () -> bar() == 0);
+		ready(1, 0, 5, 0, false);
+		b.wait(8);
+		b.then(() -> {
+			kit().perform("flow");
+			step(1);
+		});
+		b.check("no step in the air", () -> bar() == 1);
+	}
+
+	private static void aim(String action, net.minecraft.world.entity.Entity e) {
+		CompoundTag t = new CompoundTag();
+		t.putInt("id", e.getId());
+		RunnerBench.send(me(), action, t);
+	}
+
+	private static void flowKick() {
+		ready(3, 0, 0, 0, true);
+		b.then(() -> {
+			mob = b.mob(EntityType.ZOMBIE, 0, 2, 180);
+			kit().perform("flow");
+			aim("fly", mob);
+		});
+		b.check("Flow kick uses up all the Flow", () -> bar() == 0 && mob.getHealth() == mob.getMaxHealth());
+		b.soon("Flow kick lands", 6, () -> mob.getHealth() <= mob.getMaxHealth() - 4);
+		b.check("and hurls them far back", () -> mob.getDeltaMovement().z > 1);
+		b.then(() -> {
+			health = mob.getHealth();
+			mob.invulnerableTime = 0;
+			kit().perform("run");
+			aim("fly", mob);
+		});
+		b.wait(6);
+		b.check("no second one without Flow", () -> mob.getHealth() == health);
+		clear();
+		// everything that must not start it: the Flow stays
+		String[] what = {"level 2", "nobody that near", "somebody behind", "something in the hand", "no run-up"};
+		for (int i = 0; i < what.length; i++) {
+			int n = i;
+			ready(n == 0 ? 2 : 3, 0, 0, 0, n != 4);
+			if (n == 4) b.wait(12);
+			b.then(() -> {
+				mob = b.mob(EntityType.ZOMBIE, 0, n == 1 ? 9 : n == 2 ? -2 : 2, 180);
+				if (n == 3) me().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+				kit().perform("flow");
+				aim("fly", mob);
+			});
+			b.check("no Flow kick, no Flow lost: " + what[n], () -> bar() == 1);
+			b.wait(5);
+			b.check("nobody hurt: " + what[n], () -> mob.getHealth() == mob.getMaxHealth());
+			clear();
+		}
+		b.then(() -> b.join("Fay"));
+		// nobody can be hurt in the first 3 seconds after joining: that would prove nothing
+		b.wait(70);
+		ready(3, 0, 0, 0, true);
+		b.then(() -> {
+			ServerPlayer f = b.player("Fay");
+			b.put(f, 0, 0, 2, 180);
+			Allies.TEST_PARTY.add(f.getUUID());
+			Allies.TEST_PARTY.add(me().getUUID());
+			kit().perform("flow");
+			aim("fly", f);
+		});
+		b.check("no Flow kick at a friend", () -> bar() == 1);
+		b.wait(5);
+		b.check("the friend is not hurt", () -> b.player("Fay").getHealth() == 20);
+		b.then(() -> MovesApi.impl.stagger(b.player("Fay"), 40));
+		b.then(() -> send("finish"));
+		b.wait(5);
+		b.check("no finisher on a friend", () -> b.player("Fay").getHealth() == 20 && !kit().state().contains("last kickoff"));
+		b.then(Allies.TEST_PARTY::clear);
+		ready(3, 0, 0, 0, true);
+		b.then(() -> {
+			kit().perform("flow");
+			aim("fly", b.player("Fay"));
+		});
+		b.soon("Flow kick at a player who is no friend", 6, () -> b.player("Fay").getHealth() < 20);
+		b.then(() -> b.quit("Fay"));
+		ready(3, 0, 0, 0, true);
+		b.then(() -> {
+			mob = b.mob(EntityType.WITHER, 0, 2.2, 180);
+			health = mob.getHealth();
+			kit().perform("flow");
+			aim("fly", mob);
+		});
+		b.soon("Flow kick on a boss hurts", 6, () -> mob.getHealth() < health);
+		b.check("but hardly moves it", () -> mob.getDeltaMovement().horizontalDistance() < 0.3);
+		clear();
+		ready(3, 0, 0, 0, true);
+		b.then(() -> {
+			mob = b.mob(EntityType.ZOMBIE, 0, 4.5, 180);
+			kit().perform("flow");
+			aim("fly", mob);
+			b.put(me(), 0, 0, 3, 0);
+			Classes.pick(me(), null);
+		});
+		b.wait(6);
+		b.check("class put down in the air: the kick never lands", () -> mob.getHealth() == mob.getMaxHealth());
+		clear();
+	}
+
+	private static void finisher() {
+		ready(1, 0, 0, 0, false);
+		b.then(() -> {
+			mob = b.mob(EntityType.ZOMBIE, 0, 1.6, 180);
+			send("finish");
+		});
+		b.wait(5);
+		b.check("no finisher on somebody steady", () -> mob.getHealth() == mob.getMaxHealth());
+		b.then(() -> {
+			MovesApi.impl.stagger(mob, 60);
+			me().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+			send("finish");
+		});
+		b.wait(5);
+		b.check("no finisher with something in the hand", () -> mob.getHealth() == mob.getMaxHealth() && MovesApi.impl.staggered(mob));
+		b.then(() -> {
+			me().getInventory().clearContent();
+			send("finish");
+		});
+		b.soon("finisher lands", 6, () -> mob.getHealth() <= mob.getMaxHealth() - 5);
+		b.check("the stagger is used up, they fly back", () -> !MovesApi.impl.staggered(mob) && mob.getDeltaMovement().z > 0.7);
+		b.check("it counts for Flow", () -> kit().state().contains("last kickoff") && bar() > 0.1f);
+		b.then(() -> {
+			me().invulnerableTime = 0;
+			me().causeFallDamage(8, 1, b.level.damageSources().fall());
+		});
+		b.check("no fall damage out of the flip", () -> me().getHealth() == 20);
+		b.wait(30);
+		b.then(() -> {
+			me().invulnerableTime = 0;
+			me().causeFallDamage(8, 1, b.level.damageSources().fall());
+		});
+		b.check("later falls hurt again", () -> me().getHealth() < 20);
+		clear();
+		ready(1, 0, 0, 0, false);
+		b.then(() -> {
+			mob = b.mob(EntityType.ZOMBIE, 0, 1.6, 180);
+			MovesApi.impl.stagger(mob, 60);
+			me().attack(mob);
+		});
+		b.check("a plain click on somebody staggered is no punch", () -> mob.getHealth() == mob.getMaxHealth());
+		b.soon("but the finisher", 6, () -> mob.getHealth() <= mob.getMaxHealth() - 5 && kit().state().contains("last kickoff"));
+		clear();
+		ready(3, 0, 0, 0, true);
+		b.then(() -> {
+			mob = b.mob(EntityType.ZOMBIE, 0, 1.6, 180);
+			MovesApi.impl.stagger(mob, 60);
+			kit().perform("flow");
+			aim("fly", mob);
+		});
+		b.check("staggered and full Flow: the finisher first, the Flow stays", () -> bar() == 1);
+		b.soon("and it lands", 6, () -> kit().state().contains("last kickoff"));
+		clear();
+		ready(1, 0, 0, 0, false);
+		b.then(() -> {
+			mob = b.mob(EntityType.ZOMBIE, 0, 1.6, 180);
+			MovesApi.impl.stagger(mob, 60);
+			send("finish");
+			Classes.pick(me(), null);
+		});
+		b.wait(6);
+		b.check("class put down before the contact: nothing lands", () -> mob.getHealth() == mob.getMaxHealth());
 		clear();
 	}
 
