@@ -28,7 +28,7 @@ Packages under `common/src/main/java/com/toast/aurapoints/`:
 ./gradlew :neoforge:runClient      # dev client (also :fabric:runClient)
 ./gradlew :neoforge:runServer      # dev server with /auradev tests (also :fabric:runServer)
 ```
-Java 21. Dependencies (GeckoLib, Pufferfish's Skills and Attributes, Player Animator) come from Modrinth's maven. CI builds both jars (`.github/workflows/build.yml`).
+Java 21. Dependencies (GeckoLib, Pufferfish's Skills and Attributes, Player Animation Library) come from Modrinth's maven. CI builds both jars (`.github/workflows/build.yml`).
 
 ## Rules worth knowing
 - **Balance values** are `public static` fields in `AuraConfig`; the name prefix decides the config file and Balance Tome page (`AuraBalance.PREFIXES`). Changing a default does not change a live config file.
