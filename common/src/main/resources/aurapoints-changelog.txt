@@ -1,31 +1,27 @@
 # Player-facing changelog shown by /changelog. Newest first. A line "== <version>" starts an entry,
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
+== 6.5.2
+- Swimming: your head turns smoothly when you start or stop. In 6.5.1 it jumped.
+- Bosses and summoned creatures have their own heads on the minimap (Xaero's Minimap).
+
 == 6.5.1
-- New library: animations now run on Player Animation Library (PAL) instead of Player Animator, which is no longer developed. Everyone needs PAL on their client from this version on. The Aura Points updater installs it for you, otherwise get it on Modrinth. Your animations look the same, and you can delete Player Animator if no other mod needs it.
-- Every cast, Ultimate and class move now plays in one smooth motion instead of stopping at each pose. Casting during another cast no longer makes your arms jump.
-- Works with the Punchy mod: you no longer see your weapon twice during a parry, bonk, big swing or shield bash.
+- Animations now run on Player Animation Library (PAL) instead of Player Animator. Everyone needs PAL on their client. The Aura Points updater installs it, otherwise get it on Modrinth.
+- Every cast, Ultimate and class move plays in one smooth motion, and one cast blends into the next.
+- Works with the Punchy mod: you no longer see your weapon twice during class moves.
 - Gravity spares your party: no damage, pushing or pulling for your friends.
-- Gravity, Flyby: the camera moves back a little, so you see the moon you swing round (not with reduced motion). From far away it is a smooth swing and takes a moment longer.
-- Gravity: your arms no longer cover the screen in Rolling Moon, and the Re-entry title no longer covers the ring you aim with.
-- Redstone: walking backwards on stilts no longer drags the standing foot along.
-- Field Cook: the campfire's flames no longer stick out of the pot, the fourth ingredient counts as 4/4, and the smoke of a hot pan rises from the pan.
-- Fixed: an idle animation could start in the middle of a class move such as cooking.
-- Fixed: blocks on the aura cards have their real colours again (Sand looked like gravel).
-- Fixed: after a cast at high speed, such as Flyby, your arms no longer flash up at the edges of the screen.
+- Gravity, Flyby: a smoother swing, and you see the moon you swing round. Your arms no longer cover the screen in Rolling Moon.
+- Redstone: walking backwards on stilts no longer drags a foot. Field Cook: the campfire's flames stay out of the pot.
+- Fixed: arms flashing up after fast casts, idle animations in the middle of a class move, wrong block colours on the aura cards.
 
 == 6.5.0
-- New: classes, an addon next to your aura. Your aura is your power, your class is how you fight. Pick one with /class: Bulwark, Freerunner, Monster Hunter, Field Cook, Loot Goblin or Duelist. /class duelist picks one directly.
-- Every class has its own finisher: when an enemy is staggered, click to finish them. A short line under the crosshair shows what you can do right now.
+- New: classes, an addon next to your aura. Your aura is your power, your class is how you fight. Pick one with /class.
+- Every class has its own finisher: when an enemy is staggered, click to finish them. A line under the crosshair shows what you can do.
 - Duelist: three ripostes. Stand still for a stab, move sideways to cut past them, jump for a cut from above.
-- Bulwark: everybody sees who is covered, and a full Grudge makes the bash a wide sweep.
-- Freerunner: double-tap left, right or back for a quick step. At full Flow, sprint and click for a flying kick.
-- Monster Hunter: your hits find weak spots too, and the bow has a Power Shot.
-- Field Cook: right click with an empty bowl knocks arrows away. Cook all four kinds of food together for the Chef's Special.
-- Loot Goblin: sneak and click to take a mob's weapon for a moment, or throw your trinket to distract them.
-- Fixed: after switching or rolling an aura, the icon of your awakened Ultimate was missing.
-- For server owners: the classes are off at first. CLASSES_ENABLED in config/aurapoints-classes.json switches them on. NeoForge only.
-- A 6.4.0 player can still join, but needs this version for the classes.
+- Bulwark: a full Grudge makes the bash a wide sweep. Freerunner: double-tap left, right or back for a quick step.
+- Monster Hunter: a Power Shot for the bow. Loot Goblin: sneak and click to take a mob's weapon for a moment.
+- Field Cook: an empty bowl knocks arrows away. All four kinds of food together make the Chef's Special.
+- For server owners: CLASSES_ENABLED in config/aurapoints-classes.json switches the classes on.
 
 == 6.4.0
 - New aura: Gravity. You decide where down is: fall in any direction, make your enemies fall, catch their shots and let them rain down, and hang up a small moon that pulls everybody in. Its Ultimate, Re-entry: you shoot into the sky, steer your shadow over the ground and come down on it as a meteor. You can roll it now.
