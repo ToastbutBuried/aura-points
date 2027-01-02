@@ -1,0 +1,15 @@
+{
+	"variants": {
+		"aurapoints:textures/entity/relic_warden_blood.png": "outlined_sprite:aurapoints/relic_warden_blood.png",
+		"aurapoints:textures/entity/relic_warden_earth.png": "outlined_sprite:aurapoints/relic_warden_earth.png",
+		"aurapoints:textures/entity/relic_warden_fire.png": "outlined_sprite:aurapoints/relic_warden_fire.png",
+		"aurapoints:textures/entity/relic_warden_frost.png": "outlined_sprite:aurapoints/relic_warden_frost.png",
+		"aurapoints:textures/entity/relic_warden_light.png": "outlined_sprite:aurapoints/relic_warden_light.png",
+		"aurapoints:textures/entity/relic_warden_shadow.png": "outlined_sprite:aurapoints/relic_warden_shadow.png",
+		"aurapoints:textures/entity/relic_warden_thunder.png": "outlined_sprite:aurapoints/relic_warden_thunder.png",
+		"aurapoints:textures/entity/relic_warden_verdant.png": "outlined_sprite:aurapoints/relic_warden_verdant.png",
+		"aurapoints:textures/entity/relic_warden_water.png": "outlined_sprite:aurapoints/relic_warden_water.png",
+		"aurapoints:textures/entity/relic_warden_wind.png": "outlined_sprite:aurapoints/relic_warden_wind.png",
+		"default": "outlined_sprite:aurapoints/relic_warden_fire.png"
+	}
+}

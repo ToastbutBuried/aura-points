@@ -1,0 +1,9 @@
+{
+	"variants": {
+		"aurapoints:textures/entity/frost_bear_0.png": "outlined_sprite:aurapoints/frost_bear_0.png",
+		"aurapoints:textures/entity/frost_bear_1.png": "outlined_sprite:aurapoints/frost_bear_1.png",
+		"aurapoints:textures/entity/frost_bear_2.png": "outlined_sprite:aurapoints/frost_bear_2.png",
+		"aurapoints:textures/entity/frost_bear_3.png": "outlined_sprite:aurapoints/frost_bear_3.png",
+		"default": "outlined_sprite:aurapoints/frost_bear_0.png"
+	}
+}
