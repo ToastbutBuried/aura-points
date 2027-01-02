@@ -1,10 +1,23 @@
-# Aura Points – Changelog (4.10 → 6.5.0)
+# Aura Points – Changelog (4.10 → 6.5.1)
 
 Everyone needs the newest jar for their loader (NeoForge or Fabric) on their client, plus **GeckoLib**, **Pufferfish's Skills + Attributes** and **Player Animation Library (PAL)** from 6.5.1 on. Up to 6.5.0, and on Fabric, it is **Player Animator** instead; Fabric also needs **Fabric API**. See the [requirements](README.md#requirements).
 
 4.36 and later come from the in-game changelog ([`aurapoints-changelog.txt`](common/src/main/resources/aurapoints-changelog.txt), shown by `/changelog`); 5.4.0 and some versions before it have extra detail here. 4.35.6 and older are the original detailed notes. Downloads are on the [releases page](https://github.com/ToastbutBuried/aura-points/releases).
 
 ---
+
+## 6.5.1
+- New library: animations now run on Player Animation Library (PAL) instead of Player Animator, which is no longer developed. Everyone needs PAL on their client from this version on. The Aura Points updater installs it for you, otherwise get it on Modrinth. Your animations look the same, and you can delete Player Animator if no other mod needs it.
+- Every cast, Ultimate and class move now plays in one smooth motion instead of stopping at each pose. Casting during another cast no longer makes your arms jump.
+- Works with the Punchy mod: you no longer see your weapon twice during a parry, bonk, big swing or shield bash.
+- Gravity spares your party: no damage, pushing or pulling for your friends.
+- Gravity, Flyby: the camera moves back a little, so you see the moon you swing round (not with reduced motion). From far away it is a smooth swing and takes a moment longer.
+- Gravity: your arms no longer cover the screen in Rolling Moon, and the Re-entry title no longer covers the ring you aim with.
+- Redstone: walking backwards on stilts no longer drags the standing foot along.
+- Field Cook: the campfire's flames no longer stick out of the pot, the fourth ingredient counts as 4/4, and the smoke of a hot pan rises from the pan.
+- Fixed: an idle animation could start in the middle of a class move such as cooking.
+- Fixed: blocks on the aura cards have their real colours again (Sand looked like gravel).
+- Fixed: after a cast at high speed, such as Flyby, your arms no longer flash up at the edges of the screen.
 
 ## 6.5.0
 - New: classes, an addon next to your aura. Your aura is your power, your class is how you fight. Pick one with /class: Bulwark, Freerunner, Monster Hunter, Field Cook, Loot Goblin or Duelist. /class duelist picks one directly.
