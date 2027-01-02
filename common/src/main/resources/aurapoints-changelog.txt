@@ -11,6 +11,7 @@
 - Field Cook: the campfire's flames no longer stick out of the pot, the fourth ingredient counts as 4/4, and the smoke of a hot pan rises from the pan.
 - Fixed: an idle animation could start in the middle of a class move such as cooking.
 - Fixed: blocks on the aura cards have their real colours again (Sand looked like gravel).
+- Fixed: after a cast at high speed, such as Flyby, your arms no longer flash up at the edges of the screen.
 
 == 6.5.0
 - New: classes, an addon next to your aura. Your aura is your power, your class is how you fight. Pick one with /class: Bulwark, Freerunner, Monster Hunter, Field Cook, Loot Goblin or Duelist. /class duelist picks one directly.
