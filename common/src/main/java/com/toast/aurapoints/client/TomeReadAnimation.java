@@ -50,7 +50,7 @@ public class TomeReadAnimation implements IAnimation {
 		weight = reading() ? Math.min(1f, weight + 0.2f) : Math.max(0f, weight - 0.2f);
 	}
 
-	/** Player Animator only ticks active layers: active as soon as a tome is held, so the pose can start. */
+	/** Only active layers tick: active as soon as a tome is held, so the pose can start. */
 	@Override
 	public boolean isActive() {
 		return weight > 0 || weightO > 0 || reading();

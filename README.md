@@ -78,7 +78,8 @@ Each release has two jars: `aura-points-neoforge-<version>.jar` and `aura-points
 | [GeckoLib](https://modrinth.com/mod/geckolib) 4.9.3+ | server + client |
 | [Pufferfish's Skills](https://modrinth.com/mod/skills) 0.19+ | server + client |
 | [Pufferfish's Attributes](https://modrinth.com/mod/puffish-attributes) | server + client |
-| [Player Animation Library (PAL)](https://modrinth.com/mod/player-animation-library) 1.1.7+ (up to 6.5.1, and on Fabric: [Player Animator](https://modrinth.com/mod/playeranimator) 2.0.4+) | client |
+| [Player Animation Library (PAL)](https://modrinth.com/mod/player-animation-library) 1.1.7+, **from 6.5.1 on** | client |
+| [Player Animator](https://modrinth.com/mod/playeranimator) 2.0.4+, only for 6.5.0 and older (all Fabric versions so far) | client |
 
 **Shaders (Iris):** the Arcane staff's light is drawn by the shader pack. Aura Points adds the staff to the pack's list of light-emitting items at runtime (Iris internals, by reflection, no dependency), so the light is smooth. This is experimental: some packs or Iris versions may flash or show no light. The light is customizable per staff with the in-game `/stafflight` menu (colour, brightness with shaders, level without shaders). Packs with coloured lights (Photon) only know a fixed list of light colours, so your colour snaps to the nearest one, and **your shader pack has to support this**; another pack may show a different colour or none. If it flashes or fails, turn off *Shader staff light* in the client settings; the staff then uses a normal light block. You get a one-time chat warning when shaders are detected.
 

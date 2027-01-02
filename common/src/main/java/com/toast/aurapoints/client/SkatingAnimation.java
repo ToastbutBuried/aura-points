@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 /**
- * CLIENT ONLY. The Skater's body on the ice (one instance per player, a Player Animator layer): strides, leans, crossovers,
+ * CLIENT ONLY. The Skater's body on the ice (one instance per player, a PAL layer): strides, leans, crossovers,
  * the tuck downhill, the brake and the spin jump, all from client/SkatingPose. It sits under BendingAnimation, so casts take the arms
  * over while the legs skate on. In first person nothing of it shows: the view stays calm.
  */

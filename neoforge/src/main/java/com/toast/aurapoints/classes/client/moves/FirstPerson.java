@@ -28,7 +28,7 @@ import org.joml.Vector3f;
 
 /**
  * CLIENT ONLY. Your own fists and feet in first person. The poses are in the view's own frame (right, up, back from the eye, in
- * model pixels; an arm with x = 90 points where you look), so a punch goes at the crosshair however you look. Player Animator
+ * model pixels; an arm with x = 90 points where you look), so a punch goes at the crosshair however you look. PAL
  * draws the arms; it hides the legs, so the kicking leg is drawn here.
  */
 @EventBusSubscriber(modid = ClassesAddon.ID, value = Dist.CLIENT)
@@ -193,7 +193,7 @@ final class FirstPerson {
 		for (int i = 0; i < N; i++) OUT[i] = Mth.lerp(w, OUT[i], to[i]);
 	}
 
-	/** The arms for Player Animator's first-person pass. */
+	/** The arms for PAL's first-person pass. */
 	static Vec3f arm(AbstractClientPlayer p, Body b, String part, boolean rot, float partial, Vec3f value0) {
 		boolean right = part.equals("rightArm");
 		if (!right && !part.equals("leftArm") || !(p instanceof LocalPlayer own) || !shows(b, partial)) return value0;

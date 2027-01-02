@@ -7,7 +7,7 @@ import com.toast.aurapoints.shim.bus.api.SubscribeEvent;
 import com.toast.aurapoints.shim.fml.common.EventBusSubscriber;
 import com.toast.aurapoints.shim.fml.event.lifecycle.FMLClientSetupEvent;
 
-/** CLIENT ONLY. Gives every player the ability animation layers (Player Animator). */
+/** CLIENT ONLY. Gives every player the ability animation layers (PAL). */
 @EventBusSubscriber(modid = "aurapoints", value = Dist.CLIENT)
 public final class ClientAnimations {
 

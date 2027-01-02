@@ -240,7 +240,7 @@ public final class GeoItems {
 			boolean armMod = inHand && !context.firstPerson() && holder == null;
 			LivingEntity who = context.firstPerson() || armMod ? Minecraft.getInstance().player : holder;
 			if (!inHand) who = null;
-			// your own arms in first person during a gesture (Player Animator, third-person hand context): the book
+			// your own arms in first person during a gesture (PAL, third-person hand context): the book
 			// stays in your hand there, turned towards your eye (5.83.0; it used to circle round your head instead)
 			boolean ownGesture = who != null && !context.firstPerson() && ElementTome.ownFirstPersonPass(who);
 			// a first-person arm mod's hand (Punchy) during a cast gesture: the gesture's own arms hold the book then

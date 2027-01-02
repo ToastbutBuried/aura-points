@@ -91,7 +91,7 @@ public class BreathingAnimation implements IAnimation {
 
 	@Override
 	public boolean isActive() {
-		// Player Animator ticks only active layers: active whenever breathing is possible, so the stand-still count
+		// Only active layers tick: active whenever breathing is possible, so the stand-still count
 		// runs and the breath can start (5.82.0; before, it was only active once already breathing, so never)
 		return weight > 0 || weightO > 0 || on();
 	}

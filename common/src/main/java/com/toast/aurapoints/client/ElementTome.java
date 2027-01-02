@@ -207,7 +207,7 @@ public final class ElementTome {
 	public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event) {
 		LivingEntity e = event.getEntity();
 		if (heldStyle() || e.isInvisible() || e.isSpectator()) return;
-		// you in first person during a gesture (Player Animator draws your arms through the player renderer): never the
+		// you in first person during a gesture (PAL draws your arms through the player renderer): never the
 		// circling book round your own head; the hand holds it (GeoItems.renderTome), or onRenderLevel circles it (option)
 		if (ownFirstPersonPass(e)) return;
 		ItemStack s = held(e);
@@ -238,7 +238,7 @@ public final class ElementTome {
 
 	// --------------------------------------------------------------- your own first person, gestures
 
-	/** Rendering {@code e} = you, seen from your own eyes (Player Animator's first-person arms during a gesture). */
+	/** Rendering {@code e} = you, seen from your own eyes (PAL's first-person arms during a gesture). */
 	/** The book's size in a first-person arm mod's hand (Punchy holds it with the third-person scale). */
 	private static final float HAND_SCALE = 0.95f;
 	/** ... and how low its bottom edge may go there: this share of the lower half of the screen (the hearts start
@@ -246,7 +246,7 @@ public final class ElementTome {
 	 * draws with a fixed 70 deg FOV, whatever the FOV setting). */
 	private static final float HAND_FLOOR = 0.72f;
 
-	/** Your cast gesture shows its own first-person arms (Player Animator) with the book in hand right now. */
+	/** Your cast gesture shows its own first-person arms (PAL) with the book in hand right now. */
 	static boolean gestureArmsShown() {
 		var p = Minecraft.getInstance().player;
 		BendingAnimation a = p == null ? null : BendingAnimation.of(p);
@@ -304,7 +304,7 @@ public final class ElementTome {
 			float by = Math.min(angle * FACE_EYE, (float) Math.toRadians(FACE_EYE_MAX_DEG));
 			turn.rotationAxis(by, axis.normalize());
 		}
-		// the pose's axes: the world pass (Player Animator's first-person body) is camera-relative WORLD axes; the hand
+		// the pose's axes: the world pass (PAL's first-person body) is camera-relative WORLD axes; the hand
 		// pass (a first-person arm mod like Punchy holding it THIRD_PERSON) is view space: x right, y up, -z forward
 		var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
 		org.joml.Vector3f fwd, upDir, right;
@@ -333,7 +333,7 @@ public final class ElementTome {
 		if (depth > 0.05f) {
 			float h = at.dot(right) / depth, v = at.dot(upDir) / depth;
 			// (tangent units: the book's half height/width as seen from the eye, from its real corners through this
-			// pose, so any hold scale counts: vanilla first person, Player Animator's body, Punchy's arm)
+			// pose, so any hold scale counts: vanilla first person, PAL's body, Punchy's arm)
 			float ev = 0f, eh = 0f;
 			for (float[] q : BOOK_CORNERS) {
 				org.joml.Vector3f d = view.transformDirection(new org.joml.Vector3f(q[0], 0, q[1]));

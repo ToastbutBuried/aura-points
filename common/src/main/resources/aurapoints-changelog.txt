@@ -2,6 +2,7 @@
 # every "- " line under it is one short point. Keep it brief: one or two points per version.
 
 == 6.5.1
+- New library: animations now run on Player Animation Library (PAL) instead of Player Animator, which is no longer developed. Everyone needs PAL on their client from this version on. The Aura Points updater installs it for you, otherwise get it on Modrinth. Your animations look the same, and you can delete Player Animator if no other mod needs it.
 - Every cast, Ultimate and class move now plays in one smooth motion instead of stopping at each pose. Casting during another cast no longer makes your arms jump.
 - Works with the Punchy mod: you no longer see your weapon twice during a parry, bonk, big swing or shield bash.
 - Gravity spares your party: no damage, pushing or pulling for your friends.

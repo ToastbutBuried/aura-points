@@ -12,7 +12,7 @@ import org.joml.Vector3f;
 
 /**
  * CLIENT ONLY. Where a player's arms are in the world right now, the way PlayerRenderer draws them:
- * body yaw, Player Animator's whole-body transform (BendingAnimation's lean, twist and sink about a
+ * body yaw, the pose layers' whole-body transform (BendingAnimation's lean, twist and sink about a
  * point 0.7 above the feet), the shoulder pivot, then the arm's current rotation. Effects use it to
  * sit exactly on a hand or fingertip, whatever pose the animation has it in.
  */
@@ -43,7 +43,7 @@ public final class ArmPose {
 	}
 
 	/**
-	 * The held item's frame in the world, as ItemInHandLayer and Player Animator set it up (before the model's own display
+	 * The held item's frame in the world, as ItemInHandLayer and PAL set it up (before the model's own display
 	 * angles): points in pixels, the grip at 0; with the arm out in front, y is up and z runs back along the arm.
 	 */
 	public static Matrix4f held(AbstractClientPlayer p, boolean right, float partial) {

@@ -11,7 +11,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 
 /**
- * CLIENT ONLY. The Fire Bending pose, one instance per player (Player Animator layer).
+ * CLIENT ONLY. The Fire Bending pose, one instance per player (PAL layer).
  * Procedural instead of keyframes, so the arms can follow the flame wherever the player looks:
  *  - charging: both arms reach for the flame in front of the eyes, trembling a little;
  *  - fully charged (side mode): the right arm holds the flame by the torso - angled forward,
@@ -785,7 +785,7 @@ public class BendingAnimation implements IAnimation, Cloneable {
 		return Mth.wrapDegrees(a * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
 	}
 
-	/** This player's animation layer (null before Player Animator has made it). */
+	/** This player's animation layer (null before PAL has made it). */
 	public static BendingAnimation of(AbstractClientPlayer player) {
 		var anim = com.toast.aurapoints.client.anim.PlayerAnimations.get(player, ClientAnimations.BENDING);
 		return anim instanceof BendingAnimation b ? b : null;

@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Server -> client: the Fire Bending pose of player {@code entityId}, sent to everyone who can
- * see them (and the player). The client animates it with Player Animator (client/BendingAnimation).
+ * see them (and the player). The client animates it with PAL (client/BendingAnimation).
  */
 public record BendingAnimPacket(int entityId, byte state, int windup, int hold) implements CustomPacketPayload {
 

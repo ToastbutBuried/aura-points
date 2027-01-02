@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 /**
- * CLIENT ONLY. The bare hands on a player's body: a Player Animator layer, one per player, worked out anew for every frame from
+ * CLIENT ONLY. The bare hands on a player's body: a PAL layer, one per player, worked out anew for every frame from
  * {@link ClientMoves} by {@link Rig}. In first person the arms come from {@link FirstPerson} instead.
  */
 public final class MovesAnimation implements IAnimation {

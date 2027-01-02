@@ -24,7 +24,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * CLIENT ONLY. Punchy draws its own arms and item in first person, before the game's hands. Whenever one of our moves draws them itself
- * (a class move, or a cast with Player Animator's arms), Punchy steps aside, as if it were switched off for that moment; else you see everything
+ * (a class move, or a cast with PAL's arms), Punchy steps aside, as if it were switched off for that moment; else you see everything
  * twice. Since 3.1 Punchy has a door for that (PunchyApi.disable; the player can close it in its Compatibility tab); before, the same answer is
  * given to its own question "am I on?" (mixin PunchyConfigMixin). No compile dependency: found by name.
  * Punchy stands still while it is off and would come back with the item you held before: {@link #tick} tells it to look again.

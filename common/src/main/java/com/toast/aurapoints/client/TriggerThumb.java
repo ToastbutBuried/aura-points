@@ -21,7 +21,7 @@ import net.minecraft.util.Mth;
 
 /**
  * CLIENT ONLY. The thumb of Trigger's Click: up on the fist, then down. In the colours of their own hand (added by mixin/PlayerRendererMixin).
- * It is an item-in-hand layer only because those are the ones Player Animator also draws in first person.
+ * It is an item-in-hand layer only because those are the ones PAL also draws in first person.
  */
 public final class TriggerThumb extends PlayerItemInHandLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
