@@ -54,7 +54,8 @@
     "HandHeightBeforeMixin",
     "HandHeightAfterMixin",
     "CapePoseMixin",
-    "ElytraPoseMixin"
+    "ElytraPoseMixin",
+    "SwimHeadMixin"
   ],
   "injectors": {
     "defaultRequire": 1
